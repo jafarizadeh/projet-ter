@@ -1,0 +1,13 @@
+# big raw data (keep out of git)
+data/raw/
+
+# generated outputs (optional: keep or ignore depending on your workflow)
+# results/
+
+# python cache
+__pycache__/
+*.pyc
+
+# notebooks / OS
+.ipynb_checkpoints/
+.DS_Store
