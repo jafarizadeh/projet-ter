@@ -1,0 +1,225 @@
+# Single-AP Results Journal (2.4 GHz) — Raspberry Pi AP
+## Consolidated Results Narrative (Near / Mid / Far)
+**Date of measurement campaign:** 2026-01-04  
+**System under test (AUT):** Raspberry Pi–based Wi‑Fi Access Point (SSID: `RPI_AP_24`)  
+**Band / Channel / Width:** 2.4 GHz, Channel 6 (2437 MHz), 20 MHz  
+**Client:** Linux laptop (Wi‑Fi STA, example IP `10.42.0.61/24`)  
+**AP/Gateway:** Raspberry Pi (AP IP `10.42.0.1/24`, IPv4 “shared” mode with DHCP+NAT)  
+**Traffic endpoint:** iperf3 server on wired LAN (example IP `192.168.100.46`, TCP/5201)  
+**Topology:** Client (Wi‑Fi) → Pi AP/NAT → Ethernet LAN → iperf3 server (end-to-end through AP)
+
+---
+
+## 0) Purpose of this journal
+This journal consolidates the **Single‑AP** results for the Raspberry Pi AP operating on **2.4 GHz**. It is written as a **traceable narrative** for later debugging, thesis writing, and team coordination. The emphasis is on:
+
+1. **Throughput KPI** (TCP DL/UL with iperf3) and how it varies by position (near/mid/far).
+2. **Latency KPI** in idle and under load (ping baseline + ping-under-load-to-AP).
+3. **Special events** (toolchain failures, “redo” runs, and partial re-executions).
+4. **Initial interpretation** of KPI behavior (stability, asymmetry, and QoS implications).
+
+This document is **not** the post-processing report; it is the *results narrative* that connects what happened in the lab to the dataset that will be plotted and summarized later.
+
+---
+
+## 1) Dataset structure, naming, and KPIs
+
+### 1.1 Run naming pattern
+Each run is stored in its own directory, named like:
+
+`RPI_AP_24_24G_<position>_rXX_<UTC timestamp>Z`
+
+Where:
+- `<position>` ∈ {`near`, `mid`, `far`}
+- `rXX` is the repetition index
+- additional redo runs are labeled explicitly as `..._<position>_redo_rN_...`
+
+### 1.2 Standard per‑run outputs (what the script produces)
+A complete run typically contains:
+- **Meta/versions/regulatory snapshots:** `00_meta.txt`, `01_versions.txt`, `02_iw_reg_get.txt`
+- **Link context:** `03_link_before.txt`, `04_station_before.txt`, `10_link_after.txt`, `11_station_after.txt`
+- **Latency:** `05_ping_baseline.txt` (to server), `09_ping_under_load_to_AP.txt` (to AP gateway)
+- **Throughput:** `06_iperf3_tcp_DL.txt`, `07_iperf3_tcp_UL.txt`, `08_iperf3_under_load.txt` (+ corresponding `_err.txt`)
+
+### 1.3 KPI definitions used in this thesis block
+- **TCP Downlink (DL):** server → client (iperf3 reverse mode `-R`), reported as receiver throughput (Mbit/s).
+- **TCP Uplink (UL):** client → server, reported as receiver throughput (Mbit/s).
+- **Baseline latency:** ICMP RTT distribution without induced load (ping to server, typically 100 probes).
+- **Under‑load latency (QoS indicator):** ICMP RTT to the **AP gateway** while throughput load is active (ping to `10.42.0.1`).
+
+**Note (important for interpretation):** Throughput is measured end‑to‑end through the AP (includes NAT/forwarding path), not as a pure Wi‑Fi‑only link test. This is valid (and realistic), but must be explicitly stated in the dissertation.
+
+---
+
+## 2) NEAR position results (near)
+
+### 2.1 What was executed
+- **Primary runs:** `RPI_AP_24_24G_near_r01_...` through `r10_...` (10 runs)
+- **Issue discovered:** UL output was missing/empty in **three** runs (r01, r02, r06)
+- **Fix applied:** three additional redo runs created for UL recovery:
+  - `RPI_AP_24_24G_near_redo_r1_...`
+  - `RPI_AP_24_24G_near_redo_r2_...`
+  - `RPI_AP_24_24G_near_redo_r3_...`
+
+**QC rule used (transparent and auditable):**
+- DL analysis uses **10 primary runs** (DL complete there).
+- UL analysis uses **10 valid UL runs total** = (7 valid UL from primary) + (3 redo UL runs).
+
+### 2.2 Link context at near
+- Connection remained on SSID `RPI_AP_24` and **2437 MHz** across the near runs.
+- Signal level at near was typically in the **mid −40 dBm** range.
+- Reported PHY rates commonly reflected a **~130 Mbit/s** link rate in 20 MHz conditions (e.g., MCS 15), which sets a plausible upper bound for TCP throughput.
+
+### 2.3 Throughput KPIs (near)
+**TCP DL (10 primary runs):** stable cluster around ~80 Mbit/s
+- Mean ≈ **80.1 Mbit/s**
+- Median ≈ **79.3 Mbit/s**
+- Range ≈ **76.3–85.8 Mbit/s**
+- Variability: low (good repeatability for a dissertation baseline)
+
+**TCP UL (10 valid runs: 7 primary + 3 redo):** similar magnitude to DL, with a slightly wider spread
+- Mean ≈ **81.3 Mbit/s**
+- Median ≈ **80.75 Mbit/s**
+- Range ≈ **74.7–86.3 Mbit/s**
+- Notable low point: one run around **74.7 Mbit/s**
+
+**Initial interpretation (near throughput):**
+- Near performance is **stable and repeatable**; both DL and UL hover around ~80 Mbit/s.
+- Achieving ~80 Mbit/s TCP when the PHY is around ~130 Mbit/s is realistic given 802.11 overhead, contention/backoff, TCP overhead, and the extra NAT/forwarding path.
+
+### 2.4 Latency KPIs (near)
+**Baseline ping:** 0% loss (stable connectivity).  
+**Under‑load ping to AP gateway:** RTT rises significantly during saturation.
+- Typical under‑load samples were in **~20–60 ms**, sometimes reaching **~80 ms**.
+- Occasional dips to ~10–13 ms occurred, indicating transient queue drains.
+
+**Initial interpretation (near latency):**
+- Even when throughput is stable, **latency under load increases** noticeably. This is consistent with queueing/airtime contention behavior on a saturated WLAN link (bufferbloat-like effects).
+
+### 2.5 Special event: UL failures and redo rationale (near)
+Three UL runs failed with an iperf error consistent with:
+- **“Connection reset by peer”** (iperf control/session termination)
+
+Because DL and connectivity remained good in those runs, the working hypothesis is that the failure was **toolchain/session-level** (server restart, port state, transient interruption) rather than a full Wi‑Fi disconnection. The redo policy preserved transparency by keeping the failed runs intact while repairing the missing UL KPI with labeled redo runs.
+
+---
+
+## 3) MID position results (medium distance)
+
+### 3.1 What “mid” corresponded to operationally
+Mid distance was established with a reproducibility mindset:
+- SSID fixed (`RPI_AP_24`), channel fixed (2437 MHz).
+- Mid condition was checked via RSSI snapshots (example observed around **−62 dBm** at the start of validation).
+- Baseline connectivity checks (pings) were used to confirm stability before batch runs.
+
+### 3.2 Two batches at mid (Round 1 vs Round 2)
+At mid distance, two full batches of experiments were conducted, and the results were **not identical**. This is important: it suggests that “mid” can still experience **environmental variability** (interference/load), even if geometry is nominally unchanged.
+
+#### Batch A — Mid Round 1 (10 runs)
+- Runs: `RPI_AP_24_24G_mid_r01_...` through `r10_...`
+- DL completed in all 10 runs.
+- UL had intermittent missing/empty outputs in several runs.
+
+**TCP DL (Round 1):**
+- Mean ≈ **79.6 Mbit/s**
+- Range ≈ **73.3–82.5 Mbit/s**
+Interpretation: DL remained strong and close to near performance in this batch.
+
+**TCP UL (Round 1):**
+- Intermittent failures (empty UL logs) in multiple runs.
+- When present, UL values were variable (typical ~47–56 Mbit/s), with one high outlier (~81.1 Mbit/s).
+Interpretation: UL at mid was **less robust** than DL, and also less consistent than near.
+
+**Under‑load ping (to AP):**
+- RTT under load increased markedly, with observed samples reaching **~80 ms** and up to **~107 ms**.
+Interpretation: even when baseline loss is 0%, QoS degrades under saturation more severely at mid than near.
+
+#### Batch B — Mid Round 2 (10 runs, later)
+A later mid batch (also 10 runs) showed **lower and more variable DL**, and a consistently **lower UL**.
+
+**TCP DL (Round 2):**
+- Mean ≈ **75.4 Mbit/s**
+- Range ≈ **62.9–83.2 Mbit/s**
+Key change: the minimum dropped into the **low 60s**, and average fell by ~4 Mbit/s relative to Round 1.
+
+**TCP UL (Round 2):**
+- Mostly clustered around **~40–52 Mbit/s**.
+- One run (r07) had UL missing again.
+Interpretation: UL appears to be **systematically lower** in this later mid condition.
+
+**Under‑load ping (to AP):**
+- RTT samples included ~46 ms, ~67 ms, and up to ~95 ms.
+Interpretation: under-load latency remained high, consistent with reduced airtime efficiency and/or more retransmissions.
+
+### 3.3 Special event: mid UL missing run + partial redo mechanism
+A specific problematic run was documented (example: `mid_r07_...`) where UL output was missing even though manual iperf tests could succeed at other times.
+
+**Mitigation introduced:**
+- A more controlled redo process was used for mid.
+- In at least one case, an **UL-only redo** directory exists (identified by `redo_mode.txt`), and includes an additional **port check log** (e.g., `02_portcheck_5201.txt`) prior to UL execution.
+- This is a practical improvement: it confirms server reachability and helps separate “server/port availability” issues from WLAN behavior.
+
+### 3.4 Evidence of link adaptation at mid (key observation)
+In Round 2, a representative run showed a post-load bitrate drop:
+- **130.0 Mbit/s (MCS 15) → 65.0 Mbit/s (MCS 7)**
+
+This is a strong indicator of **rate adaptation reacting to worse conditions** (lower SNR margin, interference, retries). It supports the interpretation that the later mid batch occurred under “worse radio/channel state” even if the physical position label remained “mid”.
+
+### 3.5 Initial interpretation (mid KPIs)
+- **DL at mid** can be close to near in good conditions (Round 1), but shows higher sensitivity and can degrade (Round 2).
+- **UL at mid** is consistently more fragile and often **significantly lower than DL**, especially in the later batch (~40–55 Mbit/s range).
+- **Latency under load** is a standout QoS result: at mid, under-load RTT inflates into **tens of ms and occasionally near/over 100 ms**, indicating meaningful queueing and responsiveness degradation during saturation.
+
+---
+
+## 4) FAR position results (far) — placeholder
+At the time of writing this consolidated journal:
+- A complete far dataset is **not yet included** in the sources used for this merge.
+- This section is intentionally left as a placeholder so the final thesis results journal remains structurally consistent.
+
+**When far is collected**, this section should mirror near/mid:
+- run counts and QC status (including redo policy, if needed),
+- DL/UL summary statistics,
+- baseline vs under-load latency behavior,
+- link context (RSSI range and rate adaptation),
+- initial interpretation and anomalies.
+
+---
+
+## 5) Cross-position discussion (initial, thesis-friendly)
+This block captures the primary *results story* that emerges from the near vs mid datasets.
+
+1. **Stability in idle is high** (baseline ping shows 0% loss in both near and mid).  
+   This suggests that association and basic connectivity are robust under both propagation conditions.
+
+2. **Throughput is stable at near (~80 Mbit/s) and more sensitive at mid.**  
+   Mid DL can remain high (~70–83 Mbit/s) but also shows larger variability and lower minima in the later batch.
+
+3. **Uplink asymmetry at mid is a key finding.**  
+   Mid UL is often much lower than mid DL and near UL. Plausible contributors include:
+   - uplink rate adaptation and retransmission sensitivity,
+   - client transmit power / antenna geometry limitations,
+   - AP/client driver behavior differences,
+   - TCP dynamics under imperfect uplink.
+
+4. **Latency under load is the strongest QoS indicator.**  
+   At near, RTT under load commonly reaches tens of ms; at mid it can reach tens of ms and occasionally approach ~100 ms.  
+   This supports a defensible statement: *even when throughput remains “acceptable”, interactive responsiveness degrades significantly under saturation, especially at mid.*
+
+5. **Redo events matter for auditability, not just convenience.**  
+   Explicit redo labeling and (in mid) UL-only redo support a defensible dataset construction rule: repair missing observations without erasing failures, and without silently changing other metrics from the same run.
+
+---
+
+## 6) What to compute next (so the thesis results are quantitatively strong)
+The narrative above is consistent with the raw logs, but the dissertation results section will be stronger if you compute and report:
+- Baseline RTT percentiles (p50/p95/p99) per run and per position.
+- Under-load RTT percentiles (p50/p95/p99) per run and per position, plus max and worst-run time series.
+- DL/UL distributions (boxplots) and confidence intervals across runs.
+- Correlations: throughput vs RSSI, and latency inflation vs RSSI / post-load bitrate drop.
+
+---
+
+## 7) Closing statement (current status)
+The **near** dataset is a strong baseline: stable ~80 Mbit/s TCP in both directions, with clear latency inflation under load and a documented redo policy for toolchain failures.  
+The **mid** dataset reveals the next layer of realism: higher sensitivity to environmental/radio state, consistent uplink weakness, and more severe under-load latency growth, with documented redo mechanisms to maintain dataset completeness and transparency.

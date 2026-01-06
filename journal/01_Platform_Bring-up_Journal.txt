@@ -1,0 +1,984 @@
+Platform & Bring-up Journal
+
+
+# Project Journal — Turning a Raspberry Pi (Ubuntu 24.04) into a Wi-Fi Access Point (AP)
+
+**Platform:** Raspberry Pi Compute Module 4 Rev 1.1
+**OS:** Ubuntu 24.04.3 LTS (GNU/Linux 6.8.0-1043-raspi aarch64)
+**Primary goal:** Configure the Raspberry Pi to act as a Wi-Fi Access Point and route internet from Ethernet (`eth0`) to Wi-Fi clients.
+**Secondary goal:** Test higher performance bands (5 GHz, possible 6 GHz) and document troubleshooting.
+
+---
+
+## 1) Initial System Identification and Baseline Checks
+
+### 1.1 Login banner and OS confirmation
+
+After installing Ubuntu on the Raspberry Pi, I verified the OS version and basic system status from the login banner. The system reported:
+
+* Ubuntu 24.04.3 LTS
+* Kernel: `6.8.0-1043-raspi`
+* Architecture: `aarch64`
+
+I also confirmed the OS details using:
+
+```bash
+lsb_release -a
+```
+
+Result confirmed:
+
+* Description: Ubuntu 24.04.3 LTS
+* Codename: noble
+
+### 1.2 Hardware model and CPU
+
+To verify the board model:
+
+```bash
+cat /proc/device-tree/model; echo
+```
+
+Result:
+
+* Raspberry Pi Compute Module 4 Rev 1.1
+
+CPU details:
+
+```bash
+lscpu
+```
+
+Result summary:
+
+* 4 cores, ARM Cortex-A72
+* Frequency range: 600 MHz to 1500 MHz
+* Kernel mitigations/vulnerabilities listed (not directly relevant to AP but recorded)
+
+### 1.3 Network interfaces
+
+I checked active interfaces:
+
+```bash
+ip a
+```
+
+Observed:
+
+* `eth0` had a valid IPv4 address (DHCP) such as `192.168.100.x/24`
+* `wlp1s0` existed but initially was DOWN or disconnected
+* Loopback `lo` normal
+
+### 1.4 Confirm Wi-Fi AP capability
+
+To confirm that the wireless device supports AP mode, I installed `iw` and inspected capabilities:
+
+```bash
+sudo apt install -y iw
+iw list | sed -n '/Supported interface modes:/,/Band/p'
+```
+
+Important result:
+
+* Supported interface modes included: `managed`, `AP`, `AP/VLAN`, etc.
+
+This confirmed the hardware/driver reported AP mode support (at least at the capability level).
+
+---
+
+## 2) First Attempt with a Wi-Fi 7 Card (Failure: Kernel Panic)
+
+### 2.1 Symptom: System crash and SSH loss
+
+During early configuration attempts, SSH access was lost. Initially, I suspected a typical network reconfiguration drop (which can happen during `netplan apply`/`netplan try`). However, the system later displayed a critical crash screen.
+
+### 2.2 Evidence: Kernel panic (Asynchronous SError)
+
+The console displayed:
+
+* `Kernel panic - not syncing: Asynchronous SError Interrupt`
+
+The call trace included references to MediaTek/mt76 drivers (e.g., `mt76` and `mt7925e`). This strongly indicated a kernel/driver-level crash related to the Wi-Fi 7 card and its kernel module (likely MediaTek MT7925E family).
+
+### 2.3 Conclusion and decision
+
+Because a kernel panic is not a configuration issue but a stability/driver issue, continuing on that Wi-Fi 7 card would be unreliable for an AP project. I decided to replace the Wi-Fi 7 card with a more stable and well-supported option.
+
+---
+
+## 3) Hardware Change: Switching to Intel AX210 (Wi-Fi 6E)
+
+### 3.1 New hardware
+
+I replaced the Wi-Fi 7 card with an **Intel AX210 / AX210S** module. (Note: AX210 is Wi-Fi 6E, not Wi-Fi 7.)
+
+### 3.2 Driver and firmware verification (success)
+
+I confirmed the PCI device and driver:
+
+```bash
+sudo apt update
+sudo apt install -y pciutils
+lspci -nnk | grep -A3 -i -E "network|wireless|wi-fi|802\.11"
+```
+
+Result:
+
+* Intel Wi-Fi 6E AX210 detected
+* Kernel driver in use: `iwlwifi`
+
+Then I checked firmware load messages:
+
+```bash
+sudo dmesg | grep -iE "iwlwifi|firmware" | tail -n 80
+```
+
+Key results:
+
+* Firmware successfully loaded (e.g., `ty-a0-gf-a0-86.ucode`)
+* Interface renamed from `wlan0` to `wlp1s0`
+
+**Conclusion:** Hardware was recognized correctly and firmware was present.
+
+---
+
+## 4) Choosing the Best Network Configuration Approach (Netplan + NetworkManager)
+
+### 4.1 Interfaces file missing
+
+Some older Ubuntu router guides reference `/etc/network/interfaces`. On Ubuntu 24.04, this file was not present, and network configuration is typically managed through **Netplan**.
+
+I confirmed available directories:
+
+* `/etc/netplan/50-cloud-init.yaml` existed
+* No classical `/etc/network/interfaces`
+
+### 4.2 Renderer selection
+
+For Access Point functionality, the easiest and most robust approach on Ubuntu is to use **NetworkManager** as the backend. I checked the current Netplan configuration:
+
+```bash
+sudo netplan get
+```
+
+Result showed:
+
+* `renderer: NetworkManager`
+* `eth0` using DHCP
+
+I verified NetworkManager status:
+
+```bash
+systemctl is-active NetworkManager || true
+nmcli dev status 2>/dev/null || true
+```
+
+Result:
+
+* NetworkManager active
+* `eth0` connected
+* `wlp1s0` disconnected (expected before AP setup)
+
+### 4.3 Preventing cloud-init from overwriting Netplan
+
+Because the Netplan file was named `50-cloud-init.yaml`, there was a risk cloud-init might regenerate network config after reboot. To prevent that, I disabled cloud-init’s network configuration:
+
+```bash
+echo 'network: {config: disabled}' | sudo tee /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+```
+
+**Rationale:** Ensures my networking changes persist and are not overwritten.
+
+---
+
+## 5) Creating a Working Access Point (2.4 GHz)
+
+### 5.1 Quick AP creation with nmcli (success)
+
+I used NetworkManager’s built-in hotspot feature. First successful hotspot creation (2.4 GHz):
+
+```bash
+sudo nmcli dev wifi hotspot ifname wlp1s0 ssid TER password "Mehdi2149"
+```
+
+Then I checked device status:
+
+```bash
+nmcli dev status
+nmcli con show
+ip a show wlp1s0
+```
+
+Result:
+
+* `wlp1s0` connected as `Hotspot`
+* `wlp1s0` received AP-side IP: `10.42.0.1/24`
+* `eth0` remained connected via DHCP
+* Hotspot security was WPA2 (as displayed)
+
+This confirmed that:
+
+1. The Pi could run an AP
+2. NetworkManager created NAT/DHCP defaults (shared mode) automatically
+3. Wi-Fi clients should receive IP addresses in the 10.42.0.0/24 range
+
+### 5.2 Understanding “wifi list” behavior in AP mode
+
+When I ran:
+
+```bash
+nmcli dev wifi list ifname wlp1s0
+```
+
+In hotspot mode, this command is not a reliable “signal/rate” indicator because the interface is acting as an AP, not scanning as a client. Low or zero “rate” in this output does not necessarily indicate a problem.
+
+---
+
+## 6) Moving to 5 GHz: First Attempts Failed (Channel 36 Timeout)
+
+### 6.1 Goal
+
+I wanted better performance by moving the hotspot from 2.4 GHz (channel 13) to 5 GHz.
+
+### 6.2 Attempt to modify Hotspot to 5 GHz (failure)
+
+I tried changing the existing connection:
+
+```bash
+sudo nmcli con modify "Hotspot" 802-11-wireless.band a
+sudo nmcli con modify "Hotspot" 802-11-wireless.channel 36
+sudo nmcli con down "Hotspot"
+sudo nmcli con up "Hotspot"
+```
+
+This failed with:
+
+* `Connection activation failed: 802.1X supplicant took too long to authenticate`
+
+After the failure, `iw dev wlp1s0 info` showed the interface returned to **managed** mode instead of AP mode. This suggested the AP creation process was timing out at the supplicant/driver level rather than being a simple password issue.
+
+### 6.3 Recreate the hotspot cleanly (still fails on 5 GHz)
+
+To eliminate possible config corruption, I deleted and recreated hotspot profiles multiple times. The pattern was consistent:
+
+* Hotspot works on 2.4 GHz
+* Switching to certain 5 GHz channels (especially 36) caused timeouts
+
+### 6.4 Reviewing logs
+
+I collected logs with:
+
+```bash
+sudo journalctl -xe NM_CONNECTION=<UUID> + NM_DEVICE=wlp1s0 --no-pager | tail -n 200
+```
+
+Logs repeatedly showed:
+
+* hotspot start begins
+* then after ~25 seconds:
+
+  * `Hotspot network creation took too long, failing activation`
+  * reason: `supplicant-timeout`
+
+This pointed to a regulatory/channel/driver restriction rather than missing secrets.
+
+---
+
+## 7) Regulatory Domain Investigation (France) and Band Capability
+
+### 7.1 Checking band support and 6 GHz flags
+
+I inspected `iw list` and found:
+
+* 2.4 GHz band present
+* 5 GHz band present
+* 6 GHz capabilities existed (AX210 supports 6E)
+* However, 6 GHz often carries restrictions (e.g., “no IR”) depending on regulatory rules and driver behavior.
+
+### 7.2 Checking regulatory domain status
+
+I checked regulatory settings:
+
+```bash
+sudo iw reg get
+```
+
+Initially, global settings were not consistently “FR” and the PHY showed many entries with `PASSIVE-SCAN` restrictions.
+
+I temporarily set the domain:
+
+```bash
+sudo iw reg set FR
+sudo iw reg get | head -n 20
+```
+
+Result:
+
+* global set to FR
+* still, PHY entries indicated various restrictions on certain ranges (DFS, passive scan, etc.)
+
+**Observation:** Some 5 GHz channels behaved differently; not all were equally usable for AP creation.
+
+---
+
+## 8) Breakthrough: 5 GHz Works on Channel 149
+
+### 8.1 Testing different 5 GHz channels
+
+Because channel 36 consistently failed, I tested alternative channels. Channel 149 worked immediately:
+
+```bash
+sudo nmcli con modify Hotspot5 802-11-wireless.channel 149
+sudo nmcli con down Hotspot5
+sudo nmcli con up Hotspot5
+```
+
+Verification:
+
+```bash
+iw dev wlp1s0 info
+```
+
+Result:
+
+* `type AP`
+* `channel 149 (5745 MHz)`
+* Hotspot active and stable
+
+**Conclusion:** The problem was not “5 GHz in general,” but “specific channels or channel ranges” under the current driver/regulatory constraints.
+
+---
+
+## 9) Client Connection Problems: Phone Could Not Join (While Laptop Could)
+
+### 9.1 Phone symptom
+
+On my phone, attempting to connect to SSID `TIRI` resulted in:
+
+* “Unable to join the network ‘TIRI’”
+
+At the same time, the AP appeared healthy on the Pi:
+
+* correct SSID
+* AP mode active
+* correct 5 GHz channel
+* connected state in NetworkManager
+
+### 9.2 Testing with a laptop/PC
+
+I tested connection using a computer Wi-Fi adapter. To verify whether the client truly associated, I checked station status:
+
+```bash
+sudo iw dev wlp1s0 station dump
+```
+
+This produced a full station entry, including:
+
+* `authenticated: yes`
+* `associated: yes`
+* `authorized: yes`
+* good RSSI (e.g., -37 dBm)
+* significant RX/TX bytes and packets
+
+This confirmed:
+
+* The 5 GHz AP was functional
+* At least one client could fully authenticate and pass traffic
+
+### 9.3 Likely reasons why the phone failed
+
+Given the laptop successfully connected, the phone failure was most likely due to:
+
+1. **Channel compatibility restrictions** (some phones do not support channels 149–165 depending on region configuration)
+2. **Management Frame Protection (PMF / 802.11w)** requirements differing between devices
+3. Vendor-specific behavior in phone firmware regarding certain 5 GHz channels
+
+The station dump indicated `MFP: yes`, which means PMF was in use for the laptop connection. Some phones may reject the network depending on how PMF is negotiated.
+
+**Next steps to improve phone compatibility (planned):**
+
+* Try moving to a more universally supported 5 GHz channel (36/40/44/48) if possible, but earlier it timed out on 36.
+* Alternatively, revert to 2.4 GHz for maximum compatibility.
+* Adjust PMF setting (optional/disabled) to see if it resolves phone joining failures.
+
+---
+
+## 10) Feasibility of 6 GHz (Wi-Fi 6E AP)
+
+### 10.1 Hardware capability exists
+
+AX210 supports 6 GHz (Wi-Fi 6E), and the regulatory domain output showed the 6 GHz range (5945–6425 MHz) for FR with indoor limitations.
+
+### 10.2 Practical limitations
+
+Even when hardware supports 6 GHz, enabling 6 GHz AP operation is often constrained by:
+
+* regulatory rules
+* driver policies and firmware limitations
+* the requirement that **6 GHz networks use WPA3 (SAE) or OWE**, not WPA2
+
+Because my system showed strict restrictions and because 5 GHz already required careful channel selection, attempting 6 GHz AP was considered high risk / low reward for project completion. The stable solution was 5 GHz channel 149 (for laptop) and 2.4 GHz for maximum compatibility.
+
+---
+
+## 11) Final Working Configuration Summary
+
+### 11.1 Persistent network approach
+
+* Ubuntu 24.04.3 uses **Netplan**.
+* **NetworkManager** is the most convenient backend for AP/hotspot scenarios.
+* cloud-init network overwrite was disabled to prevent config loss:
+
+File created:
+
+* `/etc/cloud/cloud.cfg.d/99-disable-network-config.cfg`
+  Contents:
+
+  ```yaml
+  network: {config: disabled}
+  ```
+
+### 11.2 Hotspot configuration
+
+A working 5 GHz hotspot was achieved using NetworkManager (`nmcli`) with:
+
+* `wlp1s0` in AP mode
+* Channel 149 (5745 MHz)
+* WPA2-PSK (for the working laptop connection)
+* IPv4 shared (NAT + DHCP) generated by NetworkManager
+
+### 11.3 Key troubleshooting outcomes
+
+* **Wi-Fi 7 MediaTek card** caused kernel panic and was unsuitable.
+* **Intel AX210** was stable, driver (`iwlwifi`) loaded properly.
+* **2.4 GHz hotspot** worked immediately.
+* **5 GHz channel 36** repeatedly failed with supplicant timeouts.
+* **5 GHz channel 149** worked reliably.
+* Phone compatibility issues likely tied to channel/PMF/region constraints.
+
+---
+
+## 12) Lessons Learned
+
+1. **Driver stability matters more than raw Wi-Fi generation.**
+   The Wi-Fi 7 card caused kernel panics; switching to AX210 resolved stability.
+
+2. **Modern Ubuntu networking differs from legacy guides.**
+   `/etc/network/interfaces` is not used by default; Netplan + NetworkManager is the current standard.
+
+3. **AP support is not just “supported modes,” it’s also regulatory and channel dependent.**
+   Even with AP mode listed as supported, certain channels can time out due to restrictions.
+
+4. **5 GHz client compatibility varies.**
+   Some devices may refuse channels 149–165 depending on region firmware settings.
+
+5. **Always verify association using `iw station dump`.**
+   TX packet counters alone can mislead; beaconing occurs even without clients.
+
+---
+
+## 13) Recommended Next Steps (Optional Enhancements)
+
+* Improve phone compatibility:
+
+  * Try 2.4 GHz (channel 6) for broad compatibility, or
+  * test other 5 GHz channels that the phone supports, if driver allows.
+  * adjust PMF settings if needed.
+
+* Formalize regdomain permanently at boot (if required by the project):
+
+  * `/etc/modprobe.d/cfg80211-regdom.conf` with:
+
+    ```conf
+    options cfg80211 ieee80211_regdom=FR
+    ```
+  * reboot and validate `iw reg get`
+
+* If 6 GHz is a future requirement:
+
+  * evaluate WPA3 SAE configuration support in NetworkManager
+  * check whether 6 GHz AP channels are actually allowed for “initiating radiation” (no-IR restrictions may block AP creation)
+
+---
+
+
+## **Building a Stable 2.4 GHz Wi-Fi Access Point on Raspberry Pi CM4 (Ubuntu 24.04) Using Intel AX210**
+
+---
+
+## 1. Project Overview
+
+### 1.1 Objective
+
+The primary objective of this project was to transform a **Raspberry Pi Compute Module 4 (CM4)** running **Ubuntu 24.04.3 LTS** into a **reliable Wi-Fi Access Point (AP)**. The system was required to:
+
+* Act as an AP on **2.4 GHz**
+* Use **Ethernet (`eth0`) as the WAN uplink**
+* Provide **DHCP, NAT, and internet access** to Wi-Fi clients
+* Remain **stable under continuous operation**
+* Avoid **kernel panics**, which were previously observed
+
+### 1.2 Constraints and Challenges
+
+* Use of a **PCIe Wi-Fi card (Intel AX210)** on CM4
+* Known instability of Wi-Fi drivers on ARM + PCIe
+* Ubuntu 24.04 networking stack differences (Netplan + NetworkManager)
+* Regulatory domain restrictions (France / ETSI)
+* Prior kernel panics triggered by Wi-Fi activity
+
+---
+
+## 2. System Environment
+
+### 2.1 Hardware
+
+* **Board:** Raspberry Pi Compute Module 4 Rev 1.1
+* **CPU:** Quad-core ARM Cortex-A72
+* **Wi-Fi Card:** Intel AX210 (Wi-Fi 6E, PCIe x1)
+
+### 2.2 Software
+
+* **OS:** Ubuntu 24.04.3 LTS (Noble)
+* **Kernel:** `6.8.0-1043-raspi`
+* **Architecture:** `aarch64`
+* **Networking stack:** Netplan + NetworkManager
+* **Final AP stack:** `hostapd + dnsmasq`
+
+---
+
+## 3. Initial Validation and Baseline Checks
+
+### 3.1 OS and Kernel Verification
+
+```bash
+lsb_release -a
+uname -a
+```
+
+Confirmed:
+
+* Ubuntu 24.04.3 LTS
+* Raspi kernel branch
+* ARM64 architecture
+
+### 3.2 Hardware Identification
+
+```bash
+cat /proc/device-tree/model; echo
+lscpu
+```
+
+Confirmed:
+
+* CM4 Rev 1.1
+* Correct CPU and frequency scaling
+
+### 3.3 Network Interfaces
+
+```bash
+ip a
+```
+
+Observed:
+
+* `eth0` obtained an IP via DHCP (e.g. `192.168.100.62/24`)
+* SSH access was established via `eth0`
+* Wi-Fi interface existed but was not yet configured
+
+---
+
+## 4. Early Attempts: NetworkManager Hotspot
+
+### 4.1 Quick Success on 2.4 GHz
+
+Using NetworkManager’s built-in hotspot feature:
+
+```bash
+sudo nmcli dev wifi hotspot ifname wlp1s0 ssid TEST_AP password "password"
+```
+
+Result:
+
+* AP started successfully on 2.4 GHz
+* NetworkManager automatically:
+
+  * Assigned `10.42.0.1/24`
+  * Enabled DHCP
+  * Enabled NAT
+
+This validated that:
+
+* AP mode was supported
+* The Wi-Fi hardware functioned at a basic level
+
+### 4.2 Failures on 5 GHz
+
+Attempts to move to 5 GHz (e.g., channel 36) resulted in:
+
+* `supplicant-timeout`
+* AP creation failures
+* Inconsistent behavior depending on channel
+
+At this stage, the issue was suspected to be regulatory or driver-related.
+
+---
+
+## 5. Critical Failure: Kernel Panic with AX210
+
+### 5.1 Symptom
+
+After reconnecting the AX210 and booting the system:
+
+* The system booted normally
+* **Within seconds**, a kernel panic occurred
+
+### 5.2 Kernel Panic Details
+
+```
+Kernel panic - not syncing: Asynchronous Error Interrupt
+Comm: wpa_supplicant
+```
+
+Call trace included:
+
+* `iwl_trans_pcie_write32`
+* `iwl_mvm_reg_scan_start`
+* `cfg80211_scan`
+* `nl80211_trigger_scan`
+
+### 5.3 Root Cause Analysis
+
+Key observations:
+
+* Panic was **not random**
+* Panic occurred **only after Wi-Fi initialization**
+* Panic occurred when **userspace initiated a scan**
+
+Conclusion:
+
+> The kernel panic was triggered by **hardware scanning via wpa_supplicant / NetworkManager**, causing a PCIe SError inside the Intel `iwlwifi` driver on CM4.
+
+This ruled out:
+
+* Simple misconfiguration
+* Netplan syntax issues
+* DHCP/NAT errors
+
+---
+
+## 6. Recovery Strategy
+
+### 6.1 Booting Without Wi-Fi
+
+To regain control:
+
+* The Wi-Fi card was **physically removed**
+* The system was booted safely
+* SSH access restored via `eth0`
+
+This allowed a controlled cleanup.
+
+---
+
+## 7. Network Configuration Reset
+
+### 7.1 Netplan Simplification
+
+Netplan was reduced to the minimum:
+
+```yaml
+network:
+  version: 2
+  renderer: NetworkManager
+```
+
+Permissions were fixed:
+
+```bash
+chmod 600 /etc/netplan/01-base.yaml
+netplan apply
+```
+
+### 7.2 Disabling cloud-init Networking
+
+```bash
+echo 'network: {config: disabled}' | sudo tee /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+```
+
+Ensured persistence across reboots.
+
+### 7.3 Removing Old NetworkManager Profiles
+
+```bash
+rm -f /etc/NetworkManager/system-connections/*.nmconnection
+rm -f /var/lib/NetworkManager/NetworkManager.state
+```
+
+---
+
+## 8. PCIe Stabilization (Critical Step)
+
+Because the panic was an **ARM SError on PCIe**, kernel parameters were adjusted.
+
+### 8.1 Kernel Command Line Hardening
+
+In `/boot/firmware/cmdline.txt` (single line):
+
+```
+pcie_aspm=off pci=nomsi
+```
+
+Effect:
+
+* Disabled PCIe Active State Power Management
+* Disabled MSI interrupts
+
+### 8.2 Verification
+
+```bash
+dmesg | grep -i pcie
+```
+
+Confirmed:
+
+* ASPM disabled
+* PCIe link stable
+
+---
+
+## 9. Preventing the Trigger: Eliminating Wi-Fi Scanning
+
+The panic was triggered by scanning, therefore scanning had to be eliminated.
+
+### 9.1 Disabling Wi-Fi in NetworkManager
+
+```bash
+nmcli radio wifi off
+systemctl stop NetworkManager
+```
+
+### 9.2 Marking Wi-Fi as Unmanaged
+
+```ini
+# /etc/NetworkManager/conf.d/99-unmanaged-wifi.conf
+[keyfile]
+unmanaged-devices=type:wifi
+```
+
+This ensured:
+
+* NetworkManager never touched Wi-Fi
+* No automatic scans
+* No wpa_supplicant interference
+
+---
+
+## 10. Controlled Driver Loading
+
+With NetworkManager disabled:
+
+```bash
+modprobe iwlwifi
+modprobe iwlmvm
+```
+
+Verification:
+
+```bash
+lsmod | grep iwlwifi
+```
+
+Result:
+
+* Drivers loaded
+* **No kernel panic**
+* PCIe remained stable
+
+This proved:
+
+> The panic was scan-triggered, not load-triggered.
+
+---
+
+## 11. Final Architecture Choice
+
+At this point, the design was finalized:
+
+| Component      | Responsibility |
+| -------------- | -------------- |
+| hostapd        | Wi-Fi AP       |
+| dnsmasq        | DHCP only      |
+| iptables       | NAT            |
+| NetworkManager | Ethernet only  |
+| wpa_supplicant | Not used       |
+
+---
+
+## 12. Final AP Implementation (2.4 GHz)
+
+### 12.1 IP Addressing Plan
+
+* **eth0 (WAN):** `192.168.100.62/24`
+* **Wi-Fi LAN:** `10.42.0.0/24`
+* **AP IP:** `10.42.0.1`
+
+### 12.2 Static IP on Wi-Fi Interface
+
+```bash
+ip link set wlp1s0 up
+ip addr flush dev wlp1s0
+ip addr add 10.42.0.1/24 dev wlp1s0
+```
+
+### 12.3 IP Forwarding and NAT
+
+```bash
+sysctl -w net.ipv4.ip_forward=1
+iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+iptables -A FORWARD -i eth0 -o wlp1s0 -m state --state RELATED,ESTABLISHED -j ACCEPT
+iptables -A FORWARD -i wlp1s0 -o eth0 -j ACCEPT
+```
+
+---
+
+## 13. DHCP with dnsmasq
+
+```ini
+# /etc/dnsmasq.d/rpi-ap.conf
+interface=wlp1s0
+bind-interfaces
+dhcp-range=10.42.0.10,10.42.0.200,255.255.255.0,12h
+dhcp-option=3,10.42.0.1
+dhcp-option=6,1.1.1.1,8.8.8.8
+port=0
+```
+
+---
+
+## 14. hostapd Configuration
+
+```ini
+# /etc/hostapd/hostapd.conf
+country_code=FR
+interface=wlp1s0
+ssid=RPI_AP_24
+
+hw_mode=g
+channel=6
+ieee80211n=1
+wmm_enabled=1
+
+auth_algs=1
+wpa=2
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+wpa_passphrase=Mehdi-2149
+```
+
+Activation:
+
+```bash
+systemctl enable hostapd
+systemctl restart hostapd
+```
+
+---
+
+## 15. Validation and Results
+
+### 15.1 AP Status
+
+```bash
+iw dev wlp1s0 info
+```
+
+Confirmed:
+
+* `type AP`
+* Correct SSID and channel
+
+### 15.2 Internet Connectivity
+
+```bash
+ping 8.8.8.8
+```
+
+Result:
+
+* 0% packet loss
+
+### 15.3 Stability
+
+* No kernel panic
+* No Wi-Fi scan activity
+* Stable multi-hour operation
+
+---
+
+## 16. Final Conclusions
+
+1. **Kernel panics were not configuration errors**
+   They were triggered by scan activity in `iwlwifi` on ARM + PCIe.
+
+2. **Reducing automation increased stability**
+   Removing NetworkManager from Wi-Fi was the key fix.
+
+3. **hostapd is the correct tool for embedded APs**
+   Especially when determinism and stability matter.
+
+4. **Subnet separation is mandatory**
+   Avoiding overlap with SSH/WAN networks prevents lockouts.
+
+---
+
+## 17. Final System State
+
+* **SSID:** `RPI_AP_24`
+* **Band:** 2.4 GHz
+* **Channel:** 6
+* **Security:** WPA2-PSK
+* **DHCP:** dnsmasq
+* **NAT:** iptables
+* **Stability:** Verified, production-ready
+
+---
+
+From the beginning of this experimental phase, the objective was to configure a Raspberry Pi–based access point (AP) platform to operate reliably on the 5 GHz band, and then to use this platform as a controlled device under test for systematic throughput/latency measurements. The design intent was aligned with a reproducible WLAN methodology: a stable AP configuration, fixed channel and bandwidth settings, controlled client association, and repeatable traffic generation (e.g., iperf3 and ICMP-based latency checks). Stability at the operating-system and driver level is a prerequisite for such a methodology. Without kernel-level stability, the experiment is not only difficult to execute but also becomes scientifically questionable, because observed performance metrics can be contaminated by platform faults unrelated to wireless link behavior. For this reason, the first criterion for “fitness for experimentation” was the ability to operate the wireless interface reliably under normal AP tasks, including beaconing, client association, authentication, and sustained traffic.
+
+The Raspberry Pi system was equipped with a Wi-Fi card that, upon boot, was enumerated as a MediaTek network controller with PCI identifier 14c3:7925, using the Linux kernel driver **mt7925e**. The module stack included mt7925e, mt7925_common, mt792x_lib, mt76_connac_lib, mt76, mac80211, and cfg80211. This set of modules is typical for MediaTek 79xx series devices under the mt76 driver family, and it indicates that the adapter is integrated into the standard Linux wireless stack (nl80211/mac80211) rather than using a proprietary driver. From a research standpoint, this is generally favorable, as nl80211/mac80211-based drivers often support standard tools (iw, hostapd, wpa_supplicant) and can be managed consistently. However, the presence of these modules alone does not guarantee reliability in a specific hardware/OS combination, especially for recently introduced chipsets where the driver is still evolving.
+
+A critical regulatory prerequisite for the 5 GHz band is correct domain configuration. The system regulatory domain was verified using `iw reg get`, which showed **country FR: DFS-ETSI**. This was an important validation step: operating in France implies ETSI constraints such as “NO-OUTDOOR” restrictions on part of the 5 GHz/6 GHz range and DFS requirements on certain channels. The output confirmed that the system had a proper country code, and that 5 GHz ranges (5150–5250 MHz and beyond) were available under the expected constraints. This eliminated a common class of deployment problems (e.g., default world domain “00” blocking 5 GHz channels or limiting transmit power). In other words, regulatory domain misconfiguration was not the root cause of instability and did not explain later failures.
+
+The network management environment also mattered for reproducibility. At the time of diagnosis, NetworkManager was not running, which implied that the system configuration relied on manual tools and services such as hostapd and possibly dnsmasq/iptables for DHCP/NAT. This choice is consistent with research-grade setups because it avoids “hidden” automatic behavior (such as background scanning, auto-roaming, or dynamic power changes). However, even with NetworkManager absent, the system still experienced a stability boundary. This strongly suggested that the instability was not caused by a user-space manager interfering with the wireless interface. Instead, it pointed toward a lower-level driver/firmware interaction problem triggered by AP operation itself.
+
+During a controlled check of the wireless interface, `iw dev` indicated that the interface `wlp1s0` was already in **AP mode** with SSID **AP_5G**, running on **channel 36 (5180 MHz)** with **20 MHz** bandwidth. Channel 36 is a non-DFS channel commonly used for indoor 5 GHz deployments and is generally the safest choice for initial AP experiments because it avoids DFS-related channel availability checks and radar detection constraints that can delay start-up or cause channel switching. The fact that the interface was up in AP mode on channel 36 suggested that basic PHY initialization and beaconing could succeed. At this stage, the platform appeared superficially viable: it booted, the driver loaded, the interface entered AP mode, and a stable non-DFS channel configuration was selected. Transmit power, however, was observed to be unexpectedly low (e.g., 3 dBm), which could reflect either conservative regulatory enforcement, driver defaults, or power control behavior. While low transmit power affects coverage and throughput, it is not usually a cause of kernel panic; it was recorded as an anomaly to be revisited later if the platform proved stable enough for performance experiments.
+
+As part of standard Wi-Fi diagnostics, an attempt was made to perform passive scanning using `iw dev wlp1s0 scan passive`. This command returned “Operation not supported (-95).” Given that the interface was in AP mode, this behavior is not necessarily abnormal: many drivers do not allow station-mode scanning while the same interface is hosting an AP (and some require a separate virtual interface). Thus, this result alone did not indicate a severe failure; it simply confirmed that the system was currently committed to AP mode. However, it revealed an important operational constraint: if scanning is required for channel surveys (to select the least congested channel) while simultaneously acting as an AP, the platform may require multi-interface support or additional virtualization features. This constraint is relevant to reproducible experimentation because it influences the method used to select channels and to characterize external interference. Nonetheless, it remained a secondary concern compared to kernel stability.
+
+The next critical test was client association. The SSID was visible externally, meaning beacon transmission was occurring correctly. However, the user reported that even with the correct password, clients could not successfully connect. This stage is where the experiment moved from “radio is alive” to “AP is usable.” In a typical hostapd configuration, failed client connections can result from mismatched authentication mode (WPA2-PSK vs WPA3-SAE), unsupported ciphers (CCMP vs GCMP), incorrect management frame protection settings, or client-side caching of older credentials. In many cases, such failures are resolved by simplifying the configuration: enforce WPA2-PSK with CCMP only, disable advanced features (WPA3, 802.11ax/HE, 802.11ac/VHT initially), and retest. The intention in this project was to apply the same engineering discipline: start from a minimal compatible configuration and add features step-by-step once stable connectivity is confirmed.
+
+However, during these repeated attempts to validate connectivity, a more severe and decisive failure reappeared: **kernel panic** warnings returned while the AP was in operation. This observation strongly changed the interpretation of the earlier symptoms. The inability of clients to connect was no longer viewed purely as a configuration mismatch. Instead, it became plausible that the authentication and association process itself was triggering a driver fault that could escalate to a kernel panic. That failure mode is consistent with a class of driver bugs where certain state transitions (e.g., installing encryption keys, negotiating RSN parameters, handling EAPOL frames, or managing power transitions during authentication) trigger invalid memory access, unhandled exceptions, or hardware interface errors. Importantly, such failures cannot be “worked around” purely through user-space configuration if they originate in kernel driver code or firmware interactions.
+
+The project therefore encountered a stability boundary that is qualitatively different from normal tuning issues. In routine WLAN experimentation, one expects to adjust SSID settings, channel width, and authentication methods, but the platform should remain stable even when association fails. Here, by contrast, association attempts correlated with kernel-level instability. This is a critical point for defensibility: when a device under test fails at the kernel level, the experiment is not merely difficult—it becomes fundamentally non-reproducible. The experiment depends on stable iteration across measurement points, repeated trials, controlled parameter changes, and reliable logging. A platform that can crash at unpredictable times (or at times tied to normal operations such as client handshakes) introduces uncontrolled resets, partial logs, inconsistent internal state, and potential file corruption. Such conditions violate the core requirements of scientific measurement: repeatability, traceability, and controlled variable isolation.
+
+To mitigate risk and to protect the system while diagnosing, the Raspberry Pi was booted without the Wi-Fi card installed. This was a deliberate safety step taken to ensure that the base operating system remained bootable and that kernel panics could not occur during early initialization. Booting without the card served two purposes. First, it confirmed that the underlying OS image and general system configuration were not corrupt or inherently unstable. Second, it provided a stable environment from which to apply changes (kernel parameters, module blacklisting, service configuration) before reintroducing the card. This staged approach is standard practice when hardware-triggered kernel faults are suspected, and it was applied here to separate “system stability” from “wireless subsystem stability.”
+
+After reintroducing the card, the system successfully booted with the adapter present, which suggested that the most catastrophic failure mode (panic during device enumeration at boot) was not guaranteed in every run. Nevertheless, successful boot is not sufficient for experimental viability; the platform must remain stable under typical operational stress. In the context of WLAN AP testing, “typical operational stress” includes not only passing traffic but also the association process, periodic beaconing, and possibly background tasks such as handling probe requests and maintaining encryption keys. The return of kernel panic symptoms during AP operation indicated that the adapter/driver combination was not robust across the full operational cycle required by the project.
+
+At this stage, the most important engineering decision was whether to continue investing time in driver-level debugging or to treat the adapter as non-viable for this research platform. The decision must be defensible to a thesis committee: it must show that the choice to abandon a hardware option was made rationally, based on evidence, and in service of research quality. The first defensible argument concerns the role of the hardware platform in the experimental design. In this project, the Raspberry Pi AP is not the subject of research; it is an instrument used to produce controlled Wi-Fi conditions and gather comparable measurements. If the instrument itself is unstable, then the research cannot isolate the intended variables (band, channel, load, distance, multi-AP handoff) because it is confounded by platform crashes. Therefore, the highest priority is to use an AP platform with predictable behavior under controlled conditions, even if that means choosing a different chipset.
+
+The second argument concerns reproducibility and time-to-result. Kernel panic issues are often rooted in kernel driver code, firmware versions, or low-level bus interactions (PCIe power management, interrupt handling, DMA). Fixing them may require patching the kernel, using a different kernel branch, updating firmware blobs, or even applying upstream commits that have not yet reached the distribution kernel. Each of these paths is time-consuming and introduces additional uncontrolled variables: the kernel version becomes a hidden confounder, and the research results become tied to a particular patched environment that may not be easy for other researchers to replicate. From a doctoral research perspective, investing substantial time in maintaining a custom kernel and chasing driver regressions can derail the primary research goals. It also raises a legitimate review question: are the results about WLAN performance, or about driver debugging? Since the intended contribution is WLAN measurement and evaluation methodology (and potentially comparative platform behavior), deep kernel debugging is out of scope unless explicitly framed as part of the research.
+
+The third argument is methodological integrity. Performance evaluation requires that observed throughput, latency, jitter, and packet loss are attributable to wireless link conditions and network configuration—not to crashes, resets, or unpredictable driver behavior. When a kernel panic occurs, it invalidates the measurement interval: TCP sessions break, iperf3 streams stop, packet counters reset, and system clocks may jump after reboot. Even if the experiment is restarted, the measurement’s provenance becomes unclear: were results recorded before or after the fault? Were some runs affected by pre-crash instability? Did the driver enter an abnormal state before panicking? These questions are difficult to answer conclusively without specialized kernel instrumentation. Therefore, using such a platform would create an unacceptable risk that the dataset contains hidden invalid segments, undermining the credibility of any conclusions.
+
+The fourth argument is that multiple independent checks suggest the instability is intrinsic to the adapter/driver combination in AP usage rather than a simple configuration mistake. Regulatory domain was correct (FR ETSI). The AP used a safe non-DFS channel (36) and narrow bandwidth (20 MHz), which should minimize complex channel procedures. NetworkManager was not running, which reduced the chance of user-space interference such as background scanning. The interface could enter AP mode and advertise an SSID, indicating that basic PHY and beaconing was possible. Yet the system still experienced kernel panic behavior during the operational phase where client interactions occur. This pattern is consistent with a driver/firmware path that is exercised during association/authentication (e.g., key management, power control transitions, or packet handling) rather than purely during idle radio operation. Such a failure mode is credible and known in principle within the Linux wireless ecosystem: certain chipsets can behave correctly in station mode yet fail in AP mode due to less-tested code paths or firmware limitations.
+
+Based on these considerations, the project concluded that continuing with the MediaTek MT7925e adapter as the primary AP instrument would jeopardize the research. The decision was therefore made to treat this adapter as unsuitable for controlled AP experiments in this environment. This does not imply that the adapter is universally unusable; rather, it indicates that within the constraints of the Raspberry Pi platform, the chosen OS/kernel environment, and the requirement for stable AP operation with repeatable client association, the adapter cannot meet the minimum stability threshold required for scientific measurement.
+
+The outcome also informed a clear next-step strategy for the project. Instead of attempting to “force” the MT7925e into stability through trial-and-error parameter changes, the project will use a known stable Wi-Fi adapter for AP duties (e.g., a chipset with mature AP-mode support under hostapd and nl80211) to preserve experimental integrity. If the MT7925e is retained at all, it should be limited to non-critical roles such as exploratory station-mode observation or ancillary scanning on a separate device, and only if it can be shown stable in that role. This partitioning of roles is aligned with good experimental practice: the core device under test should be stable and well-characterized, while more experimental hardware can be used in auxiliary measurements without endangering the primary dataset.
+
+Finally, this experience yields a legitimate, defensible lesson that can be included in the thesis as part of the methodology section: hardware selection and driver maturity are not administrative details; they are scientific prerequisites. A rigorous WLAN performance study depends on stable instrumentation. The project’s staged validation approach—verifying regulatory domain, validating interface mode, selecting non-DFS channels, and attempting minimal authentication configurations—demonstrates due diligence. The reappearance of kernel panic symptoms during ordinary AP operation provides a concrete and credible basis for excluding the MT7925e adapter from the experimental platform. This decision is consistent with the overarching thesis goal: producing repeatable, interpretable, and defensible WLAN performance results.
+
+In summary, the MT7925e-based setup reached an operational impasse not because the 5 GHz band was unavailable, not because the SSID could not be broadcast, and not because a simple password mismatch occurred, but because kernel-level instability emerged during AP operation, likely triggered by normal client authentication/association activity. Given the necessity of stable repeated trials for doctoral-level experimental evaluation, and given the out-of-scope nature of kernel driver debugging for the intended research contribution, the project reasonably and defensibly concluded that the experiments could not be executed reliably with this adapter. The rational response was to prioritize experimental rigor and reproducibility by choosing a more mature and stable Wi-Fi chipset for AP operation, thereby safeguarding the validity of the measurement campaign and the credibility of the thesis conclusions.
+
+---

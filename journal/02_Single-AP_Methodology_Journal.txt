@@ -1,0 +1,850 @@
+Single-AP Methodology Journal
+======================================================================================
+Project: Projet-TER
+Journal #2: Single-AP Methodology (Experimental Setup, Measurement Procedure, and Run Artifacts)
+
+Purpose of this file
+--------------------------------------------------------------------------------------
+This document is the **complete, no-omissions** English version of Journal #2.
+It is assembled by **collecting** the two original methodology notes into a single, easy-to-reference text.
+No content has been removed; the original texts are reproduced in full.
+
+Contents
+--------------------------------------------------------------------------------------
+A) Single-AP Experimental Setup and Measurement Procedure
+B) Single-AP Performance Evaluation on a Raspberry Pi Access Point (2.4 GHz) using NetworkManager and iperf3
+
+======================================================================================
+A) Single-AP Experimental Setup and Measurement Procedure
+======================================================================================
+
+## Project Journal — Single-AP Experimental Setup and Measurement Procedure (Raspberry Pi AP, 2.4 GHz)
+
+### 1. Purpose and scope
+
+This journal documents the **Single-Access-Point (Single-AP)** experimental configuration and measurement workflow used as the baseline for my thesis. The goal is to create a **repeatable and auditable** measurement pipeline that quantifies Wi-Fi performance under a controlled Single-AP deployment. The resulting dataset supports later analysis (throughput, latency, and link quality) and enables fair comparisons across locations (near/mid/far), runs, and (later) additional APs or bands.
+
+This entry focuses on the **2.4 GHz band** only (channel 6, 20 MHz), with a **Raspberry Pi acting as the Access Point (AP) and gateway** between a private Wi-Fi subnet and a wired LAN. All measurements are performed from a Linux client device to an iperf3 server located on the wired LAN.
+
+---
+
+### 2. Topology and roles (devices and network design)
+
+The testbed uses three roles:
+
+1. **Access Point (AP) / Gateway — Raspberry Pi**
+
+   * Provides the Wi-Fi network (SSID: `RPI_AP_24`)
+   * Operates in AP mode on **2.4 GHz**, **channel 6**, **20 MHz width**
+   * Bridges Wi-Fi clients to the wired LAN via **NAT (IPv4 shared mode)**
+
+2. **Client — Ubuntu laptop**
+
+   * Connects to the Raspberry Pi SSID `RPI_AP_24`
+   * Runs all measurement commands (ping, iperf3, link status collection)
+   * Primary wireless interface: `wlp0s20f3`
+   * Receives a DHCP address in the Wi-Fi subnet: `10.42.0.61/24`
+
+3. **Server — Desktop (Windows)**
+
+   * Runs `iperf3 -s` (listening on TCP/5201 by default)
+   * Wired LAN IP address: `192.168.100.46/24`
+   * Used as the throughput endpoint for TCP downlink/uplink tests
+
+#### 2.1 Addressing and routing
+
+The Raspberry Pi has two interfaces:
+
+* **eth0 (wired LAN)**: `192.168.100.62/24` with default route via `192.168.100.1`
+* **wlp1s0 (AP interface)**: `10.42.0.1/24` (Wi-Fi client subnet)
+
+The Wi-Fi client subnet (`10.42.0.0/24`) is **not the same** as the wired LAN subnet (`192.168.100.0/24`). This is intentional and standard for “internet sharing” / “gateway” configurations. The Raspberry Pi performs **NAT**, so Wi-Fi clients can reach the wired server even though they are not in the same L2/L3 subnet.
+
+This architecture is both:
+
+* **Practically correct** (common in router/hotspot systems)
+* **Scientifically defensible**, because it isolates the Wi-Fi side into a controlled private subnet while maintaining a stable wired endpoint for measurement.
+
+---
+
+### 3. Final confirmed AP configuration (Raspberry Pi)
+
+The Raspberry Pi AP is confirmed using `iw`:
+
+* Interface: `wlp1s0`
+* Mode: `type AP`
+* SSID: `RPI_AP_24`
+* Channel: `6 (2437 MHz)`
+* Width: `20 MHz`
+* TX Power: `22 dBm`
+
+Example verification output (key fields):
+
+```
+iw dev wlp1s0 info
+ssid RPI_AP_24
+type AP
+channel 6 (2437 MHz), width: 20 MHz
+txpower 22.00 dBm
+```
+
+#### 3.1 Wired side (eth0)
+
+The Raspberry Pi is connected to the wired LAN and receives a DHCP address:
+
+* `eth0`: `192.168.100.62/24`
+* Default route: `192.168.100.1`
+
+This ensures the Pi can forward traffic between Wi-Fi and LAN.
+
+#### 3.2 Wi-Fi side (wlp1s0)
+
+The Pi provides DHCP + NAT to Wi-Fi clients in:
+
+* `10.42.0.0/24`
+* AP IP: `10.42.0.1`
+
+This is the standard network created by NetworkManager “shared” mode.
+
+---
+
+### 4. Prerequisites and dependencies
+
+#### 4.1 Physical prerequisites
+
+* Raspberry Pi is powered and stable, with Ethernet connected to the wired LAN.
+* Wi-Fi interface `wlp1s0` is active and configured as AP.
+* Client laptop is within the intended test location (near/mid/far).
+* Server is connected to the same wired LAN (stable link preferred).
+* Ideally, only the test devices generate traffic (minimize background activity).
+
+#### 4.2 Software prerequisites (Client)
+
+The following tools are required on the **Ubuntu client**:
+
+* `iw` (Wi-Fi status, link metrics, station dump)
+* `nmcli` (NetworkManager status checks)
+* `ping` (latency baseline and under-load latency)
+* `iperf3` (throughput measurements)
+* `timeout` (to limit ping duration under load)
+
+Minimal check:
+
+```bash
+command -v iw nmcli ping iperf3 timeout
+```
+
+The client kernel and iperf3 versions are recorded for reproducibility. Example:
+
+* Linux kernel: `6.14.0-1018-oem`
+* iperf3: `3.16`
+
+#### 4.3 Software prerequisites (Server)
+
+* `iperf3` installed
+* `iperf3 -s` running during the experiment (ideally always-on during measurement session)
+* Windows firewall allows inbound connections to TCP/5201
+  (If blocked, the client will fail to connect even if ping works.)
+
+---
+
+### 5. Preparation and standardization steps (before any runs)
+
+The scientific value of the dataset depends on **repeatability**. For each measurement session (e.g., “near, 2.4 GHz”), the following preparation steps are performed.
+
+#### 5.1 Lock down AP settings
+
+Before collecting data, confirm that:
+
+* SSID is correct (`RPI_AP_24`)
+* Channel is fixed to 6
+* Bandwidth is 20 MHz
+* AP remains in AP mode (not accidentally reverted to managed mode)
+
+On Raspberry Pi:
+
+```bash
+iw dev wlp1s0 info
+ip -4 addr
+ip route
+```
+
+#### 5.2 Client association and IP correctness
+
+On the client, confirm:
+
+* The correct Wi-Fi interface is used: `wlp0s20f3`
+* The client is connected to SSID `RPI_AP_24`
+* The client is assigned an IP in `10.42.0.0/24`
+
+On Ubuntu client:
+
+```bash
+iw dev wlp0s20f3 link
+ip -4 addr show wlp0s20f3
+```
+
+Expected: `inet 10.42.0.xx/24`.
+
+#### 5.3 Connectivity sanity tests (gateway + server)
+
+Before starting runs, confirm the path is operational:
+
+```bash
+ping -c 3 10.42.0.1            # AP gateway
+ping -c 3 192.168.100.46       # wired server across NAT
+iperf3 -c 192.168.100.46 -t 5  # quick throughput smoke test
+```
+
+If these succeed, routing/NAT/firewall conditions are acceptable and runs can begin.
+
+---
+
+### 6. Measurement design and metrics
+
+Each run aims to capture four dimensions:
+
+1. **Link quality snapshot** (RSSI, bitrate, MCS/NSS when available)
+2. **Baseline latency** without active throughput load
+3. **TCP throughput** in both directions (DL and UL)
+4. **Latency under load**, to quantify queueing and contention effects
+
+This aligns with typical Wi-Fi evaluation methodology: throughput alone is insufficient; latency behavior under load often reveals bufferbloat, contention, and rate adaptation instability.
+
+#### 6.1 Link metrics recorded
+
+From `iw dev <iface> link` and `iw dev <iface> station dump`:
+
+* signal strength (dBm)
+* tx/rx bitrate
+* retries, failures (where available)
+* connected time and other association details
+
+These provide a physical-layer / MAC-layer context for interpreting throughput and latency outcomes.
+
+#### 6.2 Throughput tests and direction definition
+
+`iperf3` is used for TCP throughput. For clarity:
+
+* **TCP_DL (Downlink)**: **server → client**
+  Implemented by running iperf3 on the client with `-R`:
+
+  ```bash
+  iperf3 -c SERVER_IP -R ...
+  ```
+
+* **TCP_UL (Uplink)**: **client → server**
+  Default iperf3 direction:
+
+  ```bash
+  iperf3 -c SERVER_IP ...
+  ```
+
+This convention is explicitly documented so reported results match the labels used in the thesis.
+
+#### 6.3 Latency baseline vs under load
+
+* **Baseline ping** targets the server IP (wired endpoint): captures end-to-end RTT across the Wi-Fi link + NAT + wired LAN.
+* **Under-load ping** targets the AP gateway `10.42.0.1`: isolates the Wi-Fi link latency and AP-side queueing behavior more directly (reduces variability from the wired segment).
+
+---
+
+### 7. Run structure and dataset organization
+
+Each measurement run produces a directory with standardized filenames. This ensures:
+
+* traceability (each run is independently auditable)
+* automated parsing later (batch analysis across runs)
+* consistent “methods” documentation in the thesis
+
+Directory naming pattern:
+
+```
+~/runs/RPI_AP_24_24G_near_rXX_YYYYMMDDTHHMMSSZ/
+```
+
+Each run includes:
+
+* `00_meta.txt`
+  Run identifier, timestamp (UTC), SSID, interface names, server IP, test durations, parallel streams, kernel version.
+
+* `01_versions.txt`
+  iperf3 version, nmcli version, iw version.
+
+* `02_iw_reg_get.txt`
+  Regulatory domain output (useful when analyzing channel/band restrictions).
+
+* `03_link_before.txt` + `04_station_before.txt`
+  Link condition snapshot before load.
+
+* `05_ping_baseline.txt`
+  Baseline RTT to the server.
+
+* `06_iperf3_tcp_DL.txt` (+ `_err.txt`)
+  TCP downlink throughput result.
+
+* `07_iperf3_tcp_UL.txt` (+ `_err.txt`)
+  TCP uplink throughput result.
+
+* `08_iperf3_under_load.txt` (+ `_err.txt`)
+  Background throughput during the under-load latency phase.
+
+* `09_ping_under_load_to_AP.txt`
+  RTT measurements to AP while throughput load is active.
+
+* `10_link_after.txt` + `11_station_after.txt`
+  Link condition snapshot after load (to detect rate shifts, RSSI changes, or retries growth).
+
+This structure is designed so that a single run is “complete” even if later runs fail. It also supports later statistical summarization (mean/median/std, confidence intervals) across 10 runs.
+
+---
+
+### 8. Automation script (client-side) — rationale and behavior
+
+To minimize human error and ensure consistent execution, a Bash script is used on the **client** to run the full measurement pipeline for **10 runs**. The script implements:
+
+1. **Sanity checks**
+
+   * Confirms the client is connected to SSID `RPI_AP_24`.
+   * Confirms reachability to AP gateway and server.
+2. **Per-run execution**
+
+   * Captures metadata and environment
+   * Captures link snapshots (before)
+   * Runs baseline ping
+   * Runs TCP DL then TCP UL
+   * Runs throughput in background while collecting ping under load
+   * Captures link snapshots (after)
+3. **Controlled pacing**
+
+   * Sleeps between runs (default 15 s) to reduce temporal correlation.
+
+#### 8.1 Key script parameters
+
+The following parameters are explicit and may be adjusted later (but should remain fixed within a session):
+
+* `RUNS=10`
+* `DUR_TCP=60`
+* `PARALLEL=4`
+  (Multiple streams can improve utilization and reduce single-flow TCP limitations; it must be reported clearly in the thesis.)
+* `PING_BASELINE_COUNT=100`
+* `PING_LOAD_SECONDS=60`
+* `PING_LOAD_INTERVAL=0.05`
+
+The interface name and server IP are fixed to:
+
+* `IFACE=wlp0s20f3`
+* `SERVER_IP=192.168.100.46`
+* `AP_IP=10.42.0.1`
+
+#### 8.2 Why the script uses UTC timestamps
+
+Each run directory includes a UTC timestamp. This avoids timezone confusion and makes it easier to cross-reference logs (server logs, AP logs, experiment notes).
+
+#### 8.3 Why under-load ping targets the AP
+
+Under-load ping targets `10.42.0.1` rather than the wired server. This reduces measurement noise introduced by:
+
+* wired LAN congestion (if any)
+* NAT translation time variability
+* host OS scheduling on the server
+
+The goal is to capture queueing delays caused mainly by the Wi-Fi medium and AP buffering.
+
+---
+
+### 9. Experimental session procedure (step-by-step)
+
+This is the exact operational checklist used to start a new Single-AP data collection session:
+
+1. **AP readiness**
+
+   * Ensure Raspberry Pi is powered, Ethernet connected.
+   * Verify AP mode and channel:
+
+     ```bash
+     iw dev wlp1s0 info
+     ```
+
+2. **Server readiness**
+
+   * Start iperf3 server (Windows):
+
+     ```powershell
+     iperf3.exe -s
+     ```
+   * Confirm firewall allows TCP/5201.
+
+3. **Client association**
+
+   * Connect the Ubuntu client to SSID `RPI_AP_24`.
+   * Verify:
+
+     ```bash
+     iw dev wlp0s20f3 link
+     ip -4 addr show wlp0s20f3
+     ```
+
+4. **Sanity connectivity**
+
+   ```bash
+   ping -c 3 10.42.0.1
+   ping -c 3 192.168.100.46
+   iperf3 -c 192.168.100.46 -t 5
+   ```
+
+5. **Execute measurement script**
+
+   ```bash
+   chmod +x run_single_ap_24g.sh
+   ./run_single_ap_24g.sh
+   ```
+
+6. **Post-run quick verification**
+
+   * Check that 10 directories exist:
+
+     ```bash
+     ls -1 ~/runs | grep "RPI_AP_24_24G_near" | wc -l
+     ```
+   * Inspect throughput summaries for anomalies (very low runs):
+
+     ```bash
+     D="$(ls -1d ~/runs/RPI_AP_24_24G_near_r01_* | head -n 1)"
+     grep -E "receiver|sender" "$D/06_iperf3_tcp_DL.txt" | tail -n 2
+     grep -E "receiver|sender" "$D/07_iperf3_tcp_UL.txt" | tail -n 2
+     ```
+
+---
+
+### 10. Common failure modes and troubleshooting notes
+
+1. **iperf3 connects but throughput is unexpectedly low**
+
+   * 2.4 GHz is susceptible to interference; channel 6 may be crowded.
+   * Check RSSI and bitrate in link snapshots.
+   * Ensure client is physically “near” for near-scenario runs.
+   * Confirm no background traffic on client or other devices.
+
+2. **iperf3 fails to connect**
+
+   * Confirm `iperf3 -s` is running on the server.
+   * Confirm Windows firewall rule allows inbound TCP/5201.
+   * Ping may work even if port 5201 is blocked.
+
+3. **Client is connected but SSID check fails**
+
+   * NetworkManager may auto-roam; ensure client is manually connected to `RPI_AP_24`.
+   * Recheck with `iw dev <iface> link`.
+
+4. **AP is up but clients cannot reach wired LAN**
+
+   * Verify Pi has default route via `192.168.100.1`.
+   * Verify NAT/forwarding is enabled (handled by NetworkManager shared mode).
+   * Verify Ethernet is actually connected and has valid DHCP lease.
+
+5. **Regulatory domain differences**
+
+   * Logs store `iw reg get` for traceability.
+   * Channel 6 in 2.4 GHz is typically allowed, but still record regdomain for thesis completeness.
+
+---
+
+### 11. Thesis reporting guidance (how this will be described)
+
+A clean, defensible “methods” description based on this setup:
+
+* The Raspberry Pi is configured as a standalone AP on 2.4 GHz channel 6 with 20 MHz bandwidth.
+* The AP provides a private WLAN subnet (`10.42.0.0/24`) and forwards traffic to a wired LAN (`192.168.100.0/24`) using NAT.
+* A Linux client connects to the AP and runs repeated measurements.
+* A wired server runs iperf3 to provide a stable throughput endpoint.
+* Each scenario is repeated 10 times with identical parameters; logs capture PHY/MAC link state and measurement outputs.
+
+This design is reproducible, does not rely on hidden GUI settings, and provides clear evidence of configuration (interface mode, channel, bandwidth, and IP topology) inside the dataset.
+
+---
+
+## Appendix — Current confirmed configuration snapshot (for reference)
+
+**Raspberry Pi (AP/gateway)**
+
+* `eth0`: `192.168.100.62/24`, default via `192.168.100.1`
+* `wlp1s0`: `10.42.0.1/24`, SSID `RPI_AP_24`, channel 6, 20 MHz, AP mode
+
+**Client (Ubuntu laptop)**
+
+* Wi-Fi interface: `wlp0s20f3`
+* Client IP: `10.42.0.61/24`
+* Connected to channel 6, 20 MHz
+
+**Server (Windows desktop)**
+
+* IP: `192.168.100.46/24`
+* `iperf3 -s` on TCP/5201
+
+---
+
+======================================================================================
+B) Single-AP Performance Evaluation on a Raspberry Pi Access Point (2.4 GHz) using NetworkManager and iperf3
+======================================================================================
+
+### Title
+
+**Single-AP Performance Evaluation on a Raspberry Pi Access Point (2.4 GHz) using NetworkManager and iperf3**
+
+### A. Objective and Scope
+
+This section documents the complete experimental preparation and execution workflow for the **Single-AP** part of the dissertation project, focusing on a **single access point (AP)** operating on the **2.4 GHz band**. The AP is implemented on a **Raspberry Pi Compute Module 4** running **Ubuntu 24.04 LTS**, using **NetworkManager** to create and manage the Wi-Fi hotspot. The client device is a Linux laptop connected over Wi-Fi. Performance is evaluated using **controlled traffic generation (iperf3)** and **latency monitoring (ping)** while collecting link-layer telemetry via **iw**.
+
+The goals of this Single-AP experiment are:
+
+1. Establish a **repeatable AP configuration** (SSID, channel, security, NAT).
+2. Define a **fixed, automated test script** to ensure reproducibility across multiple runs.
+3. Collect a consistent dataset per run including:
+
+   * PHY/MAC link condition (signal, bitrate/MCS, retries, etc.)
+   * Baseline RTT behavior
+   * TCP throughput (Downlink and Uplink)
+   * RTT behavior under load (“bufferbloat / queuing” indication)
+4. Produce a **clean run directory structure** with timestamps and metadata to support later analysis and thesis reporting.
+
+This experimental workflow is designed to be extended later to multiple distances (e.g., near / mid / far) and potentially to other bands (5 GHz / 6 GHz), while keeping the structure of measurement constant.
+
+---
+
+### B. Hardware and Software Platform
+
+#### B.1 Access Point (AP) Node (Raspberry Pi)
+
+* **Device:** Raspberry Pi Compute Module 4 Rev 1.1
+* **Operating System:** Ubuntu 24.04.3 LTS (aarch64)
+* **Kernel:** 6.8.0-1043-raspi
+* **Network Interfaces:**
+
+  * **eth0:** uplink interface connected to a wired network (DHCP). Example: `192.168.100.62/24`
+  * **wlp1s0:** wireless interface used for AP mode. Example AP IP: `10.42.0.1/24`
+
+The AP is configured to provide:
+
+* Wi-Fi SSID: **RPI_AP_24**
+* 2.4 GHz operation on a fixed channel (e.g., **Channel 6 / 2437 MHz**)
+* WPA2-PSK security
+* IPv4 “shared” mode (NetworkManager): **DHCP + NAT** for Wi-Fi clients
+* IPv6 disabled/ignored to simplify the experiment
+
+#### B.2 Client Node
+
+* **Device:** Linux laptop (x86_64)
+* **Wireless interface:** e.g., `wlp0s20f3`
+* **Client IP:** DHCP from AP subnet, e.g., `10.42.0.61/24`
+* **Tools:** `iw`, `ping`, `iperf3`
+
+#### B.3 Traffic Endpoint (iperf3 server)
+
+Two valid approaches exist, and they measure slightly different things:
+
+**Approach 1 — End-to-End Through AP (Your current setup):**
+iperf3 server runs on a host in the AP uplink network (eth0 side), e.g. `192.168.100.46`.
+Traffic path becomes: **Wi-Fi client → AP (NAT/routing) → Ethernet → iperf server**.
+This reflects *realistic AP routing behavior* and includes any overhead from NAT/forwarding.
+
+**Approach 2 — Wi-Fi Link Only (Recommended extra measurement for thesis):**
+iperf3 server runs on the AP itself (`10.42.0.1`).
+Traffic path becomes: **Wi-Fi client → AP** only.
+This isolates wireless performance from uplink variability and NAT effects.
+
+Both are scientifically valid. The dissertation should explicitly state which approach is used, and ideally include both to separate WLAN bottlenecks from uplink/NAT effects.
+
+---
+
+### C. Network Topology and Addressing
+
+The experiment uses two IPv4 subnets:
+
+* **AP Wi-Fi subnet:** `10.42.0.0/24`
+
+  * AP (gateway): `10.42.0.1`
+  * Client: `10.42.0.x`
+* **Uplink Ethernet subnet:** `192.168.100.0/24`
+
+  * AP uplink: `192.168.100.62`
+  * iperf server (example): `192.168.100.46`
+  * Default router (example): `192.168.100.1`
+
+**Key point:** Different subnets are expected in a routed AP design. NAT is used so the Wi-Fi client can access the uplink network. This is not a misconfiguration; it is the standard “hotspot/shared” architecture.
+
+---
+
+### D. Prerequisites and System Preparation
+
+#### D.1 Required packages and tools
+
+On the **client**:
+
+* `iw` (wireless telemetry)
+* `iperf3` (traffic generator)
+* `ping` (RTT measurement)
+* optional: `jq` (if parsing iperf JSON outputs)
+
+On the **AP (Raspberry Pi)**:
+
+* NetworkManager enabled and managing interfaces.
+* Wi-Fi interface must support **AP mode**.
+* If using “Wi-Fi link only” approach: `iperf3` installed and server launched on Pi.
+
+#### D.2 Regulatory domain and channel selection (2.4 GHz)
+
+The AP must operate on a legal channel for the region. In France, channel 6 at 2437 MHz is typically valid. Stability improves when channel selection is fixed, because channel hopping introduces uncontrolled variation.
+
+#### D.3 Power saving and stability controls
+
+For reproducible experiments:
+
+* Disable or control aggressive Wi-Fi power saving on the client (and optionally on the AP) if it causes rate fluctuations.
+* Keep the devices stationary during each run.
+* Avoid background traffic on the uplink network, if possible.
+
+---
+
+### E. AP Creation (2.4 GHz) with NetworkManager
+
+Instead of using `hostapd + dnsmasq` (which can be fragile on modern Ubuntu due to service masking or conflicts), NetworkManager provides a robust path to bring up a hotspot with NAT and DHCP automatically.
+
+A clean AP profile can be created as follows (on Raspberry Pi):
+
+```bash
+sudo nmcli con add type wifi ifname wlp1s0 con-name AP-24G autoconnect no ssid RPI_AP_24
+
+sudo nmcli con modify AP-24G \
+  802-11-wireless.mode ap \
+  802-11-wireless.band bg \
+  802-11-wireless.channel 6
+
+sudo nmcli con modify AP-24G \
+  802-11-wireless-security.key-mgmt wpa-psk \
+  802-11-wireless-security.psk "Mehdi2149"
+
+sudo nmcli con modify AP-24G \
+  ipv4.method shared \
+  ipv6.method ignore
+
+sudo nmcli con up AP-24G
+```
+
+After activation, validate:
+
+* AP mode and channel:
+
+  ```bash
+  iw dev wlp1s0 info
+  ```
+* IP addressing and routing:
+
+  ```bash
+  ip -4 addr show wlp1s0
+  ip route
+  ```
+
+Expected outcome:
+
+* `wlp1s0` type: **AP**
+* SSID: **RPI_AP_24**
+* Channel: **6 (2437 MHz)**
+* AP IP: **10.42.0.1/24**
+* NAT: enabled by NetworkManager (shared mode)
+
+---
+
+### F. Measurement Methodology
+
+Each run aims to capture both **capacity** and **responsiveness**:
+
+#### F.1 Link telemetry (before and after)
+
+Before starting traffic and immediately after the run completes:
+
+* `iw dev <iface> link` captures association state, RSSI, and current PHY bitrate.
+* `iw dev <iface> station dump` captures MAC-layer reliability indicators:
+
+  * `tx retries`, `tx failed`
+  * signal average
+  * RX/TX bitrates/MCS
+  * connection time and state
+
+This provides context for interpreting throughput variations and identifying link instability.
+
+#### F.2 Baseline latency test (idle)
+
+A fixed-count ping test (e.g., 100 ICMP packets) is run to the AP gateway (`10.42.0.1`) to measure RTT when the channel is idle. Baseline RTT should be low and stable, with minimal loss.
+
+#### F.3 TCP throughput tests
+
+Two TCP directions are tested (e.g., 60 seconds each):
+
+* **Downlink (DL):** data flows from server to client
+* **Uplink (UL):** data flows from client to server
+
+This can be implemented either using:
+
+* separate `iperf3 -c` and `iperf3 -c -R` runs, or
+* server/client positioning depending on where iperf3 server is hosted
+
+The important requirement is to document which direction corresponds to which command option.
+
+#### F.4 Latency under load (bufferbloat indication)
+
+During sustained traffic (or immediately after starting a high-rate flow), a ping stream to `10.42.0.1` is run in parallel to observe how RTT increases under congestion. A significant RTT increase under load indicates queue build-up in the Wi-Fi or AP forwarding path, often associated with “bufferbloat.”
+
+---
+
+### G. Automation Script Structure and Data Management
+
+To ensure reproducibility and traceability, each run is stored in a dedicated directory with a strict naming convention:
+
+* `RPI_AP_24_24G_<position>_rXX_<timestamp>/`
+
+Within each run directory, the script stores:
+
+* **Metadata file** (device names, OS/kernel, SSID, channel, time)
+* **Link telemetry before/after**
+* **Station dump before/after**
+* **Ping baseline output**
+* **iperf3 DL and UL outputs** (and optional JSON)
+* **Ping under load output**
+* **Error logs** for any command failures (`*_err.txt`)
+
+The script also performs “sanity checks” before each run:
+
+* Ensure the client is connected to the correct SSID
+* Ensure the AP gateway is reachable
+* Ensure iperf server host is reachable
+* Confirm that required tools exist
+
+This structure allows later statistical analysis and supports dissertation requirements such as:
+
+* transparent methodology
+* consistent measurement conditions
+* reproducibility
+
+---
+
+### H. Handling Failures and Re-Runs (Quality Control)
+
+During the first batch, some UL tests failed with errors such as:
+
+* `Connection reset by peer`
+
+This indicates that the **iperf3 server side** terminated or reset the connection (e.g., server stopped, port busy, firewall, or transient instability). In scientific reporting, the correct approach is:
+
+1. Keep the failed run records (do not delete them).
+2. Mark them as failed due to control-plane error (not as throughput = 0).
+3. Re-run only the missing measurement(s) using the same conditions.
+4. Report the final dataset with a clear rule:
+
+   * “We executed 10 runs. UL failed in 3 runs due to server-side resets and was repeated immediately; the replacement runs are labeled ‘redo’ and used to complete the UL dataset.”
+
+This is exactly what you did, which is methodologically acceptable, provided it is transparently documented.
+
+---
+
+### I. Example Summary of Observed Results (2.4 GHz, Near Position)
+
+Based on your reported iperf outputs:
+
+**TCP Downlink (10 runs, original batch):**
+
+* Mean ≈ **80.1 Mbit/s**
+* Std. dev. ≈ **3.0 Mbit/s**
+* Range ≈ **76.3 → 85.8 Mbit/s**
+
+**TCP Uplink (10 runs total: 7 original valid + 3 redo):**
+
+* Mean ≈ **81.3 Mbit/s**
+* Std. dev. ≈ **3.46 Mbit/s**
+* Range ≈ **74.7 → 86.3 Mbit/s**
+
+**Interpretation:** With a PHY rate around **130 Mbit/s (MCS 15)** at **20 MHz**, ~80 Mbit/s TCP throughput is plausible once MAC/PHY overheads and contention are considered.
+
+**Latency under load:** Your “ping under load to AP” samples include RTT values commonly in the **~10–80 ms** range, noticeably larger than typical idle RTT. This suggests queue build-up under sustained traffic and is consistent with bufferbloat-like behavior on the Wi-Fi/AP path.
+
+---
+
+### J. Notes for Dissertation-Ready Reporting
+
+To make the Single-AP chapter fully “thesis-ready,” the following should be explicitly stated:
+
+* Band, channel, channel width, SSID, security mode
+* Regulatory domain assumptions
+* Topology and where iperf server is located (AP itself vs uplink network)
+* Run count per scenario and why 10 runs were chosen
+* Exact duration and parameters for ping/iperf tests
+* Failure handling policy (how reruns were performed and labeled)
+* Statistical metrics reported (mean, std, median, percentiles)
+
+This produces a robust methodology section that can be defended during review.
+
+---
+
+## 2) After finishing the tests, what should you check?
+
+### A) Integrity / completeness checks (per run folder)
+
+* Are all expected files present and non-empty?
+
+  * link_before / link_after
+  * station_before / station_after
+  * ping_baseline
+  * iperf DL + UL (or errors captured)
+  * ping_under_load
+* If any file is missing/empty, check the corresponding `*_err.txt`.
+
+### B) Connectivity sanity
+
+* Client still associated to correct SSID (`iw dev <iface> link`)
+* No unexpected roam / disconnect during the run (look for link changes before/after)
+* Packet loss in baseline ping should be ~0% (you have 0%, good)
+
+### C) Wireless stability indicators (from `station dump`)
+
+Look at **before vs after**:
+
+* `signal avg` drift (large drift suggests movement/interference)
+* `tx retries` and `tx failed` (spikes suggest interference or poor link)
+* bitrate/MCS changes (rate adaptation instability)
+
+### D) Throughput quality control
+
+* Extract the `[SUM] receiver` line each time (you did)
+* Compute mean/median/std and identify outliers (e.g., lowest 5%, highest 5%)
+* For any outlier run: correlate with station dump retries, RSSI, scan results, CPU load
+
+### E) Latency under load (bufferbloat / queueing)
+
+From the ping-under-load file:
+
+* Record `rtt min/avg/max/mdev`
+* Compare baseline avg RTT vs under-load avg RTT
+* If under-load RTT explodes, consider adding a note (and optionally later applying SQM on AP, if relevant to thesis)
+
+### F) If UL/DL occasionally fails (like you saw)
+
+* Confirm iperf server stability:
+
+  * server is running continuously
+  * no firewall/AV killing sessions
+  * port 5201 open
+* In your script, add:
+
+  * a short pre-check: `timeout 2 bash -c "</dev/tcp/$SERVER/5201"` (optional)
+  * automatic retry for UL once if it fails, and log the failure reason
+
+---
+
+## 3) Quick guidance: is your dataset “acceptable” for Single-AP 2.4 GHz near?
+
+Yes—**for a first Single-AP scenario**, what you produced is defensible because:
+
+* You have **10 repeated runs**
+* You recorded **link + station telemetry** before/after
+* You recorded **baseline RTT** and **RTT under load**
+* You handled failures transparently by producing “redo” runs for missing UL

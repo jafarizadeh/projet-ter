@@ -1,0 +1,543 @@
+Post-Processing & Reporting Journal
+==============================================================================
+Project: Projet-TER
+Scope: Post-processing pipeline (raw → metrics) and reporting outputs (plots/tables/Excel).
+Source: "Post-Processing Journal" (single source; consolidated without external material).
+Goal: Provide a traceable, team-readable reference for how raw run artifacts are transformed into thesis-ready results, including percentile/ECDF choices and statistical interpretation cautions.
+
+------------------------------------------------------------------------------
+1) Objectives of post-processing
+------------------------------------------------------------------------------
+This post-processing stage exists to:
+  • Convert per-run raw logs (iperf3, ping, iw snapshots) into a consistent, machine-readable metrics table.
+  • Produce summary statistics and robust distribution views (percentiles and/or ECDF) suitable for dissertation reporting.
+  • Generate plots and spreadsheets (Excel) that can be used directly in the thesis, while keeping traceability back to raw runs.
+  • Avoid overclaiming: clearly separate what is measured from what is inferred.
+
+------------------------------------------------------------------------------
+2) Inputs, outputs, and traceability requirements
+------------------------------------------------------------------------------
+2.1 Inputs (raw artifacts)
+Post-processing consumes the run folders produced by the collection harness. Typical inputs per run include:
+  • iperf3 logs: DL/UL/under-load throughput outputs (+ stderr files)
+  • ping logs: baseline and under-load (to AP gateway)
+  • iw snapshots: link and station dump before/after
+  • meta/version/regdomain files
+
+2.2 Outputs (processed and thesis-ready)
+Post-processing produces two kinds of outputs:
+  A) Machine-readable metrics (for further analysis and plots):
+     - per-run metrics table (one row per run, many KPI columns)
+     - optional audit tables (missing files, parsing errors, outlier flags)
+  B) Reporting artifacts (directly used in thesis):
+     - plots (PDF/PNG) and tables (CSV/TEX)
+     - Excel workbooks containing selected KPI summaries
+
+2.3 Traceability rules
+  • Every row in a metrics table must reference the originating run_id/run_path.
+  • Any filtering/selection (e.g., excluding invalid runs or choosing “selected runs per metric”) must be explicit and reproducible.
+  • Summary statistics must indicate the aggregation unit (per-ping sample, per-run percentile, per-run mean, etc.).
+
+------------------------------------------------------------------------------
+3) Parsing: raw → per-run metrics
+------------------------------------------------------------------------------
+3.1 General principle
+Parse each run independently, compute per-run KPIs, and only then aggregate across runs. This prevents a single long log from dominating results and keeps the unit of repetition consistent with the experimental design.
+
+3.2 Throughput metrics (iperf3)
+  • Extract TCP DL throughput (reverse mode) from receiver-side summaries.
+  • Extract TCP UL throughput from receiver-side summaries.
+  • Extract under-load throughput (if needed as a contextual KPI for latency under load).
+  • Record parsing status (OK/ERR) and keep stderr logs for audit.
+
+3.3 Latency metrics (ping)
+Two ping contexts must be treated separately:
+  A) Baseline latency (idle): ping to server (end-to-end path).
+  B) Under-load latency: ping to AP gateway while throughput load is active (isolates AP/airtime queueing effects).
+
+For each ping log:
+  • Parse RTT samples and packet loss.
+  • Compute per-run percentiles (at least p50/p95/p99) and optionally max.
+  • Keep sample count (n) to detect truncated logs.
+
+3.4 Link context metrics (iw)
+  • From iw link: extract frequency/channel, signal (RSSI), BSSID, and current tx/rx bitrate.
+  • From iw station dump: extract signal avg (if present), tx retries, tx failed, rx/tx bytes, and connection time.
+  • If both “before” and “after” snapshots exist, store deltas or store both for later correlation.
+
+------------------------------------------------------------------------------
+4) Aggregation: per-run metrics → summary statistics
+------------------------------------------------------------------------------
+4.1 Why percentiles are required (and means are not enough)
+Wireless latency under load is typically heavy-tailed. Using only the mean can hide rare-but-important spikes. Therefore:
+  • Report p50 as “typical” latency.
+  • Report p95/p99 as tail latency (user experience risk).
+  • Use per-run percentiles as the base unit, then summarize across runs.
+
+4.2 Per-run percentile first, then across-run summary
+Recommended approach:
+  • For each run: compute p50/p95/p99 of RTT samples.
+  • Across runs: summarize those per-run percentiles (median of p99s, range/IQR, etc.).
+This preserves the experiment repetition structure and avoids pooling artifacts.
+
+4.3 ECDF vs percentiles: when and why
+  • ECDF is excellent for showing the full distribution shape and comparing conditions visually.
+  • Percentiles are excellent for compact tables and “headline” numbers (p50/p95/p99).
+  • Recommended: include ECDF plots for key comparisons, and percentiles in tables.
+
+------------------------------------------------------------------------------
+5) Reporting outputs: plots, tables, and Excel
+------------------------------------------------------------------------------
+5.1 Plot types suggested for this thesis
+  • Throughput (DL/UL): boxplots or violin-like summaries (if used) + point estimates per run.
+  • Latency baseline vs under-load: ECDF and percentile bar/line summaries.
+  • Tail latency focus: p99 per run and distribution across runs.
+  • Optional correlation views: throughput vs RSSI, p99 inflation vs RSSI/bitrate changes.
+
+5.2 Excel deliverables
+Create one workbook per scenario or per AP/band/position containing:
+  • a “per-run metrics” sheet (raw metrics table)
+  • a “summary” sheet (aggregated stats)
+  • a “QC/audit” sheet (missing files, invalid runs, redo notes)
+
+------------------------------------------------------------------------------
+6) Statistical interpretation cautions (how not to overclaim)
+------------------------------------------------------------------------------
+6.1 Avoid pooling fallacies
+Do not pool all ping samples across runs as if they were independent repetitions. The correct repetition unit is the run. Pooling can overstate confidence.
+
+6.2 Heavy tails and “rare spikes”
+High p99 values are not necessarily outliers to delete—they may be part of the phenomenon (queueing under load). Exclude points only for documented measurement failures.
+
+6.3 Correlation is not causation
+When relating RSSI/bitrate changes to throughput/latency changes, label these as hypotheses unless you have direct causal evidence (e.g., retransmission counters, airtime, MCS timeline).
+
+6.4 Transparency about missing data and redo
+If a KPI is missing in a run and is repaired by a redo, keep the original run and record the repair explicitly. Never “silently replace” data.
+
+------------------------------------------------------------------------------
+7) Practical checklist for running the post-processing pipeline
+------------------------------------------------------------------------------
+Before generating thesis figures/tables:
+  1) Verify raw run folders are complete (expected files present).
+  2) Run parser; generate per-run metrics table.
+  3) Produce audit outputs (missing files, parse errors).
+  4) Apply the selection rule (if any) and record selected runs per KPI.
+  5) Generate plots and tables.
+  6) Export Excel workbook(s) for review and archiving.
+
+------------------------------------------------------------------------------
+8) Verbatim source (for full traceability)
+------------------------------------------------------------------------------
+The following is the full original "Post-Processing Journal" text, preserved to ensure that no details are lost.
+
+# Experimental Journal — Raspberry Pi AP (2.4 GHz)
+
+## Post-Processing, Data Integrity Audit, and Result Interpretation (Near vs Mid)
+
+**Date (experiment execution):** 2026-01-04 (UTC timestamps embedded in run folders)
+**System under test (AUT):** Raspberry Pi–based 2.4 GHz WLAN Access Point (SSID: `RPI_AP_24`)
+**Client platform:** Linux laptop (interface `wlp0s20f3`)
+**Traffic tool:** `iperf3`, `ping`, `iw`, `nmcli`
+**Run harness:** scripted batch execution with fixed parameters and repeatability controls
+**Output format:** per-run folder with standardized text logs
+
+---
+
+## 1. Purpose and scope of this journal entry
+
+This journal entry documents the **full post-processing workflow** for the Raspberry Pi AP measurement campaign, with emphasis on:
+
+1. Verifying **data completeness and integrity** across all runs (near and mid positions).
+2. Defining an explicit and defensible **redo/repair policy** where runs are incomplete.
+3. Extracting numerical metrics from raw logs and generating the **key figures** used later in the thesis (ECDF, boxplots, scatter, time series).
+4. Providing a **technical interpretation** of observed performance patterns, focusing on:
+
+   * baseline latency behavior,
+   * under-load latency and bufferbloat indicators,
+   * TCP throughput (DL/UL) by position,
+   * correlation with link quality indicators (RSSI).
+
+This entry is intended to be **audit-friendly**: an external reviewer should be able to trace each conclusion to the raw per-run files and understand how missing data were handled.
+
+---
+
+## 2. Experimental dataset overview
+
+### 2.1 Folder structure and run naming
+
+Each measurement run is stored in a directory named following the pattern:
+
+`RPI_AP_24_24G_<position>_rXX_<UTC timestamp>Z`
+
+Positions used in this campaign:
+
+* `near` (short distance)
+* `mid` (medium distance)
+
+Additionally, re-executed runs appear as:
+
+* `..._<position>_redo_rN_<timestamp>Z`
+
+One special case is an UL-only redo directory containing `redo_mode.txt`, indicating partial re-execution to repair only missing uplink throughput observations.
+
+### 2.2 Standard per-run file set
+
+A complete run typically includes:
+
+* Meta and environment snapshots:
+
+  * `00_meta.txt`, `01_versions.txt`, `02_iw_reg_get.txt`
+* Link state before/after:
+
+  * `03_link_before.txt`, `04_station_before.txt`
+  * `10_link_after.txt`, `11_station_after.txt`
+* Latency:
+
+  * `05_ping_baseline.txt` (ping to server, baseline)
+  * `09_ping_under_load_to_AP.txt` (ping to AP gateway under load)
+* Throughput:
+
+  * `06_iperf3_tcp_DL.txt` (+ err)
+  * `07_iperf3_tcp_UL.txt` (+ err)
+  * `08_iperf3_under_load.txt` (+ err)
+
+The run harness was consistent: each run uses the same **TCP duration**, **parallel streams**, and a **fixed ping schedule** for the under-load latency probe.
+
+---
+
+## 3. Data integrity audit and redo policy
+
+### 3.1 Audit objective
+
+The audit checks:
+
+* Which expected files are missing or empty.
+* Whether failures affect all metrics or only specific metrics.
+* Whether redo runs sufficiently repair missing observations without introducing bias.
+
+### 3.2 Observed incompleteness pattern
+
+The dominant incompleteness pattern is:
+
+> `07_iperf3_tcp_UL.txt` exists but is **empty** for some runs.
+
+The corresponding error logs (`07_iperf3_tcp_UL_err.txt`) typically include:
+
+* `Connection reset by peer`
+* or inability to receive control messages
+
+This indicates a failed iperf3 control channel or server-side disruption at the time of UL test execution (e.g., transient service issue, port behavior, or connection termination). Importantly, **other metrics from the same run remain valid** (DL, ping, link snapshots, etc.).
+
+### 3.3 Why “per-metric repair” is the correct approach
+
+A naïve approach would discard entire run directories if one file is invalid. That would waste valid baseline RTT, under-load RTT, downlink throughput, and link statistics.
+
+Instead, the defensible approach is:
+
+**Per-metric validity assessment:**
+
+* If a run is invalid for UL throughput, only UL is excluded for that run.
+* All other metrics from that run remain included.
+
+This approach maintains statistical power and preserves the intended experimental design (fixed number of repetitions), while avoiding artificial sample loss.
+
+### 3.4 Redo incorporation policy (explicit rule)
+
+To ensure a consistent sample size per reported metric, the selection policy is:
+
+For each position (near/mid) and each metric:
+
+1. Take valid **non-redo** runs in chronological order.
+2. If fewer than **N = 10**, append valid **redo** runs until N is reached.
+3. If a redo run is UL-only (partial redo), it is only eligible for UL metrics.
+
+This rule is transparent and prevents cherry-picking: redo is used strictly as a repair mechanism to restore missing observations.
+
+### 3.5 Outcome of audit and repair
+
+* **Downlink throughput (DL):** sufficient valid observations from non-redo runs for both near and mid (N = 10 achieved without redo).
+* **Baseline RTT:** complete across non-redo runs (N = 10).
+* **Under-load RTT:** complete across non-redo runs (N = 10).
+* **Uplink throughput (UL):** some non-redo runs invalid; repaired with redo runs to reach N = 10 per position:
+
+  * near: repaired using near redo runs
+  * mid: repaired using a mid UL-only redo (because one full redo still had UL failure)
+
+This is consistent with the experiment log narrative: redo directories exist specifically due to missing iperf UL outputs.
+
+---
+
+## 4. Metric extraction procedure
+
+### 4.1 TCP throughput (DL/UL)
+
+From iperf3 outputs:
+
+* We extract the final receiver-side summary throughput in **Mbit/s**.
+* Preferred line: `[SUM] ... receiver` when multiple parallel streams were used.
+
+This avoids per-stream variance and matches common iperf reporting practice for aggregate throughput.
+
+### 4.2 Baseline RTT distribution
+
+From `05_ping_baseline.txt`:
+
+* Extract each `time=... ms` sample.
+* Compute per-run percentiles:
+
+  * p50, p95, p99 (ms)
+
+Two forms of visualization are generated:
+
+* per-run percentile distributions (boxplots for p99)
+* aggregated ECDF across all received samples (for intuitive distribution comparison)
+
+### 4.3 Under-load RTT distribution
+
+From `09_ping_under_load_to_AP.txt`:
+
+* Extract RTT samples at high rate (20 Hz).
+* Compute per-run percentiles (p50/p95/p99).
+* Generate aggregated ECDF per position.
+* Generate a worst-case time series selected by maximum p99.
+
+**Note:** the under-load RTT probe targets the AP gateway IP, isolating queueing and responsiveness at the AP/link level under load, rather than path latency to the server.
+
+### 4.4 Link quality/context metrics
+
+From `03_link_before.txt` (iw link):
+
+* Extract RSSI (signal dBm).
+* Extract frequency (MHz) and nominal tx/rx bitrate (if reported).
+
+From `04_station_before.txt` (station dump):
+
+* Extract retry/failed counters where available (contextual; not all drivers expose identical fields).
+
+These metrics are used to contextualize throughput differences and explain near/mid behavior.
+
+---
+
+## 5. Results overview: key patterns and whether they are expected
+
+### 5.1 Baseline RTT: near vs mid (ECDF)
+
+**Observation:** baseline RTT ECDF curves for near and mid are closely aligned.
+
+Interpretation:
+
+* Baseline RTT was measured to the server on the wired side.
+* No intentional traffic load is applied in this phase.
+* Therefore, near vs mid distance has limited impact on baseline RTT distribution.
+* Minor tails/spikes are expected due to Linux scheduling, ICMP processing, and occasional Wi-Fi contention even in “baseline” conditions.
+
+**Defensibility:** This is a plausible and expected result. It demonstrates that the system is stable in unloaded conditions and that distance effects are primarily visible under load or in throughput.
+
+### 5.2 Under-load RTT: near vs mid (ECDF)
+
+**Observation:** under-load RTT ECDF shifts significantly to the right for mid compared to near. The tail extends much further under load, reaching high RTT spikes.
+
+Interpretation:
+
+* Under load, the system experiences queue buildup at the Wi-Fi MAC and/or AP forwarding path.
+* Mid distance typically implies weaker signal → lower PHY rate, more retries, longer airtime per frame.
+* Under a fixed offered load (TCP streams), airtime saturation occurs earlier, leading to queueing.
+* This yields a classic bufferbloat signature: median RTT increases, and p99 increases substantially.
+
+**Defensibility:** This behavior is expected and aligns with fundamental WLAN behavior: as channel conditions worsen, airtime efficiency drops and latency under load increases sharply.
+
+### 5.3 Tail latency per run: baseline p99 vs under-load p99 (boxplot)
+
+**Observation:** for both near and mid:
+
+* under-load p99 is substantially higher than baseline p99
+* mid under-load p99 is worse than near under-load p99
+
+Interpretation:
+
+* The contrast between baseline and under-load p99 quantifies queueing impact.
+* The mid position increases variability and tail risk under load, consistent with reduced link margin.
+
+Noteworthy nuance:
+
+* Baseline p99 median may appear slightly “better” for mid than near in some samples. This is not necessarily suspicious because:
+
+  * baseline tails are driven by sporadic effects (OS jitter, incidental interference)
+  * the key result is the **under-load shift**, which is consistent and large.
+
+**Defensibility:** The per-run percentile approach is methodologically strong: it avoids distortion from merging all pings without run boundaries and supports statistical comparison across runs.
+
+### 5.4 TCP throughput: DL and UL (boxplot)
+
+**Observation:**
+
+* Near DL and near UL are both high and stable (≈ 75–85 Mbit/s range).
+* Mid DL is slightly reduced relative to near.
+* Mid UL is dramatically lower than mid DL and near UL (≈ 40–50 Mbit/s range).
+
+Interpretation:
+
+1. **Near performance** indicates the AP and client are capable of strong throughput in good link conditions on 2.4 GHz.
+2. **Mid DL modest drop** is expected from weaker RSSI and/or increased contention/retries.
+3. **Mid UL significant drop** is important and plausible in practice due to:
+
+   * asymmetry in transmit power and receiver sensitivity between AP and client,
+   * uplink sensitivity to ACK timing and contention,
+   * driver/firmware behavior differences for client TX vs AP TX,
+   * possible rate adaptation behavior that penalizes uplink sooner under weaker SNR,
+   * TCP dynamics under imperfect uplink (loss/retries inflate RTT and reduce cwnd growth).
+
+This asymmetry is not uncommon in Wi-Fi experiments, especially when the client device, its antenna geometry, or power constraints differ from the AP.
+
+**Defensibility:** Because UL had some missing runs repaired via redo, the boxplot remains defensible as long as we document the selection rule (per-metric n=10 with redo used only when needed). This is exactly what was done.
+
+### 5.5 RSSI vs throughput (scatter)
+
+**Observation:**
+
+* Near runs cluster at better RSSI (less negative dBm) with consistently high throughput.
+* Mid runs show weaker RSSI and greater throughput spread.
+* Mid UL cluster is distinctly lower than others.
+
+Interpretation:
+
+* The scatter supports the intuitive relationship between RSSI and throughput.
+* However, it should be interpreted as contextual, not causal proof, because:
+
+  * RSSI is sampled “before the run,” not continuously during throughput measurement.
+  * throughput is influenced by contention, rate adaptation, retries, and TCP congestion behavior.
+
+**Defensibility:** As a supporting figure, it is strong and visually communicates the link-quality regime difference between near and mid.
+
+### 5.6 Worst-case under-load RTT time series
+
+**Observation:**
+
+* Worst runs show dramatic RTT spikes (hundreds of milliseconds).
+* Mid worst run exhibits higher baseline under load and more sustained bursts.
+
+Interpretation:
+
+* Spikes are a direct symptom of queue buildup and release under heavy load.
+* Differences between near and mid reflect link margin and airtime efficiency.
+
+Method note:
+
+* Time axis is approximate because it is derived from ICMP sequence spacing; loss may compress time. The label “approx.” correctly limits over-interpretation.
+
+**Defensibility:** This figure is excellent for the narrative on bufferbloat/queueing and adds qualitative intuition beyond percentiles.
+
+---
+
+## 6. Statistical summaries (interpretation-level, not exhaustive)
+
+The extracted summary statistics (mean throughput with bootstrap CI, and median of per-run RTT percentiles) indicate:
+
+* **TCP DL (mean over selected N=10)**
+
+  * near ≈ 80 Mbit/s
+  * mid ≈ 75 Mbit/s
+    → modest DL degradation at mid
+
+* **TCP UL (mean over selected N=10)**
+
+  * near ≈ 81 Mbit/s
+  * mid ≈ 44 Mbit/s
+    → pronounced UL degradation at mid
+
+* **Under-load RTT (median of per-run percentiles)**
+
+  * near p50 ≈ 39 ms, p99 ≈ 182 ms
+  * mid p50 ≈ 59 ms, p99 ≈ 239 ms
+    → significant bufferbloat-like tail growth at mid
+
+These values are consistent with the plots and collectively support a coherent interpretation: **mid distance increases queueing and reduces uplink performance significantly.**
+
+---
+
+## 7. Discussion of anomalies and limitations
+
+### 7.1 iperf3 UL “Connection reset by peer”
+
+The primary anomaly is UL failures producing empty output files. This can occur due to:
+
+* iperf3 server disruptions,
+* transient port/service issues,
+* control channel termination,
+* or network stack/driver instability at the moment of UL test.
+
+Importantly:
+
+* These failures do not invalidate other metrics from the same run.
+* The redo policy repairs UL sample size without biasing DL/RTT.
+
+For thesis transparency:
+
+* Document that UL sample size was restored to N=10 using redo runs.
+* Provide the selection file (`selected_runs_per_metric.csv`) as an appendix artifact.
+
+### 7.2 Aggregated ECDF vs per-run percentiles
+
+Two types of latency visualization are used:
+
+* aggregated ECDF across all received samples
+* per-run percentile distributions
+
+Aggregated ECDF is intuitive but can implicitly weight runs by number of received samples (if loss differs). In this dataset, baseline pings are fixed count per run, so ECDF weighting is essentially uniform. Under load, there may be occasional loss, but it is still reasonable; the per-run percentile plots provide the stronger statistical comparison.
+
+Recommendation for thesis:
+
+* Use ECDF figures for intuition.
+* Use per-run percentile summaries (p50/p95/p99) for quantitative claims.
+
+### 7.3 Interpretation boundaries (avoid overclaiming)
+
+The dataset strongly supports “mid is worse under load,” but does not directly measure:
+
+* MCS/NSS evolution over time,
+* channel occupancy or interference,
+* precise retransmission rates during throughput runs,
+* CPU saturation on AP or client.
+
+Therefore, for thesis wording:
+
+* Present uplink asymmetry as “observed and consistent with…” rather than asserting a single definitive root cause.
+* If desired, add follow-up measurements later (e.g., continuous station dump sampling, tcpdump/pcap for loss, CPU stats).
+
+---
+
+## 8. Conclusions of this analysis (thesis-ready statements)
+
+1. **Data integrity is sufficient for thesis reporting.**
+   The only systematic incompleteness affected UL throughput outputs in a subset of runs; this was repaired via redo runs using a transparent per-metric selection rule.
+
+2. **Baseline latency is comparable between near and mid.**
+   Without load, RTT to the wired server shows similar ECDF distributions, indicating stable connectivity and limited distance effect on idle latency.
+
+3. **Under load, latency increases substantially and shows pronounced tails, especially at mid distance.**
+   Under-load RTT ECDF and per-run p99 boxplots show clear queueing/bufferbloat behavior with larger tail latency at mid.
+
+4. **TCP throughput is robust at near distance, but mid distance introduces both reduced throughput and increased variability.**
+   Downlink modestly degrades at mid, while uplink degrades strongly at mid, indicating a marked asymmetry.
+
+5. **RSSI contextualizes performance regimes.**
+   Near runs operate in a higher RSSI regime with consistently strong throughput; mid runs are weaker and show more variance, consistent with link-margin reduction effects.
+
+---
+
+## 9. Action items / next steps
+
+To strengthen the thesis narrative further (optional but beneficial):
+
+* Add a small appendix note describing the UL redo rationale and listing affected run IDs.
+* Consider adding a supplemental figure/table showing:
+
+  * per-run UL throughput alongside corresponding RSSI and under-load p99,
+  * highlighting whether UL degradation correlates more with RSSI or with tail latency spikes.
+* If feasible in future campaigns:
+
+  * log continuous `iw station dump` samples during iperf to quantify retries/MCS changes,
+  * record CPU utilization on AP during tests to rule in/out CPU bottlenecks.
+
+---

@@ -1,0 +1,28 @@
+# Projet-TER — Thesis-grade Python requirements
+# Purpose: raw->metrics post-processing, robust stats (percentiles/ECDF/CI), plots, and Excel outputs.
+# Recommended Python: 3.11+ (works with 3.10+ in most cases)
+
+# Core data/metrics
+numpy==1.26.4
+pandas==2.2.3
+
+# Plotting (thesis figures)
+matplotlib==3.9.2
+
+# Statistics / confidence intervals / distributions
+scipy==1.13.1
+
+# Excel outputs
+openpyxl==3.1.5
+
+# Config / metadata (YAML run manifests)
+PyYAML==6.0.2
+
+# Quality-of-life for batch processing (optional but useful)
+tqdm==4.67.1
+
+# Optional (uncomment if you decide to store processed tables as Parquet for speed/size)
+# pyarrow==17.0.0
+
+# Optional (uncomment if you want tighter linting / reproducibility tooling)
+# python-dateutil==2.9.0.post0

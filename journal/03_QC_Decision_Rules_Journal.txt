@@ -1,0 +1,203 @@
+QC & Decision Rules Journal 
+============================================================================================
+Project: Projet-TER
+Journal #3: Quality Control (QC), Redo Policy, and Measurement Point Closure Criteria
+
+
+Purpose of this file
+--------------------------------------------------------------------------------------------
+This document is the **complete, no-omissions** English version of Journal #3.
+It preserves every rule and detail from the original notes. To guarantee that nothing is lost:
+  1) The Persian framing and structuring content from the previously consolidated QC journal is translated to English.
+  2) The original "Decision Rule for Closing a Measurement Point" note is reproduced verbatim (it is already written in English).
+
+============================================================================================
+Part A — Journal framing and structure
+============================================================================================
+
+Project name: Projet-TER
+Scope: Quality control (QC) rules, redo policy, and the formal criteria for declaring a measurement point closed.
+Objective: This document is the team’s reference for making consistent, auditable decisions about run validity and whether a point (near/mid/far) has sufficient data.
+Reminder: This journal is derived from the note "Decision Rule for Closing a Measurement Point" and does not repeat content from other journals.
+
+--------------------------------------------------------------------------------------------
+1) Definitions and scope of application
+--------------------------------------------------------------------------------------------
+• Measurement Point: A fixed combination of (Topology: single-ap or multi-ap) + (AP model) + (position: near/mid/far) + (band: 2p4g/5g/6g) + (fixed profile/configuration).
+• Run: One complete execution of the measurement procedure, stored in its own folder and containing all required artifacts.
+• Valid Run: A run that includes all mandatory artifacts, has no critical tool-side failures, and satisfies prerequisites (connectivity/configuration).
+
+--------------------------------------------------------------------------------------------
+2) Purpose of “closing” a measurement point
+--------------------------------------------------------------------------------------------
+The purpose of declaring a point “closed” is to ensure that:
+  (a) We have enough valid runs for stable statistics.
+  (b) All defined KPIs have been measured at least n times.
+  (c) No operational ambiguity remains (missing files, configuration changes mid-batch, or measurement tool errors).
+
+--------------------------------------------------------------------------------------------
+3) Minimum run count and data sufficiency criterion
+--------------------------------------------------------------------------------------------
+• Baseline closure criterion used in the notes: reaching **N = 10 valid runs** for the measurement point.
+
+--------------------------------------------------------------------------------------------
+4) Run acceptance checklist (what each run must satisfy)
+--------------------------------------------------------------------------------------------
+Before a run is included in aggregation/conclusions, it must pass the following checks (as recorded in the note):
+  • Fixed physical location (e.g., marked position on the floor plan) and/or approximate distance (meters) and/or an RSSI range recorded at the start of each run.
+  • AP configuration is consistent: SSID, channel, bandwidth, security mode.
+  • Device set is consistent: same AP hardware, same client NIC, same server hardware.
+  • Tool versions and OS baseline are recorded when possible.
+  • Procedure order and durations are consistent (e.g., baseline ping → TCP DL → TCP UL → ping under load).
+  • Replication target: **N = 10 valid runs per band (per AP)**.
+  • If a run fails for non-experimental reasons (tool crash, connection reset), it is **not counted** as valid and is repeated as a **redo**.
+
+Evidence requirements mentioned in the note:
+  1) Baseline connectivity evidence: successful ICMP probing (baseline ping) with recorded loss and RTT distribution.
+  2) Throughput measurements: successful completion of TCP DL and TCP UL; presence of a final iperf3 summary line (sender/receiver) or JSON equivalent.
+  3) Radio/link evidence (before/after traffic): client link snapshot (SSID, frequency/channel, RSSI, negotiated bitrate/MCS when available) and station/association status (when available).
+
+Redo handling requirements:
+  • Redo should be performed as soon as possible under the same configuration and at the same physical point.
+  • Redo must be explicitly labeled (e.g., near_redo_r1) to preserve transparency.
+  • The original invalid run is retained for traceability but excluded from summary statistics, except when discussing failure modes.
+
+Reporting fields required for each closed point:
+  • DL/UL throughput statistics across the N valid runs (mean, median, min, max, standard deviation).
+  • Latency characteristics from baseline ping and ping under load (average RTT and jitter indicators).
+  • Recorded link conditions (RSSI range, frequency/channel, bandwidth).
+  • Any redo events and reason codes (e.g., iperf3 control-channel reset), described transparently.
+
+--------------------------------------------------------------------------------------------
+5) Policy for handling errors and invalid runs (Redo policy)
+--------------------------------------------------------------------------------------------
+General principles captured in the Persian QC journal:
+  • Invalid runs are not included in the main statistics; redo is performed until the minimum valid run count is reached.
+  • Every redo must have a clear, traceable reason (e.g., in the directory name or via a marker file such as redo_mode.txt).
+
+--------------------------------------------------------------------------------------------
+6) Measurement point closure criteria (what it means to be “closed”)
+--------------------------------------------------------------------------------------------
+Once the following conditions are satisfied, the point can be closed and the experiment may proceed to the next location:
+  • C1 — Replication completeness: N valid runs exist (default N=10); missing runs are replaced via redo.
+  • C2 — Configuration consistency: across the N valid runs the intended SSID/band are maintained and channel/bandwidth remain consistent (or changes are explicitly recorded/justified).
+  • C3 — Connectivity sanity: baseline ping loss is acceptably low (ideally 0%; otherwise explicitly reported); client-server path stays reachable.
+  • C4 — Data integrity: required artifacts are present, non-empty, and stored using the run ID scheme.
+  • C5 — Basic stability (qualitative): no evidence of systematic corruption (repeated tool failures, persistent renegotiation loops, non-physical anomalies). If anomalies exist, repeat the point or report them as limitations with supporting logs.
+
+--------------------------------------------------------------------------------------------
+7) QC documentation and audit artifacts
+--------------------------------------------------------------------------------------------
+To keep decisions defensible and reviewable, QC outputs should be generated and retained. The Persian QC journal notes:
+  • If explicit QC filenames are not specified, at minimum keep: (i) a list of missing/empty files and (ii) a list of selected runs per metric.
+
+--------------------------------------------------------------------------------------------
+8) Verbatim reference preservation
+--------------------------------------------------------------------------------------------
+The Persian QC journal explicitly preserved the original source note verbatim to ensure no detail is lost.
+The full source note is provided below, unchanged.
+
+============================================================================================
+Part B — Verbatim source note 
+============================================================================================
+
+
+## Decision Rule for Closing a Measurement Point (Near/Mid/Far)
+
+To ensure methodological rigor, repeatability, and defensible reporting of the Single-AP experiments, each physical measurement point (e.g., near, mid, far) is treated as an independent experimental condition. A measurement point is considered **complete (closed)** only when predefined **validity and quality criteria** are satisfied. The following decision rule was applied consistently across all Single-AP measurement points.
+
+### 1. Definition of a “Measurement Point”
+
+A measurement point corresponds to a fixed client placement relative to the access point, chosen to represent a typical propagation condition (e.g., short range, medium range, long range). Each point is defined using one or more of the following reproducible descriptors:
+
+* **Fixed physical location** (e.g., marked position on the floor plan), and/or
+* **Approximate distance** (meters) as a secondary reference, and/or
+* **Received signal strength range (RSSI)** as an operational criterion (e.g., an interval such as −55 to −65 dBm), recorded at the start of each run.
+
+For each run, the client’s link status (frequency/channel, bandwidth, RSSI, negotiated rate/MCS when available) is captured to document that the point represents the intended propagation condition.
+
+### 2. Fixed Parameters and Controlled Variables
+
+To isolate the impact of propagation (distance/location) and avoid confounding factors, the following parameters are kept **constant** within a given measurement point:
+
+* AP configuration: SSID, channel, bandwidth, security mode
+* Device set: same AP hardware, same client NIC, same server hardware
+* Tool versions and OS baseline (when possible)
+* Test procedure order and durations (e.g., baseline ping → TCP DL → TCP UL → ping under load)
+
+Any unavoidable deviations (e.g., transient link renegotiation, environmental interference) are recorded and later discussed as limitations.
+
+### 3. Run Structure and Replication Count
+
+Each measurement point consists of **N repeated runs** under identical settings. In this thesis, the default replication count for each point is:
+
+* **N = 10 valid runs per band** (per AP)
+* If a run fails due to non-experimental reasons (e.g., tool crash, connection reset), it is **not counted as valid** and is repeated as a “redo” run.
+
+A run is identified uniquely using a run ID that includes AP identifier, band, measurement point label, replication index, and timestamp (e.g., `AP1_24G_near_r03_YYYYMMDDTHHMMSSZ`). This naming provides traceability and supports auditability.
+
+### 4. Valid Run Criteria (Per-Run Acceptance)
+
+A run is considered **valid** only if all mandatory outputs are successfully produced and internally consistent. At minimum, the run must include:
+
+1. **Baseline connectivity evidence**
+
+   * Successful ICMP probing (baseline ping) with recorded packet loss and RTT distribution
+
+2. **Throughput measurements**
+
+   * Successful completion of the TCP downlink (DL) test
+   * Successful completion of the TCP uplink (UL) test
+   * Presence of a final throughput summary line (sender/receiver) in iperf3 output and/or JSON
+
+3. **Radio/link evidence** (captured before and after traffic tests)
+
+   * Client link snapshot: SSID, frequency/channel, RSSI, negotiated bitrate/MCS
+   * Station/association status (where available)
+
+If any mandatory component is missing/empty or indicates a clear tool-side failure (e.g., “connection reset by peer” in iperf3 control channel), the run is classified as **invalid**.
+
+### 5. Redo Policy (Handling Invalid Runs)
+
+Invalid runs are replaced using a controlled redo policy:
+
+* The redo run is performed **as soon as possible** under the same configuration and at the same physical point.
+* The redo is labeled explicitly (e.g., `near_redo_r1`) to preserve transparency.
+* The original invalid run is retained for traceability but excluded from summary statistics, except when discussing failure modes and robustness.
+
+This ensures that reported results are derived from a consistent number of **valid** replicates while still documenting real-world operational failures.
+
+### 6. Point Completion Criteria (Closing Rule)
+
+A measurement point is declared **complete (closed)** when all the following conditions hold:
+
+**C1 — Replication completeness:**
+A full set of **N valid runs** exists for the point (default N=10). Any missing runs are replaced via redo until N valid runs are obtained.
+
+**C2 — Configuration consistency:**
+Across the N valid runs, the client remains associated with the intended SSID and band, and the channel/bandwidth remain consistent (or any changes are explicitly recorded and justified).
+
+**C3 — Connectivity sanity:**
+Baseline ping packet loss is acceptably low (ideally 0%; otherwise explicitly reported), and the client-server path remains reachable throughout the run sequence.
+
+**C4 — Data integrity:**
+All required measurement artifacts are present, non-empty, and stored using the run ID scheme. The dataset is structured so that another researcher can reproduce the same workflow.
+
+**C5 — Basic stability check (qualitative):**
+Results show no evidence of systematic corruption such as repeated tool failures, persistent renegotiation loops, or non-physical anomalies. If anomalies exist, the point is either repeated, or the anomalies are reported as limitations with supporting logs.
+
+Once C1–C5 are satisfied, the point is closed and the experiment proceeds to the next distance/location.
+
+### 7. Reporting Rule (What Is Reported for Each Closed Point)
+
+For each closed measurement point, the thesis reports:
+
+* Throughput statistics for DL and UL across the N valid runs (mean, median, min, max, standard deviation)
+* Latency characteristics from baseline ping and ping under load (average RTT and jitter indicators)
+* The recorded link conditions (RSSI range, frequency/channel, bandwidth)
+* Any redo events and the reason codes (e.g., iperf3 control-channel reset), described transparently
+
+This reporting structure provides both **performance outcomes** and **contextual radio conditions**, enabling defensible comparisons between near/mid/far points and across bands/APs.
+
+---
+
