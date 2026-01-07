@@ -1,0 +1,363 @@
+\contentsline {chapter}{Nomenclature and Abbreviations}{xiv}{chapter*.5}%
+\contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Context and Motivation}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Problem Statement}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Research Objectives}{2}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Research Questions and Hypotheses}{3}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}Research Questions}{3}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}Hypotheses}{3}{subsection.1.4.2}%
+\contentsline {section}{\numberline {1.5}Methodological Principles (High-Level)}{4}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Contributions}{4}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Thesis Organization}{5}{section.1.7}%
+\contentsline {section}{\numberline {1.8}Experimental Assets Summary}{5}{section.1.8}%
+\contentsline {section}{\numberline {1.9}Multi-AP Corridor Topology Overview}{5}{section.1.9}%
+\contentsline {chapter}{\numberline {2}Background and Standards}{7}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Chapter Scope and Rationale}{7}{section.2.1}%
+\contentsline {paragraph}{Project anchoring.}{7}{section*.8}%
+\contentsline {section}{\numberline {2.2}IEEE 802.11 Overview: Wi-Fi 6/6E/7}{8}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}From Legacy WLANs to High Efficiency and EHT}{8}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Key Wi-Fi 6 (802.11ax) Mechanisms and Performance Implications}{8}{subsection.2.2.2}%
+\contentsline {paragraph}{OFDMA (Downlink and Uplink).}{8}{section*.9}%
+\contentsline {paragraph}{MU-MIMO.}{9}{section*.10}%
+\contentsline {paragraph}{BSS Coloring and Spatial Reuse.}{9}{section*.11}%
+\contentsline {paragraph}{Higher-order Modulation and Channel Width.}{9}{section*.12}%
+\contentsline {paragraph}{Practical Observability in This Thesis.}{9}{section*.13}%
+\contentsline {subsection}{\numberline {2.2.3}Wi-Fi 7 (802.11be EHT) Concepts Relevant to Client Diversity}{9}{subsection.2.2.3}%
+\contentsline {paragraph}{Multi-Link Operation (MLO).}{9}{section*.14}%
+\contentsline {paragraph}{Wider Channels and Enhanced PHY.}{10}{section*.15}%
+\contentsline {paragraph}{Scope note (Wi-Fi 7 features in this dissertation).}{10}{section*.16}%
+\contentsline {subsection}{\numberline {2.2.4}Summary Table: Features, Expected Effects, and Measurable KPIs}{10}{subsection.2.2.4}%
+\contentsline {section}{\numberline {2.3}6~GHz Regulatory Context (EU/ETSI vs US/FCC)}{11}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Why Regulatory Context Matters for Scientific Comparability}{11}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}European Framework (France): EU Decisions and ETSI Harmonised Standards}{11}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}5~GHz Considerations in Europe: DFS and Channel Availability}{11}{subsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.3.4}United States Framework (FCC): Expanded 6~GHz Band and AFC Concepts}{12}{subsection.2.3.4}%
+\contentsline {subsection}{\numberline {2.3.5}Implications for Experimental Design in This Dissertation}{12}{subsection.2.3.5}%
+\contentsline {section}{\numberline {2.4}Roaming and Mobility Mechanisms (802.11k/v/r)}{13}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Roaming as a Performance-Critical Process}{13}{subsection.2.4.1}%
+\contentsline {paragraph}{Client-driven roaming decisions.}{13}{section*.17}%
+\contentsline {paragraph}{Security configuration and its interaction with fast transition.}{13}{section*.18}%
+\contentsline {subsection}{\numberline {2.4.2}802.11k: Radio Resource Measurement and Neighbor Information}{13}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}802.11v: Network Management and BSS Transition Assistance}{14}{subsection.2.4.3}%
+\contentsline {subsection}{\numberline {2.4.4}802.11r: Fast BSS Transition (FT)}{14}{subsection.2.4.4}%
+\contentsline {subsection}{\numberline {2.4.5}Operational Definition of Roaming KPIs in This Thesis}{14}{subsection.2.4.5}%
+\contentsline {section}{\numberline {2.5}Performance Metrics and Benchmarking Methodology}{15}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Why Standardized Metrics are Necessary}{15}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Throughput, Goodput, and Application-Level Rate}{15}{subsection.2.5.2}%
+\contentsline {paragraph}{Throughput vs.\ Goodput.}{15}{section*.19}%
+\contentsline {paragraph}{TCP vs.\ UDP Considerations.}{15}{section*.20}%
+\contentsline {subsection}{\numberline {2.5.3}Latency, Tail Latency, and Queueing Effects}{15}{subsection.2.5.3}%
+\contentsline {paragraph}{Latency Distributions.}{15}{section*.21}%
+\contentsline {paragraph}{Queueing and ``Bufferbloat'' as a Confounding Factor.}{15}{section*.22}%
+\contentsline {subsection}{\numberline {2.5.4}Delay Variation (Jitter) as IP Packet Delay Variation}{16}{subsection.2.5.4}%
+\contentsline {subsection}{\numberline {2.5.5}Loss, Retransmissions, and Robustness}{16}{subsection.2.5.5}%
+\contentsline {subsection}{\numberline {2.5.6}Fairness under Multi-Client Load}{16}{subsection.2.5.6}%
+\contentsline {subsection}{\numberline {2.5.7}Benchmarking Principles and Reproducibility Requirements}{16}{subsection.2.5.7}%
+\contentsline {subsection}{\numberline {2.5.8}Summary Table: Metrics, Tools, and Aggregation}{17}{subsection.2.5.8}%
+\contentsline {section}{\numberline {2.6}Related Work (Academic Literature Review)}{18}{section.2.6}%
+\contentsline {subsection}{\numberline {2.6.1}Surveys and Overviews of Wi-Fi 6/6E/7}{18}{subsection.2.6.1}%
+\contentsline {subsection}{\numberline {2.6.2}6~GHz Measurements and Dense Indoor Behavior}{18}{subsection.2.6.2}%
+\contentsline {subsection}{\numberline {2.6.3}Multi-AP Systems, Coordination, and Practical Trials}{18}{subsection.2.6.3}%
+\contentsline {subsection}{\numberline {2.6.4}Enterprise Multi-AP and Roaming Under Load: Need for Reproducible, Cross-Platform Evidence}{18}{subsection.2.6.4}%
+\contentsline {subsection}{\numberline {2.6.5}Roaming Latency and Handoff Process Decomposition}{19}{subsection.2.6.5}%
+\contentsline {subsection}{\numberline {2.6.6}Channel Assignment and Capacity Optimization in Multi-Channel Systems}{19}{subsection.2.6.6}%
+\contentsline {subsection}{\numberline {2.6.7}Fairness and Multi-Rate Anomalies}{19}{subsection.2.6.7}%
+\contentsline {subsection}{\numberline {2.6.8}Positioning of This Dissertation and Identified Gap}{19}{subsection.2.6.8}%
+\contentsline {section}{\numberline {2.7}Conclusion}{20}{section.2.7}%
+\contentsline {chapter}{\numberline {3}Experimental Methodology and Testbed}{21}{chapter.3}%
+\contentsline {paragraph}{Terminology.}{21}{section*.23}%
+\contentsline {section}{\numberline {3.1}Chapter Scope and Design Goals}{21}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Test Environment and Topologies}{22}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Single-AP Indoor Layout}{22}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Multi-AP Corridor Layout}{22}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Environmental variability and pre-run checks}{23}{subsection.3.2.3}%
+\contentsline {section}{\numberline {3.3}Core Nodes and Software Baseline}{24}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Primary Measurement Client (CUT): System and Wireless Stack}{24}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Load stations (LST): policy and documentation template}{24}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Backhaul Configuration and Bottleneck Avoidance}{25}{subsection.3.3.3}%
+\contentsline {section}{\numberline {3.4}Regulatory Domain and Channel Constraints}{25}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Client-side Regulatory Snapshot (FR)}{25}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}AP-side Regulatory Snapshot (Raspberry Pi)}{26}{subsection.3.4.2}%
+\contentsline {section}{\numberline {3.5}Toolchain, Versioning, and Time Base}{26}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Toolchain and versions}{26}{subsection.3.5.1}%
+\contentsline {paragraph}{Primary measurement host (CUT).}{26}{section*.24}%
+\contentsline {paragraph}{Traffic endpoints and AP-side node (Raspberry Pi \texttt {tiri}).}{26}{section*.25}%
+\contentsline {subsection}{\numberline {3.5.2}Clock synchronization and time base}{27}{subsection.3.5.2}%
+\contentsline {section}{\numberline {3.6}Access Point Platforms and Configuration Baselines}{27}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Raspberry Pi AP Platform (CM4 + Intel AX210)}{27}{subsection.3.6.1}%
+\contentsline {paragraph}{Methodological bring-up summary.}{27}{section*.26}%
+\contentsline {subsection}{\numberline {3.6.2}Ubiquiti U7 Pro (Wi-Fi 7 Platform)}{29}{subsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.6.3}Cisco Catalyst C9115 (Enterprise Platform)}{30}{subsection.3.6.3}%
+\contentsline {section}{\numberline {3.7}Measurement Instrumentation, Logging, and Profiles}{30}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Common-denominator methodology}{30}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}Common-denominator profile: locked, recorded, uncontrollable}{31}{subsection.3.7.2}%
+\contentsline {subsection}{\numberline {3.7.3}Configuration control and audit trail}{31}{subsection.3.7.3}%
+\contentsline {subsection}{\numberline {3.7.4}Traffic generation and measurement tools}{31}{subsection.3.7.4}%
+\contentsline {subsection}{\numberline {3.7.5}Exact measurement profiles (iperf3/ping)}{31}{subsection.3.7.5}%
+\contentsline {subsection}{\numberline {3.7.6}Run repetitions and campaign structure}{31}{subsection.3.7.6}%
+\contentsline {paragraph}{Ordering and temporal control.}{32}{section*.27}%
+\contentsline {subsection}{\numberline {3.7.7}Run metadata: schema and required fields}{33}{subsection.3.7.7}%
+\contentsline {subsection}{\numberline {3.7.8}Output artifacts and repository structure}{33}{subsection.3.7.8}%
+\contentsline {section}{\numberline {3.8}Benchmarking Protocols}{34}{section.3.8}%
+\contentsline {subsection}{\numberline {3.8.1}Single-AP protocol}{34}{subsection.3.8.1}%
+\contentsline {subsection}{\numberline {3.8.2}Multi-AP protocol (contention and aggregate capacity)}{34}{subsection.3.8.2}%
+\contentsline {subsection}{\numberline {3.8.3}Roaming and mobility protocol}{34}{subsection.3.8.3}%
+\contentsline {paragraph}{Motion control.}{34}{section*.28}%
+\contentsline {paragraph}{Probing and KPI extraction.}{34}{section*.29}%
+\contentsline {paragraph}{Outage threshold (operational definition).}{35}{section*.30}%
+\contentsline {section}{\numberline {3.9}Statistical Treatment and Reporting}{35}{section.3.9}%
+\contentsline {subsection}{\numberline {3.9.1}Point estimates and dispersion}{35}{subsection.3.9.1}%
+\contentsline {subsection}{\numberline {3.9.2}Confidence intervals (default)}{35}{subsection.3.9.2}%
+\contentsline {subsection}{\numberline {3.9.3}Outlier policy and invalid runs}{35}{subsection.3.9.3}%
+\contentsline {subsection}{\numberline {3.9.4}Traceability}{35}{subsection.3.9.4}%
+\contentsline {section}{\numberline {3.10}Threats to Validity (Methodological)}{36}{section.3.10}%
+\contentsline {section}{\numberline {3.11}Summary}{36}{section.3.11}%
+\contentsline {part}{I\hspace {1em}Single-AP Evaluation (Common Procedure Across 2.4/5/6 GHz)}{37}{part.1}%
+\contentsline {chapter}{\numberline {4}Single-AP: Raspberry Pi CM4 + Intel AX210 (AUT-A)}{38}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Scope and Setup}{38}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}AP configuration profile (baseline)}{38}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Client configuration profile}{39}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Band matrix for this AUT}{39}{subsection.4.1.3}%
+\contentsline {section}{\numberline {4.2}Experiment Suite (MUST be identical for all AUTs)}{39}{section.4.2}%
+\contentsline {paragraph}{Run automation and raw artifact structure.}{40}{section*.31}%
+\contentsline {paragraph}{Applicability note for AUT-A (Raspberry Pi).}{40}{section*.32}%
+\contentsline {subsection}{\numberline {4.2.1}\textbf {[T1]} Baseline Link Characterization (PHY/MAC)}{40}{subsection.4.2.1}%
+\contentsline {paragraph}{Objective.}{40}{section*.33}%
+\contentsline {paragraph}{Procedure and ordering.}{40}{section*.34}%
+\contentsline {paragraph}{Instrumentation and raw artifacts.}{41}{section*.35}%
+\contentsline {paragraph}{Recorded link validity cues.}{41}{section*.36}%
+\contentsline {subsection}{\numberline {4.2.2}\textbf {[T2]} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}{41}{subsection.4.2.2}%
+\contentsline {paragraph}{Objective.}{41}{section*.37}%
+\contentsline {paragraph}{Topology and endpoints.}{41}{section*.38}%
+\contentsline {paragraph}{Traffic profile and parameters.}{41}{section*.39}%
+\contentsline {paragraph}{Captured outputs.}{42}{section*.40}%
+\contentsline {paragraph}{Validity and failure handling.}{42}{section*.41}%
+\contentsline {subsection}{\numberline {4.2.3}\textbf {[T3]} UDP Throughput, Loss, and Jitter (RFC 3393 metric where applicable)}{42}{subsection.4.2.3}%
+\contentsline {paragraph}{Objective (suite definition).}{42}{section*.42}%
+\contentsline {paragraph}{Status for the AUT-A Single-AP campaign.}{42}{section*.43}%
+\contentsline {subsection}{\numberline {4.2.4}\textbf {[T4]} Latency and Tail Latency (p50/p95/p99)}{42}{subsection.4.2.4}%
+\contentsline {paragraph}{Objective.}{42}{section*.44}%
+\contentsline {paragraph}{Baseline latency (idle).}{42}{section*.45}%
+\contentsline {paragraph}{Under-load latency time series.}{43}{section*.46}%
+\contentsline {paragraph}{Tail latency reporting.}{43}{section*.47}%
+\contentsline {subsection}{\numberline {4.2.5}\textbf {[T5]} Bufferbloat and Queueing Effects under Load}{43}{subsection.4.2.5}%
+\contentsline {paragraph}{Objective.}{43}{section*.48}%
+\contentsline {paragraph}{Method (concurrent load + probe).}{43}{section*.49}%
+\contentsline {paragraph}{Artifacts and interpretation workflow.}{43}{section*.50}%
+\contentsline {subsection}{\numberline {4.2.6}\textbf {[T6]} Coverage/Spatial Performance (fixed grid + heatmaps)}{43}{subsection.4.2.6}%
+\contentsline {paragraph}{Objective (suite definition).}{43}{section*.51}%
+\contentsline {paragraph}{Measurement-point operationalization.}{43}{section*.52}%
+\contentsline {paragraph}{Status for the AUT-A Single-AP campaign.}{44}{section*.53}%
+\contentsline {subsection}{\numberline {4.2.7}\textbf {[T7]} Multi-client Fairness (2, 5, 10 clients if possible)}{44}{subsection.4.2.7}%
+\contentsline {paragraph}{Objective (suite definition).}{44}{section*.54}%
+\contentsline {paragraph}{Status for the AUT-A Single-AP campaign.}{44}{section*.55}%
+\contentsline {subsection}{\numberline {4.2.8}\textbf {[T8]} Stability: long-run test (1--6 hours) and failure modes}{44}{subsection.4.2.8}%
+\contentsline {paragraph}{Objective.}{44}{section*.56}%
+\contentsline {paragraph}{Why stability is a first-order methodological requirement.}{44}{section*.57}%
+\contentsline {paragraph}{Observed stability boundary and mitigation (AUT-A bring-up evidence).}{44}{section*.58}%
+\contentsline {paragraph}{Status for the AUT-A Single-AP campaign.}{45}{section*.59}%
+\contentsline {subsection}{\numberline {4.2.9}\textbf {[T9]} Energy/Efficiency (optional but recommended): TWT or power proxy}{45}{subsection.4.2.9}%
+\contentsline {paragraph}{Objective (suite definition).}{45}{section*.60}%
+\contentsline {paragraph}{Status for the AUT-A Single-AP campaign.}{45}{section*.61}%
+\contentsline {section}{\numberline {4.3}Results by Band}{45}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}2.4 GHz Results}{46}{subsection.4.3.1}%
+\contentsline {subsubsection}{Link regime and baseline characterization}{46}{section*.62}%
+\contentsline {subsubsection}{TCP throughput (Downlink/Uplink)}{46}{section*.63}%
+\contentsline {subsubsection}{Latency under load: queueing and tail behavior}{47}{section*.64}%
+\contentsline {subsubsection}{Summary of key 2.4 GHz results}{48}{section*.65}%
+\contentsline {subsection}{\numberline {4.3.2}5 GHz Results}{48}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}6 GHz Results}{49}{subsection.4.3.3}%
+\contentsline {section}{\numberline {4.4}Discussion: Strengths, Limitations, and Root-Cause Analysis}{50}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Strengths of the methodology and evidence quality}{50}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Limitations and scope boundaries}{50}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Root-cause hypotheses consistent with observed effects}{51}{subsection.4.4.3}%
+\contentsline {paragraph}{Hypothesis H1: Mid operates closer to an airtime/queueing threshold.}{51}{section*.66}%
+\contentsline {paragraph}{Hypothesis H2: Uplink is more sensitive to reduced link margin and contention.}{52}{section*.67}%
+\contentsline {paragraph}{Interpretation boundary.}{52}{section*.68}%
+\contentsline {section}{\numberline {4.5}Interim Conclusion for AUT-A}{52}{section.4.5}%
+\contentsline {chapter}{\numberline {5}Single-AP: Ubiquiti UniFi U7 Pro (AUT-B)}{53}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Scope and Setup}{53}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}AP configuration profile (baseline)}{53}{subsection.5.1.1}%
+\contentsline {subsection}{\numberline {5.1.2}Client configuration profile}{53}{subsection.5.1.2}%
+\contentsline {subsection}{\numberline {5.1.3}Band matrix for this AUT}{53}{subsection.5.1.3}%
+\contentsline {section}{\numberline {5.2}Experiment Suite (same IDs as Chapter 4)}{54}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}\textbf {[T1]} Baseline Link Characterization (PHY/MAC)}{54}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}\textbf {[T2]} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}{54}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}\textbf {[T3]} UDP Throughput, Loss, and Jitter}{54}{subsection.5.2.3}%
+\contentsline {subsection}{\numberline {5.2.4}\textbf {[T4]} Latency and Tail Latency}{54}{subsection.5.2.4}%
+\contentsline {subsection}{\numberline {5.2.5}\textbf {[T5]} Bufferbloat and Queueing Effects under Load}{54}{subsection.5.2.5}%
+\contentsline {subsection}{\numberline {5.2.6}\textbf {[T6]} Coverage/Spatial Performance (heatmaps)}{54}{subsection.5.2.6}%
+\contentsline {subsection}{\numberline {5.2.7}\textbf {[T7]} Multi-client Fairness}{54}{subsection.5.2.7}%
+\contentsline {subsection}{\numberline {5.2.8}\textbf {[T8]} Stability: long-run test}{54}{subsection.5.2.8}%
+\contentsline {subsection}{\numberline {5.2.9}\textbf {[T9]} Energy/Efficiency (optional but recommended)}{54}{subsection.5.2.9}%
+\contentsline {section}{\numberline {5.3}Results by Band}{54}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}2.4 GHz Results}{54}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}5 GHz Results}{54}{subsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.3.3}6 GHz Results}{54}{subsection.5.3.3}%
+\contentsline {section}{\numberline {5.4}Discussion: Strengths, Limitations, and Root-Cause Analysis}{54}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Interim Conclusion for AUT-B}{54}{section.5.5}%
+\contentsline {chapter}{\numberline {6}Single-AP: Cisco Catalyst C9115 (AUT-C)}{55}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Scope and Setup}{55}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}AP configuration profile (baseline)}{55}{subsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.1.2}Client configuration profile}{55}{subsection.6.1.2}%
+\contentsline {subsection}{\numberline {6.1.3}Band matrix for this AUT}{55}{subsection.6.1.3}%
+\contentsline {section}{\numberline {6.2}Experiment Suite (same IDs as Chapter 4)}{56}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}\textbf {[T1]} Baseline Link Characterization (PHY/MAC)}{56}{subsection.6.2.1}%
+\contentsline {subsection}{\numberline {6.2.2}\textbf {[T2]} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}{56}{subsection.6.2.2}%
+\contentsline {subsection}{\numberline {6.2.3}\textbf {[T3]} UDP Throughput, Loss, and Jitter}{56}{subsection.6.2.3}%
+\contentsline {subsection}{\numberline {6.2.4}\textbf {[T4]} Latency and Tail Latency}{56}{subsection.6.2.4}%
+\contentsline {subsection}{\numberline {6.2.5}\textbf {[T5]} Bufferbloat and Queueing Effects under Load}{56}{subsection.6.2.5}%
+\contentsline {subsection}{\numberline {6.2.6}\textbf {[T6]} Coverage/Spatial Performance (heatmaps)}{56}{subsection.6.2.6}%
+\contentsline {subsection}{\numberline {6.2.7}\textbf {[T7]} Multi-client Fairness}{56}{subsection.6.2.7}%
+\contentsline {subsection}{\numberline {6.2.8}\textbf {[T8]} Stability: long-run test}{56}{subsection.6.2.8}%
+\contentsline {subsection}{\numberline {6.2.9}\textbf {[T9]} Energy/Efficiency (optional but recommended)}{56}{subsection.6.2.9}%
+\contentsline {section}{\numberline {6.3}Results by Band}{56}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}2.4 GHz Results}{56}{subsection.6.3.1}%
+\contentsline {subsection}{\numberline {6.3.2}5 GHz Results}{56}{subsection.6.3.2}%
+\contentsline {subsection}{\numberline {6.3.3}6 GHz Results (\textbf {N/A (document reason)})}{56}{subsection.6.3.3}%
+\contentsline {section}{\numberline {6.4}Discussion: Strengths, Limitations, and Root-Cause Analysis}{56}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Interim Conclusion for AUT-C}{56}{section.6.5}%
+\contentsline {chapter}{\numberline {7}Cross-Platform Comparison (Single-AP)}{57}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Common-denominator comparison (fair comparison)}{57}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Best-case comparison (platform-optimized)}{57}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Explanatory analysis: PHY/MAC indicators vs performance}{57}{section.7.3}%
+\contentsline {section}{\numberline {7.4}Reproducibility and sensitivity analysis}{57}{section.7.4}%
+\contentsline {section}{\numberline {7.5}Single-AP Summary}{57}{section.7.5}%
+\contentsline {part}{II\hspace {1em}Multi-AP Evaluation (Interference, Load Distribution, Roaming)}{58}{part.2}%
+\contentsline {chapter}{\numberline {8}Multi-AP Methodology and Scenarios}{59}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Multi-AP Topologies}{60}{section.8.1}%
+\contentsline {subsection}{\numberline {8.1.1}Topology M1: 2-AP line (coverage overlap controlled)}{60}{subsection.8.1.1}%
+\contentsline {subsection}{\numberline {8.1.2}Topology M2: 3-AP triangle (dense area)}{60}{subsection.8.1.2}%
+\contentsline {subsection}{\numberline {8.1.3}Topology M3: mixed-band planning (2.4/5/6 separation)}{60}{subsection.8.1.3}%
+\contentsline {section}{\numberline {8.2}Roaming Profiles}{60}{section.8.2}%
+\contentsline {subsection}{\numberline {8.2.1}R0: baseline roaming (no 11k/v/r enhancements)}{60}{subsection.8.2.1}%
+\contentsline {subsection}{\numberline {8.2.2}R1: assisted roaming (11k/11v where available)}{60}{subsection.8.2.2}%
+\contentsline {subsection}{\numberline {8.2.3}R2: fast transition (11r where available)}{60}{subsection.8.2.3}%
+\contentsline {section}{\numberline {8.3}Multi-AP Metrics}{60}{section.8.3}%
+\contentsline {subsection}{\numberline {8.3.1}Handoff time, outage time, throughput dip area}{60}{subsection.8.3.1}%
+\contentsline {subsection}{\numberline {8.3.2}Fairness across APs and clients}{60}{subsection.8.3.2}%
+\contentsline {subsection}{\numberline {8.3.3}Interference sensitivity (co-channel/adjacent-channel)}{60}{subsection.8.3.3}%
+\contentsline {section}{\numberline {8.4}Multi-AP Experiment IDs (shared across all AUTs)}{60}{section.8.4}%
+\contentsline {subsection}{\numberline {8.4.1}\textbf {[T10]} Static Multi-AP Interference (same channel / adjacent channel)}{60}{subsection.8.4.1}%
+\contentsline {subsection}{\numberline {8.4.2}\textbf {[T11]} Load Distribution and Airtime Fairness}{60}{subsection.8.4.2}%
+\contentsline {subsection}{\numberline {8.4.3}\textbf {[T12]} Roaming Under Load (R0/R1/R2)}{60}{subsection.8.4.3}%
+\contentsline {subsection}{\numberline {8.4.4}\textbf {[T13]} Band Steering / 6 GHz Preference (if supported)}{60}{subsection.8.4.4}%
+\contentsline {subsection}{\numberline {8.4.5}\textbf {[T14]} Resilience (AP reboot/failure, recovery)}{60}{subsection.8.4.5}%
+\contentsline {subsection}{\numberline {8.4.6}\textbf {[T15]} Long-run Multi-AP Stability (hours/days)}{60}{subsection.8.4.6}%
+\contentsline {chapter}{\numberline {9}Multi-AP: Raspberry Pi CM4 + Intel AX210 (AUT-A)}{61}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Deployment Model}{61}{section.9.1}%
+\contentsline {subsection}{\numberline {9.1.1}Homogeneous (if multiple Pi APs available)}{61}{subsection.9.1.1}%
+\contentsline {subsection}{\numberline {9.1.2}Heterogeneous (Pi participates with other APs) }{61}{subsection.9.1.2}%
+\contentsline {section}{\numberline {9.2}Experiments by Band}{61}{section.9.2}%
+\contentsline {subsection}{\numberline {9.2.1}2.4 GHz: \textbf {[T10]}--\textbf {[T15]}}{61}{subsection.9.2.1}%
+\contentsline {subsection}{\numberline {9.2.2}5 GHz: \textbf {[T10]}--\textbf {[T15]}}{61}{subsection.9.2.2}%
+\contentsline {subsection}{\numberline {9.2.3}6 GHz: \textbf {[T10]}--\textbf {[T15]}}{61}{subsection.9.2.3}%
+\contentsline {section}{\numberline {9.3}Roaming Profiles (R0/R1/R2) feasibility and configuration}{61}{section.9.3}%
+\contentsline {section}{\numberline {9.4}Results and Discussion}{61}{section.9.4}%
+\contentsline {section}{\numberline {9.5}Interim Conclusion for AUT-A (Multi-AP)}{61}{section.9.5}%
+\contentsline {chapter}{\numberline {10}Multi-AP: Ubiquiti UniFi U7 Pro (AUT-B)}{62}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Deployment Model}{62}{section.10.1}%
+\contentsline {subsection}{\numberline {10.1.1}Homogeneous (if multiple U7 Pro units available)}{62}{subsection.10.1.1}%
+\contentsline {subsection}{\numberline {10.1.2}Heterogeneous (U7 Pro participates with other APs)}{62}{subsection.10.1.2}%
+\contentsline {section}{\numberline {10.2}Experiments by Band}{62}{section.10.2}%
+\contentsline {subsection}{\numberline {10.2.1}2.4 GHz: \textbf {[T10]}--\textbf {[T15]}}{62}{subsection.10.2.1}%
+\contentsline {subsection}{\numberline {10.2.2}5 GHz: \textbf {[T10]}--\textbf {[T15]}}{62}{subsection.10.2.2}%
+\contentsline {subsection}{\numberline {10.2.3}6 GHz: \textbf {[T10]}--\textbf {[T15]}}{62}{subsection.10.2.3}%
+\contentsline {section}{\numberline {10.3}Roaming Profiles (R0/R1/R2) feasibility and configuration}{62}{section.10.3}%
+\contentsline {section}{\numberline {10.4}Results and Discussion}{62}{section.10.4}%
+\contentsline {section}{\numberline {10.5}Interim Conclusion for AUT-B (Multi-AP)}{62}{section.10.5}%
+\contentsline {chapter}{\numberline {11}Multi-AP: Cisco Catalyst C9115 (AUT-C)}{63}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Deployment Model}{63}{section.11.1}%
+\contentsline {subsection}{\numberline {11.1.1}Homogeneous (if multiple C9115 units available)}{63}{subsection.11.1.1}%
+\contentsline {subsection}{\numberline {11.1.2}Heterogeneous (C9115 participates with other APs)}{63}{subsection.11.1.2}%
+\contentsline {section}{\numberline {11.2}Experiments by Band}{63}{section.11.2}%
+\contentsline {subsection}{\numberline {11.2.1}2.4 GHz: \textbf {[T10]}--\textbf {[T15]}}{63}{subsection.11.2.1}%
+\contentsline {subsection}{\numberline {11.2.2}5 GHz: \textbf {[T10]}--\textbf {[T15]}}{63}{subsection.11.2.2}%
+\contentsline {subsection}{\numberline {11.2.3}6 GHz: \textbf {N/A (document reason)}}{63}{subsection.11.2.3}%
+\contentsline {section}{\numberline {11.3}Roaming Profiles (R0/R1/R2) feasibility and configuration}{63}{section.11.3}%
+\contentsline {section}{\numberline {11.4}Results and Discussion}{63}{section.11.4}%
+\contentsline {section}{\numberline {11.5}Interim Conclusion for AUT-C (Multi-AP)}{63}{section.11.5}%
+\contentsline {chapter}{\numberline {12}Cross-Platform Comparison (Multi-AP)}{64}{chapter.12}%
+\contentsline {section}{\numberline {12.1}Interference and capacity in dense deployments}{64}{section.12.1}%
+\contentsline {section}{\numberline {12.2}Roaming robustness under load}{64}{section.12.2}%
+\contentsline {section}{\numberline {12.3}Band strategy: 2.4 vs 5 vs 6 GHz outcomes}{64}{section.12.3}%
+\contentsline {section}{\numberline {12.4}Operational recommendations and design guidelines}{64}{section.12.4}%
+\contentsline {chapter}{\numberline {13}General Discussion, Limitations, and Validity}{65}{chapter.13}%
+\contentsline {section}{\numberline {13.1}Internal validity (controls, confounders, bias)}{65}{section.13.1}%
+\contentsline {section}{\numberline {13.2}External validity (generalizability)}{65}{section.13.2}%
+\contentsline {section}{\numberline {13.3}Measurement uncertainty and repeatability}{65}{section.13.3}%
+\contentsline {section}{\numberline {13.4}Regulatory and feature-availability constraints}{65}{section.13.4}%
+\contentsline {chapter}{\numberline {14}Conclusion and Future Work}{66}{chapter.14}%
+\contentsline {section}{\numberline {14.1}Summary of findings (Single vs Multi)}{66}{section.14.1}%
+\contentsline {section}{\numberline {14.2}Contributions and artifacts (datasets, scripts)}{66}{section.14.2}%
+\contentsline {section}{\numberline {14.3}Future directions (modeling, optimization, new PHY/MAC features)}{66}{section.14.3}%
+\contentsline {chapter}{\numberline {A}Raspberry Pi AP Setup and Troubleshooting Journal}{67}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Purpose and Scope}{67}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Platform Snapshot}{67}{section.A.2}%
+\contentsline {section}{\numberline {A.3}Initial System Identification and Baseline Checks}{67}{section.A.3}%
+\contentsline {subsection}{\numberline {A.3.1}OS and Kernel Confirmation}{67}{subsection.A.3.1}%
+\contentsline {subsection}{\numberline {A.3.2}Hardware Model and CPU}{68}{subsection.A.3.2}%
+\contentsline {subsection}{\numberline {A.3.3}Network Interfaces}{68}{subsection.A.3.3}%
+\contentsline {subsection}{\numberline {A.3.4}Confirm AP Capability (nl80211)}{68}{subsection.A.3.4}%
+\contentsline {section}{\numberline {A.4}First Attempt with a Wi-Fi 7 Card: Kernel Panic}{68}{section.A.4}%
+\contentsline {subsection}{\numberline {A.4.1}Symptom}{68}{subsection.A.4.1}%
+\contentsline {subsection}{\numberline {A.4.2}Evidence}{69}{subsection.A.4.2}%
+\contentsline {subsection}{\numberline {A.4.3}Decision}{69}{subsection.A.4.3}%
+\contentsline {section}{\numberline {A.5}Hardware Change: Intel AX210 (Wi-Fi 6E)}{69}{section.A.5}%
+\contentsline {subsection}{\numberline {A.5.1}Device Detection and Driver Binding}{69}{subsection.A.5.1}%
+\contentsline {subsection}{\numberline {A.5.2}Firmware Load Confirmation}{69}{subsection.A.5.2}%
+\contentsline {section}{\numberline {A.6}Networking Approach: Netplan + NetworkManager}{69}{section.A.6}%
+\contentsline {subsection}{\numberline {A.6.1}Rationale}{69}{subsection.A.6.1}%
+\contentsline {subsection}{\numberline {A.6.2}Renderer Verification}{70}{subsection.A.6.2}%
+\contentsline {subsection}{\numberline {A.6.3}Disable cloud-init Network Overrides}{70}{subsection.A.6.3}%
+\contentsline {section}{\numberline {A.7}Baseline Working AP: 2.4 GHz Hotspot}{70}{section.A.7}%
+\contentsline {subsection}{\numberline {A.7.1}AP Creation with \texttt {nmcli}}{70}{subsection.A.7.1}%
+\contentsline {subsection}{\numberline {A.7.2}Note on Scanning Commands in AP Mode}{71}{subsection.A.7.2}%
+\contentsline {section}{\numberline {A.8}Attempted Migration to 5 GHz: Channel 36 Timeout}{71}{section.A.8}%
+\contentsline {subsection}{\numberline {A.8.1}Objective}{71}{subsection.A.8.1}%
+\contentsline {subsection}{\numberline {A.8.2}Failure Mode}{71}{subsection.A.8.2}%
+\contentsline {subsection}{\numberline {A.8.3}Log Collection}{71}{subsection.A.8.3}%
+\contentsline {section}{\numberline {A.9}Regulatory Domain Investigation (FR) and Channel Operability}{72}{section.A.9}%
+\contentsline {subsection}{\numberline {A.9.1}Regulatory Snapshot}{72}{subsection.A.9.1}%
+\contentsline {subsection}{\numberline {A.9.2}Temporary Domain Set}{72}{subsection.A.9.2}%
+\contentsline {section}{\numberline {A.10}Breakthrough: 5 GHz Works on Channel 149}{72}{section.A.10}%
+\contentsline {paragraph}{Conclusion.}{72}{section*.69}%
+\contentsline {section}{\numberline {A.11}Client Compatibility Issue: Phone Cannot Join (Laptop Can)}{73}{section.A.11}%
+\contentsline {subsection}{\numberline {A.11.1}Observed Behavior}{73}{subsection.A.11.1}%
+\contentsline {subsection}{\numberline {A.11.2}Association Verification (Station Dump)}{73}{subsection.A.11.2}%
+\contentsline {subsection}{\numberline {A.11.3}Likely Causes}{73}{subsection.A.11.3}%
+\contentsline {section}{\numberline {A.12}Feasibility Notes for 6 GHz AP Operation}{73}{section.A.12}%
+\contentsline {section}{\numberline {A.13}Final Working Configuration Summary}{74}{section.A.13}%
+\contentsline {section}{\numberline {A.14}Operational Checklist for Reproducible Re-runs}{74}{section.A.14}%
+\contentsline {paragraph}{Security note.}{74}{section*.70}%
+\contentsline {chapter}{\numberline {B}Configuration Templates}{75}{appendix.B}%
+\contentsline {section}{\numberline {B.1}Access Point Configuration (AUT-A: Raspberry Pi CM4 + Intel AX210)}{75}{section.B.1}%
+\contentsline {subsection}{\numberline {B.1.1}Platform snapshot (reproducibility-critical)}{75}{subsection.B.1.1}%
+\contentsline {subsection}{\numberline {B.1.2}Baseline AP implementation used in this thesis: NetworkManager Hotspot (IPv4 shared mode)}{75}{subsection.B.1.2}%
+\contentsline {paragraph}{Rationale.}{75}{section*.71}%
+\contentsline {paragraph}{Baseline hotspot creation.}{76}{section*.72}%
+\contentsline {paragraph}{Network topology / addressing.}{76}{section*.73}%
+\contentsline {paragraph}{Security.}{76}{section*.74}%
+\contentsline {subsection}{\numberline {B.1.3}5\,GHz and 6\,GHz operability constraints (recorded, not assumed)}{76}{subsection.B.1.3}%
+\contentsline {subsection}{\numberline {B.1.4}Regulatory domain template (France / ETSI)}{76}{subsection.B.1.4}%
+\contentsline {section}{\numberline {B.2}B.2 Client Configuration (Primary CUT laptop)}{76}{section.B.2}%
+\contentsline {subsection}{\numberline {B.2.1}Platform snapshot}{76}{subsection.B.2.1}%
+\contentsline {subsection}{\numberline {B.2.2}Required tooling (minimal)}{77}{subsection.B.2.2}%
+\contentsline {subsection}{\numberline {B.2.3}Association and addressing}{77}{subsection.B.2.3}%
+\contentsline {section}{\numberline {B.3}iperf3 Server Configuration (wired LAN endpoint)}{77}{section.B.3}%
+\contentsline {subsection}{\numberline {B.3.1}Always-on server requirement}{77}{subsection.B.3.1}%
+\contentsline {subsection}{\numberline {B.3.2}Port and firewall rule}{77}{subsection.B.3.2}%
+\contentsline {section}{\numberline {B.4}Measurement-session invariants and logging expectations}{77}{section.B.4}%
+\contentsline {chapter}{\numberline {C}Data Schema and Repository Layout}{79}{appendix.C}%
+\contentsline {section}{\numberline {C.1}Repository Layout}{79}{section.C.1}%
+\contentsline {section}{\numberline {C.2}Run Naming Convention}{81}{section.C.2}%
+\contentsline {section}{\numberline {C.3}Per-Run Raw Log Schema}{81}{section.C.3}%
+\contentsline {section}{\numberline {C.4}Run Validity, Missing Observations, and Redo Policy}{82}{section.C.4}%
+\contentsline {section}{\numberline {C.5}Processed Data Products}{82}{section.C.5}%
+\contentsline {section}{\numberline {C.6}Figure and Table Traceability}{83}{section.C.6}%
+\contentsline {chapter}{\numberline {D}Additional Figures and Tables}{84}{appendix.D}%
+\contentsline {section}{\numberline {D.1}Run Completeness and Metric-Level Redo Transparency}{84}{section.D.1}%
+\contentsline {paragraph}{Interpretation note.}{84}{section*.75}%
+\contentsline {section}{\numberline {D.2}Distribution-Aware Throughput Visualization (Violin Plots)}{85}{section.D.2}%
+\contentsline {paragraph}{Relationship to Chapter~4 conclusions.}{85}{section*.76}%
+\contentsline {section}{\numberline {D.3}Supplementary Tables (Artifact Manifests)}{86}{section.D.3}%

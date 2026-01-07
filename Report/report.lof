@@ -1,0 +1,30 @@
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Three-AP corridor chain enabling multi-stage roaming under load. Actual placement and overlap regions are specified in Chapter 3.}}{6}{figure.1.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Single-AP indoor layout used for baseline measurements. The AUT position is fixed (icon), and test points are defined relative to it.}}{22}{figure.3.1}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Multi-AP corridor layout (fixed AP placements). The corridor is approximately 30\,m $\times $ 3\,m, with two adjacent rooms (8\,m depth).}}{23}{figure.3.2}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Raspberry Pi CM4 I/O board used for the software-defined AP platform.}}{29}{figure.3.3}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces RSSI (captured before each run) versus TCP throughput for AUT-A at 2.4\,GHz. DL corresponds to \texttt {iperf3} reverse mode (server$\rightarrow $client), UL to normal mode (client$\rightarrow $server). Points reflect the $n=10$ selected runs per metric (redo runs may contribute only where a metric was missing).}}{46}{figure.4.1}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Baseline RTT ECDF for AUT-A at 2.4\,GHz (ping to server). The ECDF is aggregated over received RTT samples across $n=10$ runs per position (Near/Mid).}}{47}{figure.4.2}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces TCP throughput distributions for AUT-A at 2.4\,GHz. Each boxplot uses $n=10$ valid observations per metric and position; redo runs are included only when required to replace missing observations for that specific metric. DL: server$\rightarrow $client; UL: client$\rightarrow $server.}}{48}{figure.4.3}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Under-load RTT ECDF for AUT-A at 2.4\,GHz (ping to AP gateway during concurrent TCP load). The ECDF is aggregated over received RTT samples across $n=10$ runs per position.}}{49}{figure.4.4}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Tail latency (p99 RTT) for AUT-A at 2.4\,GHz, computed per run and summarized across runs. Baseline corresponds to ping-to-server without load; under-load corresponds to ping-to-AP-gateway during concurrent TCP traffic.}}{50}{figure.4.5}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Under-load RTT time series for the worst run (by p99) in each regime (Near/Mid). Time is approximate due to ICMP loss and scheduling effects; spikes illustrate transient queue buildup under load.}}{51}{figure.4.6}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {D.1}{\ignorespaces Audit of run availability by metric and position for AUT-A (2.4\,GHz, Single-AP). Bars separate valid observations originating from non-redo runs versus redo runs, and explicitly show missing/invalid artifacts. The Chapter~4 reporting uses $n=10$ selected valid observations per metric and position (Near/Mid) under a fixed selection rule; redo runs are used only when required to restore missing observations for a specific metric.}}{85}{figure.D.1}%
+\contentsline {figure}{\numberline {D.2}{\ignorespaces Violin distributions of TCP throughput for AUT-A (2.4\,GHz, Single-AP), using the same selected runs as Chapter~4 ($n=10$ per metric and position). The violin shape highlights distributional structure (spread, skewness) that complements the boxplots in Figure~\ref {fig:tcp_boxplot}.}}{86}{figure.D.2}%

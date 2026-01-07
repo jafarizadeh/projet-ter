@@ -1,0 +1,2386 @@
+\documentclass[12pt,a4paper,oneside]{book}
+
+% -------------------- Packages --------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{tabularx}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\sisetup{
+  detect-all,
+  per-mode=symbol
+}
+
+
+
+% -------------------- Title --------------------
+\title{A Reproducible Experimental and Analytical Study of WLAN Performance\\
+Across Single-AP and Multi-AP Deployments in 2.4/5/6 GHz Bands\\
+(Platforms: Raspberry Pi+AX210, Ubiquiti U7 Pro, Cisco Catalyst C9115)}
+\author{Mehdi JAFARIZADEH}
+\date{\today}
+
+% -------------------- Convenience macros --------------------
+\newcommand{\TestID}[1]{\textbf{[T#1]}}
+\newcommand{\Band}[1]{\textbf{Band: #1}}
+\newcommand{\NA}{\textbf{N/A (document reason)}}
+
+% A standard note for fairness and identical procedure across APs
+\newcommand{\IdenticalProcedureNote}{
+\noindent\textit{All experiments in this chapter MUST follow the same protocol, parameters, traffic profiles,
+client set, placement map, and statistical repetition plan as defined in Chapter~\ref{chap:methodology}.
+If a feature/band is unsupported, execute the same steps and record outputs as \NA, with the exact cause.}
+}
+
+% -------------------- Document --------------------
+\begin{document}
+\frontmatter
+\maketitle
+\tableofcontents
+\listoffigures
+\listoftables
+
+% -------------------- Front matter (Doctoral-grade) --------------------
+\chapter*{Abstract}
+% (Write after results)
+
+
+%==================================================
+% Nomenclature and Abbreviations
+%==================================================
+\chapter*{Nomenclature and Abbreviations}
+\addcontentsline{toc}{chapter}{Nomenclature and Abbreviations}
+
+\section*{Abbreviations}
+\begin{description}
+  \item[AP] Access Point. % \cite{...}
+  \item[AUT] AP Under Test.
+  \item[CUT] Client Under Test (primary measurement client).
+  \item[LST] Load Station (auxiliary traffic generator). \hfill
+
+  \item[CD] Common-denominator profile (strictly matched parameters across AUTs).
+  \item[PO] Platform-optimized profile (best-case tuning per AUT under fixed rules). \hfill
+
+  \item[KPI] Key Performance Indicator.
+  \item[WLAN] Wireless Local Area Network. \hfill
+
+  \item[SSID] Service Set Identifier.
+  \item[BSS] Basic Service Set.
+  \item[BSSID] Basic Service Set Identifier. \hfill
+
+  \item[DFS] Dynamic Frequency Selection. \hfill
+  \item[EU] European Union.
+  \item[ETSI] European Telecommunications Standards Institute.
+  \item[FCC] Federal Communications Commission (U.S.).
+  \item[AFC] Automated Frequency Coordination.
+  \item[CEPT/ECC] European Conference of Postal and Telecommunications Administrations /
+  Electronic Communications Committee.
+  \item[WAS/RLAN] Wireless Access Systems / Radio Local Area Networks. \hfill
+
+  \item[EIRP] Equivalent Isotropically Radiated Power.
+  \item[no-IR] ``No initiating radiation'' (channel flag restricting AP initiation). \hfill
+
+  \item[IEEE] Institute of Electrical and Electronics Engineers.
+  \item[IETF] Internet Engineering Task Force.
+  \item[RFC] Request for Comments (IETF standards documents cited in the report). \hfill
+
+  \item[TCP] Transmission Control Protocol.
+  \item[UDP] User Datagram Protocol.
+  \item[RTT] Round-Trip Time.
+  \item[IPDV] Inter-Packet Delay Variation (RFC~3393). \hfill
+
+  \item[IQR] Interquartile Range.
+  \item[CI] Confidence Interval (95\% CI by default). \hfill
+
+  \item[NTP] Network Time Protocol.
+  \item[UTC] Coordinated Universal Time. \hfill
+
+  \item[YAML/JSON] Machine-readable metadata formats used for per-run records.
+  \item[run\_id] Run identifier used to trace figures/tables back to run metadata. \hfill
+
+  \item[OS] Operating System.
+  \item[LTS] Long-Term Support (Ubuntu release class). \hfill
+
+  \item[NIC] Network Interface Card.
+  \item[PCIe] Peripheral Component Interconnect Express.
+  \item[UUID] Universally Unique Identifier (appears in NetworkManager log filtering). \hfill
+
+  \item[IPv4] Internet Protocol version 4.
+  \item[NAT] Network Address Translation.
+  \item[DHCP] Dynamic Host Configuration Protocol. \hfill
+
+  \item[PMF] Protected Management Frames (802.11w), treated as a configuration factor.
+  \item[WPA2] Wi-Fi Protected Access 2.
+  \item[WPA3] Wi-Fi Protected Access 3.
+  \item[SAE] Simultaneous Authentication of Equals (WPA3-Personal key management).
+  \item[OWE] Opportunistic Wireless Encryption. \hfill
+
+  \item[OFDMA] Orthogonal Frequency Division Multiple Access.
+  \item[RU] Resource Unit (OFDMA subdivision).
+  \item[MU-MIMO] Multi-User Multiple-Input Multiple-Output.
+  \item[MLO] Multi-Link Operation. \hfill
+
+  \item[RSSI] Received Signal Strength Indicator.
+  \item[MCS] Modulation and Coding Scheme.
+  \item[NSS] Number of Spatial Streams.
+  \item[SNR] Signal-to-Noise Ratio.
+  \item[QAM] Quadrature Amplitude Modulation. \hfill
+
+  \item[GbE] Gigabit Ethernet.
+  \item[GHz/MHz] Frequency units (gigahertz/megahertz).
+  \item[dBm] Power unit used in TX power reporting.
+  \item[GiB] Gibibyte (memory unit). \hfill
+\end{description}
+
+\section*{Symbols and Notation}
+\begin{description}
+  \item[$k$] Number of consecutive RTT probe failures used to declare an outage
+  (default $k=3$). \hfill
+
+  \item[$p50, p95, p99$] 50th, 95th, and 99th percentiles (used for latency tail reporting). \hfill
+
+  \item[$S_i, R_i$] Send and receive timestamps of packet $i$ (as used in IPDV definition).
+  \item[$D_i$] One-way delay of packet $i$ (as used in IPDV definition).
+  \item[$IPDV(i,j)$] Inter-packet delay variation between packets $i$ and $j$:
+  \[
+    IPDV(i,j) = D_j - D_i = (R_j - R_i) - (S_j - S_i).
+  \] \hfill
+
+  \item[$J(\mathbf{x})$] Jain's fairness index over per-client metrics
+  $\mathbf{x}=(x_1,\dots,x_n)$:
+  \[
+    J(\mathbf{x}) = \frac{\left(\sum_{i=1}^{n}x_i\right)^2}{n\sum_{i=1}^{n}x_i^2}.
+  \]
+\end{description}
+
+
+% =========================================================
+% Core chapters before the two required experimental parts
+% =========================================================
+
+\mainmatter
+
+\chapter{Introduction}
+
+\section{Context and Motivation}
+Wireless Local Area Networks (WLANs) constitute a ubiquitous access technology in campus and enterprise environments, where user experience depends not only on mean throughput but also on stability, delay, and service continuity under variable interference and mobility conditions. Modern usage patterns increasingly include interactive and real-time applications, heterogeneous devices, and dense user populations. This motivates experimental studies that capture not only central tendencies but also variability and tail behavior (e.g., high-percentile latency) in realistic settings.
+
+A key practical dimension of contemporary WLAN design is the availability of multiple unlicensed bands with distinct propagation and contention characteristics, namely 2.4\,GHz, 5\,GHz, and 6\,GHz. This dissertation investigates performance across these three bands, under the working assumption that 6\,GHz operation is permitted and available in the experimental environment. In the European regulatory context, the 5945--6425\,MHz band has been harmonized for wireless access systems including radio local area networks (WAS/RLANs), and harmonised standards specify technical characteristics and methods of measurement for equipment operating in this band \cite{eu_2021_1067,etsi_en_303687}. These regulatory and technical constraints reinforce the need for a transparent, reproducible methodology when evaluating 6\,GHz performance alongside 2.4/5\,GHz.
+
+Another fundamental dimension is deployment architecture. Single-AP scenarios provide baseline insights on link capacity, coverage evolution with distance, and protocol behavior. However, real campus networks typically operate as multi-AP systems where co-channel/adjacent-channel interference, load distribution, and roaming under load become first-order effects. Consequently, this dissertation is deliberately structured around two major parts: \emph{Single-AP evaluation} and \emph{Multi-AP evaluation}, each performed using an identical test suite and comparable conditions across access-point platforms and bands.
+
+The experimental study was carried out in a real-world indoor building environment. A long corridor provides a controlled spatial dimension for distance variation and mobility trajectories. The multi-AP topology of interest is a \emph{three-AP chain} along the corridor, enabling multi-stage roaming (AP1$\rightarrow$AP2$\rightarrow$AP3) under controlled overlap conditions and under traffic load. The client set includes (i) a laptop equipped with Intel AX211 as the primary reference client (Wi-Fi~6E; tri-band 2.4/5/6\,GHz) \cite{intel_ax211_specs}, (ii) a desktop equipped with Qualcomm FastConnect 7800 (Wi-Fi~7) \cite{qualcomm_fastconnect_7800_brief}, and (iii) an iPhone 13 mini (Wi-Fi~6/802.11ax) \cite{apple_iphone13mini_specs}, complemented when possible by additional Raspberry Pi devices. The target workload includes up to five concurrently associated clients, enabling controlled exploration of multi-user contention and fairness.
+
+\section{Problem Statement}
+Despite the maturity of WLAN products and standards, reproducible and \emph{fair, controlled} evaluation across heterogeneous access-point platforms and across 2.4/5/6\,GHz bands remains challenging, especially when extending from controlled single-AP baselines to realistic multi-AP deployments with interference and roaming. The central problem addressed in this dissertation is to determine how access-point platform choice, band selection, and deployment architecture (single vs.\ multi-AP) jointly affect application-relevant performance metrics (throughput/goodput, loss, jitter, and latency including tail behavior), and to provide explanatory analyses that relate measurable link-level indicators to these outcomes.
+
+The multi-AP part leverages the availability of two to three Cisco Catalyst C9115 access points to establish a \emph{homogeneous} three-AP corridor chain baseline for multi-stage roaming under load \cite{cisco_c9115_datasheet}. Where multiple units of other platforms are available, the same multi-AP test suite is applied to enable cross-platform comparison under comparable conditions; otherwise, those platforms are evaluated in Single-AP mode and/or in heterogeneous multi-AP scenarios when feasible. Any non-executable combinations (e.g., due to hardware availability, band support, or policy constraints) are explicitly marked as \emph{N/A} and documented with a rationale to preserve methodological transparency.
+
+\section{Research Objectives}
+\begin{itemize}
+  \item O1: Design a reproducible experimental framework (protocols, automation scripts, data schema, and metadata) for WLAN evaluation in real buildings.
+  \item O2: Quantify Single-AP performance across 2.4/5/6\,GHz using standardized KPIs, including throughput/goodput, loss, jitter, and latency (with tail metrics).
+  \item O3: Quantify Multi-AP performance in a three-AP corridor chain, focusing on interference sensitivity, load distribution, and multi-stage roaming under load.
+  \item O4: Perform a fair cross-platform comparison using common-denominator configurations and controlled conditions across access points and bands.
+  \item O5: Assess best-case (platform-optimized) performance while maintaining methodological transparency and documenting constraints.
+  \item O6: Provide explanatory analysis relating link-level indicators (e.g., RSSI, PHY rate, MCS/NSS when accessible) and traffic load to observed KPIs.
+  \item O7: Produce reusable artifacts (automation scripts, configuration snapshots, metadata, and processed datasets/figures) enabling independent reproduction of key results; representative raw logs are provided in the appendices.
+\end{itemize}
+
+\section{Research Questions and Hypotheses}
+\subsection{Research Questions}
+\begin{itemize}
+  \item RQ1: In Single-AP scenarios, how do throughput and latency (including tail latency) differ across access-point platforms and across 2.4/5/6\,GHz bands under identical test conditions?
+  \item RQ2: Under multi-user load (up to five concurrently associated clients), how do fairness, jitter, and tail latency evolve across bands and platforms?
+  \item RQ3: In a three-AP corridor chain, how do channel planning and interference conditions affect aggregate capacity, stability, and fairness in multi-AP operation?
+  \item RQ4: What is the cost of multi-stage roaming under load (handoff/outage and performance dips across AP1$\rightarrow$AP2$\rightarrow$AP3), and how does it depend on band and platform?
+  \item RQ5: Which measurable link-level indicators and traffic features best explain observed performance variability, and can they support predictive modeling with useful accuracy?
+\end{itemize}
+
+\subsection{Hypotheses}
+\begin{itemize}
+  \item H1: When permitted and supported, 6\,GHz operation is expected to reduce external contention compared to 2.4/5\,GHz, improving latency stability in controlled settings, while coverage limitations may appear sooner along the corridor \cite{eu_2021_1067,etsi_en_303687}.
+  \item H2: Increasing the number of concurrent clients degrades jitter and tail latency more strongly than mean throughput, due to queueing and contention effects.
+  \item H3: In multi-AP deployments, multi-stage roaming under load introduces transient throughput drops and latency spikes; the severity depends on band choice, overlap conditions, and platform-specific behaviors.
+\end{itemize}
+
+\section{Methodological Principles (High-Level)}
+This dissertation emphasizes comparability and reproducibility. All experiments are executed via scripted protocols and tracked in version control to ensure traceability of configurations and processed outputs. Due to storage and privacy constraints, the version-control repository stores only processed datasets and generated figures, while representative samples of raw logs and protocol outputs are included in the appendices for auditability.
+
+Benchmarking practices and result reporting follow established guidance for repeatability and comparability \cite{rfc2544}. TCP-based throughput evaluation follows the framework of RFC~6349 to better reflect user experience under realistic transport behavior \cite{rfc6349}. Delay variation (jitter) is defined using the IP Packet Delay Variation (IPDV) metric specified in RFC~3393 \cite{rfc3393}. The experimental protocol includes both TCP- and UDP-based traffic profiles and reports central tendencies as well as variability and tail behavior, supported by statistical repetition plans and confidence intervals (specified in Chapter~\ref{chap:methodology}).
+
+To preserve end-to-end traceability from measurements to figures without publishing all raw logs, the processing pipeline is deterministic and script-driven: each run is assigned a unique \texttt{run\_id}, metadata are stored alongside outputs, and processed artifacts are linked to repository commits. Appendix~\ref{app:rawsamples} provides representative raw samples and integrity checks (e.g., hashes) sufficient to audit the processing chain.
+
+\section{Contributions}
+\begin{itemize}
+  \item C1: A reproducible experimental framework for evaluating WLAN performance in Single-AP and Multi-AP deployments across 2.4/5/6\,GHz bands.
+  \item C2: A structured dataset collected in a realistic indoor building environment, including KPIs, link-level indicators, and metadata.
+  \item C3: A fair cross-platform comparison across three access-point platforms under an identical test suite and controlled conditions.
+  \item C4: Explanatory analyses (and optional predictive modeling) linking link-level indicators and load conditions to application-level performance.
+  \item C5: Practical design guidelines for band selection and three-AP corridor planning with mobility and load.
+\end{itemize}
+
+\section{Thesis Organization}
+Chapter~2 reviews technical background, standards, and related work. Chapter~3 describes the testbed and the reproducible experimental methodology. Part~I reports Single-AP results for each access-point platform across the available bands under the same test suite. Part~II reports Multi-AP results focusing on interference, load distribution, and multi-stage roaming under load in a three-AP corridor chain. The dissertation concludes with cross-platform synthesis, limitations, and future research directions.
+
+\section{Experimental Assets Summary}
+Table~\ref{tab:assets} summarizes the key experimental assets and their roles.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of experimental assets and their roles in the evaluation framework.}
+\label{tab:assets}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\begin{tabular}{p{3.5cm} p{7.5cm} p{3.5cm}}
+\toprule
+\textbf{Category} & \textbf{Asset} & \textbf{Role} \\
+\midrule
+
+Access Points (AUT) &
+AUT-A: Raspberry Pi CM4 + Intel AX210 &
+Access point under test \\
+
+& AUT-B: Ubiquiti UniFi U7 Pro &
+Access point under test \\
+
+& AUT-C: Cisco Catalyst C9115 (2--3 identical units) &
+Access point under test; reference for multi-AP evaluation \\
+
+\addlinespace
+Clients (CUT) &
+CUT-1: Laptop with Intel AX211 (Wi-Fi 6E) &
+Primary reference client \\
+
+& CUT-2: Desktop with Qualcomm FastConnect 7800 (Wi-Fi 7) &
+Secondary reference client \\
+
+& CUT-3: iPhone 13 mini &
+Mobile client \\
+
+\addlinespace
+Environment &
+University of Strasbourg building (corridor layout) &
+Representative indoor deployment \\
+
+\addlinespace
+Automation &
+Scripted execution and version-controlled outputs &
+Reproducibility and traceability \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Multi-AP Corridor Topology Overview}
+Figure~\ref{fig:corridor_topology} illustrates the three-AP corridor chain used for multi-stage roaming.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{./figures/Multi-stage-roaming.jpg}
+  \caption{Three-AP corridor chain enabling multi-stage roaming under load. Actual
+placement and overlap regions are specified in Chapter 3.}
+  \label{fig:corridor_topology}
+\end{figure}
+
+% ==========================================================
+% Chapter 2 — Background and Standards (FINAL, revised)
+% ==========================================================
+\chapter{Background and Standards}
+\label{chap:background}
+
+\section{Chapter Scope and Rationale}
+This chapter provides the technical and standardization background required to interpret the experimental results reported later in this dissertation. The goal is not to reproduce the full IEEE~802.11 specification, but to (i) summarize the mechanisms most relevant to performance in indoor deployments, (ii) clarify the regulatory framework that constrains operation in the 6~GHz band, (iii) define roaming and mobility mechanisms that directly affect multi-AP behavior, and (iv) formalize the performance metrics and benchmarking principles used throughout the thesis. The chapter concludes with a structured review of related academic work and positions the dissertation contributions within existing literature.
+
+The discussion focuses on infrastructure WLANs (access points and stations) as defined by IEEE~802.11 \cite{ieee80211_2020}, and on the generations commonly referred to as Wi-Fi~6 (IEEE~802.11ax) \cite{ieee80211ax_2021}, Wi-Fi~6E (802.11ax operation extended into the 6~GHz band under region-specific rules) \cite{wfa_wifi6e_2021,etsi_en_303687_2023}, and Wi-Fi~7 (IEEE~802.11be Extremely High Throughput, EHT) \cite{ieee80211be_2024,wfa_wificert7_2024}.
+
+\paragraph{Project anchoring.}
+The background in this chapter is tailored to the experimental scope of this dissertation: performance evaluation of three access-point platforms (a Linux/hostapd-based access point built on Raspberry Pi Compute Module~4 with an Intel AX210 radio, a Ubiquiti UniFi U7 Pro, and Cisco Catalyst C9115 series) across the 2.4/5/6~GHz bands in a real-world indoor building. The physical environment is a long corridor that enables controlled distance variation and repeated mobility trajectories. The evaluation is organized into two major parts (Single-AP and Multi-AP), with the Multi-AP part implemented as a three-AP corridor chain to study multi-stage roaming under load. The primary reference client is a laptop with Intel AX211 (Wi-Fi~6E) \cite{intel_ax211_specs}, complemented by a Wi-Fi~7-capable desktop client (Qualcomm FastConnect~7800) \cite{qualcomm_fastconnect_7800_brief} and an iPhone~13 mini \cite{apple_iphone13mini_specs}; additional Raspberry Pi clients may be used for load generation. Client feature availability differs across devices (e.g., not all clients support 6~GHz), and such constraints are explicitly documented as metadata and handled consistently (e.g., by reporting ``N/A'' with justification when a band or feature is unsupported for a given client). The multi-AP baseline leverages multiple Cisco access points when available \cite{cisco_c9115_datasheet}.
+
+% ----------------------------------------------------------
+\section{IEEE 802.11 Overview: Wi-Fi 6/6E/7}
+\label{sec:80211_overview}
+
+\subsection{From Legacy WLANs to High Efficiency and EHT}
+IEEE~802.11 defines the MAC and PHY layers for wireless local area networks, including channel access, framing, security hooks, and modulation/coding families \cite{ieee80211_2020}. Wi-Fi~6 corresponds to the High Efficiency (HE) amendment 802.11ax \cite{ieee80211ax_2021}. Wi-Fi~6E is \emph{not} a new MAC/PHY amendment; rather, it denotes deployment of 802.11ax in the 6~GHz unlicensed band subject to regional regulations and harmonized technical requirements \cite{wfa_wifi6e_2021,eu_2021_1067,etsi_en_303687}. Wi-Fi~7 corresponds to the Extremely High Throughput (EHT) amendment 802.11be \cite{ieee80211be_2024,wfa_wificert7_2024}.
+
+While peak PHY rates increase across generations, the primary research focus of this thesis is the application-level performance observed in realistic indoor deployments (throughput, latency, jitter, loss, and roaming continuity), and how these outcomes depend on band choice, AP platform behavior, and single- vs.\ multi-AP architecture. Consequently, later chapters emphasize goodput and end-to-end KPIs rather than PHY-rate claims, and report both central and tail metrics to capture stability under load.
+
+\subsection{Key Wi-Fi 6 (802.11ax) Mechanisms and Performance Implications}
+\label{subsec:wifi6_mechanisms}
+Wi-Fi~6 (802.11ax) introduced a set of PHY/MAC mechanisms aimed at improving efficiency in dense networks, increasing multi-user capacity, and reducing contention overhead \cite{ieee80211ax_2021,mozaffariahrar2022wifi6survey}. The most relevant mechanisms for the experiments of this thesis are summarized below.
+
+\paragraph{OFDMA (Downlink and Uplink).}
+Orthogonal Frequency Division Multiple Access (OFDMA) enables subdividing a channel into resource units (RUs) to schedule multiple stations within the same transmission opportunity. In principle, OFDMA can improve efficiency and reduce contention under multi-user load, potentially improving fairness and tail latency by reducing MAC-level overhead \cite{ieee80211ax_2021,mozaffariahrar2022wifi6survey}. In practice, OFDMA scheduling is AP-controlled and depends on vendor implementation and station support; therefore, the thesis focuses on observing its \emph{effects} through multi-user performance and variability rather than attempting to attribute gains to a specific internal scheduler.
+
+\paragraph{MU-MIMO.}
+Multi-User MIMO allows simultaneous transmissions to multiple stations using spatial streams. Under favorable channel conditions and capable clients, MU-MIMO can increase aggregate throughput and improve capacity scaling with the number of clients \cite{ieee80211ax_2021,mozaffariahrar2022wifi6survey}. As with OFDMA, practical outcomes depend on client capabilities, channel correlation, and implementation specifics.
+
+\paragraph{BSS Coloring and Spatial Reuse.}
+BSS Coloring (spatial reuse) targets dense deployments by distinguishing overlapping basic service sets and enabling more aggressive reuse when interference is tolerable. It is intended to reduce the impact of co-channel interference and improve throughput in multi-AP environments \cite{ieee80211ax_2021,mozaffariahrar2022wifi6survey}. This is directly relevant to the multi-AP corridor chain studied later.
+
+\paragraph{Higher-order Modulation and Channel Width.}
+802.11ax supports higher modulation orders (e.g., 1024-QAM) and commonly uses 80/160~MHz channel widths (subject to band and regulatory constraints) \cite{ieee80211ax_2021}. Wider channels can increase peak rates but may increase sensitivity to interference and reduce the number of non-overlapping channels, especially in 5~GHz where DFS constraints may apply. Therefore, channel width must be treated as an experimental factor rather than an unconditional ``upgrade.''
+
+\paragraph{Practical Observability in This Thesis.}
+Many 802.11ax mechanisms operate inside the AP/driver stack and are not directly observable via simple user-space tools. Accordingly, this dissertation emphasizes:
+(i) \emph{application-layer KPIs} (TCP/UDP throughput, latency distributions, jitter, loss),
+(ii) \emph{link indicators} that can be captured (e.g., RSSI, PHY rate, MCS/NSS where available), and
+(iii) \emph{controlled experimental factors} (band, channel width, AP topology, load, mobility path).
+The purpose is to provide reproducible, model-agnostic evidence of performance differences and variability. Where internal indicators (e.g., MCS/NSS) are not uniformly accessible across clients or operating systems, this limitation is documented and handled consistently in the analysis.
+
+\subsection{Wi-Fi 7 (802.11be EHT) Concepts Relevant to Client Diversity}
+\label{subsec:wifi7_mechanisms}
+Wi-Fi~7 (802.11be EHT) targets higher throughput and lower latency through several enhancements \cite{ieee80211be_2024,wfa_wificert7_2024}. Two concepts are especially relevant for a testbed including a Wi-Fi~7-capable client.
+
+\paragraph{Multi-Link Operation (MLO).}
+MLO enables a station and AP to use multiple links (potentially across bands) in a coordinated manner to improve throughput, latency, reliability, and load balancing. Although full MLO behavior depends on AP and client support, its presence underscores the importance of evaluating performance with heterogeneous clients and across multiple bands \cite{ieee80211be_2024}.
+
+\paragraph{Wider Channels and Enhanced PHY.}
+EHT supports very wide channels (up to 320~MHz where allowed) and higher-order modulation (e.g., 4096-QAM) \cite{ieee80211be_2024}. In realistic indoor deployments, the achievable benefit depends on SNR margins and interference; hence, the thesis reports both central and tail metrics to capture stability rather than relying on peak-rate claims.
+
+\paragraph{Scope note (Wi-Fi 7 features in this dissertation).}
+In this dissertation, Wi-Fi~7 is primarily relevant through client diversity and backward/forward compatibility in a heterogeneous device set. Advanced EHT features such as Multi-Link Operation (MLO) are analyzed \emph{only} when they are simultaneously supported and explicitly enabled on both the AP and the client, and when their activation can be verified and logged. Otherwise, Wi-Fi~7-capable clients are treated as high-end stations operating in the available band(s) and mode(s), and results are interpreted accordingly to avoid over-attribution of observed performance differences to unverified EHT mechanisms \cite{ieee80211be_2024}.
+
+\subsection{Summary Table: Features, Expected Effects, and Measurable KPIs}
+Table~\ref{tab:features_to_kpis} maps selected Wi-Fi mechanisms to expected performance effects and to the KPIs reported in this dissertation.
+
+\begin{table}[h]
+\centering
+\caption{Feature-to-KPI mapping used to interpret results (conceptual).}
+\label{tab:features_to_kpis}
+\begin{tabular}{p{3.2cm}p{5.8cm}p{5.2cm}}
+\toprule
+\textbf{Mechanism} & \textbf{Expected effect (conceptual)} & \textbf{Observable KPIs in this thesis} \\
+\midrule
+OFDMA (802.11ax) & Reduce contention overhead; improve multi-user efficiency \cite{ieee80211ax_2021,mozaffariahrar2022wifi6survey} & Aggregate throughput; fairness (Jain) \cite{jain1984fairness}; tail latency (p95/p99) under load \\
+MU-MIMO (802.11ax) & Increase aggregate capacity with multiple clients \cite{ieee80211ax_2021} & Throughput scaling vs.\ number of clients; stability vs.\ client placement \\
+BSS Coloring / Spatial reuse (802.11ax) & Mitigate co-channel interference in dense multi-AP \cite{ieee80211ax_2021} & Multi-AP aggregate capacity; latency stability; loss in overlap regions \\
+Channel width (80/160/...) & Higher peak rates but fewer channels and higher interference sensitivity \cite{ieee80211_2020} & Throughput vs.\ width; jitter/latency variation; robustness in multi-AP \\
+MLO (802.11be) & Use multiple links for reliability/latency/throughput \cite{ieee80211be_2024} & Band-dependent robustness; latency distribution changes (when supported) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ----------------------------------------------------------
+\section{6~GHz Regulatory Context (EU/ETSI vs US/FCC)}
+\label{sec:regulatory_6ghz}
+
+\subsection{Why Regulatory Context Matters for Scientific Comparability}
+Operation in unlicensed spectrum is constrained by regional rules (frequency ranges, maximum EIRP, indoor/outdoor restrictions, and sometimes automated frequency coordination). These constraints shape experimental design and the interpretation of results: a configuration that is legal and common in one jurisdiction may be prohibited in another. To ensure scientific transparency, this dissertation explicitly documents the regulatory domain and the technical constraints under which 6~GHz experiments are conducted, and records relevant configuration metadata with each experimental run.
+
+\subsection{European Framework (France): EU Decisions and ETSI Harmonised Standards}
+In the European Union, the harmonised use of the 5945--6425~MHz band for WAS/RLAN is defined by the European Commission implementing decision \cite{eu_2021_1067} and corresponding CEPT/ECC decisions \cite{ecc_dec_20_01_2024}. Technical requirements and test methods for demonstrating conformity are specified in ETSI harmonised standards, including ETSI EN~303~687 \cite{etsi_en_303687}. From an experimental perspective, these documents constrain permissible channels, transmit power classes, and (typically) indoor usage conditions, which directly affect coverage range and interference behavior in indoor environments.
+
+\subsection{5~GHz Considerations in Europe: DFS and Channel Availability}
+\label{subsec:eu_5ghz_dfs}
+Although the regulatory discussion in this chapter emphasizes 6~GHz, the 5~GHz band is also central to the experimental design. In Europe, a significant portion of 5~GHz channels are subject to Dynamic Frequency Selection (DFS) requirements to protect incumbent radar systems. DFS constraints can influence channel selection, trigger channel changes upon radar detection, and may indirectly affect reproducibility if the operating channel changes during an experiment. Therefore, the dissertation treats 5~GHz channel choice as a controlled experimental factor, records DFS-related settings and events in run metadata, and excludes runs where DFS-induced channel moves compromise comparability (or reports them separately as exceptional cases). This is particularly important when comparing platforms that may differ in their DFS implementation details, detection sensitivity, and channel move behavior.
+
+\subsection{United States Framework (FCC): Expanded 6~GHz Band and AFC Concepts}
+The U.S.\ FCC opened the 6~GHz band for unlicensed use under a set of rules that include different device classes (e.g., low-power indoor and standard-power categories, with AFC used for certain standard-power operations) \cite{fcc_20_51_2020}. Although this thesis is conducted in France and therefore follows EU/ETSI constraints, the FCC framework is briefly reviewed to contextualize differences in band availability and power regimes, and to clarify the limits of cross-region generalization.
+
+\subsection{Implications for Experimental Design in This Dissertation}
+The key implications of the regulatory context are:
+\begin{itemize}
+  \item \textbf{Band availability and channel planning:} available channel ranges and widths differ between regions, shaping multi-AP channel assignment and interference potential.
+  \item \textbf{Transmit power and indoor constraints:} power limitations influence corridor-range behavior and the position where roaming is triggered in a multi-AP chain.
+  \item \textbf{Traceability:} each experimental run must record regulatory domain, channel, width, and transmit settings to enable reproducibility and external audit.
+\end{itemize}
+
+A compact comparison is provided in Table~\ref{tab:eu_vs_us_6ghz}. The table is intended as a qualitative checklist; exact parameter values must be read from the normative documents cited above.
+
+\begin{table}[h]
+\centering
+\caption{Qualitative comparison of 6~GHz frameworks (normative details in cited documents).}
+\label{tab:eu_vs_us_6ghz}
+\begin{tabular}{p{3.1cm}p{6.3cm}p{5.0cm}}
+\toprule
+\textbf{Aspect} & \textbf{EU/ETSI (France)} & \textbf{US/FCC} \\
+\midrule
+Band range (typical) & 5945--6425~MHz harmonised for WAS/RLAN \cite{eu_2021_1067,ecc_dec_20_01_2024} & 5925--7125~MHz opened for unlicensed under FCC rules \cite{fcc_20_51_2020} \\
+Conformity/testing & ETSI EN harmonised requirements \cite{etsi_en_303687} & FCC device rules and procedures \cite{fcc_20_51_2020} \\
+Power regimes & Region-specific classes; often indoor-oriented constraints \cite{etsi_en_303687} & Multiple classes incl.\ low-power indoor; standard power with AFC \cite{fcc_20_51_2020} \\
+Generalization & Results reproducible under documented constraints & May differ due to wider band and different power regimes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ----------------------------------------------------------
+\section{Roaming and Mobility Mechanisms (802.11k/v/r)}
+\label{sec:roaming}
+
+\subsection{Roaming as a Performance-Critical Process}
+In a multi-AP WLAN, \emph{roaming} refers to a station transitioning its association from one AP (BSS) to another while maintaining service continuity. Roaming impacts user experience through transient interruptions, throughput dips, and latency spikes. The total roaming disruption time can be decomposed into scanning, authentication/association, security handshakes, and (depending on network design) IP-layer effects. A foundational empirical study of 802.11 handoff latency components is provided by Mishra \emph{et al.} \cite{mishra2003handoff}, which motivates the measurement of both interruption time and post-handoff recovery behavior.
+
+This dissertation studies roaming under load in a \emph{three-AP corridor chain} (AP1$\rightarrow$AP2$\rightarrow$AP3), which enables repeated and multi-stage roaming within a controlled physical path. The corridor chain design is particularly suitable for assessing (i) the role of overlap regions, (ii) performance under continuous traffic, and (iii) cumulative effects across multiple handoffs.
+
+\paragraph{Client-driven roaming decisions.}
+While multi-AP infrastructures may provide assistance (e.g., neighbor information or transition suggestions), the roaming decision is typically made by the client station and depends on vendor-specific policies, measured RSSI/SNR dynamics, traffic state, and roaming aggressiveness settings. Consequently, the same multi-AP environment can yield different roaming behaviors across clients, and this dissertation reports roaming KPIs separately per client type and explicitly documents client-side drivers/OS and relevant roaming-related settings when accessible.
+
+\paragraph{Security configuration and its interaction with fast transition.}
+Roaming performance is also affected by the security mode and key management. In particular, 802.11r Fast BSS Transition can reduce handoff disruption, but its applicability depends on the chosen security configuration and the compatibility of the AP and client implementations. Therefore, all roaming experiments in this dissertation report the security mode and whether 802.11r is enabled, and interpret roaming disruption results in that context \cite{ieee80211r_2008}.
+
+\subsection{802.11k: Radio Resource Measurement and Neighbor Information}
+IEEE~802.11k provides radio resource measurement mechanisms, including information elements that can assist stations in discovering and selecting candidate APs (neighbor reports) \cite{ieee80211k_2008}. In practice, 802.11k may reduce scanning time by guiding the station toward known neighbors, which can reduce roaming disruption. However, client behavior and vendor policies remain important, and enabling 802.11k does not guarantee seamless roaming for all clients.
+
+\subsection{802.11v: Network Management and BSS Transition Assistance}
+IEEE~802.11v includes WLAN management features such as BSS Transition Management, enabling the network to suggest candidate transitions or steer stations toward preferred APs \cite{ieee80211v_2011}. In enterprise systems, 802.11v may interact with vendor-specific ``band steering'' and ``load balancing'' strategies. In this thesis, 802.11v is treated as an experimental configuration factor where available, and its impact is evaluated empirically via roaming interruption and throughput/latency traces.
+
+\subsection{802.11r: Fast BSS Transition (FT)}
+IEEE~802.11r defines fast transition procedures intended to reduce the latency of security negotiation during roaming \cite{ieee80211r_2008}. FT may significantly reduce disruption for security configurations compatible with 802.11r, but the realized benefit depends on AP support, controller coordination, and station implementation. Therefore, this dissertation reports roaming performance under clearly documented security settings and explicitly records whether 802.11r is enabled.
+
+\subsection{Operational Definition of Roaming KPIs in This Thesis}
+To connect standards to measurable outcomes, the following operational KPIs are used in later chapters:
+\begin{itemize}
+  \item \textbf{Handoff detection time:} timestamp of BSSID change (from client logs/captures).
+  \item \textbf{Interruption (outage) time:} duration where application traffic is stalled or experiences loss above a threshold.
+  \item \textbf{Recovery time:} time from association to achieving a stable throughput/latency regime.
+  \item \textbf{Multi-stage cumulative impact:} statistics across AP1$\rightarrow$AP2$\rightarrow$AP3 sequences.
+\end{itemize}
+The precise measurement procedures and instrumentation are specified in Chapter~\ref{chap:methodology}.
+
+% ----------------------------------------------------------
+\section{Performance Metrics and Benchmarking Methodology}
+\label{sec:metrics}
+
+\subsection{Why Standardized Metrics are Necessary}
+WLAN performance discussions often conflate PHY rates with user experience. In reality, application-level performance depends on MAC contention, retransmissions, rate adaptation, queueing, and transport-layer dynamics. For comparability and scientific rigor, this dissertation adopts standardized definitions and benchmarking principles from IETF RFCs: RFC~2544 for benchmarking methodology \cite{rfc2544}, RFC~6349 for TCP throughput testing \cite{rfc6349}, and RFC~3393 for packet delay variation (jitter) \cite{rfc3393}.
+
+\subsection{Throughput, Goodput, and Application-Level Rate}
+\label{subsec:throughput}
+\paragraph{Throughput vs.\ Goodput.}
+\emph{Throughput} is commonly defined as the rate of successfully delivered bits over a time interval at a given layer. \emph{Goodput} refers to useful application payload delivered, excluding protocol overhead and retransmissions. Because WLAN overhead and retransmissions vary strongly with interference and rate adaptation, goodput is often the more relevant indicator of user experience.
+
+\paragraph{TCP vs.\ UDP Considerations.}
+UDP tests can estimate available capacity under controlled load, but they do not capture congestion control and loss recovery behavior. TCP throughput is influenced by RTT, loss, buffer sizing, and flow control. RFC~6349 provides guidance on conducting TCP throughput tests and interpreting results (including identification of bottlenecks outside the link) \cite{rfc6349}. Therefore, the thesis uses both UDP- and TCP-based profiles and explicitly reports the test context.
+
+\subsection{Latency, Tail Latency, and Queueing Effects}
+\label{subsec:latency}
+\paragraph{Latency Distributions.}
+Mean latency alone can hide rare but impactful delay spikes. Consequently, this dissertation reports latency distributions using quantiles (e.g., median, p95, p99) and tail-sensitive summaries, especially under multi-client load.
+
+\paragraph{Queueing and ``Bufferbloat'' as a Confounding Factor.}
+Under sustained load, excessive buffering in network stacks can produce large queueing delays that dominate end-to-end latency even when throughput remains high. This phenomenon is widely known as bufferbloat and motivates reporting tail latency under load as a first-class KPI \cite{gettys2012bufferbloat,nichols2012codel}. In later chapters, the methodology controls and documents traffic shaping and buffer-related settings where possible, and uses repeated runs to capture variability.
+
+\subsection{Delay Variation (Jitter) as IP Packet Delay Variation}
+\label{subsec:jitter}
+RFC~3393 defines the IP Packet Delay Variation (IPDV) metric. Given two packets $i$ and $j$ with send times $S_i, S_j$ and receive times $R_i, R_j$, the one-way delays are $D_i = R_i - S_i$ and $D_j = R_j - S_j$. The packet delay variation is then:
+\begin{equation}
+\mathrm{IPDV}(i,j) = D_j - D_i = (R_j - R_i) - (S_j - S_i).
+\label{eq:ipdv}
+\end{equation}
+This thesis adopts RFC~3393 terminology to avoid ambiguous ``jitter'' definitions \cite{rfc3393}. Practically, when precise one-way synchronization is not feasible, relative delay variation and RTT-based proxies are interpreted carefully, and the measurement limitations are documented.
+
+\subsection{Loss, Retransmissions, and Robustness}
+Packet loss can be reported at multiple layers (MAC retransmissions, IP/UDP loss, TCP segment loss). For this dissertation, loss is primarily reported at the IP/transport level (UDP loss fraction; TCP retransmission indicators) and interpreted alongside link indicators. Loss bursts during roaming events receive special attention because they directly translate into user-visible service interruptions.
+
+\subsection{Fairness under Multi-Client Load}
+\label{subsec:fairness}
+Multi-user WLAN performance must be evaluated not only via aggregate throughput but also by how resources are shared. A common scalar measure is Jain's fairness index \cite{jain1984fairness}:
+\begin{equation}
+J(\mathbf{x}) = \frac{\left(\sum_{k=1}^{n} x_k\right)^2}{n\sum_{k=1}^{n} x_k^2},
+\label{eq:jain}
+\end{equation}
+where $x_k$ is a per-client performance quantity (e.g., throughput) and $n$ is the number of clients. $J$ ranges from $1/n$ (maximally unfair) to $1$ (perfectly fair).
+
+Fairness is particularly non-trivial in multi-rate WLANs: when a subset of stations operates at low PHY rates, MAC-level airtime sharing can degrade overall throughput. This phenomenon is known as the 802.11 performance anomaly and has been studied empirically \cite{heusse2003anomaly}. Consequently, this dissertation reports both aggregate throughput and fairness, and documents client placement and link conditions.
+
+\subsection{Benchmarking Principles and Reproducibility Requirements}
+\label{subsec:benchmarking_principles}
+RFC~2544 establishes general benchmarking principles including repeatability, test reporting, and controlled traffic generation \cite{rfc2544}. For WLAN experiments, additional practical considerations are essential:
+\begin{itemize}
+  \item \textbf{Control of bottlenecks:} wired backhaul and server-side capacity must exceed the wireless link to avoid misattribution.
+  \item \textbf{Configuration traceability:} channel, width, transmit power, security mode, and roaming features (11k/v/r) must be recorded for each run.
+  \item \textbf{Statistical repetition:} repeated runs and reporting of dispersion (quantiles/confidence intervals) are necessary due to wireless variability.
+  \item \textbf{Run-order randomization:} where feasible, randomizing test order reduces temporal bias (background interference fluctuations).
+\end{itemize}
+
+In this dissertation, experiments are executed via scripts and tracked in version control. Due to storage constraints, the public repository contains \emph{processed datasets and figures} while representative raw logs and protocol outputs are included in the appendices for auditability. Each processed record includes a run identifier (run\_id) and references the exact code version (commit hash) used to generate the outputs, enabling deterministic reproduction of figures from the processed data and scripts.
+
+\subsection{Summary Table: Metrics, Tools, and Aggregation}
+\label{subsec:metrics_table}
+Table~\ref{tab:metrics_tools} summarizes the core metrics and how they are reported. Tool choices and exact parameters are specified in Chapter~\ref{chap:methodology}.
+
+\begin{table}[h]
+\centering
+\caption{Core metrics and aggregation strategy used in this dissertation (overview).}
+\label{tab:metrics_tools}
+\begin{tabular}{p{3.2cm}p{5.3cm}p{6.0cm}}
+\toprule
+\textbf{Metric} & \textbf{Definition/standard} & \textbf{Aggregation/reporting} \\
+\midrule
+Throughput / goodput & Application-layer rate; TCP guided by RFC~6349 \cite{rfc6349} & Mean + median + CI where applicable; per-client and aggregate \\
+Latency & RTT/one-way (documented); tail reported & Median, p95, p99; time series around events \\
+Delay variation (jitter) & IPDV per RFC~3393 \cite{rfc3393} & Distribution/quantiles; per-flow and per-scenario \\
+Loss & UDP loss fraction; TCP retransmission signals & Mean + bursts; correlation with roaming events \\
+Fairness & Jain index \cite{jain1984fairness} & Per scenario and load level \\
+Roaming continuity & Interruption/outage + recovery times \cite{mishra2003handoff} & Per handoff and multi-stage sequences (AP1$\rightarrow$AP2$\rightarrow$AP3) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ----------------------------------------------------------
+\section{Related Work (Academic Literature Review)}
+\label{sec:related_work}
+
+\subsection{Surveys and Overviews of Wi-Fi 6/6E/7}
+A suitable starting point for Wi-Fi~6 background is the survey by Mozaffariahrar \emph{et al.} \cite{mozaffariahrar2022wifi6survey}, which reviews key 802.11ax mechanisms (OFDMA, MU-MIMO, spatial reuse) and discusses challenges in dense deployments. For Wi-Fi~6E and Wi-Fi~7, standard and certification documents provide authoritative baselines \cite{wfa_wifi6e_2021,wfa_wificert7_2024,ieee80211be_2024}, while this dissertation focuses on empirical characterization rather than purely theoretical peak rates.
+
+\subsection{6~GHz Measurements and Dense Indoor Behavior}
+The 6~GHz band is attractive due to increased spectrum availability and the potential for reduced legacy interference, but indoor deployments still face contention and dense network effects. Dogan-Tusha \emph{et al.} report an extensive measurement campaign evaluating interference potential in a dense indoor Wi-Fi~6E environment \cite{dogan_tusha_2023_6ghz_interference}. Such work motivates careful experimental controls and the reporting of variability and tail metrics in addition to averages. These results reinforce that dense indoor environments can exhibit non-trivial contention and interference even in newly opened spectrum, and therefore justify reporting not only mean throughput but also latency distributions and tail metrics under load. The present dissertation extends this perspective by adding controlled mobility and multi-stage roaming in a three-AP corridor chain, enabling analysis of both steady-state performance and transition dynamics \cite{dogan_tusha_2023_6ghz_interference}.
+
+\subsection{Multi-AP Systems, Coordination, and Practical Trials}
+Multi-AP behavior is influenced by channel planning, overlap tuning, steering policies, and client roaming behavior. Industry-led trial reports can complement academic literature by documenting deployment practices and evaluation dimensions. The Wireless Broadband Alliance (WBA) Multi-AP solutions trial report provides a structured view of multi-AP performance considerations and observed behaviors \cite{wba_multiap_trial_2022}. While the WBA report is not a normative standard, it informs the selection of practical KPIs for multi-AP evaluation, including coverage/overlap and service continuity.
+
+\subsection{Enterprise Multi-AP and Roaming Under Load: Need for Reproducible, Cross-Platform Evidence}
+Recent enterprise WLAN deployments increasingly rely on multi-AP coordination, band steering, and roaming assistance mechanisms to improve user experience under mobility and load. However, published results often differ in test environments, traffic models, and reproducibility practices, making cross-study comparisons difficult. This motivates the present dissertation's emphasis on (i) scripted execution, (ii) explicit metadata capture, (iii) separation between processed/figure outputs and representative raw logs for auditability, and (iv) a unified test suite applied across AP platforms and bands. Industry trial reports, such as the WBA Multi-AP trial report, provide practical KPIs and deployment considerations that complement academic work and help bridge the gap between controlled measurements and real-world behavior \cite{wba_multiap_trial_2022}.
+
+\subsection{Roaming Latency and Handoff Process Decomposition}
+Roaming has long been studied as a key performance bottleneck for mobility. Mishra \emph{et al.} provide a foundational empirical decomposition of MAC-layer handoff processes, highlighting scanning and authentication/association phases as major contributors to disruption time \cite{mishra2003handoff}. This dissertation extends that line of investigation to multi-stage roaming under sustained traffic load in a controlled three-AP corridor chain, and reports both interruption and recovery dynamics.
+
+\subsection{Channel Assignment and Capacity Optimization in Multi-Channel Systems}
+Although this dissertation targets infrastructure WLANs rather than mesh routing, ideas from multi-channel capacity optimization are relevant when designing multi-AP channel plans. For instance, Oliveira \emph{et al.} propose channel assignment strategies for IEEE~802.11s mesh networks to optimize capacity \cite{oliveira2012channelassign_80211s}. Such work motivates systematic exploration of channel assignment and interference in multi-AP topologies, particularly when comparing multiple AP platforms under the same corridor geometry.
+
+\subsection{Fairness and Multi-Rate Anomalies}
+Fairness is a central concern under heterogeneous client conditions. Jain's index provides a widely used scalar measure \cite{jain1984fairness}. In multi-rate WLANs, low-rate stations can disproportionately consume airtime and degrade system throughput, a phenomenon documented as the 802.11 performance anomaly \cite{heusse2003anomaly}. This motivates reporting both aggregate performance and fairness, especially in scenarios with mixed client capabilities and varying distance along the corridor.
+
+\subsection{Positioning of This Dissertation and Identified Gap}
+Prior work provides valuable insights on individual dimensions such as 802.11ax mechanisms, 6~GHz indoor behavior, roaming latency, and multi-channel optimization. However, there remains a need for a \emph{reproducible, fair and controlled} evaluation that jointly addresses:
+\begin{itemize}
+  \item three bands (2.4/5/6~GHz) under explicit regulatory constraints \cite{eu_2021_1067,etsi_en_303687,fcc_20_51_2020,ecc_dec_20_01_2024},
+  \item two deployment architectures (Single-AP baseline and Multi-AP corridor chain),
+  \item heterogeneous AP platforms compared under an identical test suite,
+  \item multi-user load (up to five clients) and fairness, and
+  \item multi-stage roaming under load (AP1$\rightarrow$AP2$\rightarrow$AP3) with interruption and recovery analysis.
+\end{itemize}
+This dissertation fills this gap by providing a scripted and traceable experimental framework, producing processed datasets and figures suitable for dissemination, and offering explanatory analyses linking link indicators and load conditions to application-level KPIs.
+
+\section{Conclusion}
+This chapter summarized the IEEE~802.11 mechanisms most relevant to Wi-Fi~6/6E/7 performance, clarified the EU/ETSI and US/FCC regulatory context for 6~GHz operation, reviewed roaming-related standards (802.11k/v/r), and defined the metrics and benchmarking principles used in the dissertation. The next chapter (Chapter~\ref{chap:methodology}) details the testbed design, instrumentation, automation workflow, and statistical repetition plan that operationalize these concepts in reproducible experiments.
+
+
+%==================================================
+% Chapter 3 — Methodology and Experimental Testbed
+%==================================================%
+
+\chapter{Experimental Methodology and Testbed}
+\label{chap:methodology}
+
+This chapter defines the experimental methodology used to evaluate WLAN performance across three access point (AP) platforms:
+(i) a software-defined AP based on Raspberry~Pi~CM4 with an Intel AX210 NIC,
+(ii) Ubiquiti U7 Pro,
+and (iii) Cisco Catalyst C9115.
+Experiments are conducted in two deployment modes:
+\emph{Single-AP} (baseline capacity and coverage) and \emph{Multi-AP} (contention/aggregate capacity and mobility/roaming).
+AP placements are fixed and documented on floor-plan maps (Section~\ref{sec:test_env_topologies}).
+
+\paragraph{Terminology.}
+We use:
+\textbf{AUT} (AP Under Test), \textbf{CUT} (Client Under Test, primary measurement client),
+and \textbf{LST} (Load Station, auxiliary traffic generator).
+
+%--------------------------------------------------------
+\section{Chapter Scope and Design Goals}
+\label{sec:ch3_scope}
+
+The design goals are:
+\begin{enumerate}[label=\textbf{G\arabic*.}]
+  \item \textbf{Reproducibility:} record software/hardware baselines, regulatory constraints, time base, and per-run metadata.
+  \item \textbf{Cross-platform comparability:} execute all campaigns under an explicit \emph{common-denominator} profile with strictly matched parameters where possible,
+        and systematically record non-lockable vendor/client parameters needed to interpret residual differences.
+  \item \textbf{Bottleneck isolation:} ensure wired backhaul and end-host CPU do not limit measured WLAN performance (Section~\ref{subsec:backhaul}).
+  \item \textbf{Regime separation:} report stationary, contention, and roaming regimes with appropriate KPIs.
+  \item \textbf{Statistical defensibility:} use repetitions, controlled ordering, and confidence intervals suitable for heavy-tailed WLAN metrics
+        (Section~\ref{sec:stats_reporting}).
+\end{enumerate}
+
+%--------------------------------------------------------
+\section{Test Environment and Topologies}
+\label{sec:test_env_topologies}
+
+Two fixed indoor layouts are used.
+
+\subsection{Single-AP Indoor Layout}
+\label{subsec:single_ap_layout}
+
+The Single-AP layout is used to evaluate baseline throughput/latency and coverage behavior under a single AP.
+The room has an L-shaped footprint with nominal dimensions indicated in Figure~\ref{fig:layout_single_ap}
+(approximately 4\,m horizontal extent and 3\,m vertical extent as labeled).
+The AUT position is fixed at the location shown in the map, and measurement points are defined relative to that position
+(e.g., near-field, mid-field, and edge-of-coverage points).
+Unless stated otherwise, device orientation is kept constant (screen facing the AP) and the CUT is placed at a fixed height
+(0.8--1.0\,m above the floor) to reduce antenna pattern variability.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/single-topo.jpg}
+  \caption{Single-AP indoor layout used for baseline measurements. The AUT position is fixed (icon), and test points are defined relative to it.}
+  \label{fig:layout_single_ap}
+\end{figure}
+
+\subsection{Multi-AP Corridor Layout}
+\label{subsec:multi_ap_layout}
+
+The Multi-AP layout is used to evaluate aggregate capacity under contention and roaming dynamics.
+The main corridor is approximately 30\,m long and 3\,m wide (as labeled), with two adjacent rooms (each with an 8\,m depth indicated in the map).
+Three AP placements are fixed as shown in Figure~\ref{fig:layout_multi_ap} (icons).
+This geometry creates controlled overlap regions and deterministic roaming segments.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/multi-topo.jpg}
+  \caption{Multi-AP corridor layout (fixed AP placements). The corridor is approximately 30\,m $\times$ 3\,m, with two adjacent rooms (8\,m depth).}
+  \label{fig:layout_multi_ap}
+\end{figure}
+
+\subsection{Environmental variability and pre-run checks}
+\label{subsec:env_variability_checks}
+
+Indoor WLAN performance can vary due to co-channel activity, DFS events (5\,GHz), client power management, and transient interference.
+To reduce uncontrolled drift, each run begins with the following checklist, and the results are stored as part of run metadata:
+
+\begin{enumerate}[label=\textbf{C\arabic*.}]
+  \item \textbf{Time base:} verify CUT and active LST nodes are synchronized (Section~\ref{subsec:time_base}).
+  \item \textbf{Backhaul:} verify wired link negotiation and that wired throughput is not limiting (Section~\ref{subsec:backhaul}).
+  \item \textbf{Association sanity:} record SSID, band/channel, channel width, BSSID, and reported TX power on the CUT.
+  \item \textbf{Regulatory snapshot:} record \texttt{iw reg get} (client-side, and AP-side where relevant).
+  \item \textbf{RF snapshot:} record instantaneous link indicators (RSSI, PHY rate, MCS/NSS where available) and channel survey counters if supported.
+  \item \textbf{System sanity:} confirm stable power state (no aggressive power saving), acceptable CPU load,
+        and consistent thermal conditions (CUT and active LSTs).
+\end{enumerate}
+
+%--------------------------------------------------------
+\section{Core Nodes and Software Baseline}
+\label{sec:core_nodes_baseline}
+
+Table~\ref{tab:nodes_baseline} summarizes the core nodes used in the testbed.
+The CUT is fixed across all campaigns to ensure cross-platform comparability, while Raspberry~Pi nodes are used as AP/controllers or load stations depending on the scenario.
+
+\begin{table}[h]
+\centering
+\caption{Core nodes used in the experimental testbed (software baseline).}
+\label{tab:nodes_baseline}
+\begin{tabular}{p{3.2cm}p{3.2cm}p{3.0cm}p{2.5cm}p{4.8cm}}
+\toprule
+\textbf{Node} & \textbf{Role} & \textbf{Hardware} & \textbf{Arch} & \textbf{OS / Kernel} \\
+\midrule
+Laptop (\texttt{lord}) & Primary measurement client (CUT) & Dell XPS 13 9350 & x86\_64 & Ubuntu 24.04.3 LTS / 6.14.0-1018-oem \\
+Raspberry Pi (\texttt{tiri}) & AP/controller/load (as applicable) & Raspberry Pi (CM4-based) & arm64 & Ubuntu 24.04.3 LTS / 6.8.0-1043-raspi \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Primary Measurement Client (CUT): System and Wireless Stack}
+\label{subsec:cut_stack}
+
+Reproducible WLAN benchmarking depends critically on the client device and its wireless stack (driver, firmware, and regulatory behavior).
+We therefore record a detailed CUT snapshot (Table~\ref{tab:primary_client_wifi_stack}), radio capabilities (Table~\ref{tab:client_capabilities}),
+and per-run association state as part of metadata (example in Table~\ref{tab:client_association_example}).
+Unless explicitly stated, the CUT uses a fixed power policy (no interface power-save), and the CPU governor is recorded
+(and set to a stable mode during long traffic runs when needed to avoid CPU-induced variance).
+
+\begin{table}[h]
+\centering
+\caption{Primary client wireless stack details (reproducibility-critical).}
+\label{tab:primary_client_wifi_stack}
+\begin{tabular}{p{4.2cm}p{9.8cm}}
+\toprule
+\textbf{Field} & \textbf{Value} \\
+\midrule
+Hostname & \texttt{lord} \\
+Device model & Dell XPS 13 9350 \\
+OS & Ubuntu 24.04.3 LTS \\
+Kernel & Linux 6.14.0-1018-oem \\
+BIOS/Firmware & 1.12.1 (2025-06-23) \\
+Wireless interface & \texttt{wlp0s20f3} \\
+Driver & \texttt{iwlwifi} \\
+Driver version & 6.14.0-1018-oem \\
+Wi-Fi firmware & 96.44729d4e.0 (\texttt{bz-b0-fm-c0-96.uc}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Primary client wireless capabilities as reported by \texttt{iw phy} (Linux nl80211).}
+\label{tab:client_capabilities}
+\begin{tabular}{p{2.3cm}p{4.1cm}p{3.2cm}p{4.6cm}}
+\toprule
+\textbf{Band} & \textbf{Standards (reported)} & \textbf{Max channel width} & \textbf{Notable capabilities (selected)} \\
+\midrule
+2.4~GHz & HT (802.11n), HE (802.11ax) & 40~MHz (HT40 / HE40) & 2$\times$2 chains; HE MCS 0--11 (NSS 1--2) \\
+5~GHz & VHT (802.11ac), HE (802.11ax), EHT (802.11be-capable reporting) & 160~MHz (VHT/HE/EHT) & HE160 supported; 2$\times$2; HE MCS 0--11 (NSS 1--2) \\
+6~GHz & HE (802.11ax), EHT (802.11be) & 320~MHz (EHT in 6~GHz) & EHT 320~MHz indicated; EU channel range visible (5955--6415~MHz enabled) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Example association state of the primary client during baseline connectivity check.}
+\label{tab:client_association_example}
+\begin{tabular}{p{4.4cm}p{9.2cm}}
+\toprule
+\textbf{Field} & \textbf{Value} \\
+\midrule
+Interface & \texttt{wlp0s20f3} \\
+SSID & \texttt{TER} \\
+Band/channel & 5~GHz, channel 36 (5180~MHz) \\
+Channel width & 80~MHz (center1: 5210~MHz) \\
+TX power (reported) & 22~dBm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Load stations (LST): policy and documentation template}
+\label{subsec:lst_policy}
+Load stations are used to generate controlled contention and emulate concurrent clients during Multi-AP and roaming experiments.
+For each run, active LST nodes are documented with: hostname, OS/firmware, role (source/sink), traffic profile, and placement tag.
+This information is stored in the per-run metadata (Section~\ref{subsec:run_metadata_schema}).
+
+\subsection{Backhaul Configuration and Bottleneck Avoidance}
+\label{subsec:backhaul}
+
+To ensure the wireless link is the dominant bottleneck, the testbed uses a wired backhaul.
+Backhaul properties are summarized in Table~\ref{tab:backhaul}.
+Wired bottleneck checks (e.g., wired \texttt{iperf3} baselines) are recorded and reported alongside WLAN results.
+
+\begin{table}[h]
+\centering
+\caption{Backhaul configuration (to avoid wired bottlenecks).}
+\label{tab:backhaul}
+\begin{tabular}{p{5.0cm}p{9.0cm}}
+\toprule
+\textbf{Item} & \textbf{Value} \\
+\midrule
+Backhaul type & 1~GbE \\
+Design intent & Backhaul exceeds the wireless bottleneck for most scenarios; wired baselines are reported for each campaign. \\
+Potential limitation & When measured goodput approaches the practical 1~GbE ceiling ($\sim$940~Mb/s TCP),
+results are interpreted as lower bounds and runs are repeated with offered load capped below saturation
+or with per-AP/per-server separation in multi-AP campaigns to avoid aggregate backhaul clipping. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%--------------------------------------------------------
+\section{Regulatory Domain and Channel Constraints}
+\label{sec:regulatory_constraints}
+
+\subsection{Client-side Regulatory Snapshot (FR)}
+\label{subsec:reg_snapshot}
+
+To ensure reproducibility across regulatory jurisdictions, the client-side regulatory domain is recorded using \texttt{iw reg get}.
+The system reports a global default domain \texttt{00} (DFS-UNSET) and a self-managed PHY-specific domain \texttt{FR} (DFS-UNSET).
+This constrains allowed frequencies, DFS requirements in 5~GHz, and indoor-only restrictions in 5~GHz/6~GHz (e.g., \texttt{NO-OUTDOOR}).
+The dissertation reports per-run band/channel/width and interprets 6~GHz results under European (France) constraints.
+
+\begin{table}[h]
+\centering
+\caption{Regulatory constraints reported by \texttt{iw reg get} for \texttt{phy\#0} (self-managed, country FR).}
+\label{tab:reg_fr_snapshot}
+\begin{tabular}{p{2.2cm}p{5.3cm}p{6.0cm}}
+\toprule
+\textbf{Band} & \textbf{Frequency ranges (as reported)} & \textbf{Key constraints/flags (selected)} \\
+\midrule
+2.4~GHz &
+(2402--2482~MHz, up to 40~MHz) &
+Max TX power reported as 22~dBm; restrictions include \texttt{NO-80MHZ}, \texttt{NO-160MHZ}; some subranges enforce \texttt{NO-HT40PLUS/MINUS}. \\
+\midrule
+5~GHz (lower) &
+(5170--5250~MHz, up to 160~MHz) &
+\texttt{NO-OUTDOOR}, \texttt{PASSIVE-SCAN}, \texttt{IR-CONCURRENT} with HT40 +/- constraints depending on segment. \\
+\midrule
+5~GHz (DFS) &
+(5250--5330~MHz, up to 160~MHz) and (5490--5710~MHz, up to 220/80~MHz) &
+DFS required (\texttt{DFS}); \texttt{PASSIVE-SCAN}; some segments restrict 160~MHz via \texttt{NO-160MHZ}. \\
+\midrule
+5~GHz (upper non-DFS) &
+(5735--5875~MHz, up to 140/40~MHz) &
+Upper band segments present; HT40 +/- constraints vary by subrange. \\
+\midrule
+6~GHz &
+(5945--6425~MHz, up to 480~MHz) &
+\texttt{NO-OUTDOOR}, \texttt{PASSIVE-SCAN}, \texttt{IR-CONCURRENT}; EU-range consistency with 5945--6425~MHz. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{AP-side Regulatory Snapshot (Raspberry Pi)}
+\label{subsec:ap_reg_snapshot_rpi}
+
+For the software-defined AP platform, we also record the AP-side regulatory configuration on the Raspberry~Pi node to contextualize channel availability
+and ``no initiating radiation'' (no-IR) constraints that may prevent AP start on some channels.
+
+\begin{table}[h]
+\centering
+\caption{Regulatory domain configuration on the Raspberry Pi node (from \texttt{iw reg get}).}
+\label{tab:rpi_regdom}
+\begin{tabular}{p{4.2cm}p{9.3cm}}
+\toprule
+\textbf{Scope} & \textbf{Regulatory domain and notes} \\
+\midrule
+Global regdom & FR (DFS-ETSI) \\
+2.4 GHz rules & 2400--2483 MHz (up to 20 dBm EIRP) \\
+5 GHz rules & DFS required on parts of 5 GHz; indoor-only constraints on lower UNII bands \\
+6 GHz rules & 5945--6425 MHz, indoor-only (NO-OUTDOOR) \\
+Per-phy regdom & \texttt{phy\#0 self-managed}: FR (DFS-UNSET); multiple ranges marked passive-scan / no-HT40+/no-HT40- / no-160/no-320 on subsets \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%--------------------------------------------------------
+\section{Toolchain, Versioning, and Time Base}
+\label{sec:toolchain_timebase}
+
+\subsection{Toolchain and versions}
+\label{subsec:toolchain_versions}
+
+To ensure reproducibility, we record the complete measurement toolchain and networking stack versions on (i) the CUT and
+(ii) all traffic endpoints / AP-side nodes participating in a campaign. Version snapshots are captured at the beginning of each campaign
+and archived as a raw artifact (e.g., \texttt{raw/versions/versions\_<node>\_<date>.txt}) referenced by run metadata.
+
+\paragraph{Primary measurement host (CUT).}
+Table~\ref{tab:tools_versions_cut} summarizes the core measurement tools on the CUT. In addition to the items shown,
+we archive the versions of \texttt{iw}, \texttt{iputils} (\texttt{ping}), \texttt{wpa\_supplicant}, \texttt{NetworkManager},
+and the installed \texttt{linux-firmware} package as part of the campaign version snapshot artifact.
+
+\paragraph{Traffic endpoints and AP-side node (Raspberry Pi \texttt{tiri}).}
+Table~\ref{tab:tools_versions_tiri} lists the exact tool versions observed on the Raspberry Pi node used as AP/controller/load station.
+Because the AP baseline is implemented using NetworkManager hotspot mode, \texttt{wpa\_supplicant} and NetworkManager versions
+are reproducibility-critical. Notably, \texttt{hostapd} is not installed on \texttt{tiri} in the baseline configuration
+(confirmed by the absence of \texttt{hostapd -v} output); therefore, AP behavior is mediated by NetworkManager rather than a manually managed hostapd configuration.
+
+\begin{table}[h]
+\centering
+\caption{Toolchain versions on Raspberry Pi node \texttt{tiri} (AP/controller/load).}
+\label{tab:tools_versions_tiri}
+\begin{tabular}{p{4.6cm}p{8.9cm}}
+\toprule
+\textbf{Component} & \textbf{Version / details} \\
+\midrule
+OS / kernel & Ubuntu 24.04.3 LTS / Linux 6.8.0-1043-raspi (arm64) \\
+Traffic generator & \texttt{iperf3} v3.16 (cJSON 1.7.15) \\
+Wi-Fi tooling & \texttt{iw} 6.7 (\texttt{iw} package: 6.7-1build1) \\
+RTT probing & \texttt{ping} from iputils 20240117 (\texttt{iputils-ping}: 3:20240117-1ubuntu0.1) \\
+Network manager & \texttt{nmcli} 1.46.0 (\texttt{network-manager}: 1.46.0-1ubuntu2.4) \\
+WPA supplicant & \texttt{wpa\_supplicant} v2.10 \\
+Netplan stack & \texttt{netplan.io} 1.1.2-8ubuntu1\textasciitilde24.04.1 (plus \texttt{netplan-generator}) \\
+Firmware baseline & \texttt{linux-firmware} 20240318.git3b128b60-0ubuntu2.21 \\
+Raspberry Pi GPU/boot FW & \texttt{linux-firmware-raspi} 12-0ubuntu1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Benchmarking tools and versions (primary client).}
+\label{tab:tools_versions}
+\begin{tabular}{p{4.2cm}p{9.3cm}}
+\toprule
+\textbf{Component} & \textbf{Version / details} \\
+\midrule
+Traffic generator & \texttt{iperf3} v3.16 (cJSON 1.7.15) \\
+RTT probing & \texttt{ping} (iputils) with fixed interval/timeout (Section~\ref{subsec:exact_profiles}) \\
+Client OS & Ubuntu 24.04.3 LTS \\
+Client kernel & Linux 6.14.0-1018-oem (x86\_64) \\
+Wireless stack & Linux nl80211/cfg80211; capabilities via \texttt{iw} \\
+Backhaul & 1~GbE (wired uplink) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Clock synchronization and time base}
+\label{subsec:time_base}
+Multi-node experiments (contention/roaming) require a consistent time base.
+All nodes participating in a run (CUT and active LSTs, and AP-side logging nodes when applicable) are synchronized using NTP-based services.
+Time sync status is checked before each run (Section~\ref{subsec:env_variability_checks}).
+Timestamps are stored in UTC in the metadata and (when applicable) clock offsets are recorded; runs proceed only when offsets remain within a
+predefined tolerance (e.g., $\leq$10\,ms between CUT and active LSTs).
+
+%--------------------------------------------------------
+\section{Access Point Platforms and Configuration Baselines}
+\label{sec:ap_platforms_baselines}
+
+\subsection{Raspberry Pi AP Platform (CM4 + Intel AX210)}
+\label{subsec:rpi_ap_platform}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figures/rpi_platform.jpg}
+  \caption{Raspberry Pi CM4 I/O board used for the software-defined AP platform.}
+  \label{fig:rpi_platform_photo}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Raspberry Pi platform used as an access-point node (system snapshot).}
+\label{tab:rpi_platform}
+\begin{tabular}{p{4.2cm}p{9.3cm}}
+\toprule
+\textbf{Component} & \textbf{Details} \\
+\midrule
+Hostname & \texttt{tiri} \\
+Role in testbed & Access point / test node (software-defined AP platform) \\
+Architecture & aarch64 (ARM 64-bit) \\
+CPU & 4$\times$ ARM Cortex-A72, 1 thread/core \\
+CPU frequency & 600--1500 MHz (scaling enabled) \\
+Memory & 7.6 GiB RAM, swap disabled \\
+Operating system & Ubuntu 24.04.3 LTS \\
+Kernel & Linux 6.8.0-1043-raspi \\
+End-host tools & \texttt{iperf3} for traffic generation/measurement \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Raspberry Pi access point configuration and NIC details (runtime snapshot).}
+\label{tab:rpi_ap_config_nic}
+\begin{tabular}{p{4.2cm}p{9.3cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Node role & Access Point (AP) \\
+AP interface & \texttt{wlp1s0} \\
+Interface type & AP \\
+SSID & \texttt{TIRI} \\
+Operating band & 2.4 GHz \\
+Channel / frequency & Channel 6 (2437 MHz) \\
+Channel width & 20 MHz \\
+Transmit power & 22.00 dBm \\
+Wireless NIC (PCIe) & Intel Wi-Fi 6E AX210/AX1675 (2x2) \\
+PCI ID & \texttt{8086:2725} (rev 1a) \\
+Driver / firmware & \texttt{iwlwifi} / \texttt{ty-a0-gf-a0-86.uc} (\texttt{86.fb5c9aeb.0}) \\
+IP on AP interface & \texttt{10.42.0.1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Methodological bring-up summary.}
+The full Raspberry~Pi AP bring-up journal is provided as supplementary material (Appendix~\ref{app:rpi_ap_journal} and/or the project repository).
+In this chapter we retain only the reproducibility-critical outcomes:
+\begin{enumerate}[label=\textbf{R\arabic*.}]
+  \item \textbf{Driver stability decision:} a Wi-Fi~7 (MediaTek \texttt{mt76}/\texttt{mt7925e}-class) card triggered kernel panics on the target kernel;
+        the AP platform was therefore standardized on Intel AX210 for stability.
+  \item \textbf{Networking stack:} Ubuntu 24.04 uses Netplan; NetworkManager was used as the renderer to reliably provide hotspot/AP mode with automatic IPv4 sharing (NAT/DHCP).
+        Cloud-init network configuration was disabled to prevent configuration overwrite across reboots.
+  \item \textbf{Regulatory constraints affecting AP start:} some 5\,GHz channels may fail to start in AP mode due to regulatory ``no-IR'' constraints and/or supplicant timeouts.
+        A working 5\,GHz operating point was obtained on channel 149, while a stable baseline was maintained on 2.4\,GHz channel 6 with 20\,MHz bandwidth to avoid DFS-related variability.
+  \item \textbf{Client compatibility caveat:} client devices can differ in support for upper 5\,GHz channels and PMF negotiation;
+        such constraints are treated as methodological limits rather than performance outcomes.
+\end{enumerate}
+
+\subsection{Ubiquiti U7 Pro (Wi-Fi 7 Platform)}
+\label{subsec:ubiquiti_u7_platform}
+For the U7 Pro, the controller/device snapshot is recorded for each campaign (firmware, controller version, channel plan, widths, TX power,
+and roaming/steering settings if enabled). A filled baseline table is provided in the final manuscript.
+To preserve methodological clarity, we explicitly distinguish (i) results attributable to observable KPIs (goodput/latency/roaming continuity),
+from (ii) internal PHY/MAC features that may not be verifiable across vendors (e.g., proprietary scheduling/steering).
+
+\subsection{Cisco Catalyst C9115 (Enterprise Platform)}
+\label{subsec:cisco_c9115_platform}
+For the C9115, controller/AP software releases and RF/mobility policy parameters are recorded (channels/widths/power, 11k/v/r, minimum RSSI,
+load balancing/steering if enabled). Controller exports are archived as raw artifacts for reproducibility.
+
+%--------------------------------------------------------
+\section{Measurement Instrumentation, Logging, and Profiles}
+\label{sec:instrumentation_logging}
+
+\subsection{Common-denominator methodology}
+\label{subsec:profiles_methodology}
+
+To avoid ambiguous comparisons, all experiments are executed under a single explicitly defined common-denominator (CD) profile.
+CD specifies which parameters are locked to matched values and which are recorded as part of run metadata to contextualize results.
+
+\subsection{Common-denominator profile: locked, recorded, uncontrollable}
+\label{subsec:common_denominator}
+
+The CD profile defines three parameter classes:
+
+\begin{itemize}
+  \item \textbf{Locked:} explicitly configured to the same value across AUTs (or across a defined subset when mandated by band rules).
+  \item \textbf{Recorded:} not necessarily lockable across vendors, but measured and reported for interpretability.
+  \item \textbf{Uncontrollable:} vendor/client internal behaviors (e.g., rate adaptation) that cannot be fixed; these are treated as latent variables.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\caption{Common-denominator parameter policy (Locked vs Recorded vs Uncontrollable).}
+\label{tab:cd_policy}
+\begin{tabular}{p{4.1cm}p{3.1cm}p{6.2cm}}
+\toprule
+\textbf{Parameter} & \textbf{Class} & \textbf{Notes / examples} \\
+\midrule
+Topology/layout, AP placement, CUT position/height & Locked & Fixed floor-plan coordinates and point tags (Section~\ref{sec:test_env_topologies}). \\
+SSID and SSID-to-band mapping & Locked & Same SSID naming pattern across AUTs; per-band SSID if required. \\
+Security / PMF & Locked (per band) & 6\,GHz mandates WPA3/PMF; 2.4/5\,GHz use a consistent security mode within-band;
+reported for roaming feature compatibility. \\
+Band, channel, channel width & Locked (when supported) & Fixed channel/width per campaign; DFS channels avoided when possible to reduce variability,
+or treated as a separate controlled condition. \\
+Traffic profile identifier & Locked & Same named profile and parameters (Section~\ref{subsec:exact_profiles}). \\
+Run duration, warm-up, cadence & Locked & Fixed across AUTs (Table~\ref{tab:profiles_exact}). \\
+TX power setting mode & Locked (mode), Recorded (actual) & ``Fixed'' vs ``Auto/Max'' mode locked when possible; actual reported EIRP/TX power recorded. \\
+RSSI / PHY rate / MCS/NSS / retries & Recorded & Captured from client-side tools; used to contextualize goodput/latency. \\
+Steering, scheduling, proprietary MAC features & Uncontrollable & Treated as vendor opacity; effects inferred only via observable KPIs. \\
+Client roaming heuristics & Uncontrollable & Roaming is ultimately client-driven; see Section~\ref{subsec:roaming_protocol}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Configuration control and audit trail}
+\label{subsec:platform_optimized}
+
+For each campaign, the AUT configuration is treated as part of the experimental condition and is captured before measurements begin
+(e.g., controller export / configuration snapshot where available, plus client-side association state).
+Once a campaign operating point is selected (band/channel/width/security and any relevant mobility policy settings),
+it remains fixed for all repetitions of that condition.
+Any subsequent change to AUT configuration or operating point results in a new condition identifier and is logged and referenced by run metadata.
+
+\subsection{Traffic generation and measurement tools}
+\label{subsec:traffic_tools}
+Active probing is used for controlled benchmarking:
+\texttt{iperf3} for TCP/UDP throughput and loss/jitter, and \texttt{ping} for RTT time-series behavior.
+Radio and association snapshots are collected via \texttt{iw} (nl80211/cfg80211).
+
+\subsection{Exact measurement profiles (iperf3/ping)}
+\label{subsec:exact_profiles}
+
+All runs use named measurement profiles (e.g., TCP-DL, TCP-UL, UDP-sweep, RTT-series) with fixed parameters.
+Table~\ref{tab:profiles_exact} provides the default parameters used throughout the dissertation; any deviations are explicitly stated in metadata.
+
+\begin{table}[h]
+\centering
+\caption{Exact measurement profiles and fixed parameters (default).}
+\label{tab:profiles_exact}
+\begin{tabular}{p{2.4cm}p{3.6cm}p{3.7cm}p{3.7cm}}
+\toprule
+\textbf{Profile} & \textbf{Purpose / metric} & \textbf{Parameters (fixed)} & \textbf{Notes} \\
+\midrule
+TCP-DL & TCP goodput (downlink) & duration 60\,s; warm-up 10\,s (discard); interval 1\,s; parallel streams 4 & Reports mean/median and CI; server on wired host unless stated. \\
+TCP-UL & TCP goodput (uplink) & duration 60\,s; warm-up 10\,s; interval 1\,s; parallel streams 4 & UL is sensitive to client power/CPU; CPU governor recorded. \\
+UDP-sweep & Loss/jitter under fixed offered load & duration 30\,s per rate; warm-up 5\,s; rates: 50--900\,Mb/s (step defined per campaign);
+datagram 1200\,B; interval 1\,s & Rate range may be adapted to band to avoid backhaul clipping; loss/jitter reported. \\
+RTT-series & Latency time-series (idle) & interval 50\,ms; timeout 200\,ms; duration 120\,s; payload fixed (e.g., 56\,B) & Used for baseline and for roaming segmentation. \\
+RTT-under-load & Latency under contention & RTT-series + concurrent TCP-DL (or fixed UDP load) & Captures bufferbloat/tail behavior (p95/p99). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Run repetitions and campaign structure}
+\label{subsec:run_repetitions}
+
+Each experimental condition is repeated to reduce sensitivity to temporal variability and heavy-tailed outcomes typical of WLANs.
+Unless otherwise stated:
+\begin{itemize}
+  \item \textbf{Stationary conditions:} $n=10$ repetitions per condition (AUT, band, channel/width, location point, traffic profile).
+  \item \textbf{Roaming trajectories:} $n=20$ repetitions per trajectory and traffic regime to capture higher variance under mobility.
+\end{itemize}
+
+\paragraph{Ordering and temporal control.}
+Campaigns group runs under a fixed AUT configuration, topology, and operating point.
+Run ordering is structured using a round-robin (or Latin-square style) schedule across conditions to mitigate time-of-day effects.
+If a run is invalidated (e.g., loss of time sync, wired bottleneck detected, instrumentation failure), it is marked as such in metadata and repeated.
+
+\subsection{Run metadata: schema and required fields}
+\label{subsec:run_metadata_schema}
+Each run is accompanied by a machine-readable metadata record (YAML/JSON) that includes:
+run identifier, UTC timestamps, topology/layout reference, AUT platform + firmware, SSID profile,
+band/channel/width, TX power mode + reported value, CUT snapshot, active LST set,
+traffic profile identifier, location tag (point/segment), pre-run checks results, and artifact paths.
+A full schema (with required vs optional fields) is provided in an appendix or the repository.
+
+\subsection{Output artifacts and repository structure}
+\label{subsec:artifacts_repo}
+All raw logs (iperf/ping outputs, \texttt{iw} snapshots, controller exports) and processed KPI tables/figures are stored in a consistent repository structure
+(\texttt{raw/}, \texttt{meta/}, \texttt{processed/}, \texttt{figures/}, \texttt{scripts/}).
+All plots and tables in the dissertation are generated from these artifacts using version-controlled scripts.
+
+%--------------------------------------------------------
+\section{Benchmarking Protocols}
+\label{sec:bench_protocols}
+
+\subsection{Single-AP protocol}
+\label{subsec:single_ap_protocol}
+For each AUT and operating point, the Single-AP protocol is:
+configure AUT $\rightarrow$ associate CUT $\rightarrow$ record association/reg/RF snapshots $\rightarrow$
+run profiles $\rightarrow$ store logs+metadata $\rightarrow$ repeat.
+Coverage campaigns additionally sample multiple points (near/mid/edge) with the same profile parameters.
+
+\subsection{Multi-AP protocol (contention and aggregate capacity)}
+\label{subsec:multi_ap_protocol}
+Multi-AP runs specify the set of active LST nodes and their traffic roles.
+Metrics include aggregate throughput and per-client performance under contention.
+In addition to aggregate goodput, we report per-client distributions and fairness (e.g., Jain's index) to avoid conclusions that are driven purely by sums.
+
+\subsection{Roaming and mobility protocol}
+\label{subsec:roaming_protocol}
+
+Roaming follows fixed trajectories in the corridor layout (Figure~\ref{fig:layout_multi_ap}).
+A trajectory is defined as an ordered sequence of waypoints (e.g., every 5\,m along the corridor centerline), grouped into segments that traverse
+overlap regions between AP coverage cells.
+
+\paragraph{Motion control.}
+The CUT is carried at a fixed height (0.8--1.0\,m) and a target walking speed of approximately 1\,m/s.
+At each waypoint the operator pauses briefly (e.g., 2--3\,s) to ensure comparable sampling density across repetitions.
+The waypoint sequence and segment IDs are stored in metadata.
+
+\paragraph{Probing and KPI extraction.}
+During roaming, the CUT runs (i) a continuous RTT time-series and (ii) sustained throughput probing under a defined load regime.
+Roaming KPIs include:
+\begin{itemize}
+  \item \textbf{BSSID-change timing:} time of first observed association to the new BSSID.
+  \item \textbf{Outage duration:} time interval between the last successful RTT reply before transition and the first successful reply after transition,
+        using fixed probing (Table~\ref{tab:profiles_exact}).
+  \item \textbf{Recovery time:} time from BSSID-change to restoration of steady-state performance (defined by a return within a tolerance band of pre-handoff median).
+  \item \textbf{Cumulative impact:} sum of outage and degraded-performance intervals over the full trajectory.
+\end{itemize}
+
+\paragraph{Outage threshold (operational definition).}
+A roaming outage is declared when RTT probes fail for at least $k$ consecutive samples (default $k=3$ at 50\,ms spacing) or exceed the configured timeout.
+This operational definition provides a reproducible mapping between link-layer roaming events and application-visible disruption.
+
+%--------------------------------------------------------
+\section{Statistical Treatment and Reporting}
+\label{sec:stats_reporting}
+
+WLAN metrics often exhibit non-Gaussian variability and heavy tails; therefore, we report both central tendency and tail behavior.
+
+\subsection{Point estimates and dispersion}
+For each condition we report mean and median, along with dispersion (standard deviation and IQR).
+Latency is additionally reported using percentiles (p50/p95/p99) to capture tail behavior.
+
+\subsection{Confidence intervals (default)}
+Unless otherwise stated, we use non-parametric bootstrap confidence intervals (95\% CI) computed over repetitions:
+\begin{itemize}
+  \item \textbf{Throughput (TCP/UDP):} bootstrap CI on the run-level steady-state statistic (after warm-up discard).
+  \item \textbf{Latency percentiles:} bootstrap CI on p95/p99 estimated from the full time-series.
+\end{itemize}
+The exact bootstrap settings (e.g., number of resamples) are documented in the analysis scripts and stored alongside processed outputs.
+
+\subsection{Outlier policy and invalid runs}
+We do not remove outliers solely because they are extreme (tails are part of the phenomenon).
+Runs are excluded only if metadata indicates an instrumentation failure or violated pre-run conditions
+(e.g., time sync out of tolerance, wired bottleneck detected, wrong band/channel, or corrupted logs).
+All exclusions are explicitly flagged in metadata and counted in reporting tables.
+
+\subsection{Traceability}
+Every figure/table in the dissertation is generated from archived raw artifacts via version-controlled scripts,
+ensuring end-to-end traceability from plot back to run metadata and raw logs.
+
+%--------------------------------------------------------
+\section{Threats to Validity (Methodological)}
+\label{sec:threats_validity}
+
+Threats include uncontrolled RF interference, DFS dynamics, client-side bias (driver/firmware/roaming heuristics),
+vendor feature opacity (steering/scheduling), host-side limitations (CPU/thermal), and measurement tool perturbation.
+Additional threats specific to this testbed include potential 1~GbE backhaul clipping near saturation and band-mandated security differences
+(e.g., WPA3/PMF requirements in 6\,GHz affecting roaming behavior).
+These are mitigated through fixed CUT baselines, regulatory and RF snapshots, fixed campaign operating points with configuration snapshots,
+pre-run checks, repetitions with controlled ordering, complete artifact logging, and CI-based reporting.
+
+%--------------------------------------------------------
+\section{Summary}
+\label{sec:ch3_summary}
+This chapter described the testbed layouts, baselines, regulatory constraints, toolchain, and logging methodology that enable reproducible evaluation
+of WLAN performance in Single-AP and Multi-AP deployments across three AP platforms.
+It also formalized measurement profiles, repetition and ordering policies, roaming trajectory definitions, and statistical reporting rules
+needed for doctoral-level methodological defensibility.
+
+% =========================================================
+% REQUIRED: Two main parts only (Single vs Multi)
+% =========================================================
+
+% ===================== PART I =====================
+\part{Single-AP Evaluation (Common Procedure Across 2.4/5/6 GHz)}\label{part:single}
+
+% ---------- Chapter for AP1 ----------
+\chapter{Single-AP: Raspberry Pi CM4 + Intel AX210 (AUT-A)}
+\IdenticalProcedureNote
+
+\section{Scope and Setup}
+
+This chapter reports the Single-AP evaluation of \textbf{AUT-A} (Raspberry Pi CM4 + Intel AX210) in the indoor corridor testbed. The measurement campaign presented in this chapter is limited to the \textbf{2.4~GHz} band, using a fixed and reproducible baseline AP configuration and a fixed primary client (CUT). The end-to-end test path is \textit{through the AP}: the Wi-Fi client connects to the Raspberry Pi SSID and exchanges traffic with an \texttt{iperf3} server located on the wired uplink LAN, thereby including the AP forwarding/NAT behavior in the measured performance.
+
+\subsection{AP configuration profile (baseline)}
+The AUT-A access point is implemented on a Raspberry Pi Compute Module 4 running Ubuntu 24.04.3 LTS (arm64) with a Linux 6.8.0-1043-raspi kernel and an Intel AX210 Wi-Fi 6E radio (iwlwifi stack). The platform was standardized on the AX210 after earlier instability encountered with an alternative NIC, to ensure kernel-level stability required for repeatable experiments. 
+
+\textbf{Networking and topology.} The Raspberry Pi acts as an AP and gateway between a private Wi-Fi subnet and the wired LAN. The wired uplink interface (\texttt{eth0}) is configured on the \texttt{192.168.100.0/24} network (e.g., \texttt{192.168.100.62/24}) with a default route via \texttt{192.168.100.1}. The Wi-Fi AP interface (\texttt{wlp1s0}) provides the client subnet \texttt{10.42.0.0/24} with AP IP \texttt{10.42.0.1/24} (DHCP + NAT in the baseline configuration). 
+
+\textbf{Wireless baseline (2.4~GHz).} The baseline operating point for AUT-A Single-AP measurements is:
+(i) SSID \texttt{RPI\_AP\_24},
+(ii) band 2.4~GHz, channel 6 (2437~MHz),
+(iii) 20~MHz channel width, and
+(iv) transmit power as reported by \texttt{iw} (22~dBm in the baseline snapshot). 
+
+\subsection{Client configuration profile}
+All measurements use the fixed primary client (CUT): an Ubuntu 24.04.3 laptop with wireless interface \texttt{wlp0s20f3}. The client associates to SSID \texttt{RPI\_AP\_24} and receives a DHCP address in the \texttt{10.42.0.0/24} subnet (e.g., \texttt{10.42.0.61/24}). The client runs the measurement toolchain (\texttt{iw}, \texttt{ping}, \texttt{iperf3}); link state and association parameters (SSID/frequency/channel/width) are verified and logged to ensure runs remain on the intended configuration. 
+
+\subsection{Band matrix for this AUT}
+For AUT-A, band feasibility was evaluated during bring-up. The AX210 advertises multi-band capabilities; however, the systematic Single-AP measurement campaign in this chapter was completed only on 2.4~GHz.
+
+\begin{itemize}
+  \item \textbf{Band: 2.4~GHz:} Execute all tests.
+  \item \textbf{Band: 5~GHz:} \textbf{N/A (not executed)}. Although 5~GHz AP mode could be enabled on some channels, AP creation was \emph{channel-range dependent}: channel 36 repeatedly failed with \texttt{supplicant-timeout}, while channel 149 could enable AP mode. Given this non-uniform operability and the need for a stable, repeatable baseline dataset, a full measurement campaign on 5~GHz was not completed and is recorded as N/A for this chapter (with justification). 
+  \item \textbf{Band: 6~GHz:} \textbf{N/A (not executed)}. While 6~GHz capabilities exist on the AX210, practical 6~GHz AP operation is often constrained by regulatory initiation policies and security requirements (commonly WPA3-SAE/OWE). Under the observed constraints and to keep the platform stable for experimentation, 6~GHz was treated as a conditional capability and was not used for the Single-AP campaign reported here. 
+\end{itemize}
+
+\section{Experiment Suite (MUST be identical for all AUTs)}
+\label{sec:exp-suite}
+
+This section defines the \emph{common} experiment suite applied to all Access Points Under Test (AUTs). The intent is to keep the test logic, ordering, durations, and output artifacts identical across platforms, and to vary only (i) the AUT itself and (ii) the band/measurement point when supported. Each \emph{measurement point} (e.g., near/mid/far placement) is treated as an independent experimental condition and is considered \emph{closed} only when the validity criteria and replication requirements are satisfied (default: $N=10$ valid runs per point, with redo runs used only to replace invalid/missing observations). \textit{Decision Rule for Closing a Measurement Point} formalizes these conditions and the redo policy. :contentReference[oaicite:0]{index=0}
+
+\paragraph{Run automation and raw artifact structure.}
+All Single-AP runs are executed through a repeatable automation harness that creates one directory per run and captures: (i) metadata and tool versions, (ii) regulatory snapshot, (iii) pre/post PHY/MAC link telemetry, (iv) baseline ICMP RTT, (v) TCP downlink and uplink throughput, and (vi) ICMP RTT under load while generating background traffic. This run folder structure is explicitly designed to be auditable and thesis-ready. 
+Where a run produces an empty or missing mandatory artifact (e.g., an empty uplink iperf3 file due to a transient tool-chain reset), the run is not counted as valid; instead a controlled redo run is executed and referenced so that the dataset remains traceable. 
+
+\paragraph{Applicability note for AUT-A (Raspberry Pi).}
+For the Raspberry Pi AUT, the complete suite is defined below, but only the 2.4\,GHz band was used for the reported Single-AP measurement campaign. Attempts to enable 5\,GHz/6\,GHz were constrained by channel/regulatory initiation behavior and/or platform stability boundaries during the AP bring-up phase; therefore, 5\,GHz and 6\,GHz execution is treated as conditional and is reported as N/A where not supported in the measurement campaign. 
+
+
+\subsection{\TestID{1} Baseline Link Characterization (PHY/MAC)}
+\label{subsec:t1-phy-mac}
+
+\paragraph{Objective.}
+Characterize the baseline wireless link state at the PHY/MAC layer, and document the negotiated operating conditions that contextualize all subsequent performance metrics (throughput and latency). The link characterization captures (where available): SSID and association state, band/channel and channel width, RSSI (signal), negotiated TX/RX bitrates and MCS, retransmission indicators, and counters reported by the Linux mac80211 stack.
+
+\paragraph{Procedure and ordering.}
+For each run, link characterization is performed \emph{twice}: once immediately before traffic generation and once immediately after the run completes. This supports (i) confirmation that the run was executed under the intended band/channel/width, and (ii) detection of rate adaptation or degradation under sustained load (e.g., bitrate/MCS drops after throughput saturation). 
+
+\paragraph{Instrumentation and raw artifacts.}
+The following raw artifacts are captured per run:
+\begin{itemize}
+  \item \texttt{iw reg get} snapshot (regulatory domain constraints).
+  \item \texttt{iw dev <iface> link} and IP state (association, frequency/channel, RSSI, negotiated bitrates).
+  \item \texttt{iw dev <iface> station dump} (signal statistics, TX retries/failures when available, RX/TX rate/counters).
+\end{itemize}
+These appear as \texttt{02\_iw\_reg\_get.txt}, \texttt{03\_link\_before.txt}, \texttt{04\_station\_before.txt}, \texttt{10\_link\_after.txt}, and \texttt{11\_station\_after.txt}. 
+
+\paragraph{Recorded link validity cues.}
+A run is treated as suspect (and inspected) if post-run telemetry indicates unintended re-association, unexpected channel change, or a large shift in RSSI/bitrate inconsistent with a fixed placement. Rate adaptation evidence (e.g., TX bitrate change from 130\,Mbit/s MCS15 to 65\,Mbit/s MCS7) is not automatically invalidating, but is explicitly preserved as an explanatory factor for throughput/latency variability at larger separation. 
+
+
+\subsection{\TestID{2} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}
+\label{subsec:t2-tcp}
+
+\paragraph{Objective.}
+Measure end-to-end TCP throughput in both directions under a standardized load profile, using repeatable parameters and robust logging. TCP is used because it is representative of common application traffic, and because it interacts with WLAN rate adaptation, retransmissions, and queueing in realistic ways.
+
+\paragraph{Topology and endpoints.}
+The iperf3 server endpoint is located on the wired LAN, and traffic traverses the Raspberry Pi routing/NAT path between Wi-Fi (client subnet) and Ethernet (server subnet). This is explicitly documented because it measures \emph{client-to-server through AP} throughput rather than a Wi-Fi-only single-hop capacity. 
+
+\paragraph{Traffic profile and parameters.}
+Each run contains two TCP throughput subtests:
+\begin{itemize}
+  \item \textbf{Downlink (DL):} server $\rightarrow$ client using iperf3 reverse mode (\texttt{-R}).
+  \item \textbf{Uplink (UL):} client $\rightarrow$ server using default iperf3 direction.
+\end{itemize}
+To better saturate the WLAN path and reduce underfilling effects of single-stream TCP congestion dynamics, $P=4$ parallel TCP streams are used. Each direction is executed for a fixed duration (60\,s in the automation harness used for the Single-AP campaigns). 
+
+\paragraph{Captured outputs.}
+The primary raw artifacts are \texttt{06\_iperf3\_tcp\_DL.txt} and \texttt{07\_iperf3\_tcp\_UL.txt} (with separate stderr files where applicable). The analysis extracts the \texttt{[SUM] receiver} line per run as the receiver-side throughput estimate to ensure a consistent definition of goodput. 
+
+\paragraph{Validity and failure handling.}
+Occasional tool-chain failures were observed as empty UL output files or \emph{connection reset} errors. These events are treated as measurement-tool failures rather than immediate WLAN performance failures; the run directory is preserved, the error is logged, and controlled redo runs are executed to restore the required replication count without overwriting the original data. 
+
+
+\subsection{\TestID{3} UDP Throughput, Loss, and Jitter (RFC 3393 metric where applicable)}
+\label{subsec:t3-udp}
+
+\paragraph{Objective (suite definition).}
+Quantify UDP capacity and quality-of-service behavior under offered-load control, measuring:
+(i) achieved UDP throughput, (ii) loss fraction, and (iii) delay variation/jitter (RFC 3393-style IP packet delay variation where applicable). This test is designed to complement TCP by removing congestion control as a confounder and by allowing explicit control over the offered rate.
+
+\paragraph{Status for the AUT-A Single-AP campaign.}
+In the Raspberry Pi Single-AP measurement campaign documented in the attached journals, the automated run structure focused on TCP throughput and ICMP-based latency (baseline and under load). UDP-specific iperf3 runs (and corresponding per-run UDP loss/jitter artifacts) were not executed in this campaign and are therefore reported as N/A for AUT-A in the Single-AP results chapters. 
+
+
+\subsection{\TestID{4} Latency and Tail Latency (p50/p95/p99)}
+\label{subsec:t4-latency}
+
+\paragraph{Objective.}
+Measure baseline RTT in an unloaded state and quantify latency inflation and tail behavior (p50/p95/p99) under load. Latency is treated as a first-class metric because throughput alone can hide interactive QoS degradation under saturation. 
+
+\paragraph{Baseline latency (idle).}
+Before throughput tests, a baseline ICMP measurement is executed from the client toward the server endpoint to capture the unloaded RTT distribution and to confirm basic connectivity. The automation uses a long ping sequence (100 packets) so that both loss and RTT dispersion can be estimated. The raw output is stored as \texttt{05\_ping\_baseline.txt}. 
+
+\paragraph{Under-load latency time series.}
+To capture queueing delay close to the WLAN and isolate AP-side buffering effects, an additional latency probe is executed while generating background throughput load: continuous ICMP ping to the AP gateway (\texttt{10.42.0.1}) during a concurrent iperf3 load interval. The ping interval is configured for high-rate sampling (journaled as an explicit design choice) and the probe is bounded to a fixed duration using \texttt{timeout}. The raw time series is stored as \texttt{09\_ping\_under\_load\_to\_AP.txt}. 
+
+\paragraph{Tail latency reporting.}
+Percentiles (p50/p95/p99) are computed offline from the raw RTT sample series. The thesis reports these percentiles per measurement point and direction (where relevant), alongside baseline RTT and under-load RTT, to quantify latency inflation and tail growth at medium separation. 
+
+
+\subsection{\TestID{5} Bufferbloat and Queueing Effects under Load}
+\label{subsec:t5-bufferbloat}
+
+\paragraph{Objective.}
+Detect and quantify queueing delay and bufferbloat-like behavior in the WLAN/AP path by observing RTT inflation while the link is driven toward saturation. The intention is not to claim a specific queue discipline, but to measure the user-visible symptom: increased interactive latency under heavy throughput load.
+
+\paragraph{Method (concurrent load + probe).}
+This test is implemented by running a sustained iperf3 TCP load while simultaneously pinging the AP gateway at a high sampling rate. By probing the AP directly, the measurement emphasizes queueing and contention in the Wi-Fi/AP region (rather than additional latency contributions deeper in the wired LAN). 
+
+\paragraph{Artifacts and interpretation workflow.}
+Per run, the load generator output is recorded (\texttt{08\_iperf3\_under\_load.txt}) and the RTT time series under load is recorded (\texttt{09\_ping\_under\_load\_to\_AP.txt}). Analysis compares baseline RTT (T4) to under-load RTT (T5) and reports both average inflation and tail growth, which was observed to reach tens of milliseconds and occasionally near/over 100\,ms at medium separation in the journaled campaign. 
+
+
+\subsection{\TestID{6} Coverage/Spatial Performance (fixed grid + heatmaps)}
+\label{subsec:t6-coverage}
+
+\paragraph{Objective (suite definition).}
+Characterize spatial performance across a fixed physical grid by repeating the Single-AP run bundle at each grid point and producing heatmaps of throughput, RSSI, and latency. The grid design allows spatial comparison under identical test logic and supports reproducible indoor coverage characterization.
+
+\paragraph{Measurement-point operationalization.}
+In the Single-AP methodology, discrete placements (near/mid/far) are treated as measurement points, defined by fixed physical placement and corroborated by recorded RSSI and negotiated link parameters at the start of each run. 
+
+\paragraph{Status for the AUT-A Single-AP campaign.}
+The journaled Raspberry Pi campaign executed repeated runs at least at \emph{near} and \emph{medium} placements, using the same run directory structure and measurement stages, but it did not execute a full fixed-grid heatmap campaign in this phase. Therefore, T6 heatmaps are reported as N/A (not executed) for AUT-A in the current Single-AP chapter scope, while the measurement-point framework remains consistent and auditable. 
+
+
+\subsection{\TestID{7} Multi-client Fairness (2, 5, 10 clients if possible)}
+\label{subsec:t7-fairness}
+
+\paragraph{Objective (suite definition).}
+Evaluate per-client throughput distribution and fairness under concurrent demand by running simultaneous traffic sessions from multiple stations (2, 5, and 10 clients where feasible) and reporting both aggregate throughput and fairness metrics (e.g., per-client share and dispersion).
+
+\paragraph{Status for the AUT-A Single-AP campaign.}
+The Raspberry Pi Single-AP journaled campaign is explicitly a \emph{single-client} setup (one STA measurement node plus a wired iperf3 server). Multi-client fairness experiments require additional active client nodes and synchronized traffic orchestration; they were not executed in the reported AUT-A Single-AP campaign and are therefore N/A for this chapter. 
+
+
+\subsection{\TestID{8} Stability: long-run test (1--6 hours) and failure modes}
+\label{subsec:t8-stability}
+
+\paragraph{Objective.}
+Assess whether an AUT can sustain continuous operation over extended periods (1--6 hours) without uncontrolled resets, association collapse, or systematic performance degradation, and document failure modes that would invalidate performance measurement campaigns.
+
+\paragraph{Why stability is a first-order methodological requirement.}
+The journals emphasize that kernel-level instability (e.g., scan-triggered kernel panic events during AP operation) undermines scientific repeatability by producing partial logs, uncontrolled resets, and ambiguous provenance of measurements. For this reason, the platform must pass a minimum stability threshold before band expansion and long-run performance testing is considered defensible. 
+
+\paragraph{Observed stability boundary and mitigation (AUT-A bring-up evidence).}
+During the Raspberry Pi AP bring-up, a severe instability boundary was encountered with an alternative NIC/driver combination, where client association correlated with kernel panic symptoms. This motivated a defensible hardware/platform decision to prioritize stability over continued driver debugging. 
+Additionally, a stability-oriented architecture choice was documented where scan activity was identified as the panic trigger and the Wi-Fi management stack was simplified (hostapd/dnsmasq/iptables) to avoid scan-driven faults, resulting in stable multi-hour operation for the 2.4\,GHz AP baseline. 
+
+\paragraph{Status for the AUT-A Single-AP campaign.}
+While multi-hour AP operability was validated at the platform level as part of the bring-up (and recorded as a key methodological constraint and mitigation), a dedicated 1--6 hour \emph{continuous measurement} run with the full traffic suite was not executed as a formal T8 dataset in the Single-AP performance campaign. Therefore, T8 is treated as partially addressed (platform failure-mode characterization complete; long-run measurement dataset N/A) for AUT-A in this chapter. 
+
+
+\subsection{\TestID{9} Energy/Efficiency (optional but recommended): TWT or power proxy}
+\label{subsec:t9-energy}
+
+\paragraph{Objective (suite definition).}
+Quantify energy/efficiency behavior using either (i) explicit Wi-Fi power-save mechanisms such as Target Wake Time (TWT) where supported, or (ii) a defensible power proxy (e.g., platform power measurements or OS-exposed energy counters) to compare efficiency across AUTs under comparable traffic conditions.
+
+\paragraph{Status for the AUT-A Single-AP campaign.}
+No energy/TWT measurements or power-proxy instrumentation were executed in the journaled Raspberry Pi Single-AP performance campaign. Consequently, T9 is reported as N/A for AUT-A in the current Single-AP chapter, while the test remains part of the common suite for future phases where suitable instrumentation is available. 
+
+% ==============================
+% Results + Discussion (AUT-A)
+% with figures embedded in-place
+% Assumption: figures are saved as PDF under ./figures/
+% Files:
+%   figures/fig_ecdf_rtt_baseline.pdf
+%   figures/fig_ecdf_rtt_underload.pdf
+%   figures/fig_p99_box_baseline_vs_underload.pdf
+%   figures/fig_scatter_rssi_vs_tcp.pdf
+%   figures/fig_tcp_box_dl_ul.pdf
+%   figures/fig_timeseries_worst_underload.pdf
+% ==============================
+
+\section{Results by Band}
+\label{sec:results_by_band}
+
+This section reports the performance of \textit{AUT-A} (Raspberry Pi--based WLAN access point) per band.
+All measurements follow the fixed experiment suite defined in Section~4.2 using a repeatable run harness with per-run logging.
+Unless stated otherwise, each reported metric is based on $n=10$ valid runs per measurement point (Near/Mid).
+When a run produced an invalid observation for a specific metric (notably TCP uplink in a small subset of runs due to iperf3 control-channel resets), a \emph{metric-level redo policy} was applied: only the missing metric was re-measured and then used to restore $n=10$, while all other valid observations from the original run were retained.
+The selected-run manifest used for each metric is available in the experiment artifacts (e.g., \texttt{selected\_runs\_per\_metric.csv}).
+
+\subsection{2.4 GHz Results}
+\label{subsec:results_24ghz}
+
+\subsubsection{Link regime and baseline characterization}
+Near and Mid represent two link-quality regimes, which is reflected by RSSI samples captured immediately before each run (from \texttt{iw link} snapshots).
+Figure~\ref{fig:rssi_vs_tcp} provides context for throughput and latency differences by showing throughput outcomes against the corresponding RSSI regime.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.88\linewidth]{figures/RPI/fig_scatter_rssi_vs_tcp.png}
+  \caption{RSSI (captured before each run) versus TCP throughput for AUT-A at 2.4\,GHz.
+  DL corresponds to \texttt{iperf3} reverse mode (server$\rightarrow$client), UL to normal mode (client$\rightarrow$server).
+  Points reflect the $n=10$ selected runs per metric (redo runs may contribute only where a metric was missing).}
+  \label{fig:rssi_vs_tcp}
+\end{figure}
+
+Baseline RTT was measured using ICMP ping to the wired server endpoint (from \texttt{05\_ping\_baseline.txt}) with no concurrent load.
+The aggregated RTT ECDF (Figure~\ref{fig:ecdf_baseline_rtt}) shows near-overlapping curves between Near and Mid, indicating that in the unloaded regime end-to-end delay is dominated by the stable wired segment and host scheduling effects rather than distance-induced queueing.
+Across runs, the per-run median baseline RTT (p50) is approximately 13\,ms for both positions (Near: 13.3\,ms; Mid: 13.0\,ms), with occasional tail events (hundreds of milliseconds) that are consistent with sporadic OS/driver jitter and incidental contention in 2.4\,GHz.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.80\linewidth]{figures/RPI/fig_ecdf_rtt_baseline.png}
+  \caption{Baseline RTT ECDF for AUT-A at 2.4\,GHz (ping to server).
+  The ECDF is aggregated over received RTT samples across $n=10$ runs per position (Near/Mid).}
+  \label{fig:ecdf_baseline_rtt}
+\end{figure}
+
+\subsubsection{TCP throughput (Downlink/Uplink)}
+TCP throughput was measured with parallel TCP streams and fixed duration per run.
+Figure~\ref{fig:tcp_boxplot} summarizes throughput distributions (boxplots) for Near and Mid in downlink and uplink.
+Downlink remains high in both regimes, with a modest reduction at Mid (Near mean 80.1\,Mbit/s vs.\ Mid mean 75.4\,Mbit/s), suggesting that under this configuration the 2.4\,GHz downlink capacity is relatively robust to the increase in distance represented by the Mid point.
+
+In contrast, uplink exhibits a pronounced regime change: Near uplink remains comparable to Near downlink (Near mean 81.3\,Mbit/s), whereas Mid uplink drops substantially (Mid mean 44.2\,Mbit/s).
+The asymmetry (Mid UL $\ll$ Mid DL) is consistent with practical WLAN behavior under reduced link margin, where client-side transmission may experience more aggressive rate reduction and/or retransmissions, amplifying airtime cost and degrading TCP goodput.
+The discussion in Section~\ref{sec:discussion_root_cause} provides a root-cause hypothesis consistent with the latency-under-load evidence.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.90\linewidth]{figures/RPI/fig_tcp_box_dl_ul.png}
+  \caption{TCP throughput distributions for AUT-A at 2.4\,GHz.
+  Each boxplot uses $n=10$ valid observations per metric and position; redo runs are included only when required to replace missing observations for that specific metric.
+  DL: server$\rightarrow$client; UL: client$\rightarrow$server.}
+  \label{fig:tcp_boxplot}
+\end{figure}
+
+\subsubsection{Latency under load: queueing and tail behavior}
+To quantify queueing effects under offered load, RTT was also measured to the AP gateway while a concurrent TCP load was applied (from \texttt{09\_ping\_under\_load\_to\_AP.txt}).
+Figure~\ref{fig:ecdf_underload_rtt} shows a clear right shift for Mid relative to Near, indicating increased queueing delay and higher variability under reduced link margin.
+Notably, both regimes exhibit heavier tails under load compared to baseline, which is consistent with bufferbloat-like dynamics where packets accumulate in MAC/driver queues when the offered load approaches effective service capacity.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.80\linewidth]{figures/RPI/fig_ecdf_rtt_underload.png}
+  \caption{Under-load RTT ECDF for AUT-A at 2.4\,GHz (ping to AP gateway during concurrent TCP load).
+  The ECDF is aggregated over received RTT samples across $n=10$ runs per position.}
+  \label{fig:ecdf_underload_rtt}
+\end{figure}
+
+Tail latency was quantified per-run using the p99 RTT percentile, then summarized across runs.
+Figure~\ref{fig:p99_boxplot} compares baseline p99 and under-load p99 for Near and Mid.
+Under load, p99 increases substantially at both positions, and the Mid regime exhibits the most pronounced tail inflation:
+the median of per-run p99 rises from 113.6\,ms (Near baseline) to 182.3\,ms (Near under load) and from 91.8\,ms (Mid baseline) to 238.6\,ms (Mid under load).
+This confirms that load introduces substantial tail risk, and that reduced link margin at Mid amplifies queueing delay.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/RPI/fig_p99_box_baseline_vs_underload.png}
+  \caption{Tail latency (p99 RTT) for AUT-A at 2.4\,GHz, computed per run and summarized across runs.
+  Baseline corresponds to ping-to-server without load; under-load corresponds to ping-to-AP-gateway during concurrent TCP traffic.}
+  \label{fig:p99_boxplot}
+\end{figure}
+
+To make the tail behavior interpretable in time-domain terms, Figure~\ref{fig:underload_timeseries_worst} plots the under-load RTT time series for the worst run (highest p99) in each regime.
+Large bursts and spikes (hundreds of milliseconds) indicate transient queue buildup and release.
+The time axis is approximate (derived from ICMP sequence spacing) and is therefore used to illustrate burst structure rather than to claim precise event timing.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/RPI/fig_timeseries_worst_underload.png}
+  \caption{Under-load RTT time series for the worst run (by p99) in each regime (Near/Mid).
+  Time is approximate due to ICMP loss and scheduling effects; spikes illustrate transient queue buildup under load.}
+  \label{fig:underload_timeseries_worst}
+\end{figure}
+
+\subsubsection{Summary of key 2.4 GHz results}
+Table~\ref{tab:summary_24ghz} consolidates the primary 2.4\,GHz results for AUT-A.
+Throughput values are means over the selected $n=10$ valid runs per metric; RTT values are computed per-run and summarized by the median across runs.
+
+\begin{table}[t]
+\centering
+\caption{Key 2.4\,GHz results for AUT-A (Raspberry Pi AP). Values are based on $n=10$ valid runs per metric and position; RTT percentiles are computed per-run and summarized by the median across runs.}
+\label{tab:summary_24ghz}
+\begin{tabular}{lcc}
+\hline
+\textbf{Metric} & \textbf{Near} & \textbf{Mid} \\
+\hline
+TCP Throughput DL mean (Mbit/s) & 80.1 & 75.4 \\
+TCP Throughput UL mean (Mbit/s) & 81.3 & 44.2 \\
+Baseline RTT p50 (ms), median over runs & 13.3 & 13.0 \\
+Baseline RTT p99 (ms), median over runs & 113.6 & 91.8 \\
+Under-load RTT p50 (ms), median over runs & 39.2 & 58.7 \\
+Under-load RTT p99 (ms), median over runs & 182.3 & 238.6 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{5 GHz Results}
+\label{subsec:results_5ghz}
+
+The 5\,GHz experiment suite was \textbf{not executed for AUT-A} in this campaign due to platform and/or driver stability constraints encountered during setup.
+Because this thesis emphasizes \emph{repeatability under a fixed experiment suite}, 5\,GHz testing was deferred rather than reporting partial or non-reproducible measurements.
+Accordingly, no quantitative 5\,GHz throughput/latency results are reported for AUT-A, and this limitation is treated explicitly in Section~\ref{sec:discussion_strengths_limitations}.
+
+\subsection{6 GHz Results}
+\label{subsec:results_6ghz}
+
+The tested AUT-A configuration does not provide a 6\,GHz-capable PHY (Wi-Fi 6E) in this campaign; therefore, 6\,GHz measurements were not attempted.
+This is recorded to preserve a consistent reporting template across AUTs.
+
+\section{Discussion: Strengths, Limitations, and Root-Cause Analysis}
+\label{sec:discussion_strengths_limitations}
+\label{sec:discussion_root_cause}
+
+\subsection{Strengths of the methodology and evidence quality}
+The AUT-A evaluation has several strengths that improve reproducibility and reduce interpretive ambiguity:
+
+\begin{itemize}
+\item \textbf{Run-level artifacts for traceability.}
+Each run captures meta information, tool versions, regulatory domain, link snapshots, and raw iperf/ping outputs, enabling post-hoc validation and independent re-analysis.
+
+\item \textbf{Metric-level validity and redo policy.}
+Runs were not discarded wholesale when a single metric failed.
+Instead, missing metrics (primarily UL throughput due to iperf3 connection resets) were repaired using redo runs under an explicit and non-adaptive selection rule.
+This preserves statistical power while preventing cherry-picking.
+
+\item \textbf{Distributional reporting for interactive performance.}
+Latency is reported via ECDFs and per-run p99, capturing not only central tendency but also tail risk under load, which is critical for user-perceived performance.
+\end{itemize}
+
+\subsection{Limitations and scope boundaries}
+The results should be interpreted within the following boundaries:
+
+\begin{itemize}
+\item \textbf{Band coverage.}
+Only 2.4\,GHz results are available for AUT-A in this campaign; 5\,GHz could not be stabilized to the same repeatability standard, and 6\,GHz was not supported by the tested radio chain.
+
+\item \textbf{Single-client regime.}
+The dataset reflects a single-client setup; multi-client fairness, dense spatial grids, and long-run stability tests are out of scope for this AUT-A run set.
+
+\item \textbf{Limited continuous PHY/MAC telemetry.}
+RSSI and station counters were captured primarily as snapshots before/after runs.
+Continuous measurements of MCS/NSS evolution and retransmission rate during traffic would be required for confirmatory root-cause attribution.
+\end{itemize}
+
+\subsection{Root-cause hypotheses consistent with observed effects}
+Two primary effects dominate the 2.4\,GHz results: (i) \textbf{uplink throughput collapse at Mid} and (ii) \textbf{tail-latency amplification under load}.
+The evidence supports a consistent queueing/airtime-efficiency interpretation:
+
+\paragraph{Hypothesis H1: Mid operates closer to an airtime/queueing threshold.}
+Weaker RSSI at Mid (Figure~\ref{fig:rssi_vs_tcp}) plausibly reduces feasible PHY rate and increases retransmissions, decreasing effective service rate.
+Under a fixed offered load, reduced service rate increases queue occupancy, which manifests as higher under-load RTT medians and heavier tails (Figures~\ref{fig:ecdf_underload_rtt} and~\ref{fig:p99_boxplot}).
+
+\paragraph{Hypothesis H2: Uplink is more sensitive to reduced link margin and contention.}
+The strong asymmetry at Mid (UL $\ll$ DL in Figure~\ref{fig:tcp_boxplot}) is consistent with:
+(i) client-side rate adaptation reducing uplink MCS more aggressively under lower SNR,
+(ii) increased uplink retransmissions/airtime cost,
+(iii) contention and ACK dynamics under load, and
+(iv) TCP congestion response penalizing UL more strongly when retries/loss inflate RTT and reduce congestion window growth.
+The concurrent observation of degraded UL throughput and elevated under-load tail latency supports this interpretation.
+
+\paragraph{Interpretation boundary.}
+These hypotheses are consistent with the dataset, but not uniquely proven because continuous PHY/MAC telemetry during traffic is not available in this run set.
+Future campaigns could add continuous station telemetry, CPU utilization sampling, and packet captures to disambiguate driver/firmware constraints from purely RF/airtime effects.
+
+\section{Interim Conclusion for AUT-A}
+\label{sec:interim_conclusion_aut_a}
+
+AUT-A demonstrates strong 2.4\,GHz performance in the Near regime, achieving $\sim$80\,Mbit/s TCP throughput in both directions and low median baseline RTT.
+However, at the Mid regime two constraints become prominent: (i) a marked reduction in TCP uplink throughput (mean 44.2\,Mbit/s) and (ii) substantial amplification of latency tails under load (under-load p99 median 238.6\,ms).
+Together, these outcomes are consistent with operation closer to an airtime/queueing threshold under reduced link margin, yielding both reduced uplink efficiency and increased bufferbloat-like delay under load.
+
+Within the scope of this thesis evaluation, AUT-A provides a credible low-cost reference platform for 2.4\,GHz single-client characterization, but the lack of stable 5\,GHz/6\,GHz operation in this campaign limits its suitability for higher-capacity band comparisons.
+Future work should prioritize queue-management controls and richer PHY/MAC telemetry to confirm the dominant root causes and improve mid-range interactive performance.
+
+
+% ---------- Chapter for AP2 ----------
+\chapter{Single-AP: Ubiquiti UniFi U7 Pro (AUT-B)}
+\IdenticalProcedureNote
+
+\section{Scope and Setup}
+\subsection{AP configuration profile (baseline)}
+\subsection{Client configuration profile}
+\subsection{Band matrix for this AUT}
+\begin{itemize}
+  \item \Band{2.4 GHz}: Execute all tests
+  \item \Band{5 GHz}: Execute all tests
+  \item \Band{6 GHz}: Execute all tests
+\end{itemize}
+
+\section{Experiment Suite (same IDs as Chapter 4)}
+\subsection{\TestID{1} Baseline Link Characterization (PHY/MAC)}
+\subsection{\TestID{2} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}
+\subsection{\TestID{3} UDP Throughput, Loss, and Jitter}
+\subsection{\TestID{4} Latency and Tail Latency}
+\subsection{\TestID{5} Bufferbloat and Queueing Effects under Load}
+\subsection{\TestID{6} Coverage/Spatial Performance (heatmaps)}
+\subsection{\TestID{7} Multi-client Fairness}
+\subsection{\TestID{8} Stability: long-run test}
+\subsection{\TestID{9} Energy/Efficiency (optional but recommended)}
+
+\section{Results by Band}
+\subsection{2.4 GHz Results}
+\subsection{5 GHz Results}
+\subsection{6 GHz Results}
+\section{Discussion: Strengths, Limitations, and Root-Cause Analysis}
+\section{Interim Conclusion for AUT-B}
+
+% ---------- Chapter for AP3 ----------
+\chapter{Single-AP: Cisco Catalyst C9115 (AUT-C)}
+\IdenticalProcedureNote
+
+\section{Scope and Setup}
+\subsection{AP configuration profile (baseline)}
+\subsection{Client configuration profile}
+\subsection{Band matrix for this AUT}
+\begin{itemize}
+  \item \Band{2.4 GHz}: Execute all tests
+  \item \Band{5 GHz}: Execute all tests
+  \item \Band{6 GHz}: \NA
+\end{itemize}
+
+\section{Experiment Suite (same IDs as Chapter 4)}
+\subsection{\TestID{1} Baseline Link Characterization (PHY/MAC)}
+\subsection{\TestID{2} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}
+\subsection{\TestID{3} UDP Throughput, Loss, and Jitter}
+\subsection{\TestID{4} Latency and Tail Latency}
+\subsection{\TestID{5} Bufferbloat and Queueing Effects under Load}
+\subsection{\TestID{6} Coverage/Spatial Performance (heatmaps)}
+\subsection{\TestID{7} Multi-client Fairness}
+\subsection{\TestID{8} Stability: long-run test}
+\subsection{\TestID{9} Energy/Efficiency (optional but recommended)}
+
+\section{Results by Band}
+\subsection{2.4 GHz Results}
+\subsection{5 GHz Results}
+\subsection{6 GHz Results (\NA)}
+\section{Discussion: Strengths, Limitations, and Root-Cause Analysis}
+\section{Interim Conclusion for AUT-C}
+
+\chapter{Cross-Platform Comparison (Single-AP)}
+\section{Common-denominator comparison (fair comparison)}
+\section{Best-case comparison (platform-optimized)}
+\section{Explanatory analysis: PHY/MAC indicators vs performance}
+\section{Reproducibility and sensitivity analysis}
+\section{Single-AP Summary}
+
+% ===================== PART II =====================
+\part{Multi-AP Evaluation (Interference, Load Distribution, Roaming)}\label{part:multi}
+
+\chapter{Multi-AP Methodology and Scenarios}
+\section{Multi-AP Topologies}
+\subsection{Topology M1: 2-AP line (coverage overlap controlled)}
+\subsection{Topology M2: 3-AP triangle (dense area)}
+\subsection{Topology M3: mixed-band planning (2.4/5/6 separation)}
+\section{Roaming Profiles}
+\subsection{R0: baseline roaming (no 11k/v/r enhancements)}
+\subsection{R1: assisted roaming (11k/11v where available)}
+\subsection{R2: fast transition (11r where available)}
+\section{Multi-AP Metrics}
+\subsection{Handoff time, outage time, throughput dip area}
+\subsection{Fairness across APs and clients}
+\subsection{Interference sensitivity (co-channel/adjacent-channel)}
+\section{Multi-AP Experiment IDs (shared across all AUTs)}
+\subsection{\TestID{10} Static Multi-AP Interference (same channel / adjacent channel)}
+\subsection{\TestID{11} Load Distribution and Airtime Fairness}
+\subsection{\TestID{12} Roaming Under Load (R0/R1/R2)}
+\subsection{\TestID{13} Band Steering / 6 GHz Preference (if supported)}
+\subsection{\TestID{14} Resilience (AP reboot/failure, recovery)}
+\subsection{\TestID{15} Long-run Multi-AP Stability (hours/days)}
+
+% ---------- Multi-AP with AUT-A as primary (or homogeneous if you have 2-3 units) ----------
+\chapter{Multi-AP: Raspberry Pi CM4 + Intel AX210 (AUT-A)}
+\IdenticalProcedureNote
+
+\section{Deployment Model}
+\subsection{Homogeneous (if multiple Pi APs available)}
+\subsection{Heterogeneous (Pi participates with other APs) }
+\section{Experiments by Band}
+\subsection{2.4 GHz: \TestID{10}--\TestID{15}}
+\subsection{5 GHz: \TestID{10}--\TestID{15}}
+\subsection{6 GHz: \TestID{10}--\TestID{15}}
+\section{Roaming Profiles (R0/R1/R2) feasibility and configuration}
+\section{Results and Discussion}
+\section{Interim Conclusion for AUT-A (Multi-AP)}
+
+\chapter{Multi-AP: Ubiquiti UniFi U7 Pro (AUT-B)}
+\IdenticalProcedureNote
+
+\section{Deployment Model}
+\subsection{Homogeneous (if multiple U7 Pro units available)}
+\subsection{Heterogeneous (U7 Pro participates with other APs)}
+\section{Experiments by Band}
+\subsection{2.4 GHz: \TestID{10}--\TestID{15}}
+\subsection{5 GHz: \TestID{10}--\TestID{15}}
+\subsection{6 GHz: \TestID{10}--\TestID{15}}
+\section{Roaming Profiles (R0/R1/R2) feasibility and configuration}
+\section{Results and Discussion}
+\section{Interim Conclusion for AUT-B (Multi-AP)}
+
+\chapter{Multi-AP: Cisco Catalyst C9115 (AUT-C)}
+\IdenticalProcedureNote
+
+\section{Deployment Model}
+\subsection{Homogeneous (if multiple C9115 units available)}
+\subsection{Heterogeneous (C9115 participates with other APs)}
+\section{Experiments by Band}
+\subsection{2.4 GHz: \TestID{10}--\TestID{15}}
+\subsection{5 GHz: \TestID{10}--\TestID{15}}
+\subsection{6 GHz: \NA}
+\section{Roaming Profiles (R0/R1/R2) feasibility and configuration}
+\section{Results and Discussion}
+\section{Interim Conclusion for AUT-C (Multi-AP)}
+
+\chapter{Cross-Platform Comparison (Multi-AP)}
+\section{Interference and capacity in dense deployments}
+\section{Roaming robustness under load}
+\section{Band strategy: 2.4 vs 5 vs 6 GHz outcomes}
+\section{Operational recommendations and design guidelines}
+
+\chapter{General Discussion, Limitations, and Validity}
+\section{Internal validity (controls, confounders, bias)}
+\section{External validity (generalizability)}
+\section{Measurement uncertainty and repeatability}
+\section{Regulatory and feature-availability constraints}
+
+\chapter{Conclusion and Future Work}
+\section{Summary of findings (Single vs Multi)}
+\section{Contributions and artifacts (datasets, scripts)}
+\section{Future directions (modeling, optimization, new PHY/MAC features)}
+
+% -------------------- Appendices --------------------
+\appendix
+
+%========================================================
+% Appendix — Raspberry Pi AP Setup and Troubleshooting Journal
+%========================================================
+\chapter{Raspberry Pi AP Setup and Troubleshooting Journal}
+\label{app:rpi_ap_journal}
+
+\section{Purpose and Scope}
+This appendix provides an operational journal for configuring a Raspberry Pi (Ubuntu 24.04) as a Wi-Fi access point (AP) with Internet access routed from Ethernet (\texttt{eth0}) to Wi-Fi clients (\texttt{wlp1s0}). The goal is to document not only the final working configuration but also the key failure modes encountered (driver/kernel stability, regulatory constraints, channel operability, and client compatibility). This appendix complements the methodology in Chapter~\ref{chap:methodology} by providing step-by-step execution details and troubleshooting evidence.
+
+\section{Platform Snapshot}
+\label{sec:app_platform_snapshot}
+\textbf{Compute platform:} Raspberry Pi Compute Module 4 Rev 1.1 \\
+\textbf{OS / Kernel:} Ubuntu 24.04.3 LTS, Linux \texttt{6.8.0-1043-raspi}, \texttt{aarch64} \\
+\textbf{Primary objective:} AP mode on Wi-Fi with NAT/DHCP to clients \\
+\textbf{Secondary objective:} Validate 5~GHz (and assess 6~GHz feasibility) while documenting constraints
+
+\section{Initial System Identification and Baseline Checks}
+\label{sec:app_baseline_checks}
+
+\subsection{OS and Kernel Confirmation}
+After installing Ubuntu, the OS and kernel were verified:
+\begin{verbatim}
+lsb_release -a
+uname -a
+\end{verbatim}
+Expected outcome: Ubuntu 24.04.3 LTS (noble), kernel \texttt{6.8.0-1043-raspi}, architecture \texttt{aarch64}.
+
+\subsection{Hardware Model and CPU}
+The hardware model and CPU characteristics were recorded for traceability:
+\begin{verbatim}
+cat /proc/device-tree/model; echo
+lscpu
+\end{verbatim}
+Expected outcome: Raspberry Pi Compute Module 4 Rev 1.1; 4$\times$ ARM Cortex-A72 with frequency scaling enabled.
+
+\subsection{Network Interfaces}
+Baseline network interfaces were inspected:
+\begin{verbatim}
+ip a
+\end{verbatim}
+Expected observations:
+\begin{itemize}[leftmargin=*]
+\item \texttt{eth0}: DHCP-assigned IPv4 (e.g., \texttt{192.168.100.x/24})
+\item \texttt{wlp1s0}: present but initially disconnected/down
+\end{itemize}
+
+\subsection{Confirm AP Capability (nl80211)}
+To confirm that the Wi-Fi device reports AP support:
+\begin{verbatim}
+sudo apt install -y iw
+iw list | sed -n '/Supported interface modes:/,/Band/p'
+\end{verbatim}
+The presence of \texttt{AP} / \texttt{AP/VLAN} in supported modes is necessary (though not sufficient) for AP operation.
+
+\section{First Attempt with a Wi-Fi 7 Card: Kernel Panic}
+\label{sec:app_wifi7_panic}
+An initial attempt using a Wi-Fi 7 PCIe module resulted in instability.
+
+\subsection{Symptom}
+SSH connectivity was lost during configuration attempts. The incident was first suspected as a transient reconfiguration drop, but the console subsequently displayed a critical crash.
+
+\subsection{Evidence}
+The console reported:
+\begin{verbatim}
+Kernel panic - not syncing: Asynchronous SError Interrupt
+\end{verbatim}
+The trace referenced MediaTek/\texttt{mt76} components (e.g., \texttt{mt7925e}), indicating a driver/kernel-level failure rather than a configuration issue.
+
+\subsection{Decision}
+Because kernel panics undermine experimental reliability, the Wi-Fi 7 module was replaced with a more stable and widely supported NIC for this testbed.
+
+\section{Hardware Change: Intel AX210 (Wi-Fi 6E)}
+\label{sec:app_ax210_switch}
+
+\subsection{Device Detection and Driver Binding}
+After replacing the NIC with an Intel AX210/AX210S (Wi-Fi 6E), the device and driver binding were verified:
+\begin{verbatim}
+sudo apt update
+sudo apt install -y pciutils
+lspci -nnk | grep -A3 -i -E "network|wireless|wi-fi|802\.11"
+\end{verbatim}
+Expected outcome: Intel AX210 detected; kernel driver \texttt{iwlwifi} in use.
+
+\subsection{Firmware Load Confirmation}
+Firmware and initialization messages were validated:
+\begin{verbatim}
+sudo dmesg | grep -iE "iwlwifi|firmware" | tail -n 80
+\end{verbatim}
+Expected outcome: firmware file successfully loaded (e.g., \texttt{ty-a0-gf-a0-86.ucode}); interface present as \texttt{wlp1s0}.
+
+\section{Networking Approach: Netplan + NetworkManager}
+\label{sec:app_netplan_nm}
+
+\subsection{Rationale}
+On Ubuntu 24.04, networking is managed by Netplan rather than legacy \texttt{/etc/network/interfaces}. For AP/hotspot workflows, NetworkManager provides a robust method with automatic NAT/DHCP in IPv4 shared mode.
+
+\subsection{Renderer Verification}
+The active Netplan configuration was checked:
+\begin{verbatim}
+sudo netplan get
+\end{verbatim}
+NetworkManager status and device states were verified:
+\begin{verbatim}
+systemctl is-active NetworkManager || true
+nmcli dev status 2>/dev/null || true
+\end{verbatim}
+Expected outcome: NetworkManager active; \texttt{eth0} connected; \texttt{wlp1s0} disconnected before AP creation.
+
+\subsection{Disable cloud-init Network Overrides}
+To prevent cloud-init from overwriting Netplan settings across reboots:
+\begin{verbatim}
+echo 'network: {config: disabled}' | \
+  sudo tee /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+\end{verbatim}
+
+\section{Baseline Working AP: 2.4 GHz Hotspot}
+\label{sec:app_24ghz_hotspot}
+
+\subsection{AP Creation with \texttt{nmcli}}
+A working 2.4~GHz hotspot was created using NetworkManager:
+\begin{verbatim}
+sudo nmcli dev wifi hotspot ifname wlp1s0 ssid TIRI password "<REDACTED>"
+\end{verbatim}
+Verification:
+\begin{verbatim}
+nmcli dev status
+nmcli con show
+ip a show wlp1s0
+\end{verbatim}
+Expected outcome:
+\begin{itemize}[leftmargin=*]
+\item \texttt{wlp1s0} in AP mode (connection name typically \texttt{Hotspot})
+\item AP-side IPv4 address \texttt{10.42.0.1/24}
+\item NAT/DHCP enabled via NetworkManager's IPv4 shared mode
+\end{itemize}
+
+\subsection{Note on Scanning Commands in AP Mode}
+When \texttt{wlp1s0} operates as an AP, commands such as:
+\begin{verbatim}
+nmcli dev wifi list ifname wlp1s0
+\end{verbatim}
+do not provide meaningful rate/signal information, because the interface is not scanning as a client.
+
+\section{Attempted Migration to 5 GHz: Channel 36 Timeout}
+\label{sec:app_5ghz_fail}
+
+\subsection{Objective}
+To increase throughput, the goal was to move AP operation from 2.4~GHz to 5~GHz.
+
+\subsection{Failure Mode}
+Modifying an existing hotspot to 5~GHz channel 36 repeatedly failed:
+\begin{verbatim}
+sudo nmcli con modify "Hotspot" 802-11-wireless.band a
+sudo nmcli con modify "Hotspot" 802-11-wireless.channel 36
+sudo nmcli con down "Hotspot"
+sudo nmcli con up "Hotspot"
+\end{verbatim}
+Observed error:
+\begin{verbatim}
+Connection activation failed: 802.1X supplicant took too long to authenticate
+\end{verbatim}
+After failure, the interface often reverted to managed mode:
+\begin{verbatim}
+iw dev wlp1s0 info
+\end{verbatim}
+This suggested a driver/regulatory/channel initiation issue rather than a credential mismatch.
+
+\subsection{Log Collection}
+NetworkManager logs were collected to capture the failure evidence:
+\begin{verbatim}
+sudo journalctl -xe NM_CONNECTION=<UUID> + NM_DEVICE=wlp1s0 --no-pager | \
+  tail -n 200
+\end{verbatim}
+The logs typically indicated that hotspot creation timed out (e.g., \texttt{supplicant-timeout}).
+
+\section{Regulatory Domain Investigation (FR) and Channel Operability}
+\label{sec:app_regdom_investigation}
+
+\subsection{Regulatory Snapshot}
+Regulatory state was inspected:
+\begin{verbatim}
+sudo iw reg get
+\end{verbatim}
+Some channel ranges appeared constrained by passive scan and initiation restrictions.
+
+\subsection{Temporary Domain Set}
+A temporary regulatory set was applied for validation:
+\begin{verbatim}
+sudo iw reg set FR
+sudo iw reg get | head -n 40
+\end{verbatim}
+Observation: not all 5~GHz channels behaved uniformly; operability depended on per-channel flags and driver policy.
+
+\section{Breakthrough: 5 GHz Works on Channel 149}
+\label{sec:app_5ghz_ch149}
+Because channel 36 repeatedly failed, alternative 5~GHz channels were tested. Channel 149 reliably enabled AP mode:
+\begin{verbatim}
+sudo nmcli con modify "Hotspot" 802-11-wireless.channel 149
+sudo nmcli con down "Hotspot"
+sudo nmcli con up "Hotspot"
+\end{verbatim}
+Verification:
+\begin{verbatim}
+iw dev wlp1s0 info
+\end{verbatim}
+Expected outcome: \texttt{type AP}, \texttt{channel 149 (5745 MHz)}.
+
+\paragraph{Conclusion.}
+The failure was not ``5~GHz in general,'' but a channel-range-specific inability to initiate AP operation under the prevailing driver/regulatory constraints. This motivates the \emph{N/A with justification} policy in Chapter~\ref{chap:methodology}.
+
+\section{Client Compatibility Issue: Phone Cannot Join (Laptop Can)}
+\label{sec:app_client_compatibility}
+
+\subsection{Observed Behavior}
+A phone client failed to join the 5~GHz SSID on channel 149, while a laptop client successfully associated and exchanged traffic.
+
+\subsection{Association Verification (Station Dump)}
+To confirm that the AP was functional and that at least one client associated correctly:
+\begin{verbatim}
+sudo iw dev wlp1s0 station dump
+\end{verbatim}
+The station entry indicated successful authentication/association/authorization and reported a strong RSSI and active RX/TX counters.
+
+\subsection{Likely Causes}
+The phone failure is consistent with:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Client-side regulatory/channel support differences} (some devices do not enable channels 149--165 in certain regions)
+\item \textbf{PMF (802.11w) negotiation differences} across clients
+\item \textbf{Vendor-specific firmware behavior} around upper 5~GHz channels
+\end{itemize}
+For reproducibility and comparability, this dissertation prioritizes a fixed CUT and records client limitations explicitly as metadata.
+
+\section{Feasibility Notes for 6 GHz AP Operation}
+\label{sec:app_6ghz_notes}
+Although the AX210 supports 6~GHz capabilities, practical 6~GHz AP operation is often constrained by:
+(i) regulatory/driver policies (e.g., initiation restrictions),
+and (ii) security requirements. In many configurations, 6~GHz AP operation requires WPA3-SAE or OWE rather than WPA2. Given the observed strict regulatory constraints and the need to keep the platform stable for experiments, 6~GHz AP enablement was treated as a conditional capability: it is attempted only when the platform can satisfy both regulatory and security requirements. Otherwise, the corresponding test cases are recorded as \emph{N/A}.
+
+\section{Final Working Configuration Summary}
+\label{sec:app_final_summary}
+The stable configurations obtained were:
+\begin{itemize}[leftmargin=*]
+\item \textbf{2.4~GHz baseline AP (most compatible):} NetworkManager hotspot on \texttt{wlp1s0}; NAT/DHCP enabled; AP-side \texttt{10.42.0.1/24}.
+\item \textbf{5~GHz AP on channel 149 (CUT-compatible):} reliable AP initiation with \texttt{nmcli}; suitable for higher-throughput measurements with the primary CUT.
+\end{itemize}
+Key troubleshooting outcomes:
+\begin{enumerate}[leftmargin=*]
+\item A Wi-Fi 7 MediaTek-based NIC caused kernel panics and was unsuitable.
+\item Intel AX210 was stable and correctly supported by \texttt{iwlwifi}.
+\item 5~GHz channel 36 consistently failed due to AP initiation constraints; channel 149 worked.
+\item Client compatibility varies by device and channel/regulatory support.
+\end{enumerate}
+
+\section{Operational Checklist for Reproducible Re-runs}
+\label{sec:app_checklist}
+Before starting an experimental campaign:
+\begin{enumerate}[leftmargin=*]
+\item Verify time synchronization: \texttt{timedatectl status} (store output).
+\item Record regulatory state: \texttt{iw reg get} on CUT and AUT.
+\item Verify AUT link mode and channel after enabling AP: \texttt{iw dev wlp1s0 info}.
+\item Verify client association: \texttt{iw dev wlp1s0 station dump} (when a client is connected).
+\item Archive logs (\texttt{journalctl} for NM) when a failure occurs.
+\end{enumerate}
+
+\paragraph{Security note.}
+Do not embed real passwords in archival documents. Use placeholders (as above) and store credentials securely outside the thesis artifact set.
+
+
+\chapter{Configuration Templates}
+\label{app:config-templates}
+
+
+% =========================
+\section{Access Point Configuration (AUT-A: Raspberry Pi CM4 + Intel AX210)}
+\label{app:ap-config}
+
+\subsection{Platform snapshot (reproducibility-critical)}
+The AUT-A access point node is a Raspberry Pi CM4 running Ubuntu 24.04.3 LTS (arm64) with Linux kernel 6.8.0-1043-raspi.
+The Wi-Fi NIC is an Intel Wi-Fi 6E AX210/AX1675 (2$\times$2) using the Linux nl80211/cfg80211 stack (\texttt{iwlwifi}).
+The system snapshot and NIC/runtime AP settings used for this dissertation are documented in
+Table~\ref{tab:rpi_platform} and Table~\ref{tab:rpi_ap_config_nic}, and toolchain versions are recorded in
+Table~\ref{tab:tools_versions_tiri} (Section~\ref{subsec:toolchain_versions}). 
+
+\noindent
+Key snapshot values (as logged in Chapter~\ref{chap:methodology}):
+\begin{itemize}
+  \item AP interface: \texttt{wlp1s0} (Table~\ref{tab:rpi_ap_config_nic})
+  \item Operating band (campaign baseline): 2.4\,GHz (Table~\ref{tab:rpi_ap_config_nic})
+  \item Channel / frequency: channel 6 (2437\,MHz) (Table~\ref{tab:rpi_ap_config_nic})
+  \item Channel width: 20\,MHz (Table~\ref{tab:rpi_ap_config_nic})
+  \item Transmit power (reported): 22.00\,dBm (Table~\ref{tab:rpi_ap_config_nic})
+  \item AP-side IP on the AP interface: \texttt{10.42.0.1} (Table~\ref{tab:rpi_ap_config_nic})
+\end{itemize}
+
+\subsection{Baseline AP implementation used in this thesis: NetworkManager Hotspot (IPv4 shared mode)}
+\label{app:ap-baseline-nm}
+
+\paragraph{Rationale.}
+The Raspberry Pi baseline uses Ubuntu 24.04 with Netplan, with NetworkManager acting as the practical AP/hotspot controller for repeatability.
+This aligns with the dissertation’s reproducibility goals (Section~\ref{sec:ch3_scope}) and the artifact logging model
+(Section~\ref{subsec:artifacts_repo}). 
+
+\paragraph{Baseline hotspot creation.}
+A baseline hotspot is created using NetworkManager’s hotspot function (example command shown below).
+This corresponds to the AP runtime state reported in Table~\ref{tab:rpi_ap_config_nic} (AP IP \texttt{10.42.0.1}):
+\begin{verbatim}
+sudo nmcli dev wifi hotspot ifname wlp1s0 ssid <SSID> password "<REDACTED>"
+\end{verbatim}
+
+\paragraph{Network topology / addressing.}
+The WLAN clients are served via an AP-side private subnet (\texttt{10.42.0.0/24}) with the AP as the default gateway
+(Table~\ref{tab:rpi_ap_config_nic}). Backhaul is provided via 1~GbE and is treated as non-limiting by design
+(Section~\ref{subsec:backhaul}, Table~\ref{tab:backhaul}). The exact server endpoint used for iperf3 is recorded
+per run in the metadata (Section~\ref{subsec:run_metadata_schema}) and is part of the raw artifacts.
+
+\paragraph{Security.}
+Security configuration is treated as part of the common-denominator policy when required by band (e.g., WPA3/PMF for 6\,GHz),
+and is otherwise locked/recorded per campaign (Table~\ref{tab:cd_policy}, Section~\ref{subsec:common_denominator}).
+For AUT-A Single-AP 2.4\,GHz runs, the SSID and connection policy are recorded in run metadata (Section~\ref{subsec:run_metadata_schema}).
+
+\subsection{5\,GHz and 6\,GHz operability constraints (recorded, not assumed)}
+\label{app:ap-5g-6g-notes}
+
+Channel operability is constrained by the regulatory domain and per-band rules, which are explicitly recorded and
+interpreted under the French (ETSI) regime (Section~\ref{sec:regulatory_constraints}, Table~\ref{tab:reg_fr_snapshot},
+Table~\ref{tab:rpi_regdom}). In particular, DFS and indoor-only constraints can impact 5\,GHz channel selection and
+6\,GHz availability. For this dissertation’s AUT-A results campaign, 5\,GHz and 6\,GHz measurements are reported only
+when a stable, repeatable operating point is achieved (see Chapter~4 band-by-band reporting).
+
+\subsection{Regulatory domain template (France / ETSI)}
+\label{app:regdom}
+
+Regulatory inspection is mandatory for reproducibility (Section~\ref{subsec:env_variability_checks}).
+Client-side constraints are captured in Table~\ref{tab:reg_fr_snapshot}, and the Raspberry Pi node regulatory snapshot
+is summarized in Table~\ref{tab:rpi_regdom}. These constraints govern allowed channels, DFS requirements in 5\,GHz,
+and indoor-only limitations (including \texttt{NO-OUTDOOR}) in 5\,GHz/6\,GHz.
+
+% =========================
+\section{B.2 Client Configuration (Primary CUT laptop)}
+\label{app:client-config}
+
+\subsection{Platform snapshot}
+The primary measurement client (CUT) is fixed across campaigns to ensure cross-platform comparability
+(Section~\ref{sec:core_nodes_baseline}). The CUT wireless stack snapshot is documented in
+Table~\ref{tab:primary_client_wifi_stack}, and capabilities are summarized in Table~\ref{tab:client_capabilities}
+(Section~\ref{subsec:cut_stack}).
+
+\subsection{Required tooling (minimal)}
+Active probing uses \texttt{iperf3} (TCP/UDP) and \texttt{ping} (RTT), and radio snapshots use \texttt{iw}
+(Section~\ref{subsec:traffic_tools}). The exact measurement profiles and fixed parameters (durations, parallelism,
+ping intervals) are defined in Section~\ref{subsec:exact_profiles} and Table~\ref{tab:profiles_exact}.
+Pre-run checks include association sanity and RF snapshots (Section~\ref{subsec:env_variability_checks}).
+
+\subsection{Association and addressing}
+For AUT-A Single-AP measurements, the client associates to the configured SSID and operates within the AP’s
+client subnet (Table~\ref{tab:rpi_ap_config_nic}). Per-run association state (SSID, band/channel, channel width,
+TX power as reported) is recorded as metadata (Section~\ref{subsec:env_variability_checks}).
+
+% =========================
+\section{iperf3 Server Configuration (wired LAN endpoint)}
+\label{app:iperf-server-config}
+
+\subsection{Always-on server requirement}
+All throughput runs require an iperf3 server endpoint reachable over the wired backhaul.
+This is part of the dissertation’s bottleneck-avoidance design (Section~\ref{subsec:backhaul}) and the
+Single-AP protocol (Section~\ref{subsec:single_ap_protocol}):
+\begin{verbatim}
+iperf3 -s
+\end{verbatim}
+
+\subsection{Port and firewall rule}
+The default iperf3 control/data port is TCP/5201.
+Firewall constraints and endpoint reachability are treated as part of pre-run system sanity checks
+(Section~\ref{subsec:env_variability_checks}). The server endpoint identity and IP are recorded per run in metadata
+(Section~\ref{subsec:run_metadata_schema}).
+
+% =========================
+\section{Measurement-session invariants and logging expectations}
+\label{app:invariants-logging}
+
+To maintain repeatability, each measurement session treats the following as invariants:
+\begin{itemize}
+  \item Fixed topology/layout and point placement (Section~\ref{sec:test_env_topologies}).
+  \item Fixed band/channel/width per campaign operating point (Table~\ref{tab:cd_policy}, Section~\ref{subsec:common_denominator}).
+  \item Pre-run checks: time base, backhaul sanity, association and regulatory snapshots (Section~\ref{subsec:env_variability_checks}).
+\end{itemize}
+
+\noindent
+All timestamps are recorded in UTC and multi-node runs require time synchronization checks as part of the run checklist
+(Section~\ref{subsec:time_base}, referenced by Section~\ref{subsec:env_variability_checks}).
+
+
+
+\chapter{Data Schema and Repository Layout}
+\label{app:data_schema_layout}
+
+This appendix documents the artifact layout, naming conventions, and data schema used to ensure full traceability from raw measurement logs to processed tables and figures. The objective is to make the experimental results reproducible and auditable: every reported figure/table in Chapter~4 can be traced back to specific run directories and raw tool outputs.
+
+\section{Repository Layout}
+\label{app:repo_layout}
+The project repository follows a separation-of-concerns structure:
+
+\begin{itemize}
+  \item \textbf{Raw measurements} (\texttt{data/raw/}): immutable per-run logs and snapshots captured by the collection harness.
+  \item \textbf{Derived results} (\texttt{results/}): analysis products generated from raw runs, including intermediate spreadsheets (\texttt{excels/}), thesis-ready figures (\texttt{figures/}), and tables (\texttt{tables/}).
+  \item \textbf{Scripts} (\texttt{scripts/}): version-controlled collection and analysis tooling (platform-specific collectors plus shared analysis code).
+  \item \textbf{Environment} (\texttt{env/}): pinned dependencies and environment descriptors used to reproduce the toolchain.
+  \item \textbf{Journal} (\texttt{journal/}): bring-up notes, troubleshooting logs, and configuration decision records.
+\end{itemize}
+
+A recommended on-disk layout (matching the current project organization) is:
+\begin{verbatim}
+project-root/
+  env/
+  journal/
+  data/
+    raw/
+      single-ap/
+        raspberry-pi/
+          near/2p4g/<run_id>/
+          mid/2p4g/<run_id>/
+          far/2p4g/<run_id>/
+          near/5g/<run_id>/   ...
+          near/6g/<run_id>/   ...
+        unifi-u7-pro/
+          near/2p4g/<run_id>/ ...
+        cisco-c9115/
+          near/2p4g/<run_id>/ ...
+      multi-ap/
+        raspberry-pi/
+          near/2p4g/<run_id>/ ...
+        unifi-u7-pro/
+          near/2p4g/<run_id>/ ...
+        cisco-c9115/
+          near/2p4g/<run_id>/ ...
+  results/
+    single-ap/
+      raspberry-pi/
+        <pos>/<band>/{excels,figures,tables}/
+      unifi-u7-pro/
+        <pos>/<band>/{excels,figures,tables}/
+      cisco-c9115/
+        <pos>/<band>/{excels,figures,tables}/
+    multi-ap/
+      <platform>/<pos>/<band>/{excels,figures,tables}/
+  scripts/
+    analysis/
+    raspberry-pi/collect/
+    unifi-u7-pro/collect/
+    cisco-c9115/collect/
+\end{verbatim}
+where \texttt{<pos>} $\in$ \{\texttt{near}, \texttt{mid}, \texttt{far}\} and
+\texttt{<band>} $\in$ \{\texttt{2p4g}, \texttt{5g}, \texttt{6g}\}.
+
+
+\section{Run Naming Convention}
+\label{app:run_naming}
+
+Each run is stored under:
+\begin{verbatim}
+data/raw/<scenario>/<platform>/<pos>/<band>/<run_id>/
+\end{verbatim}
+where \texttt{<scenario>} $\in$ \{\texttt{single-ap}, \texttt{multi-ap}\},
+\texttt{<platform>} $\in$ \{\texttt{raspberry-pi}, \texttt{unifi-u7-pro}, \texttt{cisco-c9115}\},
+\texttt{<pos>} $\in$ \{\texttt{near}, \texttt{mid}, \texttt{far}\},
+and \texttt{<band>} $\in$ \{\texttt{2p4g}, \texttt{5g}, \texttt{6g}\}.
+
+For Raspberry Pi runs, the \texttt{run\_id} encodes band, position, repetition number, and a UTC timestamp:
+\begin{verbatim}
+RPI_AP_24_24G_<pos>_rXX_<YYYYMMDDTHHMMSSZ>
+RPI_AP_24_24G_<pos>_redo_rN_<YYYYMMDDTHHMMSSZ>
+\end{verbatim}
+The explicit UTC timestamp makes runs globally sortable and avoids time-zone ambiguity.
+
+\section{Per-Run Raw Log Schema}
+\label{app:raw_schema}
+
+A standard run directory contains the following files (names are stable across runs):
+\begin{itemize}
+    \item \textbf{Meta and environment:}
+    \begin{itemize}
+        \item \texttt{00\_meta.txt}: run identifier, UTC timestamp, SSID, interface, endpoints, and key parameters.
+        \item \texttt{01\_versions.txt}: tool versions (iperf3, nmcli, iw).
+        \item \texttt{02\_iw\_reg\_get.txt}: regulatory domain snapshot.
+    \end{itemize}
+
+    \item \textbf{Link state snapshots:}
+    \begin{itemize}
+        \item \texttt{03\_link\_before.txt}: \texttt{ip addr} + \texttt{iw link} snapshot before traffic.
+        \item \texttt{04\_station\_before.txt}: \texttt{iw station dump} before traffic.
+        \item \texttt{10\_link\_after.txt}: \texttt{iw link} snapshot after traffic.
+        \item \texttt{11\_station\_after.txt}: \texttt{iw station dump} after traffic.
+    \end{itemize}
+
+    \item \textbf{Baseline latency:}
+    \begin{itemize}
+        \item \texttt{05\_ping\_baseline.txt}: ICMP ping to the server endpoint (baseline, no concurrent load).
+    \end{itemize}
+
+    \item \textbf{Throughput and under-load probing:}
+    \begin{itemize}
+        \item \texttt{06\_iperf3\_tcp\_DL.txt} (+ \texttt{\_err.txt}): TCP downlink using iperf3 reverse mode.
+        \item \texttt{07\_iperf3\_tcp\_UL.txt} (+ \texttt{\_err.txt}): TCP uplink using iperf3 normal mode.
+        \item \texttt{08\_iperf3\_under\_load.txt} (+ \texttt{\_err.txt}): concurrent TCP load generator used during under-load RTT probing.
+        \item \texttt{09\_ping\_under\_load\_to\_AP.txt}: high-rate ICMP ping to the AP gateway during concurrent TCP load.
+    \end{itemize}
+\end{itemize}
+
+\section{Run Validity, Missing Observations, and Redo Policy}
+\label{app:redo_policy}
+
+Some runs may contain incomplete outputs for a specific metric (e.g., an empty \texttt{07\_iperf3\_tcp\_UL.txt} file due to transient iperf3 control-channel failure). 
+To avoid discarding otherwise valid measurements, validity is assessed \emph{per metric} rather than per directory.
+Specifically:
+\begin{itemize}
+    \item A run may be valid for baseline RTT and TCP downlink, but invalid for TCP uplink.
+    \item Metric-level redo runs are executed only to replace missing observations for the affected metric.
+\end{itemize}
+
+The analysis enforces a fixed target sample size ($n=10$) per metric and measurement point:
+\begin{enumerate}
+    \item Select valid non-redo runs (chronologically sorted) until $n$ is reached.
+    \item If fewer than $n$ valid observations exist, append valid redo runs for that metric until $n$ is reached.
+    \item If a redo is explicitly marked as UL-only (e.g., via a \texttt{redo\_mode.txt} flag), it is eligible only for uplink throughput metrics.
+\end{enumerate}
+
+The exact run selection used for each metric is recorded in \texttt{selected\_runs\_per\_metric.csv} to eliminate ambiguity and prevent cherry-picking.
+
+\section{Processed Data Products}
+\label{app:processed_schema}
+
+Raw logs are deterministically converted into processed datasets used for plotting and reporting:
+\begin{itemize}
+    \item \texttt{metrics\_per\_run.csv}: one row per run containing extracted TCP throughput (DL/UL), RTT percentiles (baseline/under-load), RSSI, and link indicators.
+    \item \texttt{audit\_missing\_files.csv}: per-run audit of missing/empty files to document data completeness.
+    \item \texttt{selected\_runs\_per\_metric.csv}: explicit list of the $n=10$ runs used for each metric, by position.
+    \item \texttt{summary\_stats\_by\_position.csv}: aggregated summary used in Chapter~4 tables (means/medians and selected percentiles).
+\end{itemize}
+
+\section{Figure and Table Traceability}
+\label{app:traceability}
+
+All figures in Chapter~4 are generated from \texttt{metrics\_per\_run.csv} and \texttt{selected\_runs\_per\_metric.csv} using a single plotting script.
+Each figure therefore has a direct trace to:
+\begin{enumerate}
+    \item a set of run directories in \texttt{data/raw/},
+    \item the corresponding extracted row subset in \texttt{metrics\_per\_run.csv},
+    \item and the final rendered plot file in \texttt{figures/}.
+\end{enumerate}
+This end-to-end mapping guarantees that any reported value can be audited back to the raw iperf3/ping outputs.
+\chapter{Additional Figures and Tables}
+% =========================Appendix D =========================
+\label{app:additional-figs-tables}
+
+This appendix provides supplementary figures and supporting artifacts that enhance transparency and auditability of the results reported in Chapter~4 (AUT-A Single-AP campaign).
+These figures are intentionally placed outside the main results flow to avoid clutter, while still documenting (i) data completeness and redo usage at the metric level,
+and (ii) distributional structure of key KPIs beyond the boxplots already presented.
+
+\section{Run Completeness and Metric-Level Redo Transparency}
+\label{app:d1_run_completeness}
+
+Chapter~4 reports results using a fixed replication target ($n=10$ valid runs per metric and position, Near/Mid), and applies a \emph{metric-level redo policy}:
+if a run is valid for most artifacts but missing/empty for a specific metric (most notably TCP uplink in a small subset of runs), only that missing metric is re-measured via a controlled redo run.
+This preserves traceability and avoids discarding otherwise valid observations.
+The operational decision rule for closing a measurement point is described in Section~\ref{sec:exp-suite} and is enforced by the run-selection logic used to generate the Chapter~4 figures and tables.
+
+Figure~\ref{fig:app_audit_valid_runs} visualizes the availability of valid observations per metric and position, explicitly separating:
+(i) valid non-redo runs, (ii) valid redo runs, and (iii) invalid/missing artifacts.
+This figure serves as an audit companion to the Chapter~4 results, demonstrating that the reported KPIs meet the replication target while making redo usage visible.
+The underlying machine-readable manifests are archived in the experiment artifacts (e.g., \texttt{audit\_missing\_files.csv} and \texttt{selected\_runs\_per\_metric.csv}) and enable independent re-analysis.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/RPI/fig_audit_valid_runs_by_metric.png}
+  \caption{Audit of run availability by metric and position for AUT-A (2.4\,GHz, Single-AP).
+  Bars separate valid observations originating from non-redo runs versus redo runs, and explicitly show missing/invalid artifacts.
+  The Chapter~4 reporting uses $n=10$ selected valid observations per metric and position (Near/Mid) under a fixed selection rule; redo runs are used only when required to restore missing observations for a specific metric.}
+  \label{fig:app_audit_valid_runs}
+\end{figure}
+
+\paragraph{Interpretation note.}
+Counts above $n=10$ indicate that the campaign produced more than the minimum number of valid observations for that metric (e.g., additional valid runs beyond the replication target).
+The analysis pipeline still selects exactly $n=10$ per metric (time-ordered, non-redo preferred; redo used only if needed), to preserve a consistent sample size across metrics and positions.
+
+\section{Distribution-Aware Throughput Visualization (Violin Plots)}
+\label{app:d2_violin_throughput}
+
+Chapter~4 reports TCP throughput primarily using boxplots (Figure~\ref{fig:tcp_boxplot}) and summary statistics (Table~\ref{tab:summary_24ghz}).
+Boxplots compactly convey median and interquartile range, but they can hide important distributional features such as skewness, multi-modality, or heavy tails.
+To make the structure of throughput variability more explicit, Figure~\ref{fig:app_violin_tcp} presents violin plots for the same selected-run sets used in Chapter~4.
+
+The violin representation helps distinguish between:
+(i) a tight, stable regime (narrow density concentration),
+(ii) broader variance (wider density over a larger range),
+and (iii) asymmetric behavior (e.g., a long lower tail indicating occasional collapses).
+This is especially relevant when interpreting the mid-field uplink degradation discussed in Chapter~4 (Section~\ref{sec:discussion_root_cause}),
+where distribution shape can provide additional evidence that the observed reduction is not driven solely by a single outlier.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/RPI/fig_violin_tcp_throughput.png}
+  \caption{Violin distributions of TCP throughput for AUT-A (2.4\,GHz, Single-AP), using the same selected runs as Chapter~4 ($n=10$ per metric and position).
+  The violin shape highlights distributional structure (spread, skewness) that complements the boxplots in Figure~\ref{fig:tcp_boxplot}.}
+  \label{fig:app_violin_tcp}
+\end{figure}
+
+\paragraph{Relationship to Chapter~4 conclusions.}
+Figure~\ref{fig:app_violin_tcp} is consistent with the main findings: near-field throughput is concentrated at high values in both directions, while mid-field uplink exhibits a substantially shifted and tighter/lower regime compared to downlink.
+This distribution-aware view strengthens the interpretation that the mid-field uplink reduction is systematic rather than an artifact of a single anomalous run.
+
+\section{Supplementary Tables (Artifact Manifests)}
+\label{app:d3_supp_tables}
+
+For completeness and reproducibility, the following processed artifacts accompany Chapter~4 and can be included in the project repository (or provided to reviewers upon request):
+\begin{itemize}
+  \item \textbf{\texttt{metrics\_per\_run.csv}}: per-run extracted metrics (TCP DL/UL throughput, baseline and under-load RTT percentiles, RSSI and selected station/link counters).
+  \item \textbf{\texttt{audit\_missing\_files.csv}}: per-run audit of expected artifacts, including missing/empty file flags (used to justify redo operations without deleting original runs).
+  \item \textbf{\texttt{selected\_runs\_per\_metric.csv}}: the explicit run-selection manifest used to build each Chapter~4 plot/table (metric-level selection; non-redo first, redo only if required).
+  \item \textbf{\texttt{summary\_stats\_by\_position.csv}}: summary statistics by position, including throughput point estimates and latency percentiles aligned with Table~\ref{tab:summary_24ghz}.
+\end{itemize}
+
+These tables are not reproduced verbatim in the dissertation body to conserve space, but they provide end-to-end traceability from reported figures/tables back to raw run directories and are suitable as supplementary material in a replication package.
+
+
+% -------------------- Bibliography --------------------
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

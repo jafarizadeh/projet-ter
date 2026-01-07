@@ -1,0 +1,61 @@
+This is BibTeX, Version 0.99d
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: report.aux
+Reallocating 'name_of_file' (item size: 1) to 6 items.
+The style file: plain.bst
+Reallocating 'name_of_file' (item size: 1) to 11 items.
+Database file #1: references.bib
+Warning--entry type for "ieee80211_2020" isn't style-file defined
+--line 149 of file references.bib
+Warning--entry type for "ieee80211ax_2021" isn't style-file defined
+--line 167 of file references.bib
+Warning--entry type for "ieee80211be_2024" isn't style-file defined
+--line 185 of file references.bib
+Warning--entry type for "etsi_en_303687_2023" isn't style-file defined
+--line 243 of file references.bib
+Warning--to sort, need author or key in ieee80211_2020
+Warning--to sort, need author or key in ieee80211ax_2021
+Warning--to sort, need author or key in etsi_en_303687_2023
+Warning--to sort, need author or key in ieee80211be_2024
+You've used 29 entries,
+            2118 wiz_defined-function locations,
+            638 strings with 10248 characters,
+and the built_in function-call counts, 7463 in all, are:
+= -- 733
+> -- 300
+< -- 4
++ -- 126
+- -- 94
+* -- 387
+:= -- 1215
+add.period$ -- 94
+call.type$ -- 29
+change.case$ -- 135
+chr.to.int$ -- 0
+cite$ -- 33
+duplicate$ -- 265
+empty$ -- 680
+format.name$ -- 94
+if$ -- 1619
+int.to.chr$ -- 0
+int.to.str$ -- 29
+missing$ -- 7
+newline$ -- 155
+num.names$ -- 50
+pop$ -- 219
+preamble$ -- 1
+purify$ -- 105
+quote$ -- 0
+skip$ -- 223
+stack$ -- 0
+substring$ -- 278
+swap$ -- 52
+text.length$ -- 4
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 116
+warning$ -- 4
+while$ -- 64
+width$ -- 31
+write$ -- 317
+(There were 8 warnings)
