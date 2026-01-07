@@ -1597,37 +1597,121 @@ Within the scope of this thesis evaluation, AUT-A provides a credible low-cost r
 Future work should prioritize queue-management controls and richer PHY/MAC telemetry to confirm the dominant root causes and improve mid-range interactive performance.
 
 
-% ---------- Chapter for AP2 ----------
+%======================================================
+% Chapter 5 — Single-AP: Ubiquiti UniFi U7 Pro (AUT-B)
+%======================================================
 \chapter{Single-AP: Ubiquiti UniFi U7 Pro (AUT-B)}
 \IdenticalProcedureNote
 
 \section{Scope and Setup}
+%------------------------------------------------------
+% 5.1.1 — AP Configuration Profile (Baseline) — AUT-B
+%------------------------------------------------------
 \subsection{AP configuration profile (baseline)}
-\subsection{Client configuration profile}
-\subsection{Band matrix for this AUT}
+\label{sec:autb-baseline}
+
+This section documents the \textbf{baseline, thesis-grade configuration snapshot} used for the Single-AP experiments on \textbf{AUT-B (Ubiquiti UniFi U7 Pro)}. The goals are to (i) keep the RF operating point deterministic within each band, (ii) minimize policy features that can introduce time-varying behavior, and (iii) preserve full traceability from reported results back to raw configuration and run artifacts, consistent with the common-denominator and reproducibility principles defined in Chapter~3.
+
+\paragraph{Management plane and versioning}
+AUT-B is managed by a \textbf{UniFi Network Application (controller)} running on a \textbf{Windows host}. At snapshot time, the controller reported \verb|server_version = 10.0.160| via the \verb|/status| endpoint, while the installed UniFi Network Application version was recorded as \textbf{10.0.162}. These values are recorded to prevent silent drift across measurement blocks (controller upgrades are treated as a new baseline).
+
+\paragraph{Platform snapshot (U7 Pro system identity)}
+The access point identifies as:
+\begin{itemize}
+  \item \textbf{Hostname:} \texttt{U7Pro}
+  \item \textbf{AP OS / release:} \texttt{OpenWrt 23.05-SNAPSHOT r0-1d0d15c2e9}
+  \item \textbf{Kernel:} \texttt{5.4.213}
+  \item \textbf{Model / SoC board:} \texttt{Qualcomm Technologies, Inc. IPQ5332/AP-MI01.6}
+  \item \textbf{Regulatory domain (PHY-reported):} \texttt{FR: DFS-ETSI}
+\end{itemize}
+These platform identifiers are treated as reproducibility-critical metadata: they are recorded with the campaign snapshot and referenced by per-run metadata.
+
+\paragraph{Network topology and addressing}
+The U7 Pro operates as a \textbf{bridged AP} (no NAT in the AP datapath):
+\begin{itemize}
+  \item \textbf{Bridge interface:} \texttt{br0}
+  \item \textbf{Bridge members:} \texttt{eth0 + wifi0ap5 + wifi1ap6 + wifi2ap7}
+  \item \textbf{AP management IP:} \texttt{192.168.1.56/24} on \texttt{br0}
+  \item \textbf{Default gateway:} \texttt{192.168.1.1}
+  \item \textbf{SSID $\rightarrow$ network mapping (controller):} \texttt{Native Network}
+\end{itemize}
+This topology ensures that performance results reflect the wireless link and medium access behavior rather than an AP-side routing/NAT bottleneck, aligning with the testbed bottleneck-isolation goal.
+
+\paragraph{SSID design for band isolation}
+To eliminate ambiguity from client band selection and steering, the baseline uses \textbf{three single-band SSIDs} (one per band). Each SSID is mapped to the same wired LAN (Native Network), but restricted to exactly one band.%
+\begin{table}[h]
+  \centering
+  \caption{Single-band SSIDs for AUT-B (band $\leftrightarrow$ SSID mapping).}
+  \label{tab:autb-ssids}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Band} & \textbf{SSID} & \textbf{Notes} \\
+    \midrule
+    \Band{2.4 GHz} & \texttt{U7Pro-2.4GHZ} & Single-band \\
+    \Band{5 GHz}   & \texttt{U7Pro-5GHZ}   & Single-band \\
+    \Band{6 GHz}   & \texttt{U7Pro-6GHZ}   & Single-band \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{RF operating points (fixed per campaign)}
+Consistent with the methodology rule that \emph{band/channel/width are fixed per operating point} (and only varied when explicitly intended), the following RF parameters define the baseline operating points for Single-AP measurements.
+
+\begin{table}[h]
+  \centering
+  \caption{AUT-B RF operating points (band, channel, width, power).}
+  \label{tab:autb-rf}
+  \begin{tabular}{llllll}
+    \toprule
+    \textbf{Band} & \textbf{iface} & \textbf{Channel (MHz)} & \textbf{Width} & \textbf{Center1} & \textbf{TX power} \\
+    \midrule
+    \Band{2.4 GHz} & \texttt{wifi0ap5} & 11 (2462) & 20 MHz  & --    & 10 dBm (manual) \\
+    \Band{5 GHz}   & \texttt{wifi1ap6} & 36 (5180) & 80 MHz  & 5210 & 16 dBm (manual) \\
+    \Band{6 GHz}   & \texttt{wifi2ap7} & 85 (6375) & 160 MHz & 6345 & 16 dBm (manual) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Transmit power policy (baseline):} \emph{Auto TX Power is disabled} and transmit power is configured \emph{manually} to avoid time-varying power control as a confound in baseline Single-AP runs.
+
+\paragraph{Security and management protection (cipher/PMF/rekey)}
+Security settings are locked/recorded as part of the baseline profile (credentials are not stored in the thesis artifact set; PSKs are maintained separately and redacted in shared materials).
+\begin{itemize}
+  \item \Band{2.4 GHz} and \Band{5 GHz}: \textbf{WPA2/WPA3 transition mode} (compatibility), \textbf{PMF Optional}
+  \item \Band{6 GHz}: \textbf{WPA3-Personal}, \textbf{PMF Required} (where mandated/selected)
+  \item \textbf{Group cipher:} \textbf{CCMP}
+  \item \textbf{Group rekey interval:} \textbf{Off} (\verb|wpa_group_rekey=0|) \emph{(recorded as baseline)}
+\end{itemize}
+
+\paragraph{Mobility/steering features (baseline Single-AP = ``no roaming policy'')}
+Because this chapter reports \textbf{Single-AP} performance (no inter-AP transitions), the baseline is configured to avoid mobility assistance mechanisms that can change station behavior or airtime usage:
+\begin{itemize}
+  \item \textbf{802.11r (Fast Roaming):} \textbf{OFF}
+  \item \textbf{802.11v (BSS Transition / roaming assist):} \textbf{OFF}
+  \item \textbf{Band steering:} \textbf{OFF}
+\end{itemize}
+Roaming-specific features are reserved for the dedicated Multi-AP roaming profiles (R0/R1/R2) and are not enabled in this baseline Single-AP configuration.
+
+\paragraph{Multicast, isolation, and mesh (confound hardening)}
+To reduce hidden overhead and uncontrolled path changes:
+\begin{itemize}
+  \item \textbf{Mesh / wireless uplink:} \textbf{OFF} (baseline must remain strictly wired backhaul)
+  \item \textbf{Client isolation:} \textbf{OFF}
+  \item \textbf{Multicast filtering / multicast-to-unicast / broadcast blocker:} \textbf{OFF}
+  \item \textbf{Proxy ARP:} \textbf{OFF}
+\end{itemize}
+These settings are recorded because they can materially affect airtime consumption, buffering behavior, and observed latency tails.
+
+\paragraph{Artifact capture and traceability (aligned with project structure)}
+All baseline decisions above are captured in the project’s reproducible artifact model: each run directory stores a \verb|run_id|, timestamps, band/SSID identifiers, RF operating point (channel/width), TX power mode/value, and environment snapshots as raw logs. Run outputs are stored under the standardized repository layout (e.g., \verb|data/raw/single-ap/unifi-u7-pro/<pos>/<band>/<run_id>/|), enabling end-to-end traceability from Chapter results back to raw evidence.
+
+\medskip
+\noindent\textbf{Band matrix for this AUT (baseline intention):}
 \begin{itemize}
   \item \Band{2.4 GHz}: Execute all tests
   \item \Band{5 GHz}: Execute all tests
   \item \Band{6 GHz}: Execute all tests
 \end{itemize}
-
-\section{Experiment Suite (same IDs as Chapter 4)}
-\subsection{\TestID{1} Baseline Link Characterization (PHY/MAC)}
-\subsection{\TestID{2} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}
-\subsection{\TestID{3} UDP Throughput, Loss, and Jitter}
-\subsection{\TestID{4} Latency and Tail Latency}
-\subsection{\TestID{5} Bufferbloat and Queueing Effects under Load}
-\subsection{\TestID{6} Coverage/Spatial Performance (heatmaps)}
-\subsection{\TestID{7} Multi-client Fairness}
-\subsection{\TestID{8} Stability: long-run test}
-\subsection{\TestID{9} Energy/Efficiency (optional but recommended)}
-
-\section{Results by Band}
-\subsection{2.4 GHz Results}
-\subsection{5 GHz Results}
-\subsection{6 GHz Results}
-\section{Discussion: Strengths, Limitations, and Root-Cause Analysis}
-\section{Interim Conclusion for AUT-B}
 
 % ---------- Chapter for AP3 ----------
 \chapter{Single-AP: Cisco Catalyst C9115 (AUT-C)}
