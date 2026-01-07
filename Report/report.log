@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.12.18)  7 JAN 2026 22:37
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.12.18)  7 JAN 2026 22:40
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -729,40 +729,40 @@ Overfull \hbox (4.70012pt too wide) in paragraph at lines 159--159
  []
 
 [4]
-Overfull \hbox (22.628pt too wide) in paragraph at lines 217--217
+Overfull \hbox (22.628pt too wide) in paragraph at lines 235--235
 [][][]\T1/lmr/bx/n/14.4 II Multi-AP Eval-u-a-tion (In-ter-fer-ence, Load Dis-tri-bu-tion, Roam- 
  []
 
-[5] [6]
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 305.
+[5] [6] [7]
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 323.
  (/usr/share/texmf/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-) [7])
+) [8])
 \tf@toc=\write5
 \openout5 = `report.toc'.
 
- [8] (./report.lof
+ [9] (./report.lof
 Overfull \hbox (1.36261pt too wide) in paragraph at lines 13--13
  \T1/lmr/m/n/12 under-load cor-re-sponds to ping-to-AP-gateway dur-ing con-cur-rent TCP traf- 
  []
 
-[9
+[10
 
 {/usr/share/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-rm.enc}])
 \tf@lof=\write6
 \openout6 = `report.lof'.
 
- [10] (./report.lot)
+ [11] (./report.lot)
 \tf@lot=\write7
 \openout7 = `report.lot'.
 
- [11
-
-] [12
+ [12
 
 ] [13
 
-] [14] [15] [16{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}]
+] [14
+
+] [15] [16] [17{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}]
 Chapter 1.
 [1
 
@@ -813,7 +813,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 285--286
 []|\T1/lmr/m/n/10 Reproducibility and
  []
 
-<./figures/Multi-stage-roaming.jpg, id=1633, 401.0985pt x 168.63pt>
+<./figures/Multi-stage-roaming.jpg, id=1718, 401.0985pt x 168.63pt>
 File: ./figures/Multi-stage-roaming.jpg Graphic file (type jpg)
 <use ./figures/Multi-stage-roaming.jpg>
 Package pdftex.def Info: ./figures/Multi-stage-roaming.jpg  used on input line 297.
@@ -952,12 +952,12 @@ Overfull \hbox (0.1671pt too wide) in paragraph at lines 606--608
 [21
 
 ]
-<figures/single-topo.jpg, id=1846, 342.078pt x 205.9695pt>
+<figures/single-topo.jpg, id=1930, 342.078pt x 205.9695pt>
 File: figures/single-topo.jpg Graphic file (type jpg)
 <use figures/single-topo.jpg>
 Package pdftex.def Info: figures/single-topo.jpg  used on input line 633.
 (pdftex.def)             Requested size: 341.43307pt x 205.58868pt.
-<figures/multi-topo.jpg, id=1848, 774.4935pt x 445.665pt>
+<figures/multi-topo.jpg, id=1932, 774.4935pt x 445.665pt>
 File: figures/multi-topo.jpg Graphic file (type jpg)
 <use figures/multi-topo.jpg>
 Package pdftex.def Info: figures/multi-topo.jpg  used on input line 648.
@@ -1226,7 +1226,7 @@ Underfull \hbox (badness 1152) in paragraph at lines 900--901
 LaTeX Warning: `h' float specifier changed to `ht'.
 
 [26]
-<figures/rpi_platform.jpg, id=1891, 1541.76pt x 944.52875pt>
+<figures/rpi_platform.jpg, id=1976, 1541.76pt x 944.52875pt>
 File: figures/rpi_platform.jpg Graphic file (type jpg)
 <use figures/rpi_platform.jpg>
 Package pdftex.def Info: figures/rpi_platform.jpg  used on input line 926.
@@ -1476,34 +1476,34 @@ Overfull \hbox (5.82344pt too wide) in paragraph at lines 1383--1383
  []
 
 [45]
-<figures/RPI/fig_scatter_rssi_vs_tcp.png, id=2024, 425.81483pt x 281.56392pt>
+<figures/RPI/fig_scatter_rssi_vs_tcp.png, id=2108, 425.81483pt x 281.56392pt>
 File: figures/RPI/fig_scatter_rssi_vs_tcp.png Graphic file (type png)
 <use figures/RPI/fig_scatter_rssi_vs_tcp.png>
 Package pdftex.def Info: figures/RPI/fig_scatter_rssi_vs_tcp.png  used on input line 1423.
 (pdftex.def)             Requested size: 400.61703pt x 264.9021pt.
-<figures/RPI/fig_ecdf_rtt_baseline.png, id=2027, 426.10393pt x 281.56392pt>
+<figures/RPI/fig_ecdf_rtt_baseline.png, id=2111, 426.10393pt x 281.56392pt>
 File: figures/RPI/fig_ecdf_rtt_baseline.png Graphic file (type png)
 <use figures/RPI/fig_ecdf_rtt_baseline.png>
 Package pdftex.def Info: figures/RPI/fig_ecdf_rtt_baseline.png  used on input line 1436.
 (pdftex.def)             Requested size: 364.19667pt x 240.658pt.
  [46 <./figures/RPI/fig_scatter_rssi_vs_tcp.png>]
-<figures/RPI/fig_tcp_box_dl_ul.png, id=2037, 570.35484pt x 281.853pt>
+<figures/RPI/fig_tcp_box_dl_ul.png, id=2121, 570.35484pt x 281.853pt>
 File: figures/RPI/fig_tcp_box_dl_ul.png Graphic file (type png)
 <use figures/RPI/fig_tcp_box_dl_ul.png>
 Package pdftex.def Info: figures/RPI/fig_tcp_box_dl_ul.png  used on input line 1453.
 (pdftex.def)             Requested size: 409.71692pt x 202.46953pt.
-<figures/RPI/fig_ecdf_rtt_underload.png, id=2039, 426.10393pt x 281.56392pt>
+<figures/RPI/fig_ecdf_rtt_underload.png, id=2123, 426.10393pt x 281.56392pt>
 File: figures/RPI/fig_ecdf_rtt_underload.png Graphic file (type png)
 <use figures/RPI/fig_ecdf_rtt_underload.png>
 Package pdftex.def Info: figures/RPI/fig_ecdf_rtt_underload.png  used on input line 1467.
 (pdftex.def)             Requested size: 364.19667pt x 240.658pt.
  [47 <./figures/RPI/fig_ecdf_rtt_baseline.png>]
-<figures/RPI/fig_p99_box_baseline_vs_underload.png, id=2047, 570.35484pt x 281.853pt>
+<figures/RPI/fig_p99_box_baseline_vs_underload.png, id=2131, 570.35484pt x 281.853pt>
 File: figures/RPI/fig_p99_box_baseline_vs_underload.png Graphic file (type png)
 <use figures/RPI/fig_p99_box_baseline_vs_underload.png>
 Package pdftex.def Info: figures/RPI/fig_p99_box_baseline_vs_underload.png  used on input line 1481.
 (pdftex.def)             Requested size: 418.82375pt x 206.97238pt.
-<figures/RPI/fig_timeseries_worst_underload.png, id=2049, 498.08484pt x 281.56392pt>
+<figures/RPI/fig_timeseries_worst_underload.png, id=2133, 498.08484pt x 281.56392pt>
 File: figures/RPI/fig_timeseries_worst_underload.png Graphic file (type png)
 <use figures/RPI/fig_timeseries_worst_underload.png>
 Package pdftex.def Info: figures/RPI/fig_timeseries_worst_underload.png  used on input line 1493.
@@ -1550,240 +1550,270 @@ Overfull \hbox (174.04422pt too wide) in paragraph at lines 1706--1707
 \T1/lmr/m/n/12 are stored un-der the stan-dard-ized repos-i-tory lay-out (e.g., [][]\T1/lmtt/m/n/12 data/raw/single-ap/unifi-u7-pro/<pos>/<band>/<run_id>/[]\T1/lmr/m/n/12 ),
  []
 
-[55] [56]
+[55]
+Overfull \hbox (18.97485pt too wide) in paragraph at lines 1728--1729
+ []\T1/lmr/bx/n/12 Applicability note for AUT-B (UniFi U7 Pro)[] \T1/lmr/m/n/12 In con-trast to AUT-A's Linux/hostapd-
+ []
+
+
+Overfull \hbox (17.19887pt too wide) in paragraph at lines 1728--1729
+\T1/lmr/m/n/12 managed stack, the U7 Pro is a \T1/lmr/bx/n/12 vendor-managed plat-form \T1/lmr/m/n/12 where some in-ter-nal PHY/MAC
+ []
+
+
+Overfull \hbox (2.45807pt too wide) in paragraph at lines 1728--1729
+\T1/lmr/bx/n/12 reproducibility-critical con-troller/device snap-shot \T1/lmr/m/n/12 (con-troller ver-sion, AP firmware,
+ []
+
+[56]
+Overfull \hbox (3.73756pt too wide) in paragraph at lines 1743--1744
+[]\T1/lmtt/m/n/12 03_link_before.txt\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 04_station_before.txt \T1/lmr/m/n/12 (as-so-ci-a-tion/rate state be-fore load), 
+ []
+
+[57] [58]
+Overfull \hbox (67.65028pt too wide) in paragraph at lines 1808--1809
+\T1/lmr/m/n/12 recorded as \T1/lmtt/m/n/12 08_iperf3_under_load.txt \T1/lmr/m/n/12 and the RTT time se-ries as \T1/lmtt/m/n/12 09_ping_under_load_to_AP.txt\T1/lmr/m/n/12 .
+ []
+
+
+Overfull \hbox (3.10716pt too wide) in paragraph at lines 1828--1829
+[]\T1/lmr/bx/n/12 Method. \T1/lmr/m/n/12 Where ad-di-tional clients (CUT/LST nodes) are avail-able, con-cur-rent \T1/lmtt/m/n/12 iperf3
+ []
+
+[59] [60]
 Chapter 6.
-[57
+[61
 
-] [58]
+] [62]
 Chapter 7.
-[59
+[63
 
-] [60
+] [64
 
 ]
 Chapter 8.
 
-Overfull \hbox (16.89407pt too wide) in paragraph at lines 1771--1771
+Overfull \hbox (16.89407pt too wide) in paragraph at lines 1913--1913
 []\T1/lmr/bx/n/17.28 Multi-AP Ex-per-i-ment IDs (shared across all AUTs) 
  []
 
-[61
+[65
 
 ]
 Overfull \vbox (161.30505pt too high) has occurred while \output is active []
 
- [62]
+ [66]
 Chapter 9.
 
-Overfull \hbox (5.62541pt too wide) in paragraph at lines 1790--1790
+Overfull \hbox (5.62541pt too wide) in paragraph at lines 1932--1932
 []\T1/lmr/bx/n/17.28 Roaming Pro-files (R0/R1/R2) fea-si-bil-ity and con-
  []
 
-[63
+[67
 
 ]
 Chapter 10.
-[64
+[68
 
 ]
 Chapter 11.
-[65
+[69
 
 ]
 Chapter 12.
 
-Overfull \hbox (1.58398pt too wide) in paragraph at lines 1826--1826
+Overfull \hbox (1.58398pt too wide) in paragraph at lines 1968--1968
 []\T1/lmr/bx/n/17.28 Operational rec-om-men-da-tions and de-sign guide-
  []
 
-[66
+[70
 
 ]
 Chapter 13.
-[67
+[71
 
 ]
 Chapter 14.
-[68
+[72
 
 ]
 Appendix A.
 
-Overfull \hbox (1.77121pt too wide) in paragraph at lines 1858--1858
+Overfull \hbox (1.77121pt too wide) in paragraph at lines 2000--2000
 []\T1/lmr/bx/n/17.28 Initial Sys-tem Iden-ti-fi-ca-tion and Base-line Checks 
  []
 
-[69
+[73
 
 ]
-Overfull \hbox (3.58206pt too wide) in paragraph at lines 1896--1896
+Overfull \hbox (3.58206pt too wide) in paragraph at lines 2038--2038
 []\T1/lmr/bx/n/17.28 First At-tempt with a Wi-Fi 7 Card: Ker-nel Panic 
  []
 
 
 Overfull \hbox (4.90704pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX A.  RASPBERRY PI AP SETUP AND TROUBLESHOOTING JOURNAL \T1/lmr/m/n/12 70
+\T1/lmr/m/sl/12 APPENDIX A.  RASPBERRY PI AP SETUP AND TROUBLESHOOTING JOURNAL \T1/lmr/m/n/12 74
  []
 
-[70]
-Overfull \hbox (12.09587pt too wide) in paragraph at lines 1908--1909
+[74]
+Overfull \hbox (12.09587pt too wide) in paragraph at lines 2050--2051
 \T1/lmr/m/n/12 The trace ref-er-enced Me-di-aTek/\T1/lmtt/m/n/12 mt76 \T1/lmr/m/n/12 com-po-nents (e.g., \T1/lmtt/m/n/12 mt7925e\T1/lmr/m/n/12 ), in-di-cat-ing a driver/kernel-
  []
 
 
-Overfull \hbox (1.51411pt too wide) in paragraph at lines 1932--1932
+Overfull \hbox (1.51411pt too wide) in paragraph at lines 2074--2074
 []\T1/lmr/bx/n/17.28 Networking Ap-proach: Net-plan + Net-work-Man-
  []
 
 
-Overfull \hbox (53.7425pt too wide) in paragraph at lines 1936--1937
+Overfull \hbox (53.7425pt too wide) in paragraph at lines 2078--2079
 \T1/lmr/m/n/12 On Ubuntu 24.04, net-work-ing is man-aged by Net-plan rather than legacy \T1/lmtt/m/n/12 /etc/network/interfaces\T1/lmr/m/n/12 .
  []
 
 
 Overfull \hbox (4.90704pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX A.  RASPBERRY PI AP SETUP AND TROUBLESHOOTING JOURNAL \T1/lmr/m/n/12 71
- []
-
-[71]
-LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <14.4> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 1960.
-
-Overfull \hbox (4.90704pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX A.  RASPBERRY PI AP SETUP AND TROUBLESHOOTING JOURNAL \T1/lmr/m/n/12 72
- []
-
-[72]
-Overfull \hbox (20.23112pt too wide) in paragraph at lines 2002--2002
-[]\T1/lmtt/m/n/12 Connection activation failed: 802.1X supplicant took too long to authenticate[] 
- []
-
-
-Overfull \hbox (1.70612pt too wide) in paragraph at lines 2014--2014
-[]\T1/lmtt/m/n/12 sudo journalctl -xe NM_CONNECTION=<UUID> + NM_DEVICE=wlp1s0 --no-pager | \[] 
- []
-
-
-Overfull \hbox (10.11317pt too wide) in paragraph at lines 2017--2017
-[]\T1/lmr/bx/n/17.28 Regulatory Do-main In-ves-ti-ga-tion (FR) and Chan-
- []
-
-
-Overfull \hbox (4.90704pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX A.  RASPBERRY PI AP SETUP AND TROUBLESHOOTING JOURNAL \T1/lmr/m/n/12 73
- []
-
-[73]
-Overfull \hbox (4.90704pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX A.  RASPBERRY PI AP SETUP AND TROUBLESHOOTING JOURNAL \T1/lmr/m/n/12 74
- []
-
-[74]
-Overfull \hbox (4.90704pt too wide) has occurred while \output is active
 \T1/lmr/m/sl/12 APPENDIX A.  RASPBERRY PI AP SETUP AND TROUBLESHOOTING JOURNAL \T1/lmr/m/n/12 75
  []
 
 [75]
-Overfull \hbox (3.3653pt too wide) in paragraph at lines 2095--2095
-[]\T1/lmr/bx/n/17.28 Operational Check-list for Re-pro-ducible Re-runs 
- []
-
+LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <14.4> not available
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 2102.
 
 Overfull \hbox (4.90704pt too wide) has occurred while \output is active
 \T1/lmr/m/sl/12 APPENDIX A.  RASPBERRY PI AP SETUP AND TROUBLESHOOTING JOURNAL \T1/lmr/m/n/12 76
  []
 
 [76]
+Overfull \hbox (20.23112pt too wide) in paragraph at lines 2144--2144
+[]\T1/lmtt/m/n/12 Connection activation failed: 802.1X supplicant took too long to authenticate[] 
+ []
+
+
+Overfull \hbox (1.70612pt too wide) in paragraph at lines 2156--2156
+[]\T1/lmtt/m/n/12 sudo journalctl -xe NM_CONNECTION=<UUID> + NM_DEVICE=wlp1s0 --no-pager | \[] 
+ []
+
+
+Overfull \hbox (10.11317pt too wide) in paragraph at lines 2159--2159
+[]\T1/lmr/bx/n/17.28 Regulatory Do-main In-ves-ti-ga-tion (FR) and Chan-
+ []
+
+
+Overfull \hbox (4.90704pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX A.  RASPBERRY PI AP SETUP AND TROUBLESHOOTING JOURNAL \T1/lmr/m/n/12 77
+ []
+
+[77]
+Overfull \hbox (4.90704pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX A.  RASPBERRY PI AP SETUP AND TROUBLESHOOTING JOURNAL \T1/lmr/m/n/12 78
+ []
+
+[78]
+Overfull \hbox (4.90704pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX A.  RASPBERRY PI AP SETUP AND TROUBLESHOOTING JOURNAL \T1/lmr/m/n/12 79
+ []
+
+[79]
+Overfull \hbox (3.3653pt too wide) in paragraph at lines 2237--2237
+[]\T1/lmr/bx/n/17.28 Operational Check-list for Re-pro-ducible Re-runs 
+ []
+
+
+Overfull \hbox (4.90704pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX A.  RASPBERRY PI AP SETUP AND TROUBLESHOOTING JOURNAL \T1/lmr/m/n/12 80
+ []
+
+[80]
 Appendix B.
 
-Overfull \hbox (30.72061pt too wide) in paragraph at lines 2119--2124
+Overfull \hbox (30.72061pt too wide) in paragraph at lines 2261--2266
 \T1/lmr/m/n/12 (arm64) with Linux ker-nel 6.8.0-1043-raspi. The Wi-Fi NIC is an In-tel Wi-Fi 6E AX210/AX1675
  []
 
-[77
+[81
 
 ]
-Overfull \hbox (7.88112pt too wide) in paragraph at lines 2149--2149
+Overfull \hbox (7.88112pt too wide) in paragraph at lines 2291--2291
 []\T1/lmtt/m/n/12 sudo nmcli dev wifi hotspot ifname wlp1s0 ssid <SSID> password "<REDACTED>"[] 
  []
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\leavevmode@ifvmode' on input line 2162.
+(hyperref)                removing `\leavevmode@ifvmode' on input line 2304.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                \kern 1.95871pt
-(hyperref)                removed on input line 2162.
+(hyperref)                removed on input line 2304.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\leavevmode@ifvmode' on input line 2162.
+(hyperref)                removing `\leavevmode@ifvmode' on input line 2304.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                \kern 1.95871pt
-(hyperref)                removed on input line 2162.
+(hyperref)                removed on input line 2304.
 
-[78]
-Overfull \hbox (13.31418pt too wide) in paragraph at lines 2201--2201
+[82]
+Overfull \hbox (13.31418pt too wide) in paragraph at lines 2343--2343
 []\T1/lmr/bx/n/17.28 iperf3 Server Con-fig-u-ra-tion (wired LAN end-point) 
  []
 
-[79] [80]
+[83] [84]
 Appendix C.
-[81
+[85
 
-] [82]
-Overfull \hbox (20.18622pt too wide) in paragraph at lines 2304--2308
+] [86]
+Overfull \hbox (20.18622pt too wide) in paragraph at lines 2446--2450
 \T1/lmr/m/n/12 where \T1/lmtt/m/n/12 <scenario> $\OMS/lmsy/m/n/12 2$ \T1/lmr/m/n/12 {\T1/lmtt/m/n/12 single-ap\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 multi-ap\T1/lmr/m/n/12 }, \T1/lmtt/m/n/12 <platform> $\OMS/lmsy/m/n/12 2$ \T1/lmr/m/n/12 {\T1/lmtt/m/n/12 raspberry-pi\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 unifi-u7-pro\T1/lmr/m/n/12 ,
  []
 
-[83]
-Overfull \hbox (65.38419pt too wide) in paragraph at lines 2353--2357
+[87]
+Overfull \hbox (65.38419pt too wide) in paragraph at lines 2495--2499
 \T1/lmr/m/n/12 Some runs may con-tain in-com-plete out-puts for a spe-cific met-ric (e.g., an empty \T1/lmtt/m/n/12 07_iperf3_tcp_UL.txt
  []
 
 
-Overfull \hbox (26.34442pt too wide) in paragraph at lines 2368--2369
+Overfull \hbox (26.34442pt too wide) in paragraph at lines 2510--2511
 []\T1/lmr/m/n/12 The ex-act run se-lec-tion used for each met-ric is recorded in \T1/lmtt/m/n/12 selected_runs_per_metric.csv
  []
 
-[84]
-Overfull \hbox (75.3209pt too wide) in paragraph at lines 2384--2387
+[88]
+Overfull \hbox (75.3209pt too wide) in paragraph at lines 2526--2529
 \T1/lmr/m/n/12 All fig-ures in Chap-ter 4 are gen-er-ated from \T1/lmtt/m/n/12 metrics_per_run.csv \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 selected_runs_per_metric.csv
  []
 
-[85]
+[89]
 Appendix D.
 
-Overfull \hbox (4.89458pt too wide) in paragraph at lines 2400--2400
+Overfull \hbox (4.89458pt too wide) in paragraph at lines 2542--2542
 []\T1/lmr/bx/n/17.28 Run Com-plete-ness and Metric-Level Redo Trans-
  []
 
-<figures/RPI/fig_audit_valid_runs_by_metric.png, id=2312, 2055.68pt x 772.8875pt>
+<figures/RPI/fig_audit_valid_runs_by_metric.png, id=2416, 2055.68pt x 772.8875pt>
 File: figures/RPI/fig_audit_valid_runs_by_metric.png Graphic file (type png)
 <use figures/RPI/fig_audit_valid_runs_by_metric.png>
-Package pdftex.def Info: figures/RPI/fig_audit_valid_runs_by_metric.png  used on input line 2415.
+Package pdftex.def Info: figures/RPI/fig_audit_valid_runs_by_metric.png  used on input line 2557.
 (pdftex.def)             Requested size: 432.48051pt x 162.5942pt.
-[86
+[90
 
 ]
-Overfull \hbox (17.36998pt too wide) in paragraph at lines 2426--2426
+Overfull \hbox (17.36998pt too wide) in paragraph at lines 2568--2568
 []\T1/lmr/bx/n/17.28 Distribution-Aware Through-put Vi-su-al-iza-tion (Vi-
  []
 
-<figures/RPI/fig_violin_tcp_throughput.png, id=2323, 2055.68pt x 1016.79875pt>
+<figures/RPI/fig_violin_tcp_throughput.png, id=2426, 2055.68pt x 1016.79875pt>
 File: figures/RPI/fig_violin_tcp_throughput.png Graphic file (type png)
 <use figures/RPI/fig_violin_tcp_throughput.png>
-Package pdftex.def Info: figures/RPI/fig_violin_tcp_throughput.png  used on input line 2442.
+Package pdftex.def Info: figures/RPI/fig_violin_tcp_throughput.png  used on input line 2584.
 (pdftex.def)             Requested size: 432.48051pt x 213.9064pt.
-[87 <./figures/RPI/fig_audit_valid_runs_by_metric.png>]
-Overfull \hbox (18.5311pt too wide) in paragraph at lines 2460--2461
+[91 <./figures/RPI/fig_audit_valid_runs_by_metric.png>]
+Overfull \hbox (18.5311pt too wide) in paragraph at lines 2602--2603
 []\T1/lmtt/b/n/12 summary_stats_by_position.csv\T1/lmr/m/n/12 : sum-mary statis-tics by po-si-tion, in-clud-ing through-
  []
 
-(./report.bbl [88 <./figures/RPI/fig_violin_tcp_throughput.png>]
+(./report.bbl [92 <./figures/RPI/fig_violin_tcp_throughput.png>]
 Underfull \hbox (badness 3646) in paragraph at lines 4--6
 []\T1/lmr/m/n/12 Ieee stan-dard for in-for-ma-tion technology---telecommunications and in-for-ma-
  []
@@ -1803,9 +1833,9 @@ Underfull \hbox (badness 2512) in paragraph at lines 31--35
 \T1/lmr/m/n/12 Novem-ber 2024.  Doc-u-ment ver-sion cre-ated Nov. 2024 (De-ci-sion num-ber:
  []
 
-[89
+[93
 
-] [90]) [91] (./report.aux)
+] [94]) [95] (./report.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -1815,21 +1845,21 @@ L3 programming layer <2024-01-22>
 LaTeX Warning: There were undefined references.
 
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: A35B5A7EBE4811F8D38BA786B44FDE7D;71344.
+(rerunfilecheck)             Checksum: 66B30E4120C2B8E6B45358831407BC06;75274.
  ) 
 Here is how much of TeX's memory you used:
- 26796 strings out of 476080
- 547080 string characters out of 5792743
+ 26845 strings out of 476080
+ 547807 string characters out of 5792743
  1952975 words of memory out of 5000000
- 47829 multiletter control sequences out of 15000+600000
+ 47855 multiletter control sequences out of 15000+600000
  648112 words of font info for 84 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  102i,11n,107p,1463b,1105s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbxi10.pfb></usr/share/texmf/fonts/type1/public/lm/lmex10.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi12.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi8.pfb></usr/share/texmf/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr12.pfb></usr/share/texmf/fonts/type1/public/lm/lmr17.pfb></usr/share/texmf/fonts/type1/public/lm/lmr8.pfb></usr/share/texmf/fonts/type1/public/lm/lmri12.pfb></usr/share/texmf/fonts/type1/public/lm/lmro12.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtk10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt12.pfb>
-Output written on report.pdf (108 pages, 1784745 bytes).
+Output written on report.pdf (113 pages, 1800226 bytes).
 PDF statistics:
- 2551 PDF objects out of 2984 (max. 8388607)
- 2363 compressed objects within 24 object streams
- 562 named destinations out of 1000 (max. 500000)
- 2281 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 2661 PDF objects out of 2984 (max. 8388607)
+ 2467 compressed objects within 25 object streams
+ 585 named destinations out of 1000 (max. 500000)
+ 2409 words of extra memory for PDF output out of 10000 (max. 10000000)
 
