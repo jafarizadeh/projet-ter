@@ -1,7 +1,42 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# =========================
+# run_single_ap.sh (generic, parameterized)
+# =========================
+#
+# Purpose:
+#   Collect raw measurement outputs for ONE AP and save each run into a timestamped folder.
+#   Output structure is compatible with make_run_summary.py (parameterized).
+#
+# Outputs:
+#   <proj>/data/raw/<scenario>/<ap>/<distance>/<band>/<RUN_ID>/
+#     00_meta.txt
+#     01_versions.txt
+#     02_iw_reg_get.txt
+#     03_link_before.txt
+#     04_station_before.txt
+#     05_ping_baseline.txt
+#     06_iperf3_tcp_DL.json + 06_iperf3_tcp_DL_err.txt
+#     07_iperf3_tcp_UL.json + 07_iperf3_tcp_UL_err.txt
+#     08_iperf3_under_load.json + 08_iperf3_under_load_err.txt
+#     09_ping_under_load_to_AP.txt
+#     10_link_after.txt
+#     11_station_after.txt
+#     12_validity_flags.txt
+#
+# Example:
+#   ./run_single_ap.sh --distance near --band 2p4g --ssid "U7Pro-2.4GHZ" \
+#     --iface wlp0s20f3 --ap-ip 192.168.1.56 --server-ip 192.168.1.46 \
+#     --tag U7PRO_24G_near --runs 10
+#
+# Notes:
+# - Client must already be connected to the target SSID.
+# - iperf3 server must be running on SERVER_IP:5201
+# - If not root, ping interval < 0.2s may be clamped to 0.2s.
+
 # ---------- defaults ----------
+
 SCENARIO="single-ap"
 AP_NAME="u7-pro"
 DIST="near"
@@ -231,7 +266,7 @@ mkdir -p "$OUT_ROOT"
 
 ping -c 2 "$AP_IP" >/dev/null 2>&1 || fail_or_warn "AP ping failed (ICMP blocked?)"
 ping -c 2 "$SERVER_IP" >/dev/null 2>&1 || fail_or_warn "Server ping failed (ICMP blocked?)"
-tcp_port_check || fail_or_warn "TCP/5201 not reachable (iperf3 server/firewall?)"
+# tcp_port_check || fail_or_warn "TCP/5201 not reachable (iperf3 server/firewall?)"
 
 iw dev "$IFACE" set power_save off 2>/dev/null || true
 
@@ -247,16 +282,16 @@ for i in $(seq -w 1 "$RUNS"); do
   RUN_DIR="$OUT_ROOT/$RUN_ID"
   mkdir -p "$RUN_DIR"
 
-  if ! tcp_port_check; then
-    if [[ "${ERR_MODE^^}" == "FAIL" ]]; then
-      echo "ERROR: Run $RUN_ID: TCP/5201 not reachable right before iperf" >&2
-      exit 2
-    fi
-    printf "[%*s/%s] %s  ->  SKIP (TCP/5201 down)\n" "$w" "$i" "$RUNS" "$RUN_ID"
-    skip_runs=$((skip_runs+1))
-    sleep "$SLEEP_BETWEEN_RUNS"
-    continue
-  fi
+  #if ! tcp_port_check; then
+  #  if [[ "${ERR_MODE^^}" == "FAIL" ]]; then
+  #    echo "ERROR: Run $RUN_ID: TCP/5201 not reachable right before iperf" >&2
+  #    exit 2
+  #  fi
+  #  printf "[%*s/%s] %s  ->  SKIP (TCP/5201 down)\n" "$w" "$i" "$RUNS" "$RUN_ID"
+  #  skip_runs=$((skip_runs+1))
+  #  sleep "$SLEEP_BETWEEN_RUNS"
+  #  continue
+  #fi
 
   {
     echo "run_id=$RUN_ID"
