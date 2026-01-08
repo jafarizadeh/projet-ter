@@ -1,0 +1,399 @@
+PROJECT JOURNAL #6
+Access Point Configuration & Inventory (UniFi U7 Pro)
+Compiled from:
+  - Configuration.txt
+  - AP Details.txt
+Date compiled: 08 Jan 2026
+
+NOTE
+- The two source texts are included in full, without deletions.
+- Only structural headings and separators were added to improve readability and archiving.
+
+================================================================================
+
+1. SOURCE 1 — Configuration Journal (verbatim)
+
+================================================================================
+Configuration Journal
+UniFi U7 Pro Baseline Setup for Reproducible WLAN Experiments
+Bands: 2.4 GHz, 5 GHz, 6 GHz  |  Controller: UniFi Network Application (Windows)
+Document type: Lab / Configuration Journal (for reproducibility and auditability)
+
+ 
+1. Document Control
+Purpose: This journal records the exact steps and configuration choices used to bring a UniFi U7 Pro access point under management of a Windows-hosted UniFi Network controller, and to create three separate SSIDs (2.4/5/6 GHz) suitable for reproducible performance experiments.
+Scope: From first discovery of the U7 Pro using the UniFi mobile app, through Windows controller installation and adoption troubleshooting, to the creation of three single-band SSIDs and baseline advanced options.
+Item	Value	Why it matters	Status
+Access Point	UniFi U7 Pro	Device under test (AUT) for WLAN experiments	Adopted and Online
+Controller Host	Windows PC (Wi-Fi)	Runs UniFi Network Application and stores configuration state	Operational
+Controller UI	https://localhost:8443	Primary admin interface for configuration and telemetry	Verified
+LAN Subnet (observed)	192.168.1.0/24	Determines discovery, adoption, and reachability	Confirmed
+AP IP (current)	192.168.1.56	Used for reachability checks and troubleshooting	Reachable (ping)
+Change control: During experiments, avoid any unlogged changes to controller version, AP firmware, channel plan, transmit power, and SSID security parameters. Any deviation should be recorded with date/time and rationale.
+ 
+2. Project Context and Reproducibility Goals
+The research goal is to evaluate WLAN performance across different frequency bands (2.4/5/6 GHz) and deployment modes (single-AP and multi-AP). To support valid comparisons, configurations must minimize hidden or time-varying behavior (auto-optimization, automatic channel changes, dynamic power changes) and must be documented precisely so results can be reproduced.
+This journal treats configuration parameters as either locked (fixed for the experiment), recorded (left to defaults but documented), or opaque/uncontrollable (vendor-internal algorithms). The objective is to reduce confounding factors and to enable a clean mapping from configuration to measured outcomes (throughput, latency distribution, retry rates, and roaming behavior).
+2.1 Measurement-Relevant Metrics
+The configuration choices below primarily influence:
+•	PHY/MAC behavior: MCS selection, channel width, DFS behavior, contention and airtime use.
+•	Client association and authentication: security mode, PMF, SAE parameters, DTIM and basic rates.
+•	Stability and tail latency: power-save behavior (UAPSD), group rekey events, multicast handling.
+•	Roaming (multi-AP): 802.11v BSS transition and 802.11r fast roaming.
+Because the project compares bands, it is essential that band selection is deterministic. Separate SSIDs per band provide control by eliminating band steering and client preference ambiguity.
+ 
+3. Initial Discovery and Standalone Access (Mobile App)
+Initial device discovery was performed using the UniFi mobile application on a phone connected to the same LAN as the new access point. The app detected one UniFi device (U7 Pro) and displayed its IP address. At that moment no 'Site' was present in the app, indicating the AP was not yet adopted into a persistent controller-managed site.
+Impact on the project: This step confirms basic reachability and firmware visibility, but mobile/standalone management is not ideal for research because it offers limited exportability, fewer auditing tools, and can complicate later migration. A stable controller is preferred for repeatable experimental workflows.
+3.1 Observed Discovery Parameters
+Parameter	Observed value	Relevance
+AP hostname	U7Pro	Used in logs and device lists
+Initial IP (mobile)	192.168.100.56 (initial)	Early DHCP state; later changed after controller adoption
+Firmware version (device)	8.3.2	Must be pinned for experiment repeatability
+Status LED	Enabled (default)	No performance impact; helps physical identification
+Note: The AP IP later changed to the 192.168.1.0/24 subnet after adoption troubleshooting. For research, stable reachability matters more than the specific subnet; however, the controller inform host must always point to a reachable controller IP in that subnet.
+ 
+4. Installing UniFi Network Application on Windows
+To obtain a full-featured administrative interface and to support exportable, reproducible configurations, the UniFi Network Application was installed on a Windows PC. This enables advanced radio settings, SSID management, client telemetry, and consistent logging. It also supports later scaling to multiple APs for roaming experiments.
+Important distinction: UniFi OS Server is not the same as the UniFi Network Application used for managing Wi-Fi networks in a self-hosted setup. For this workflow, the correct package is the UniFi Network Application/Network Server for Windows.
+4.1 Installation and First Login
+1. Download and install the UniFi Network Application for Windows (x64) on the PC.
+2. Launch the controller and open the web UI at https://localhost:8443.
+3. Complete the initial setup wizard: create an admin login, create a Site, and select basic preferences.
+Impact on the project: The controller becomes the single source of truth for configuration state. This improves auditability, enables consistent telemetry collection, and allows the same configuration to be exported or replicated if the controller host changes.
+4.2 Controller Host Addressing (Critical)
+For self-hosted controllers, adoption depends on the AP 'informing' to the controller's reachable IP address. If the controller selects the wrong interface/IP (common when VPN or virtualization adapters exist), devices may remain adopting or offline even when ICMP ping is successful. Therefore, keeping a single active LAN interface during adoption (or explicitly setting the inform host) is essential.
+ 
+5. AP Adoption into the Windows Controller
+After controller installation, the AP initially showed 'Adopting' and sometimes 'Offline/Unreachable'. Network tests confirmed the AP was reachable via ping, indicating the failure was not basic connectivity but an inform/adoption path issue (typically caused by controller IP selection or firewall).
+Impact on the project: Adoption is a prerequisite for applying controlled settings. Any instability here must be resolved before running measurements; otherwise the controller could fail to push changes or collect telemetry, harming reproducibility.
+5.1 Diagnostic Data (Windows)
+Key observations from ipconfig and ping tests:
+•	Active Wi-Fi interface: IPv4 192.168.1.83/24 with default gateway 192.168.1.1.
+•	AP IPv4 address: 192.168.1.56 (reachable).
+•	Ping to 192.168.1.56: successful (approximately 2 ms).
+•	Additional adapters present: VMware VMnet1 (192.168.1.10) and VMnet8 (192.168.17.1), plus OpenVPN adapters.
+Interpretation: Multiple virtual/overlay adapters can cause the controller to advertise an incorrect inform IP. The AP then informs to the wrong address and appears offline/adopting in the UI despite being pingable.
+5.2 Remediation Steps (Successful)
+1. Disable virtualization and VPN adapters that could confuse controller IP selection: VMware VMnet1 and VMnet8, plus OpenVPN-related adapters (if present).
+2. Restart the UniFi Network Server service on Windows to force interface re-selection.
+3. Retry adoption in the controller UI (Devices -> U7 Pro -> Adopt/Retry).
+Result: After disabling conflicting adapters and restarting services, the U7 Pro became Online with status 'Up to date'. Uplink was shown as GbE and the AP IP address stabilized at 192.168.1.56.
+5.3 Firewall and Ports (Recorded)
+Even when ping is successful, adoption may fail if Windows Firewall blocks discovery or inform traffic. For repeatability, ensure the following are allowed on the controller host (Private profile): TCP 8443 (controller UI), TCP 8080 (inform), UDP 10001 (discovery), UDP 3478 (STUN). In this setup, disabling conflicting adapters was sufficient, but firewall rules should be documented for future replication.
+ 
+6. Wireless Network Design: Three Single-Band SSIDs
+To enable controlled, band-specific measurements, three SSIDs were created, each constrained to exactly one band (2.4 GHz, 5 GHz, and 6 GHz). This removes ambiguity caused by client band preferences and eliminates the need for steering. It also simplifies experiment scripting and log labeling because the SSID name uniquely identifies the band under test.
+Impact on the project: Separate SSIDs are a high-value design choice for reproducible experiments. They support clear attribution of performance differences to band characteristics rather than to client-side selection behavior. This is especially important when comparing 5 GHz versus 6 GHz, where client support and security requirements can differ.
+6.1 SSID Inventory (Current)
+SSID	Band	Security	PMF	Optimization	Notes
+U7Pro-2.4	2.4 GHz only	WPA2/WPA3	Optional	Standard	11v ON; 11r ON (consider OFF for baseline)
+U7Pro-5GHZ	5 GHz only	WPA2/WPA3	Optional	Standard	Baseline single-band SSID
+U7Pro-6GHZ	6 GHz only	WPA3	As required	Standard	Requires Wi-Fi 6E/7 client
+6.2 SSID Creation Procedure
+1. Navigate to Settings -> WiFi -> Create New WiFi.
+2. Set Name (SSID) and Password; select Network = Native Network.
+3. Set WiFi Optimization = Standard.
+4. Under Advanced -> WiFi Band, enable only the target band (2.4 or 5 or 6 GHz). Ensure other bands are unchecked.
+5. Set Security Protocol: WPA2/WPA3 for 2.4 and 5 GHz; WPA3 for 6 GHz.
+6. Set PMF = Optional for compatibility unless a test requires otherwise.
+7. Create/Save the SSID and repeat for the remaining bands.
+Impact on the project: These steps lock the band variable. Each measurement run can reference the SSID to identify the band, reducing labeling errors and enabling simple automation.
+ 
+7. Advanced SSID Parameters: What They Do and Why They Matter
+This section explains the advanced SSID options used during creation. For each option, the journal notes its primary function and its expected impact on performance measurements. Unless otherwise stated, the baseline goal is to avoid features that introduce policy changes or time-varying behavior.
+WiFi Optimization (Standard/Hotspot/IoT) [High]
+Preset profiles that can adjust multiple low-level behaviors to favor general performance (Standard), captive portal workflows (Hotspot), or higher compatibility with legacy/IoT devices (IoT).
+Different profiles can change airtime behavior and compatibility, confounding controlled comparisons across bands or clients.
+Recommended handling for experiments: Use Standard for all research SSIDs and keep constant across runs.
+WiFi Band selection [High]
+Controls which radios broadcast the SSID. Limiting an SSID to one band ensures the client cannot associate on other bands.
+This is the core control variable for band-by-band experiments and prevents client band preference from biasing results.
+Recommended handling for experiments: Create one SSID per band (as done) and keep Band Steering disabled unless testing steering explicitly.
+Band Steering [High]
+Encourages clients toward a preferred band by delaying or rejecting associations on the non-preferred band.
+Steering masks true band performance and reduces repeatability because client behavior may differ across runs and devices.
+Recommended handling for experiments: Disable for baseline experiments; enable only in a dedicated steering test block.
+BSS Transition (802.11v) [High (multi-AP), Low (single-AP)]
+Allows the AP to suggest that a client move to another AP/BSS (roaming assistance).
+In multi-AP studies, 11v can change roaming timing and alter latency spikes; in single-AP it offers little benefit and may add compatibility risk.
+Recommended handling for experiments: Baseline single-AP SSIDs: OFF. Roaming profiles: define and document OFF/ON variants.
+Fast Roaming (802.11r) [High (roaming studies)]
+Speeds up roaming by enabling fast transition keying (FT), reducing authentication time during handoff.
+Directly affects roaming interruption time, tail latency and packet loss during movement; may cause client interoperability issues.
+Recommended handling for experiments: Baseline throughput/latency: OFF. Enable only for explicit 11r roaming profile and record clients used.
+PMF (Protected Management Frames) [Medium]
+Protects management frames (802.11w). Optional allows both PMF-capable and legacy clients; Required enforces PMF.
+Can affect association/roaming on some clients; must be held constant or treated as a controlled variable.
+Recommended handling for experiments: Use Optional for 2.4/5; for 6 GHz follow WPA3 requirements and record the mode.
+UAPSD (WMM Power Save) [Medium]
+Power-save mechanism that lets clients sleep and retrieve buffered frames in negotiated bursts.
+Can change jitter and tail latency on mobile devices; differing client power behavior can reduce repeatability.
+Recommended handling for experiments: Keep constant across runs; consider disabling for strict latency experiments or record client power mode.
+DTIM Period [Medium]
+How often buffered multicast/broadcast is delivered to sleeping clients. Larger DTIM can increase multicast latency but improve battery life.
+Usually minor for throughput tests, but relevant for latency and discovery-heavy workloads; should be recorded.
+Recommended handling for experiments: Keep Auto or set fixed values; in either case record and keep constant.
+Minimum Data Rate Control [High]
+Sets minimum basic rates. Higher minimum rates reduce low-rate airtime but can exclude weak/edge clients.
+Strongly affects coverage, retries, fairness and sometimes roaming triggers. Changing it invalidates cross-run comparisons.
+Recommended handling for experiments: Use Auto (record) or conservative manual values; do not change between band comparisons unless controlled.
+Multicast/Broadcast Blocker, Proxy ARP, Multicast-to-Unicast [Medium]
+Reduce broadcast/multicast traffic by blocking it, proxying ARP, or converting multicast to unicast.
+Changes airtime usage and latency patterns; can confound baseline comparisons.
+Recommended handling for experiments: Disable for baseline unless studying multicast; if enabled document and keep constant.
+Client Device Isolation [High (if LAN testing)]
+Prevents wireless clients from communicating directly at Layer 2 (guest-like behavior).
+Can break peer-to-peer tests or change routing paths, invalidating throughput/latency measurements.
+Recommended handling for experiments: Keep OFF for research SSIDs unless intentionally testing isolation.
+Group Rekey Interval [Low to Medium]
+Controls how often the group key (GTK) is refreshed. Rekey can briefly disrupt traffic on some clients.
+May create outliers in tail-latency and loss measurements if rekey occurs during a run.
+Recommended handling for experiments: Keep default or set a long fixed interval; record and avoid rekey windows during tests.
+ 
+8. Current Configuration Snapshot (As of 07 Jan 2026)
+Controller: UniFi Network Application on Windows, accessed via https://localhost:8443. AP: UniFi U7 Pro adopted and Online at 192.168.1.56, uplink GbE, firmware 8.3.2.
+Wi-Fi networks: Three single-band SSIDs created (U7Pro-2.4, U7Pro-5GHZ, U7Pro-6GHZ). Optimization is Standard. Security is WPA2/WPA3 for 2.4/5 and WPA3 for 6. PMF is set to Optional where selectable and should be kept consistent where possible.
+8.1 Open Items / Recommended Baseline Hardening
+Before running measurement campaigns, the following items are recommended to prevent confounding and to ensure stable, comparable conditions:
+•	Radio settings: set channel, channel width, and transmit power manually in Devices -> U7 Pro -> Radios; avoid Auto for baseline runs.
+•	Disable 802.11v and 802.11r on baseline single-AP SSIDs unless running explicit roaming profiles.
+•	Disable auto-updates; record controller and AP firmware versions per measurement campaign.
+•	Record DTIM, minimum data rate, and multicast optimization settings used.
+8.2 Suggested Experiment Profiles (Optional)
+Define named profiles and keep them constant within each experimental block:
+•	Baseline-Throughput: Single AP, single-band SSID, steering OFF, 11v/11r OFF, fixed channel/width/power.
+•	Roaming-R0: Multi-AP, 11v OFF, 11r OFF.
+•	Roaming-R1: Multi-AP, 11v ON, 11r OFF.
+•	Roaming-R2: Multi-AP, 11v ON, 11r ON.
+9. Appendix: Troubleshooting Notes (Adoption)
+Symptom: Device appears as Adopting/Offline in controller while ping is successful.
+Likely causes and mitigation:
+•	Wrong controller inform IP due to multiple adapters (VMware/VPN): disable extra adapters or set inform host explicitly.
+•	Firewall blocking discovery/inform: allow TCP 8443/8080 and UDP 10001/3478 on Private profile.
+•	AP previously managed by another controller: reset or migrate and retry adoption.
+Resolved in this setup by disabling VMware VMnet adapters and VPN adapters, restarting UniFi services, and retrying adoption.
+
+## Channel Plan & Global Wireless Defaults (Journal Text)
+
+### Purpose of this section
+
+This section documents the global wireless defaults that influence channel availability, channel width, roaming behavior, and automation features (AI channel selection and meshing). These settings are critical for repeatable measurements because they can introduce time-varying behavior (automatic channel changes) or hidden overhead (wireless backhaul for mesh). For a band-comparison study (2.4/5/6 GHz), the goal is to keep the RF environment as stable as possible and to ensure that the chosen band and channel width remain deterministic throughout the measurement window.
+
+---
+
+### Channel Plan (2.4 GHz, 5 GHz, 6 GHz)
+
+The “Channel Plan” view shows which channels are available and permitted for use for each band (2.4/5/6 GHz) and for each channel width option (20/40/80/160/320 MHz, where supported). In this interface, channels may appear as in-use, enabled, DFS, not available, or excluded. The channel plan itself does not force a channel; instead, it constrains what the system is allowed to select (manually or automatically).
+
+**Impact on the project:** Channel selection and channel width directly affect throughput, required SNR, interference resilience, retry rates, and stability. A wider channel (e.g., 160/320 MHz) can increase peak throughput but is typically more sensitive to noise and co-channel interference, which can reduce repeatability. For baseline research, the channel plan is used as a reference to ensure selected channels are valid and not excluded.
+
+**Recorded state (from UI at time of configuration):** Channel availability is displayed for 2.4 GHz (channels 1–14), 5 GHz (36–165 with DFS markings), and 6 GHz (lower and upper ranges). At least one 2.4 GHz channel is shown “in use.” No channel exclusions were intentionally applied in this step.
+
+---
+
+### Default WiFi Speeds (Maximum Speed / Conservative / Custom)
+
+The “Default WiFi Speeds” control defines the default channel width policy across the environment. It does not guarantee a specific throughput, but it heavily influences RF behavior by setting preferred channel widths per band.
+
+* **Maximum Speed:** Prioritizes wider channels to maximize peak rates.
+  **Project impact:** May reduce reproducibility because results become highly dependent on local RF conditions and client capability.
+* **Conservative:** Uses more moderate channel widths to favor stability.
+  **Project impact:** Generally more repeatable than Maximum Speed, but may still allow wide channels depending on band and device defaults.
+* **Custom:** Allows explicit selection of channel width per band.
+  **Project impact:** Best option for research-grade repeatability because it fixes a key independent variable.
+
+**Recorded state (from UI at time of configuration):** The system was set to **Conservative**. The displayed channel-width selections showed:
+
+* **2.4 GHz = 20 MHz**
+* **5 GHz = 40 MHz**
+* **6 GHz = 160 MHz**
+  These are defaults; final research baselines may override them per radio/device to ensure strict repeatability.
+
+---
+
+### Extended 5 GHz Spectrum (DFS)
+
+The “Extended 5 GHz Spectrum (DFS)” option enables the use of DFS channels in the 5 GHz band. DFS channels can be less congested, but they may require radar detection procedures and may force channel changes if radar is detected.
+
+**Impact on the project:** DFS can improve throughput stability in crowded environments but can also introduce non-deterministic channel changes, which harms repeatability. For baseline experiments, DFS should be avoided unless it is explicitly studied as an experimental variable.
+
+**Recorded state:** In the UI snapshot, the DFS extension option was shown but not clearly enabled. DFS usage is treated as a controlled variable and should remain fixed within an experiment block.
+
+---
+
+### Channel AI
+
+“Channel AI” is an automated channel optimization feature intended to select channels based on environmental observations.
+
+**Impact on the project:** This feature can change channels over time. For controlled experiments, automated channel changes are a major confounding factor because they alter interference conditions and invalidate comparisons across runs.
+
+**Recorded state:** Channel AI was visible with a “Click Here to Configure” entry. For reproducible measurements, the recommended handling is to keep Channel AI disabled (or not configured) and to use manual, fixed channels.
+
+---
+
+### 5 GHz Roaming Assistant (Threshold dBm)
+
+The 5 GHz Roaming Assistant influences roaming behavior by encouraging clients to roam when RSSI drops below a configured threshold. It may effectively force or accelerate roaming decisions in multi-AP environments.
+
+**Impact on the project:** This setting is highly relevant for roaming-focused studies (handoff time, latency spikes, packet loss during movement). In a single-AP baseline, it provides limited value and can introduce unwanted disconnect/reconnect behavior for edge clients.
+
+**Recorded state:** The option was visible with a threshold control in the UI. For baseline single-AP experiments, the recommended handling is OFF. For roaming experiments, it can be enabled as a separate, documented profile with a fixed threshold.
+
+---
+
+### Wireless Meshing (Mesh Parent / Mesh Monitor)
+
+Wireless Meshing enables APs to uplink via Wi-Fi (wireless backhaul) instead of Ethernet. The UI showed “Mesh Parent 1 AP” enabled and additional mesh monitoring options.
+
+**Impact on the project:** Meshing can significantly alter throughput and latency because wireless backhaul consumes airtime and competes with client traffic. It introduces a large confounder in performance experiments unless the project explicitly studies mesh backhaul behavior.
+
+**Recorded state:** Meshing was shown enabled (Mesh Parent checked). For an Ethernet-uplinked baseline (GbE uplink), the recommended handling is to disable wireless meshing unless mesh is the intended test scenario.
+
+---
+
+### UniFi Auto-Link
+
+“UniFi Auto-Link” is an automation feature that may assist with discovery and linking behaviors across devices/services.
+
+**Impact on the project:** Typically low direct RF impact, but any automation that modifies behavior should be kept constant across experiment runs to avoid unintended changes.
+
+**Recorded state:** UniFi Auto-Link was shown enabled. For strict baseline control, the recommended handling is to keep it fixed (preferably disabled if not needed), and record its state for repeatability.
+
+Radio Baseline Lock (U7 Pro)
+•	“To ensure reproducible RF conditions, all radios were configured manually. Channel width, channel number, and transmit power were fixed per band to prevent automatic changes during measurement runs.”
+•	“2.4 GHz: 20 MHz, Channel 11, TX Power set to Custom 10 dBm.
+5 GHz: 80 MHz, Channel 36 (non-DFS), TX Power set to Custom 16 dBm.
+6 GHz: 160 MHz, Channel 85, TX Power set to Custom 16 dBm.”
+•	“Roaming Assistant and Minimum RSSI were kept disabled to avoid forced roaming/disconnect behavior in single-AP baseline experiments.”
+
+
+
+2. SOURCE 2 — AP Details (verbatim)
+
+================================================================================
+
+## Text to add to the journal / thesis (Chapter 5 – AP Details)
+
+### 5.1 Access Point Under Test (AUT): Ubiquiti UniFi U7 Pro
+
+The access point under test (AUT) in this chapter is a **Ubiquiti UniFi U7 Pro** (Model: *U7-Pro*). Device-level inventory and runtime information were collected directly from the AP via SSH, ensuring that all reported software, kernel, radio, and network parameters correspond to the actual state of the device at measurement time.
+
+---
+
+### 5.1.1 Operating System, Kernel, and Firmware Stack
+
+The UniFi U7 Pro runs an embedded Linux environment based on **OpenWrt**. The device reports:
+
+* **Kernel:** Linux **5.4.213** (PREEMPT, ARMv7l)
+* **OS:** **OpenWrt 23.05-SNAPSHOT**
+* **Firmware branch indicator:** `/etc/version = BZ.8.3.2`
+* **UniFi device firmware/application version:** **8.3.2.18064** (reported by `info`)
+
+This software stack indicates a vendor-customized OpenWrt-based distribution with UniFi-specific management components. Time synchronization is active (**NTP: Synchronized**), which is important for timestamp consistency in logs and for repeatable experimentation.
+
+---
+
+### 5.1.2 Compute Resources (CPU, Memory, Storage)
+
+Hardware compute characteristics reported by the OS are as follows:
+
+* **CPU architecture:** **ARMv7**
+* **Number of logical processors:** **4** (processors 0–3)
+* **Hardware platform string:** “Generic DT based system” (device tree based)
+
+Memory and storage allocations (as reported by the OS utilities):
+
+* **RAM (total):** ~**897,856 KiB** (~0.88 GB)
+* **Swap:** **0**
+* **Local storage (log partition):** `/dev/mmcblk0p7` ~**1.9 GB** mounted at `/tmp/log`
+* Root and temporary filesystems are largely **tmpfs**, typical for embedded platforms.
+
+At the time of capture, the device uptime was ~**3 hours 58 minutes**, and the system load averages were low, indicating a stable operating state during configuration.
+
+---
+
+### 5.1.3 Network Connectivity and Management Plane
+
+The U7 Pro is connected via its primary Ethernet interface and bridged into the LAN:
+
+* **Ethernet interface:** `eth0` (member of `br0`)
+* **Bridge interface:** `br0`
+* **IPv4 address:** **192.168.1.56/24**
+* **MAC address:** **84:78:48:e4:ff:c8**
+* **Controller inform endpoint:** **Connected ([http://192.168.1.83:8080/inform](http://192.168.1.83:8080/inform))**
+
+Link-layer negotiation confirms the physical uplink characteristics:
+
+* **Supported link modes:** up to **2.5 Gbps** (2500baseT/Full supported)
+* **Negotiated speed (current):** **1000 Mb/s**, **Full duplex**
+* **Auto-negotiation:** enabled
+* **Link detected:** yes
+
+This confirms that, although the AP supports 2.5GbE at the PHY level, the current connection is operating at **1GbE**, which may bound maximum real throughput in high-rate scenarios (especially on 6 GHz).
+
+---
+
+### 5.1.4 Radio Interfaces and SSID-to-Band Mapping (Three-SSID Design)
+
+Three dedicated SSIDs were configured to isolate experiments per band. The OS reports three active AP interfaces corresponding to three physical radios:
+
+#### 2.4 GHz radio (phy#5)
+
+* **SSID:** `U7Pro-2.4GHZ`
+* **Channel:** **11** (2462 MHz)
+* **Channel width:** **20 MHz**
+* **Transmit power:** **10 dBm**
+* **AP interface:** `wifi0ap5`
+
+#### 5 GHz radio (phy#6)
+
+* **SSID:** `U7Pro-5GHZ`
+* **Channel:** **36** (5180 MHz)
+* **Channel width:** **80 MHz**
+* **Transmit power:** **16 dBm**
+* **AP interface:** `wifi1ap6`
+
+#### 6 GHz radio (phy#7)
+
+* **SSID:** `U7Pro-6GHZ`
+* **Channel:** **85** (6375 MHz)
+* **Channel width:** **160 MHz** (center1: 6345 MHz)
+* **Transmit power:** **16 dBm**
+* **AP interface:** `wifi2ap7`
+
+This configuration implements a **band-separated SSID strategy** (one SSID per band) to prevent client-side band steering effects from contaminating measurements and to improve experiment repeatability. Each band can be tested independently under controlled RF and configuration conditions.
+
+---
+
+### 5.1.5 PHY Capabilities and Standards Support (HE/EHT)
+
+The radio capability output shows support for advanced PHY features, including:
+
+* **HE (802.11ax) capabilities** on supported bands (HE MAC/PHY capabilities present)
+* **EHT (802.11be / Wi-Fi 7) capability indicators** are present in `iw phy` output (EHT MAC/PHY capability blocks)
+
+The `iw phy` output also indicates **2 spatial streams (2x2)** support for the reported HE MCS/NSS sets (1–2 streams supported; 3+ not supported), consistent with common high-performance enterprise/AP designs.
+
+---
+
+### 5.1.6 Regulatory Domain and Channel Constraints
+
+Regulatory information is important for reproducibility because it governs available channels, maximum EIRP/tx power, and DFS behavior.
+
+* Global regulatory domain shows `country 00: DFS-UNSET` as a generic baseline.
+* Each radio PHY reports a **self-managed country domain: FR (France), DFS-ETSI**, with constraints such as:
+
+  * 5 GHz limitations including DFS/passive scanning rules and indoor/outdoor restrictions
+  * 6 GHz availability reported for **5945–6425 MHz** with **NO-OUTDOOR** constraint
+  * maximum allowed power values differ by band segment (as shown per frequency table)
+
+These domain constraints may directly affect channel selection, channel width feasibility (e.g., 160/320 MHz), and any DFS-related interruptions during testing.
+
+---
+
+### 5.1.7 Management Tools Availability
+
+The device provides the `info` command for device inventory and controller status. The legacy UniFi command `mca-status` is not present (`not found`) in this firmware build; therefore, status and configuration should be extracted using `info`, `iw`, and standard Linux network utilities.
+
+---
