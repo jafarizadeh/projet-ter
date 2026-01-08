@@ -39,27 +39,27 @@ from typing import Dict, Any, Optional, List, Tuple
 
 
 # -------- iw link / station dump --------
-RE_SSID  = re.compile(r"SSID:\s*(.+)")
-RE_FREQ  = re.compile(r"freq:\s*([\d.]+)")
-RE_SIG   = re.compile(r"signal:\s*(-?\d+)\s*dBm")
-RE_RX    = re.compile(r"rx bitrate:\s*([\d.]+)\s*MBit/s")
-RE_TX    = re.compile(r"tx bitrate:\s*([\d.]+)\s*MBit/s")
+RE_SSID = re.compile(r"SSID:\s*(.+)")
+RE_FREQ = re.compile(r"freq:\s*([\d.]+)")
+RE_SIG = re.compile(r"signal:\s*(-?\d+)\s*dBm")
+RE_RX = re.compile(r"rx bitrate:\s*([\d.]+)\s*MBit/s")
+RE_TX = re.compile(r"tx bitrate:\s*([\d.]+)\s*MBit/s")
 RE_BSSID = re.compile(r"Connected to\s+([0-9a-fA-F:]{17})")
 
 # Station dump (best-effort, depends on driver/kernel)
 RE_ST_TX_RETRIES = re.compile(r"tx retries:\s*(\d+)")
-RE_ST_TX_FAILED  = re.compile(r"tx failed:\s*(\d+)")
-RE_ST_RX_BYTES   = re.compile(r"rx bytes:\s*(\d+)")
-RE_ST_TX_BYTES   = re.compile(r"tx bytes:\s*(\d+)")
-RE_ST_RX_PKTS    = re.compile(r"rx packets:\s*(\d+)")
-RE_ST_TX_PKTS    = re.compile(r"tx packets:\s*(\d+)")
-RE_ST_SIG_AVG    = re.compile(r"signal avg:\s*(-?\d+)\s*dBm")
-RE_ST_SIG_CURR   = re.compile(r"signal:\s*(-?\d+)\s*dBm")
+RE_ST_TX_FAILED = re.compile(r"tx failed:\s*(\d+)")
+RE_ST_RX_BYTES = re.compile(r"rx bytes:\s*(\d+)")
+RE_ST_TX_BYTES = re.compile(r"tx bytes:\s*(\d+)")
+RE_ST_RX_PKTS = re.compile(r"rx packets:\s*(\d+)")
+RE_ST_TX_PKTS = re.compile(r"tx packets:\s*(\d+)")
+RE_ST_SIG_AVG = re.compile(r"signal avg:\s*(-?\d+)\s*dBm")
+RE_ST_SIG_CURR = re.compile(r"signal:\s*(-?\d+)\s*dBm")
 
 # -------- ping summaries --------
 RE_PING_LOSS = re.compile(r"(\d+(?:\.\d+)?)%\s+packet loss")
 RE_PING_TXRX = re.compile(r"(\d+)\s+packets transmitted,\s+(\d+)\s+received")
-RE_RTT       = re.compile(r"rtt min/avg/max/mdev = ([\d.]+)/([\d.]+)/([\d.]+)/([\d.]+)\s*ms")
+RE_RTT = re.compile(r"rtt min/avg/max/mdev = ([\d.]+)/([\d.]+)/([\d.]+)/([\d.]+)\s*ms")
 
 # -------- run folder pattern --------
 RE_RUN_DIR = re.compile(r".*_(?:r\d+|redo_r\d+)_\d{8}T\d{6}Z$")
@@ -67,14 +67,14 @@ RE_RUN_DIR = re.compile(r".*_(?:r\d+|redo_r\d+)_\d{8}T\d{6}Z$")
 # -------- filenames (from your bash collector) --------
 F_META = "00_meta.txt"
 F_LINK_BEFORE = "03_link_before.txt"
-F_STA_BEFORE  = "04_station_before.txt"
-F_PING_BASE   = "05_ping_baseline.txt"
-F_IPERF_DL_J  = "06_iperf3_tcp_DL.json"
-F_IPERF_UL_J  = "07_iperf3_tcp_UL.json"
-F_IPERF_UN_J  = "08_iperf3_under_load.json"
-F_PING_LOAD   = "09_ping_under_load_to_AP.txt"
-F_LINK_AFTER  = "10_link_after.txt"
-F_STA_AFTER   = "11_station_after.txt"
+F_STA_BEFORE = "04_station_before.txt"
+F_PING_BASE = "05_ping_baseline.txt"
+F_IPERF_DL_J = "06_iperf3_tcp_DL.json"
+F_IPERF_UL_J = "07_iperf3_tcp_UL.json"
+F_IPERF_UN_J = "08_iperf3_under_load.json"
+F_PING_LOAD = "09_ping_under_load_to_AP.txt"
+F_LINK_AFTER = "10_link_after.txt"
+F_STA_AFTER = "11_station_after.txt"
 
 F_ERR_DL = "06_iperf3_tcp_DL_err.txt"
 F_ERR_UL = "07_iperf3_tcp_UL_err.txt"
@@ -84,10 +84,10 @@ F_ERR_UN = "08_iperf3_under_load_err.txt"
 def eprint(msg: str) -> None:
     print(msg, file=sys.stderr)
 
+
 def die(msg: str, code: int = 1) -> None:
     eprint(msg)
     raise SystemExit(code)
-
 
 
 def read_text(p: Path) -> str:
@@ -103,14 +103,19 @@ def read_json(p: Path) -> Optional[Dict[str, Any]]:
     except (FileNotFoundError, json.JSONDecodeError):
         return None
 
+
 def classify_iperf_err(err_text: str) -> str:
+    """
+    Classify iperf3 stderr content into:
+      - none:     empty stderr
+      - teardown: common benign "end-of-test / JSON finish" / fd/cookie/mutex issues
+      - fatal:    anything else (conservative)
+    """
     s = (err_text or "").strip()
     if not s:
         return "none"
 
     sl = s.lower()
-
-    # Common "teardown / internal" markers seen in iperf3 logs
     teardown_markers = (
         "bad file descriptor",
         "unable to receive cookie",
@@ -121,9 +126,8 @@ def classify_iperf_err(err_text: str) -> str:
     )
     if any(m in sl for m in teardown_markers):
         return "teardown"
-
-    # Everything else treat as fatal (conservative)
     return "fatal"
+
 
 def last_match(regex: re.Pattern, text: str, default: str = "") -> str:
     m = regex.findall(text)
@@ -144,13 +148,13 @@ def parse_link(text: str) -> Dict[str, str]:
 def parse_station_dump(text: str) -> Dict[str, str]:
     return {
         "tx_retries": last_match(RE_ST_TX_RETRIES, text, ""),
-        "tx_failed":  last_match(RE_ST_TX_FAILED,  text, ""),
-        "rx_bytes":   last_match(RE_ST_RX_BYTES,   text, ""),
-        "tx_bytes":   last_match(RE_ST_TX_BYTES,   text, ""),
-        "rx_pkts":    last_match(RE_ST_RX_PKTS,    text, ""),
-        "tx_pkts":    last_match(RE_ST_TX_PKTS,    text, ""),
+        "tx_failed": last_match(RE_ST_TX_FAILED, text, ""),
+        "rx_bytes": last_match(RE_ST_RX_BYTES, text, ""),
+        "tx_bytes": last_match(RE_ST_TX_BYTES, text, ""),
+        "rx_pkts": last_match(RE_ST_RX_PKTS, text, ""),
+        "tx_pkts": last_match(RE_ST_TX_PKTS, text, ""),
         "signal_avg_dbm": last_match(RE_ST_SIG_AVG, text, ""),
-        "signal_dbm":     last_match(RE_ST_SIG_CURR, text, ""),
+        "signal_dbm": last_match(RE_ST_SIG_CURR, text, ""),
     }
 
 
@@ -179,9 +183,9 @@ def parse_ping(text: str) -> Dict[str, str]:
 
     m_rtt = RE_RTT.search(text)
     if m_rtt:
-        out["rtt_min_ms"]  = m_rtt.group(1)
-        out["rtt_avg_ms"]  = m_rtt.group(2)
-        out["rtt_max_ms"]  = m_rtt.group(3)
+        out["rtt_min_ms"] = m_rtt.group(1)
+        out["rtt_avg_ms"] = m_rtt.group(2)
+        out["rtt_max_ms"] = m_rtt.group(3)
         out["rtt_mdev_ms"] = m_rtt.group(4)
 
     return out
@@ -262,6 +266,29 @@ def missing_flag(j: Optional[Dict[str, Any]], metric_str: str) -> str:
     return "1" if metric_str == "" else "0"
 
 
+def run_quality(
+    dl_missing: str,
+    ul_missing: str,
+    under_missing: str,
+    dl_err_class: str,
+    ul_err_class: str,
+    under_err_class: str,
+) -> str:
+    """
+    Conservative roll-up:
+      BAD  : any missing metric OR any fatal iperf error
+      WARN : any teardown iperf error (benign-ish) and not BAD
+      OK   : clean
+    """
+    if dl_missing == "1" or ul_missing == "1" or under_missing == "1":
+        return "BAD"
+    if "fatal" in (dl_err_class, ul_err_class, under_err_class):
+        return "BAD"
+    if "teardown" in (dl_err_class, ul_err_class, under_err_class):
+        return "WARN"
+    return "OK"
+
+
 def write_csv(path: Path, fieldnames: List[str], rows: List[Dict[str, Any]]) -> None:
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
@@ -323,6 +350,9 @@ def build_rows_for_one_target(
         ul_err_class = classify_iperf_err(ul_err)
         un_err_class = classify_iperf_err(un_err)
 
+        dl_missing = missing_flag(dl_j, dl_ex["mbps_sender"])
+        ul_missing = missing_flag(ul_j, ul_ex["mbps_sender"])
+        under_missing = missing_flag(un_j, un_ex["mbps_sender"])
 
         compact = {
             "scenario": scenario,
@@ -353,6 +383,7 @@ def build_rows_for_one_target(
             "rx_mbps_after": link_a["rx_mbps"],
             "tx_mbps_after": link_a["tx_mbps"],
 
+            # NOTE: names kept for backward compatibility with your current pipeline
             "tcp_dl_mbps_sum_sender": dl_ex["mbps_sender"],
             "tcp_ul_mbps_sum_sender": ul_ex["mbps_sender"],
             "underload_ul_mbps_sum_sender": un_ex["mbps_sender"],
@@ -365,14 +396,24 @@ def build_rows_for_one_target(
             "ping_load_rtt_avg_ms": ping_load["rtt_avg_ms"],
             "ping_load_rtt_mdev_ms": ping_load["rtt_mdev_ms"],
 
-            "dl_missing": missing_flag(dl_j, dl_ex["mbps_sender"]),
-            "ul_missing": missing_flag(ul_j, ul_ex["mbps_sender"]),
-            "under_missing": missing_flag(un_j, un_ex["mbps_sender"]),
+            "dl_missing": dl_missing,
+            "ul_missing": ul_missing,
+            "under_missing": under_missing,
 
             "iperf_dl_err_nonempty": "1" if dl_err else "0",
             "iperf_ul_err_nonempty": "1" if ul_err else "0",
             "iperf_under_err_nonempty": "1" if un_err else "0",
+
+            "iperf_dl_err_class": dl_err_class,
+            "iperf_ul_err_class": ul_err_class,
+            "iperf_under_err_class": un_err_class,
+
+            "iperf_dl_err_head": (dl_err[:160].replace("\n", " | ") if dl_err else ""),
             "iperf_ul_err_head": (ul_err[:160].replace("\n", " | ") if ul_err else ""),
+            "iperf_under_err_head": (un_err[:160].replace("\n", " | ") if un_err else ""),
+
+            "run_quality": run_quality(dl_missing, ul_missing, under_missing,
+                                       dl_err_class, ul_err_class, un_err_class),
         }
         compact_rows.append(compact)
 
@@ -469,8 +510,15 @@ def union_fieldnames(rows: List[Dict[str, Any]], prefer_first_row_order: bool = 
     return first + extras_sorted
 
 
-def run_one(proj_root: Path, scenario: str, ap: str, dist: str, band: str,
-            quiet: bool, strict: bool) -> int:
+def run_one(
+    proj_root: Path,
+    scenario: str,
+    ap: str,
+    dist: str,
+    band: str,
+    quiet: bool,
+    strict: bool,
+) -> int:
     runs_root = proj_root / "data" / "raw" / scenario / ap / dist / band
     if not runs_root.exists():
         if strict:
@@ -510,8 +558,11 @@ def run_one(proj_root: Path, scenario: str, ap: str, dist: str, band: str,
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
-    p.add_argument("--proj-root", default=None,
-                   help="Path to project root (default: auto-detect; fallback: ~/projet-ter)")
+    p.add_argument(
+        "--proj-root",
+        default=None,
+        help="Path to project root (default: auto-detect; fallback: ~/projet-ter)",
+    )
     p.add_argument("--scenario", default="single-ap", help="single-ap / multi-ap")
     p.add_argument("--ap", required=True, help="AP folder name (e.g., u7-pro)")
     p.add_argument("--distance", default="near", help="near/mid/far or all")
