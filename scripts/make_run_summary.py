@@ -10,17 +10,17 @@ Purpose:
     2) summary_runs_master.csv (rich / master)
 
 Inputs:
-  <proj>/data/raw/<scenario>/<ap>/<distance>/<band>/<RUN_DIR>/
+  <proj>/data/raw/<scenario>/<ap>/<band>/<distance>/<RUN_DIR>/
 
 Outputs:
-  <proj>/results/<scenario>/<ap>/<distance>/<band>/excels/summary_runs.csv
-  <proj>/results/<scenario>/<ap>/<distance>/<band>/excels/summary_runs_master.csv
+  <proj>/results/<scenario>/<ap>/<band>/<distance>/excels/summary_runs.csv
+  <proj>/results/<scenario>/<ap>/<band>/<distance>/excels/summary_runs_master.csv
 
 Common parameters:
   --scenario  single-ap | multi-ap        (default: single-ap)
   --ap        u7-pro | raspberry-pi | cisco-c9115 | ...
-  --distance  near | mid | far | all      (default: near)
   --band      2p4g | 5g | 6g | all        (default: 2p4g)
+  --distance  near | mid | far | all      (default: near)
   --proj-root ~/projet-ter                (optional; auto-detect if omitted)
 
 Examples:
@@ -310,10 +310,10 @@ def detect_project_root(start: Path) -> Optional[Path]:
 
 
 def build_rows_for_one_target(
-    proj_root: Path, scenario: str, ap: str, dist: str, band: str
+    proj_root: Path, scenario: str, ap: str, band: str, dist: str
 ) -> Tuple[Path, Path, Path, List[Dict[str, Any]], List[Dict[str, Any]]]:
-    runs_root = proj_root / "data" / "raw" / scenario / ap / dist / band
-    out_dir = proj_root / "results" / scenario / ap / dist / band / "excels"
+    runs_root = proj_root / "data" / "raw" / scenario / ap / band / dist
+    out_dir = proj_root / "results" / scenario / ap / band / dist / "excels"
     out_csv_compact = out_dir / "summary_runs.csv"
     out_csv_master = out_dir / "summary_runs_master.csv"
 
@@ -357,8 +357,8 @@ def build_rows_for_one_target(
         compact = {
             "scenario": scenario,
             "ap": ap,
-            "distance": dist,
             "band": band,
+            "distance": dist,
 
             "run_dir": run.name,
             "run_id": meta.get("run_id", run.name),
@@ -514,12 +514,12 @@ def run_one(
     proj_root: Path,
     scenario: str,
     ap: str,
-    dist: str,
     band: str,
+    dist: str,
     quiet: bool,
     strict: bool,
 ) -> int:
-    runs_root = proj_root / "data" / "raw" / scenario / ap / dist / band
+    runs_root = proj_root / "data" / "raw" / scenario / ap / band / dist
     if not runs_root.exists():
         if strict:
             die(f"Missing raw folder: {runs_root}", 2)
@@ -536,7 +536,7 @@ def run_one(
         return 0
 
     runs_root, out_dir, out_csv_compact, compact_rows, master_rows = build_rows_for_one_target(
-        proj_root, scenario, ap, dist, band
+        proj_root, scenario, ap, band, dist
     )
     out_csv_master = out_dir / "summary_runs_master.csv"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -548,7 +548,7 @@ def run_one(
     write_csv(out_csv_master, master_fields, master_rows)
 
     if not quiet:
-        print(f"[OK] {scenario}/{ap}/{dist}/{band}: {len(compact_rows)} runs")
+        print(f"[OK] {scenario}/{ap}/{band}/{dist}: {len(compact_rows)} runs")
         print(f"     Input : {runs_root}")
         print(f"     Output: {out_csv_compact}")
         print(f"     Output: {out_csv_master}")
@@ -565,8 +565,8 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--scenario", default="single-ap", help="single-ap / multi-ap")
     p.add_argument("--ap", required=True, help="AP folder name (e.g., u7-pro)")
-    p.add_argument("--distance", default="near", help="near/mid/far or all")
     p.add_argument("--band", default="2p4g", help="2p4g/5g/6g or all")
+    p.add_argument("--distance", default="near", help="near/mid/far or all")
     p.add_argument("--quiet", action="store_true", help="Less console output")
     p.add_argument("--strict", action="store_true", help="Fail if folders/runs are missing instead of SKIP")
     return p.parse_args()
@@ -585,8 +585,8 @@ def main() -> int:
     bands = ["2p4g", "5g", "6g"] if args.band == "all" else [args.band]
 
     rc = 0
-    for d in distances:
-        for b in bands:
+    for d in bands:
+        for b in distances:
             rc = max(rc, run_one(proj_root, args.scenario, args.ap, d, b, args.quiet, args.strict))
     return rc
 

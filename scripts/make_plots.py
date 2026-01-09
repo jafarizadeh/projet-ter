@@ -10,31 +10,32 @@ Purpose:
     - summary_runs_master.csv
 
 Inputs:
-  <proj>/results/<scenario>/<ap>/<distance>/<band>/excels/summary_runs.csv
-  <proj>/results/<scenario>/<ap>/<distance>/<band>/excels/summary_runs_master.csv
+  <proj>/results/<scenario>/<ap>/<band>/<distance>/excels/summary_runs.csv
+  <proj>/results/<scenario>/<ap>/<band>/<distance>/excels/summary_runs_master.csv
 
 Outputs:
-  <proj>/results/<scenario>/<ap>/<distance>/<band>/plots/*.png
-  <proj>/results/<scenario>/<ap>/<distance>/<band>/plots/*.pdf
+  <proj>/results/<scenario>/<ap>/<band>/<distance>/plots/*.png
+  <proj>/results/<scenario>/<ap>/<band>/<distance>/plots/*.pdf
 
 Common parameters:
   --scenario  single-ap | multi-ap        (default: single-ap)
   --ap        u7-pro | raspberry-pi | cisco-c9115 | ...
-  --distance  near | mid | far | all      (default: near)
   --band      2p4g | 5g | 6g | all        (default: 2p4g)
+  --distance  near | mid | far | all      (default: near)
+
 
 Examples:
   # default (near + 2p4g)
   python3 make_plots.py --ap u7-pro
 
   # mid + 5g
-  python3 make_plots.py --ap u7-pro --distance mid --band 5g
+  python3 make_plots.py --ap u7-pro --band 5g --distance mid
 
   # far + 6g
-  python3 make_plots.py --ap cisco-c9115 --distance far --band 6g
+  python3 make_plots.py --ap cisco-c9115 --band 6g --distance far
 
-  # generate plots for all distances/bands (loops internally)
-  python3 make_plots.py --ap u7-pro --distance all --band all
+  # generate plots for all bands/distances (loops internally)
+  python3 make_plots.py --ap u7-pro --band all --distance all
 
 Notes:
   - If compact CSV is missing but master CSV exists, master will be used as compact.
@@ -226,8 +227,8 @@ def plot_hist(out_dir: Path, prefix: str, df: pd.DataFrame, col: str, title: str
 
 
 # ---------------- per-target run ----------------
-def make_plots_for_target(proj_root: Path, scenario: str, ap: str, distance: str, band: str) -> int:
-    base = proj_root / "results" / scenario / ap / distance / band
+def make_plots_for_target(proj_root: Path, scenario: str, ap: str, band: str, distance: str) -> int:
+    base = proj_root / "results" / scenario / ap / band / distance
     in_dir = base / "excels"
     out_dir = base / "plots"
 
@@ -238,7 +239,7 @@ def make_plots_for_target(proj_root: Path, scenario: str, ap: str, distance: str
     df_m = read_csv_optional(csv_master)
 
     if df_c is None and df_m is None:
-        print(f"== PLOTS: SKIP  {scenario}/{ap}/{distance}/{band}  (no CSVs)")
+        print(f"== PLOTS: SKIP  {scenario}/{ap}/{band}/{distance}  (no CSVs)")
         return 0
 
     # Prefer master for extras, but keep compact as baseline
@@ -246,7 +247,7 @@ def make_plots_for_target(proj_root: Path, scenario: str, ap: str, distance: str
         df_c = df_m.copy()
 
     ensure_dir(out_dir)
-    prefix = f"{scenario}_{ap}_{distance}_{band}"
+    prefix = f"{scenario}_{ap}_{band}_{distance}"
 
     # Numeric conversion (compact)
     df_c = to_num(df_c, [
@@ -410,7 +411,7 @@ def make_plots_for_target(proj_root: Path, scenario: str, ap: str, distance: str
     total = len(results)
     ok_n = sum(1 for _, st, _ in results if st == "OK")
 
-    print(f"== PLOTS: {scenario}/{ap}/{distance}/{band} ==")
+    print(f"== PLOTS: {scenario}/{ap}/{band}/{distance} ==")
     print(f"Input : {in_dir}")
     print(f"Output: {out_dir}")
     print(f"CSV   : {'summary_runs.csv' if csv_compact.exists() else ''} {'summary_runs_master.csv' if csv_master.exists() else ''}".strip())
@@ -431,8 +432,8 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(add_help=True)
     p.add_argument("--scenario", default="single-ap", help="single-ap | multi-ap")
     p.add_argument("--ap", required=True, help="AP name folder (e.g., u7-pro, raspberry-pi, cisco-c9115, ...)")
-    p.add_argument("--distance", default="near", help="near | mid | far | all")
     p.add_argument("--band", default="2p4g", help="2p4g | 5g | 6g | all")
+    p.add_argument("--distance", default="near", help="near | mid | far | all")
     p.add_argument("--proj-root", default=None, help="Project root path (optional). If omitted, auto-detected.")
     return p.parse_args()
 
@@ -454,8 +455,8 @@ def main() -> int:
     bands = ["2p4g", "5g", "6g"] if args.band == "all" else [args.band]
 
     rc = 0
-    for d in distances:
-        for b in bands:
+    for d in bands:
+        for b in distances:
             rc |= make_plots_for_target(proj_root, args.scenario, args.ap, d, b)
     return rc
 

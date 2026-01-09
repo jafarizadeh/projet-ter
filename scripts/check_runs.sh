@@ -9,14 +9,14 @@ set -euo pipefail
 #   Uses shared QC logic in: lib/qc_common.sh
 #
 # Inputs:
-#   <proj>/data/raw/<scenario>/<ap>/<distance>/<band>/<RUN_ID>/
+#   <proj>/data/raw/<scenario>/<ap>/<band>/<distance>/<RUN_ID>/
 #
 # Examples:
-#   ./check_runs.sh --distance near --band 2p4g --ssid "U7Pro-2.4GHZ"
-#   ./check_runs.sh --distance mid  --band 5g   --ssid "U7Pro-5GHZ"
-#   ./check_runs.sh --scenario single-ap --ap u7-pro --distance far --band 6g --ssid "U7Pro-6GHZ"
-#   ./check_runs.sh --root ~/projet-ter/data/raw/single-ap/u7-pro/near/2p4g --ssid "U7Pro-2.4GHZ"
-#   ./check_runs.sh --quiet --distance near --band 2p4g --ssid "U7Pro-2.4GHZ"
+#   ./check_runs.sh --band 2p4g --distance near --ssid "U7Pro-2.4GHZ"
+#   ./check_runs.sh --band 5g --distance mid  --ssid "U7Pro-5GHZ"
+#   ./check_runs.sh --scenario single-ap --ap u7-pro --band 6g --distance far --ssid "U7Pro-6GHZ"
+#   ./check_runs.sh --root ~/projet-ter/data/raw/single-ap/u7-pro/2p4g /near--ssid "U7Pro-2.4GHZ"
+#   ./check_runs.sh --quiet --band 2p4g --distance near --ssid "U7Pro-2.4GHZ"
 #
 # Exit codes:
 #   0 PASS, 1 FAIL (QC issues), 2 usage/missing tools/lib, 3 no runs found/root missing
@@ -40,8 +40,8 @@ Usage:
 Options:
   --scenario <name>          (default: $SCENARIO)
   --ap <name>                (default: $AP_NAME)
-  --distance <near|mid|far>  (default: $DIST)
   --band <2p4g|5g|6g>        (default: $BAND)
+  --distance <near|mid|far>  (default: $DIST)
 
   --ssid <ssid>              (REQUIRED)
   --bssid <xx:xx:..>         (optional)
@@ -59,8 +59,8 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --scenario) SCENARIO="$2"; shift 2;;
     --ap) AP_NAME="$2"; shift 2;;
-    --distance) DIST="$2"; shift 2;;
     --band) BAND="$2"; shift 2;;
+    --distance) DIST="$2"; shift 2;;
 
     --ssid) SSID="$2"; shift 2;;
     --bssid) BSSID="$2"; shift 2;;
@@ -89,7 +89,7 @@ source "$QC_LIB"
 
 # ---------- resolve root ----------
 if [[ -z "$ROOT" ]]; then
-  ROOT="$PROJ_ROOT/data/raw/$SCENARIO/$AP_NAME/$DIST/$BAND"
+  ROOT="$PROJ_ROOT/data/raw/$SCENARIO/$AP_NAME/$BAND/$DIST"
 else
   ROOT="$(cd -- "$ROOT" 2>/dev/null && pwd)" || { echo "ERROR: invalid --root path" >&2; exit 2; }
 fi
@@ -107,7 +107,7 @@ fi
 
 echo "== QC CHECK (read-only) =="
 echo "Runs root: $ROOT"
-echo "Config   : scenario=$SCENARIO ap=$AP_NAME distance=$DIST band=$BAND"
+echo "Config   : scenario=$SCENARIO ap=$AP_NAME band=$BAND distance=$DIST "
 echo "SSID chk : $SSID"
 [[ -n "$BSSID" ]] && echo "BSSID chk: $BSSID"
 echo "Err mode : $ERR_MODE"

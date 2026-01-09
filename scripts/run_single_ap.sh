@@ -10,7 +10,7 @@ set -euo pipefail
 #   Output structure is compatible with make_run_summary.py (parameterized).
 #
 # Outputs:
-#   <proj>/data/raw/<scenario>/<ap>/<distance>/<band>/<RUN_ID>/
+#   <proj>/data/raw/<scenario>/<ap>/<band>/<distance>/<RUN_ID>/
 #     00_meta.txt
 #     01_versions.txt
 #     02_iw_reg_get.txt
@@ -26,7 +26,7 @@ set -euo pipefail
 #     12_validity_flags.txt
 #
 # Example:
-#   ./run_single_ap.sh --distance near --band 2p4g --ssid "U7Pro-2.4GHZ" \
+#   ./run_single_ap.sh --band 2p4g --distance near --ssid "U7Pro-2.4GHZ" \
 #     --iface wlp0s20f3 --ap-ip 192.168.1.56 --server-ip 192.168.1.46 \
 #     --tag U7PRO_24G_near --runs 10
 #
@@ -39,8 +39,8 @@ set -euo pipefail
 
 SCENARIO="single-ap"
 AP_NAME="u7-pro"
-DIST="near"
 BAND="2p4g"
+DIST="near"
 
 AP_SSID="U7Pro-2.4GHZ"
 AP_BSSID=""
@@ -75,8 +75,8 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --scenario) SCENARIO="$2"; shift 2;;
     --ap) AP_NAME="$2"; shift 2;;
-    --distance) DIST="$2"; shift 2;;
     --band) BAND="$2"; shift 2;;
+    --distance) DIST="$2"; shift 2;;
 
     --ssid) AP_SSID="$2"; shift 2;;
     --bssid) AP_BSSID="$2"; shift 2;;
@@ -105,7 +105,7 @@ done
 # ---------- project-aware roots ----------
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJ_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
-OUT_ROOT="$PROJ_ROOT/data/raw/$SCENARIO/$AP_NAME/$DIST/$BAND"
+OUT_ROOT="$PROJ_ROOT/data/raw/$SCENARIO/$AP_NAME/$BAND/$DIST"
 
 need_cmd(){ command -v "$1" >/dev/null 2>&1 || { echo "Missing: $1" >&2; exit 1; }; }
 need_cmd iw; need_cmd nmcli; need_cmd ip; need_cmd ping; need_cmd iperf3; need_cmd uname; need_cmd date; need_cmd git; need_cmd timeout; need_cmd awk; need_cmd sed; need_cmd id; need_cmd grep
@@ -241,7 +241,7 @@ fi
 echo "== COLLECT =="
 echo "Project : $PROJ_ROOT"
 echo "Output  : $OUT_ROOT"
-echo "Config  : scenario=$SCENARIO ap=$AP_NAME distance=$DIST band=$BAND"
+echo "Config  : scenario=$SCENARIO ap=$AP_NAME band=$BAND distance=$DIST"
 echo "SSID    : $AP_SSID  iface=$IFACE"
 [[ -n "$AP_BSSID" ]] && echo "BSSID   : $AP_BSSID (locked)"
 echo "AP IP   : $AP_IP"
@@ -299,8 +299,8 @@ for i in $(seq -w 1 "$RUNS"); do
     echo "git_commit=$(git_rev)"
     echo "scenario=$SCENARIO"
     echo "ap=$AP_NAME"
-    echo "distance=$DIST"
     echo "band=$BAND"
+    echo "distance=$DIST"
     echo "ap_ssid=$AP_SSID"
     echo "ap_bssid_expected=$AP_BSSID"
     echo "iface=$IFACE"
