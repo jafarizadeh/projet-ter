@@ -23,6 +23,8 @@
 \addvspace {10\p@ }
 \contentsline {table}{\numberline {5.1}{\ignorespaces Single-band SSIDs for AUT-B (band $\leftrightarrow $ SSID mapping).}}{54}{table.5.1}%
 \contentsline {table}{\numberline {5.2}{\ignorespaces AUT-B RF operating points (band, channel, width, power).}}{55}{table.5.2}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: summary statistics by distance (median [Q1, Q3], $N=10$ per point).}}{61}{table.5.3}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces Non-parametric omnibus test across distances (Kruskal--Wallis) for key 2.4\,GHz metrics (AUT-B).}}{62}{table.5.4}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
@@ -36,3 +38,6 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {F.1}{\ignorespaces Reproducibility toolkit: scripts, role, and I/O contract (Single-AP workflow).}}{116}{table.F.1}%

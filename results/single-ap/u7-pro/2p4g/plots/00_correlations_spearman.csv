@@ -1,0 +1,13 @@
+distance,x,y,description,n,rho,p_value
+near,rx_mbps_before,dl_mbps,DL goodput vs RX PHY (within distance),10,-0.08643457510060754,0.8123306182008212
+mid,rx_mbps_before,dl_mbps,DL goodput vs RX PHY (within distance),10,0.8334762598987157,0.0027374777830697053
+far,rx_mbps_before,dl_mbps,DL goodput vs RX PHY (within distance),10,0.10528788597763848,0.772219002997121
+near,tx_mbps_before,ul_mbps,UL goodput vs TX PHY (within distance),10,0.065101352185403,0.8581928155710173
+mid,tx_mbps_before,ul_mbps,UL goodput vs TX PHY (within distance),10,-0.33658091640304455,0.34162233748300125
+far,tx_mbps_before,ul_mbps,UL goodput vs TX PHY (within distance),10,0.5032609354948346,0.13812353404844496
+near,retry_rate,ul_mbps,UL goodput vs retry_rate (within distance),10,-0.24848484848484845,0.48877630451924314
+mid,retry_rate,ul_mbps,UL goodput vs retry_rate (within distance),10,-0.17575757575757575,0.6271883447764844
+far,retry_rate,ul_mbps,UL goodput vs retry_rate (within distance),9,0.5333333333333333,0.13922686754397814
+near,retry_rate,ping_load_rtt_avg_ms,Under-load RTT vs retry_rate (within distance),10,0.09090909090909088,0.8027717312071619
+mid,retry_rate,ping_load_rtt_avg_ms,Under-load RTT vs retry_rate (within distance),10,0.19999999999999998,0.5795840000000001
+far,retry_rate,ping_load_rtt_avg_ms,Under-load RTT vs retry_rate (within distance),9,-0.16666666666666669,0.668231040071504

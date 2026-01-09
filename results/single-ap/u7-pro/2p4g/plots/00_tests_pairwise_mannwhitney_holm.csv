@@ -1,0 +1,16 @@
+metric,description,pair,U,p_value,p_holm
+ul_mbps,TCP UL goodput (Mbps),near vs mid,100.0,0.00018267179110955002,0.0005480153733286501
+ul_mbps,TCP UL goodput (Mbps),near vs far,100.0,0.00018267179110955002,0.0005480153733286501
+ul_mbps,TCP UL goodput (Mbps),mid vs far,100.0,0.00018267179110955002,0.0005480153733286501
+dl_mbps,TCP DL goodput (Mbps),near vs mid,100.0,0.00018267179110955002,0.0005480153733286501
+dl_mbps,TCP DL goodput (Mbps),near vs far,100.0,0.00018267179110955002,0.0005480153733286501
+dl_mbps,TCP DL goodput (Mbps),mid vs far,100.0,0.00018267179110955002,0.0005480153733286501
+ping_load_loss_pct,Under-load loss (%),near vs mid,78.0,0.02621228995478611,0.02621228995478611
+ping_load_loss_pct,Under-load loss (%),near vs far,0.0,0.00017761066068896375,0.0003552213213779275
+ping_load_loss_pct,Under-load loss (%),mid vs far,0.0,0.00010927036519221175,0.00032781109557663527
+ul_eff,UL efficiency = UL goodput / TX PHY,near vs mid,81.0,0.0211339281291611,0.0211339281291611
+ul_eff,UL efficiency = UL goodput / TX PHY,near vs far,100.0,0.00018267179110955002,0.0005480153733286501
+ul_eff,UL efficiency = UL goodput / TX PHY,mid vs far,92.0,0.0017062493689195964,0.003412498737839193
+ul_retrans_per_mb,UL TCP retrans/MB,near vs mid,2.0,0.00032983852077799353,0.0005480153733286501
+ul_retrans_per_mb,UL TCP retrans/MB,near vs far,0.0,0.00018267179110955002,0.0005480153733286501
+ul_retrans_per_mb,UL TCP retrans/MB,mid vs far,0.0,0.00018267179110955002,0.0005480153733286501

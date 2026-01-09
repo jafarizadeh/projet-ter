@@ -1,0 +1,13 @@
+Data quality report
+===================
+Total rows: 30
+
+[near] rows=10 (expected ~10)
+  run_quality counts: {'OK': 10}
+  missing key fields: {'dl_mbps': 0, 'ul_mbps': 0, 'ping_base_rtt_avg_ms': 0, 'ping_load_rtt_avg_ms': 0, 'signal_dbm_before': 0, 'rx_mbps_before': 0, 'tx_mbps_before': 0, 'retry_rate': 0}
+[mid] rows=10 (expected ~10)
+  run_quality counts: {'OK': 10}
+  missing key fields: {'dl_mbps': 0, 'ul_mbps': 0, 'ping_base_rtt_avg_ms': 0, 'ping_load_rtt_avg_ms': 0, 'signal_dbm_before': 0, 'rx_mbps_before': 0, 'tx_mbps_before': 0, 'retry_rate': 0}
+[far] rows=10 (expected ~10)
+  run_quality counts: {'OK': 9, 'WARN': 1}
+  missing key fields: {'dl_mbps': 0, 'ul_mbps': 0, 'ping_base_rtt_avg_ms': 0, 'ping_load_rtt_avg_ms': 0, 'signal_dbm_before': 0, 'rx_mbps_before': 0, 'tx_mbps_before': 0, 'retry_rate': 1}

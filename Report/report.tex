@@ -18,7 +18,7 @@
 \usepackage{array}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
-
+\usepackage{float} 
 \usepackage{enumitem}
 \usepackage{amsmath}
 \usepackage{siunitx}
@@ -578,7 +578,7 @@ This chapter summarized the IEEE~802.11 mechanisms most relevant to Wi-Fi~6/6E/7
 
 %==================================================
 % Chapter 3 — Methodology and Experimental Testbed
-%==================================================%
+%==================================================
 
 \chapter{Experimental Methodology and Testbed}
 \label{chap:methodology}
@@ -1847,15 +1847,153 @@ Analysis extracts the \textbf{[SUM] receiver} line as the receiver-side throughp
 
 \textbf{Reporting.} Energy results, when collected, are reported with clear instrumentation boundaries (sampling rate, measurement point, and uncertainty), and are not over-interpreted when only coarse proxies are available.
 
-
 \section{Results by Band}
 \subsection{2.4 GHz Results}
+%------------------------------------------------------
+% 5.3.1 — AUT-B (U7 Pro) — 2.4 GHz analysis (near/mid/far)
+%------------------------------------------------------
+\subsubsection{2.4\,GHz: distance sensitivity and mechanisms (near/mid/far)}
+\label{sec:autb-24ghz-531}
+
+\paragraph{Context and operating point.}
+All results in this subsection use the fixed baseline RF operating point for AUT-B at \Band{2.4 GHz} (Channel~11, 20\,MHz, manual TX power; Table~\ref{tab:autb-rf}) and the baseline Single-AP profile described in Section~\ref{sec:autb-baseline}. Each distance point (near/mid/far) contains $N=10$ valid replicated runs with identical traffic profiles (TCP DL in reverse mode and TCP UL in forward mode; $P=4$ parallel streams; 60\,s per direction).
+
+\paragraph{Measured quantities.}
+We report (i) \emph{link state} at the beginning of each run (RSSI and negotiated PHY rates), (ii) \emph{end-to-end TCP goodput} (receiver-side [SUM] throughput from \texttt{iperf3}), and (iii) \emph{latency under load} measured by an ICMP probe to the AP management IP during a concurrent load interval. Baseline RTT is measured toward the wired server endpoint before traffic generation; under-load RTT is measured toward the AP to emphasize Wi-Fi contention/buffering close to the WLAN edge (the two RTT series therefore have different destinations and should not be compared as absolute end-to-end latencies).
+
+\begin{table}[t]
+  \centering
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: summary statistics by distance (median [Q1, Q3], $N=10$ per point).}
+  \label{tab:autb24-summary-by-distance}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Metric} & \textbf{Near} & \textbf{Mid} & \textbf{Far} \\
+    \midrule
+    RSSI before (dBm) & -43 [-43, -43] & -70 [-70, -68] & -74 [-74, -72] \\
+    RX PHY before (Mbps) & 286.7 [236.6, 303.9] & 137.6 [118.3, 167.7] & 68.8 [55.9, 77.4] \\
+    TX PHY before (Mbps) & 272.4 [236.6, 286.7] & 86.0 [73.1, 129.0] & 73.1 [51.6, 77.4] \\
+    TCP DL goodput (Mbps) & 136.4 [124.9, 143.9] & 53.2 [50.3, 55.9] & 18.0 [8.8, 26.7] \\
+    TCP UL goodput (Mbps) & 120.2 [112.7, 129.3] & 31.1 [29.2, 35.2] & 6.6 [5.2, 7.7] \\
+    UL/DL ratio & 0.897 [0.842, 1.045] & 0.586 [0.550, 0.645] & 0.280 [0.237, 0.730] \\
+    Wi-Fi retry\_rate & 0.039 [0.033, 0.053] & 0.037 [0.032, 0.040] & 0.045 [0.044, 0.056] \\
+    UL TCP retrans / MB & 0.0256 [0.0194, 0.0358] & 0.209 [0.146, 0.318] & 66.5 [61.8, 69.7] \\
+    Baseline RTT avg (ms) [to server] & 15.5 [14.3, 17.8] & 21.9 [20.4, 28.3] & 35.6 [31.0, 48.9] \\
+    Under-load RTT avg (ms) [to AP] & 54.0 [43.5, 57.9] & 55.3 [50.8, 58.5] & 23.4 [21.9, 26.2] \\
+    Under-load loss (\%) [to AP] & 0.085 [0.084, 0.282] & 0 [0, 0] & 3.01 [2.01, 4.51] \\
+    \bottomrule
+  \end{tabular}
+\vspace{2pt}
+{\footnotesize \emph{Note:} One far run is missing \texttt{retry\_rate} (thus \texttt{retry\_rate} has $N_{\mathrm{far}}=9$). One near run reports an anomalous RX PHY snapshot (\texttt{rx\_mbps\_before}\,$\approx$\,1\,Mbps) while achieving high DL goodput; retained for traceability.}
+\end{table}
+
+\paragraph{(1) Link-state regimes.}
+Table~\ref{tab:autb24-summary-by-distance} confirms three distinct 2.4\,GHz operating regimes. Median RSSI decreases from -43\,dBm (near) to -70\,dBm (mid) and -74\,dBm (far). Negotiated PHY rates drop accordingly: median RX PHY 286.7$\rightarrow$137.6$\rightarrow$68.8\,Mbps and median TX PHY 272.4$\rightarrow$86.0$\rightarrow$73.1\,Mbps. This provides a reproducible link-quality context for interpreting throughput and latency.
+
+\paragraph{(2) TCP goodput: strong distance sensitivity with pronounced UL degradation.}
+Figure~\ref{fig:autb24-ul-box} shows a steep, regime-like drop in UL goodput with distance: median UL decreases from 120.2\,Mbps (near) to 31.1\,Mbps (mid) and 6.6\,Mbps (far), i.e., a 3.9$\times$ drop from near$\rightarrow$mid and 18.2$\times$ from near$\rightarrow$far. DL also degrades (median 136.4$\rightarrow$53.2$\rightarrow$18.0\,Mbps), but the UL direction becomes increasingly disadvantaged: the median UL/DL ratio drops from 0.897 (near) to 0.586 (mid) and 0.280 (far), indicating a growing asymmetry as distance increases.%
+\footnote{UL/DL ratio is computed \emph{per run} as $\mathrm{UL}_i/\mathrm{DL}_i$ and then summarized by median [Q1,Q3].}
+
+\begin{table}[t]
+  \centering
+  \caption{Non-parametric omnibus test across distances (Kruskal--Wallis) for key 2.4\,GHz metrics (AUT-B).}
+  \label{tab:autb24-kw}
+  \begin{tabular}{lc}
+    \toprule
+    \textbf{Metric} & \textbf{$p$-value} \\
+    \midrule
+    UL goodput & 2.49e-06 \\
+    DL goodput & 2.49e-06 \\
+    Under-load RTT & 0.0235 \\
+    Under-load loss & 1.5e-05 \\
+    UL efficiency & 5.7e-05 \\
+    UL retrans/MB & 4.09e-06 \\
+    retry\_rate & 0.0498 \\
+    \bottomrule
+  \end{tabular}
+\vspace{2pt}
+\\
+{\footnotesize \emph{Note:} The \texttt{retry\_rate} test uses $N_{\mathrm{far}}=9$ due to one missing observation.}
+\end{table}
+
+Distance effects on the primary KPIs are statistically unambiguous. Kruskal--Wallis tests reject the null of equal distributions across distances for UL and DL goodput ($p\approx 2.5\times 10^{-6}$; Table~\ref{tab:autb24-kw}). Post-hoc pairwise Mann--Whitney tests with Holm correction (not tabulated here) are consistent with a strict ordering for UL goodput (near $>$ mid $>$ far) and with clear separation between regimes for DL goodput as well.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/02_box_ul_throughput.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: UL TCP goodput vs distance ($N=10$ per point).}
+  \label{fig:autb24-ul-box}
+\end{figure}
+
+\paragraph{(3) PHY-to-goodput efficiency: UL collapses faster than PHY.}
+To separate PHY-rate reductions from MAC/transport overhead, we use an efficiency proxy:
+\[
+  \eta_\mathrm{UL} = \frac{\text{UL goodput}}{\text{TX PHY}}, \qquad
+  \eta_\mathrm{DL} = \frac{\text{DL goodput}}{\text{RX PHY}}.
+\]
+Efficiency is computed \emph{per run} from the run's goodput and PHY snapshot, then summarized by the median [Q1,Q3] across runs; it therefore does not necessarily equal the ratio of medians in Table~\ref{tab:autb24-summary-by-distance}. Figure~\ref{fig:autb24-ul-eff} shows that $\eta_\mathrm{UL}$ decreases from 0.448 (near) to 0.338 (mid) and collapses to 0.085 (far). Thus, at far range UL delivers only \mbox{8.5\%} of the negotiated TX PHY as TCP goodput, consistent with (i) higher airtime cost from contention/backoff and retransmissions and (ii) reduced TCP/MAC efficiency (e.g., smaller effective aggregation due to loss/recovery dynamics). DL efficiency degrades more moderately (median $\eta_\mathrm{DL}$: 0.490$\rightarrow$0.366$\rightarrow$0.245), reinforcing that UL becomes the dominant constraint at long range in this 2.4\,GHz operating point.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/15_box_ul_efficiency.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: UL efficiency $\eta_\mathrm{UL}=\mathrm{UL\ goodput}/\mathrm{TX\ PHY}$ vs distance ($N=10$ per point).}
+  \label{fig:autb24-ul-eff}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/18_scatter_ul_vs_retry_rate.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: UL goodput vs Wi-Fi retry\_rate (by distance).}
+  \label{fig:autb24-ul-retry}
+\end{figure}
+
+\paragraph{(4) Reliability/airtime cost indicators: retries and TCP recovery explode at far range.}
+While the median \texttt{retry\_rate} changes only modestly across regimes (Table~\ref{tab:autb24-summary-by-distance}) and is only marginally significant in the omnibus test ($p=0.0498$; Table~\ref{tab:autb24-kw}), the TCP-level recovery cost per delivered volume increases dramatically with distance. UL TCP retransmissions rise from 0.0256 retrans/MB (near) to 0.209 (mid) and reach 66.5 retrans/MB (far), indicating that the far regime is dominated by reliability/airtime inefficiency rather than by a smooth PHY-rate reduction alone. Consistently, Figure~\ref{fig:autb24-ul-retry} shows that the lowest UL goodput observations are associated with higher retry\_rate realizations, especially in the far group, even if retry\_rate alone does not fully explain the regime separation.
+
+\paragraph{(5) Latency under load: near/mid show elevated RTT to the AP; far shows low-median but heavy-tail behavior with loss.}
+Baseline RTT (unloaded, to wired server) increases with distance (median 15.5$\rightarrow$21.9$\rightarrow$35.6\,ms), reflecting the combined effect of weaker wireless conditions and increased variability. Under load (probe to AP), near and mid show higher RTT values (median under-load RTT 54.0 and 55.3\,ms), consistent with contention and buffering when the station drives the link at high offered load.
+
+The far regime is qualitatively different. The \emph{median} under-load RTT is lower (23.4\,ms), but the distribution contains severe delay spikes (max 165.4\,ms) and non-trivial probe loss (median 3.01\%, max 4.86\%). This pattern is consistent with a ``throughput-starved'' state: because sustainable UL goodput is very low, the system often does not build persistent queues (reducing typical RTT), yet it becomes susceptible to rare episodes of contention/retry bursts and buffering that produce heavy tails and packet loss. Under-load loss differs strongly across distances (Kruskal--Wallis $p=1.5\times 10^{-5}$; Table~\ref{tab:autb24-kw}), and post-hoc tests are consistent with far differing from both near and mid.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/09_box_loss_underload.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: under-load ICMP loss (to AP) vs distance.}
+  \label{fig:autb24-loss}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/23_scatter_rtt_underload_vs_retry_rate.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: under-load RTT (to AP) vs retry\_rate. Far includes the largest delay spikes and the highest retry\_rate outlier.}
+  \label{fig:autb24-rtt-retry}
+\end{figure}
+
+\paragraph{(6) DL mapping to PHY: tighter than UL, especially at mid range.}
+Figure~\ref{fig:autb24-dl-rxphy} indicates that DL goodput tracks RX PHY comparatively better than UL tracks TX PHY. Within the mid regime, DL goodput is strongly correlated with RX PHY (Spearman $\rho=0.833$, $p=0.00274$, $N=10$), suggesting that in mid-range 2.4\,GHz DL remains more directly PHY-bounded, whereas UL becomes increasingly dominated by reliability and overhead.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/24_scatter_dl_vs_rxphy.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: DL goodput vs RX PHY (by distance).}
+  \label{fig:autb24-dl-rxphy}
+\end{figure}
+
+\paragraph{Traceability and data-quality notes.}
+Two anomalies are preserved for traceability: (i) one near run reports RX PHY $\approx 1$\,Mbps in the snapshot while achieving high DL goodput, consistent with a transient/telemetry alignment artifact; (ii) one far run has missing \texttt{retry\_rate} (hence $N_{\mathrm{far}}=9$ for \texttt{retry\_rate}-based analyses). These do not affect the rank-order separation of the primary KPIs, but they are documented to avoid silent data ``cleaning'' and to motivate future tightening of PHY/telemetry timestamp alignment.
+
+\paragraph{Takeaways.}
+At this fixed 2.4\,GHz operating point on AUT-B, distance drives a sharp shift from a high-capacity near regime to a mid regime where UL goodput drops by nearly 4$\times$, and finally to a far regime characterized by (i) an \emph{UL efficiency collapse} ($\eta_\mathrm{UL}\approx 0.085$), (ii) extremely high TCP recovery cost per delivered data volume (median 66.5 retrans/MB), and (iii) degraded QoE via heavy-tail under-load RTT spikes and percent-level loss. These observations motivate treating 2.4\,GHz long-range UL as a reliability/airtime-limited operating regime rather than a simple PHY-rate reduction case.
+
+
 \subsection{5 GHz Results}
 \subsection{6 GHz Results}
 \section{Discussion: Strengths, Limitations, and Root-Cause Analysis}
 \section{Interim Conclusion for AUT-B}
 
-% ---------- Chapter for AP3 ----------
+%======================================================
+% Chapter 6 — Single-AP: Cisco Catalyst C9115 (AUT-C)
+%======================================================
+
 \chapter{Single-AP: Cisco Catalyst C9115 (AUT-C)}
 \IdenticalProcedureNote
 
@@ -2531,18 +2669,19 @@ Each figure therefore has a direct trace to:
     \item and the final rendered plot file in \texttt{figures/}.
 \end{enumerate}
 This end-to-end mapping guarantees that any reported value can be audited back to the raw iperf3/ping outputs.
-\chapter{Additional Figures and Tables}
-% =========================Appendix D =========================
-\label{app:additional-figs-tables}
+
+% ========================= Appendix D =========================
+\chapter{Additional Figures and Tables (AUT-A)}
+\label{app:auta-supp}
 
 This appendix provides supplementary figures and supporting artifacts that enhance transparency and auditability of the results reported in Chapter~4 (AUT-A Single-AP campaign).
 These figures are intentionally placed outside the main results flow to avoid clutter, while still documenting (i) data completeness and redo usage at the metric level,
 and (ii) distributional structure of key KPIs beyond the boxplots already presented.
 
-\section{Run Completeness and Metric-Level Redo Transparency}
+\section{Run completeness and metric-level redo transparency}
 \label{app:d1_run_completeness}
 
-Chapter~4 reports results using a fixed replication target ($n=10$ valid runs per metric and position, Near/Mid), and applies a \emph{metric-level redo policy}:
+Chapter~4 reports results using a fixed replication target ($N=10$ selected valid observations per metric and position, near/mid) and applies a \emph{metric-level redo policy}:
 if a run is valid for most artifacts but missing/empty for a specific metric (most notably TCP uplink in a small subset of runs), only that missing metric is re-measured via a controlled redo run.
 This preserves traceability and avoids discarding otherwise valid observations.
 The operational decision rule for closing a measurement point is described in Section~\ref{sec:exp-suite} and is enforced by the run-selection logic used to generate the Chapter~4 figures and tables.
@@ -2557,15 +2696,15 @@ The underlying machine-readable manifests are archived in the experiment artifac
   \includegraphics[width=0.95\linewidth]{figures/RPI/fig_audit_valid_runs_by_metric.png}
   \caption{Audit of run availability by metric and position for AUT-A (2.4\,GHz, Single-AP).
   Bars separate valid observations originating from non-redo runs versus redo runs, and explicitly show missing/invalid artifacts.
-  The Chapter~4 reporting uses $n=10$ selected valid observations per metric and position (Near/Mid) under a fixed selection rule; redo runs are used only when required to restore missing observations for a specific metric.}
+  Chapter~4 reports exactly $N=10$ selected valid observations per metric and position (near/mid) under a fixed selection rule; redo runs are used only when required to restore missing observations for a specific metric.}
   \label{fig:app_audit_valid_runs}
 \end{figure}
 
 \paragraph{Interpretation note.}
-Counts above $n=10$ indicate that the campaign produced more than the minimum number of valid observations for that metric (e.g., additional valid runs beyond the replication target).
-The analysis pipeline still selects exactly $n=10$ per metric (time-ordered, non-redo preferred; redo used only if needed), to preserve a consistent sample size across metrics and positions.
+Counts above $N=10$ indicate that the campaign produced more than the minimum number of valid observations for that metric (e.g., additional valid runs beyond the replication target).
+The analysis pipeline still selects exactly $N=10$ per metric (time-ordered, non-redo preferred; redo used only if needed), to preserve a consistent sample size across metrics and positions.
 
-\section{Distribution-Aware Throughput Visualization (Violin Plots)}
+\section{Distribution-aware throughput visualization (violin plots)}
 \label{app:d2_violin_throughput}
 
 Chapter~4 reports TCP throughput primarily using boxplots (Figure~\ref{fig:tcp_boxplot}) and summary statistics (Table~\ref{tab:summary_24ghz}).
@@ -2577,12 +2716,12 @@ The violin representation helps distinguish between:
 (ii) broader variance (wider density over a larger range),
 and (iii) asymmetric behavior (e.g., a long lower tail indicating occasional collapses).
 This is especially relevant when interpreting the mid-field uplink degradation discussed in Chapter~4 (Section~\ref{sec:discussion_root_cause}),
-where distribution shape can provide additional evidence that the observed reduction is not driven solely by a single outlier.
+where distribution shape can provide additional evidence that the observed reduction is not driven solely by a single anomalous run.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.95\linewidth]{figures/RPI/fig_violin_tcp_throughput.png}
-  \caption{Violin distributions of TCP throughput for AUT-A (2.4\,GHz, Single-AP), using the same selected runs as Chapter~4 ($n=10$ per metric and position).
+  \caption{Violin distributions of TCP throughput for AUT-A (2.4\,GHz, Single-AP), using the same selected runs as Chapter~4 ($N=10$ per metric and position).
   The violin shape highlights distributional structure (spread, skewness) that complements the boxplots in Figure~\ref{fig:tcp_boxplot}.}
   \label{fig:app_violin_tcp}
 \end{figure}
@@ -2591,7 +2730,7 @@ where distribution shape can provide additional evidence that the observed reduc
 Figure~\ref{fig:app_violin_tcp} is consistent with the main findings: near-field throughput is concentrated at high values in both directions, while mid-field uplink exhibits a substantially shifted and tighter/lower regime compared to downlink.
 This distribution-aware view strengthens the interpretation that the mid-field uplink reduction is systematic rather than an artifact of a single anomalous run.
 
-\section{Supplementary Tables (Artifact Manifests)}
+\section{Supplementary tables (artifact manifests)}
 \label{app:d3_supp_tables}
 
 For completeness and reproducibility, the following processed artifacts accompany Chapter~4 and can be included in the project repository (or provided to reviewers upon request):
@@ -2603,6 +2742,532 @@ For completeness and reproducibility, the following processed artifacts accompan
 \end{itemize}
 
 These tables are not reproduced verbatim in the dissertation body to conserve space, but they provide end-to-end traceability from reported figures/tables back to raw run directories and are suitable as supplementary material in a replication package.
+
+\clearpage
+
+% ========================= Appendix E =========================
+\chapter{Additional Figures and Tables (AUT-B)}
+\label{app:autb-supp}
+
+This appendix provides supplementary figures and supporting artifacts that enhance transparency and auditability of the results reported in Chapter~5 for \textbf{AUT-B}
+(Ubiquiti UniFi U7 Pro, Single-AP campaign). The intent mirrors Appendix~D for Chapter~4: (i) keep the main results flow focused, while (ii) exposing additional distributional and
+mechanism-supporting evidence that underpins the Chapter~5 interpretations.
+
+Unless noted otherwise, all plots in this appendix correspond to the same \textbf{2.4\,GHz baseline operating point} reported in Section~\ref{sec:autb-24ghz-531}
+(Channel~11, 20\,MHz, manual TX power) and use the same replication target ($N=10$ runs per distance point: near/mid/far).
+Where a specific metric has a missing observation (e.g., one missing \texttt{retry\_rate} at far), the figure caption notes the effective $N$.
+
+\section{Run completeness and selection notes (2.4\,GHz)}
+\label{app:e1_run_completeness}
+
+The Chapter~5 analysis uses the same selection discipline as Chapter~4: time-ordered selection with a fixed per-metric target ($N=10$), preferring non-redo runs where possible.
+For AUT-B at 2.4\,GHz, the primary KPIs (TCP DL/UL goodput, under-load RTT to AP, and under-load loss) satisfy $N=10$ per distance point.
+One far-distance observation is missing \texttt{retry\_rate} (thus \texttt{retry\_rate}-based plots use $N_{\mathrm{far}}=9$).
+No interpretation depends on removing or silently altering anomalous run directories; instead, traceability notes are carried into the chapter text and this appendix.
+
+\section{Supplementary distribution and tail evidence (2.4\,GHz)}
+\label{app:autb-supp-tail}
+
+Chapter~5 reports under-load latency primarily via summary statistics and mechanism-linked scatters.
+For tail-sensitive interpretation (buffering/queueing episodes, transient contention bursts), a complementary view is the empirical CDF of the under-load RTT samples
+(probe to the AP management IP). Figure~\ref{fig:autb24-cdf-underload-rtt} visualizes the full distribution shape per distance and is useful for validating heavy-tail claims
+(e.g., whether large delays are rare spikes versus a global shift).
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/19_cdf_underload_rtt_avg.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: empirical CDF of under-load RTT (to AP) by distance. This tail-aware view
+  complements the boxplots/scatters in Section~\ref{sec:autb-24ghz-531} by making rare delay spikes explicit.}
+  \label{fig:autb24-cdf-underload-rtt}
+\end{figure}
+
+Under-load delay variation can be expressed through the ICMP \texttt{mdev} statistic.
+Figure~\ref{fig:autb24-jitter-underload} provides a compact view of distance sensitivity in delay variation, supporting the interpretation that the far regime can exhibit episodic
+delay spikes even when its median under-load RTT is not the largest.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/07_box_jitter_underload_mdev.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: under-load jitter (ICMP \texttt{mdev}, to AP) vs distance ($N=10$ per point).}
+  \label{fig:autb24-jitter-underload}
+\end{figure}
+
+For completeness, baseline (unloaded) latency and loss to the wired server endpoint are shown in Figures~\ref{fig:autb24-rtt-baseline} and~\ref{fig:autb24-loss-baseline}.
+These figures contextualize distance-related degradation, but should not be directly differenced against the under-load-to-AP series because the probe destinations differ
+(see Section~\ref{sec:autb-24ghz-531}).
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/04_box_rtt_baseline.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: baseline RTT (unloaded, to wired server) vs distance ($N=10$ per point).}
+  \label{fig:autb24-rtt-baseline}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/08_box_loss_baseline.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: baseline ICMP loss (unloaded, to wired server) vs distance ($N=10$ per point).}
+  \label{fig:autb24-loss-baseline}
+\end{figure}
+
+\section{Supplementary link-state and reliability indicators (2.4\,GHz)}
+\label{app:autb-supp-link}
+
+This section collects additional link-state and reliability plots that are referenced implicitly throughout Section~\ref{sec:autb-24ghz-531}.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/10_box_rssi_before.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: RSSI before load vs distance ($N=10$ per point).}
+  \label{fig:autb24-rssi-before}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/11_box_rxphy_before.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: RX PHY rate before load vs distance ($N=10$ per point).}
+  \label{fig:autb24-rxphy-before}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/12_box_txphy_before.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: TX PHY rate before load vs distance ($N=10$ per point).}
+  \label{fig:autb24-txphy-before}
+\end{figure}
+
+Wi-Fi retry and failure rates provide MAC-layer evidence of reliability/airtime waste.
+Figure~\ref{fig:autb24-retry-box} is a distributional view of \texttt{retry\_rate}; Figure~\ref{fig:autb24-fail-box} is the corresponding \texttt{fail\_rate} view when available.%
+\footnote{If \texttt{fail\_rate} is not populated by the platform’s station counters for a given campaign, this plot may be omitted without affecting the Chapter~5 conclusions,
+which rely primarily on goodput, under-load latency/loss, and retransmission-derived indicators.}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/13_box_retry_rate.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: Wi-Fi \texttt{retry\_rate} vs distance.
+  \emph{Note:} Far uses $N_{\mathrm{far}}=9$ due to one missing \texttt{retry\_rate} observation.}
+  \label{fig:autb24-retry-box}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/14_box_fail_rate.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: Wi-Fi \texttt{fail\_rate} vs distance (if available).}
+  \label{fig:autb24-fail-box}
+\end{figure}
+
+\section{Supplementary throughput and mechanism plots (2.4\,GHz)}
+\label{app:autb-supp-mech}
+
+Chapter~5 emphasizes UL sensitivity and its mechanism signatures. This section provides additional plots that (i) complete the DL/UL picture and (ii) offer alternative mechanistic
+views that are useful for reviewers and replication packages.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/01_box_dl_throughput.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: DL TCP goodput vs distance ($N=10$ per point).}
+  \label{fig:autb24-dl-box}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/03_box_under_ul_throughput.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: under-load TCP throughput (load generator) vs distance ($N=10$ per point).}
+  \label{fig:autb24-under-ul-box}
+\end{figure}
+
+The mapping from negotiated PHY to TCP goodput can also be visualized directly via scatters.
+Figure~\ref{fig:autb24-ul-txphy} complements the efficiency proxy in Section~\ref{sec:autb-24ghz-531} by exposing per-run dispersion: the same nominal TX PHY can yield very
+different UL goodput when recovery and airtime overhead dominate.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/25_scatter_ul_vs_txphy.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: UL goodput vs TX PHY (by distance).}
+  \label{fig:autb24-ul-txphy}
+\end{figure}
+
+TCP retransmissions provide a transport-layer view of reliability cost.
+Figure~\ref{fig:autb24-ul-retrans} helps separate ``PHY-bounded'' behavior from ``recovery-bounded'' behavior: points with similar PHY can exhibit low goodput when retransmissions
+dominate delivered volume.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/20_scatter_ul_vs_retrans.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: UL goodput vs TCP retransmissions (by distance).}
+  \label{fig:autb24-ul-retrans}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/15_box_ul_efficiency.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: UL efficiency $\eta_{\mathrm{UL}}=\mathrm{UL\ goodput}/\mathrm{TX\ PHY}$ vs distance
+  ($N=10$ per point). This is included as a compact proxy for PHY-to-goodput conversion efficiency.}
+  \label{fig:autb24-ul-eff-app}
+\end{figure}
+
+\paragraph{Optional diagnostic: DL efficiency.}
+A DL efficiency proxy $\eta_{\mathrm{DL}}=\mathrm{DL\ goodput}/\mathrm{RX\ PHY}$ is attractive for symmetry, but the U7 Pro telemetry can occasionally report a transiently inconsistent
+RX PHY snapshot (see Section~\ref{sec:autb-24ghz-531}), which can produce non-physical $\eta_{\mathrm{DL}}>1$ outliers. Figure~\ref{fig:autb24-dl-eff-diagnostic} is therefore treated
+as a \emph{diagnostic} rather than a primary evidentiary plot, and is best interpreted together with the traceability note about snapshot alignment.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/16_box_dl_efficiency.png}
+  \caption{AUT-B (U7 Pro) 2.4\,GHz: diagnostic DL efficiency $\eta_{\mathrm{DL}}=\mathrm{DL\ goodput}/\mathrm{RX\ PHY}$ vs distance.
+  \emph{Note:} a non-physical outlier can occur due to transient RX PHY snapshot inconsistency; interpret as telemetry diagnostic.}
+  \label{fig:autb24-dl-eff-diagnostic}
+\end{figure}
+
+\paragraph{Optional diagnostic: cross-destination $\Delta$RTT.}
+Some plotting pipelines compute a ``queueing indicator'' as $\Delta \mathrm{RTT}=\mathrm{RTT}_{\mathrm{underload,toAP}}-\mathrm{RTT}_{\mathrm{baseline,toServer}}$.
+Because the probe destinations differ (AP vs wired server), this difference is not a standard end-to-end inflation metric and should not be over-interpreted.
+If included for completeness, it should be read strictly as a cross-target contrast that may co-vary with load and contention, not as a physical queueing delay estimate.
+
+% (If you decide to include the cross-target delta-RTT plot, uncomment below and ensure the file exists.)
+% \begin{figure}[p]
+%   \centering
+%   \includegraphics[width=\linewidth]{figures/U7pro/2p4g/15_box_delta_rtt.png}
+%   \caption{AUT-B (U7 Pro) 2.4\,GHz: optional diagnostic ``cross-target'' $\Delta$RTT (under-load RTT to AP minus baseline RTT to server).
+%   \emph{Interpretation warning:} destinations differ; do not treat as absolute latency inflation.}
+%   \label{fig:autb24-delta-rtt-cross}
+% \end{figure}
+
+\section{Supplementary tables and analysis manifests}
+\label{app:autb-supp-tables}
+
+For reproducibility and auditability, the following processed artifacts should accompany Chapter~5 in the project repository (or be provided to reviewers upon request).
+Filenames may be prefixed by band/AP identifiers depending on the analysis harness, but their roles are consistent with Appendix~D:
+
+\begin{itemize}
+  \item \texttt{metrics\_per\_run.csv}: per-run extracted metrics (TCP DL/UL goodput, baseline/under-load RTT summaries, RSSI and selected station/link counters,
+        retransmission-derived indicators such as retrans/MB, and efficiency proxies).
+  \item \texttt{audit\_missing\_files.csv}: per-run audit of expected artifacts, including missing/empty file flags (supports traceability for any redo policy decisions, without deleting original run directories).
+  \item \texttt{selected\_runs\_per\_metric.csv}: explicit run-selection manifest used to build each Chapter~5 plot/table (time-ordered selection; non-redo preferred; redo used only when required to restore missing metric observations).
+  \item \texttt{summary\_stats\_by\_distance.csv}: summary statistics by distance (median, IQR, and tail percentiles where applicable), aligned with the tables reported in Chapter~5.
+  \item \texttt{tests\_kruskal\_wallis.csv} and \texttt{tests\_pairwise\_mannwhitney\_holm.csv}: non-parametric omnibus and post-hoc significance tests for distance effects on key metrics (when used in the chapter narrative).
+\end{itemize}
+
+These tables are not reproduced verbatim in the dissertation body to conserve space, but they provide end-to-end traceability from reported figures/tables back to raw run directories and are suitable as supplementary material in a replication package.
+
+%======================================================
+% Appendix F — Reproducibility Toolkit (Scripts & Workflow)
+%======================================================
+% NOTE:
+% - Intended for \input/\include from the main thesis.
+% - No \documentclass / bibliography / \end{document} here.
+%======================================================
+
+\chapter{Reproducibility Toolkit: Scripts, Contracts, and Workflow}
+\label{app:repro-toolkit}
+
+This appendix specifies the \textbf{replication-grade toolchain} used to generate (i) per-run raw artifacts,
+(ii) read-only quality-control (QC) reports, (iii) machine-readable summary tables, and (iv) thesis-grade figures
+and statistical test manifests.
+The intent is \textbf{auditability}: every reported figure/table can be traced back to \emph{immutable} run directories
+and regenerated deterministically from version-controlled scripts.
+
+\section{Design principles and reproducibility guarantees}
+\label{app:f-principles}
+
+The pipeline is designed around five guarantees:
+
+\begin{enumerate}
+  \item \textbf{Immutable raw evidence}: each invocation of the acquisition harness creates a new run directory;
+  redo runs never overwrite originals.
+  \item \textbf{Deterministic naming}: run identifiers include an explicit UTC timestamp and a run index, enabling global
+  chronological ordering and preventing time-zone ambiguity.
+  \item \textbf{Read-only QC}: QC stages never delete or modify run directories; they only emit machine-readable flags and
+  PASS/WARN/FAIL summaries.
+  \item \textbf{Single source of truth for analysis}: all figures and statistical tables are derived exclusively from
+  per-distance summary tables generated by the extractor stage.
+  \item \textbf{Provenance capture}: each run stores metadata (including script parameters and a repository commit identifier)
+  and tool versions to prevent silent drift.
+\end{enumerate}
+
+\section{Pipeline overview (Single-AP campaigns)}
+\label{app:f-pipeline-overview}
+
+All Single-AP measurement points (AP, band, distance) follow the same staged pipeline:
+
+\begin{enumerate}
+  \item \textbf{Acquisition (raw artifacts)}: create one run directory per execution containing unmodified tool outputs.
+  \item \textbf{QC audit (read-only)}: verify presence, non-emptiness, and basic semantic validity of mandatory artifacts.
+  \item \textbf{Extraction / summarization}: parse raw logs into per-run tables with stable column names.
+  \item \textbf{Per-distance diagnostics}: generate exploratory plots for a fixed (band, distance) operating point.
+  \item \textbf{Cross-distance suite (thesis figures)}: generate near/mid/far comparison figures and statistical manifests.
+\end{enumerate}
+
+The same stage boundaries generalize across bands and AP platforms; only the operating-point parameters (e.g., SSID/band)
+and platform folder names change.
+
+\section{Repository layout and run naming convention}
+\label{app:f-layout}
+
+\subsection{Canonical on-disk layout used by scripts}
+\label{app:f-layout-canonical}
+
+The scripts assume the following default layout for run directories:
+\begin{verbatim}
+<proj>/data/raw/<scenario>/<ap>/<band>/<distance>/<run_id>/
+\end{verbatim}
+and the following layout for processed outputs:
+\begin{verbatim}
+<proj>/results/<scenario>/<ap>/<band>/<distance>/{excels,plots}/
+\end{verbatim}
+
+\paragraph{Note on alternative layouts.}
+If an installation uses a different raw layout (e.g., <distance>/<band> ordering), QC can still be executed by supplying an
+explicit root path (see Stage~2). The extractor and plotting scripts also accept explicit CSV inputs where appropriate.
+
+\subsection{Run folder naming}
+\label{app:f-run-naming}
+
+A directory is considered a run folder if it matches the naming pattern:
+\begin{verbatim}
+..._(rXX|redo_rN)_YYYYMMDDTHHMMSSZ
+\end{verbatim}
+where the UTC timestamp is sortable and redo runs are explicitly labeled.
+
+\section{Script inventory and I/O contract}
+\label{app:f-script-inventory}
+
+Table~\ref{tab:appendixF-scripts} summarizes the scripts used in the end-to-end workflow.
+The \emph{contract} (inputs/outputs, stable file names, and column names) is treated as reproducibility-critical:
+all figures/tables in the dissertation are derived only from the outputs of these stages.
+
+\begin{table}[p]
+  \centering
+  \caption{Reproducibility toolkit: scripts, role, and I/O contract (Single-AP workflow).}
+  \label{tab:appendixF-scripts}
+  \begin{tabular}{p{3.1cm} p{5.0cm} p{3.8cm} p{3.8cm}}
+    \toprule
+    \textbf{Script} & \textbf{Role / determinism properties} & \textbf{Primary inputs} & \textbf{Primary outputs} \\
+    \midrule
+    \texttt{run\_single\_ap.sh} &
+      Acquisition harness. Creates one immutable run directory per execution; records run metadata and tool versions;
+      captures link snapshots before/after traffic generation and stores raw tool outputs. &
+      CLI parameters (scenario, ap, band, distance, ssid; optional bssid/iface/endpoints) and a pre-configured testbed
+      operating point (channel/width/power). &
+      \texttt{data/raw/.../<run\_id>/} containing raw artifacts (Section~\ref{app:f-run-schema}). \\
+    \addlinespace
+    \texttt{check\_runs.sh} (uses \texttt{qc\_common.sh}) &
+      Read-only QC audit. Deterministically enumerates run folders, validates mandatory files and basic semantics,
+      and reports \texttt{OK/WARN/FAIL}. No deletion or mutation of run directories. &
+      Run directory root for (scenario, ap, band, distance); required SSID; optional BSSID; error mode \texttt{WARN|FAIL}. &
+      Console report + machine-readable QC lines per run (Section~\ref{app:f-qc}). Exit status indicates PASS/FAIL. \\
+    \addlinespace
+    \texttt{make\_run\_summary.py} &
+      Extraction and summarization. Parses raw artifacts into stable per-run tables; computes derived metrics from station
+      counters and emits per-run quality fields. &
+      Raw run directories for one (scenario, ap, band, distance). &
+      \texttt{summary\_runs.csv} (compact) and \texttt{summary\_runs\_master.csv} (rich) under \texttt{results/.../excels/}. \\
+    \addlinespace
+    \texttt{make\_plots.py} &
+      Per-distance diagnostics. Produces exploratory PNG/PDF plots from the per-distance summary tables; skips plots if
+      required columns are missing. &
+      Per-distance \texttt{summary\_runs(.csv|\_master.csv)}. &
+      Diagnostic plots under \texttt{results/.../plots/} (PNG/PDF). \\
+    \addlinespace
+    \texttt{plot\_compare\_distances.py} &
+      Thesis-grade comparison suite across \{near, mid, far\}. Produces comparative plots and statistical test manifests
+      with deterministic filenames and an explicit data-quality report. &
+      The three per-distance \texttt{summary\_runs\_master.csv} files (or explicit CSV inputs). &
+      \texttt{00\_data\_quality\_report.txt}, summary tables, hypothesis-test CSVs, and comparative figures (PNG/PDF). \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Per-run raw artifact schema (what a run directory contains)}
+\label{app:f-run-schema}
+
+Each run directory contains a stable set of files (names are invariant across runs). The minimum set required by the
+QC rules is:
+
+\begin{itemize}
+  \item \textbf{Provenance and environment}:
+    \texttt{00\_meta.txt} (run id, UTC timestamp, parameters, commit id, endpoints),
+    \texttt{01\_versions.txt} (tool versions),
+    \texttt{02\_iw\_reg\_get.txt} (regulatory snapshot).
+  \item \textbf{Link state snapshots}:
+    \texttt{03\_link\_before.txt}, \texttt{04\_station\_before.txt} (pre-run),
+    \texttt{10\_link\_after.txt}, \texttt{11\_station\_after.txt} (post-run).
+  \item \textbf{Latency probes}:
+    \texttt{05\_ping\_baseline.txt} (ICMP baseline to the server),
+    \texttt{09\_ping\_under\_load\_to\_AP.txt} (ICMP to AP gateway under concurrent load).
+  \item \textbf{Throughput / load generation}:
+    \texttt{06\_iperf3\_tcp\_DL.json},
+    \texttt{07\_iperf3\_tcp\_UL.json},
+    \texttt{08\_iperf3\_under\_load.json},
+    with accompanying stderr logs (\texttt{*\_err.txt}) when present.
+\end{itemize}
+
+These artifacts are sufficient to reproduce all throughput, RTT, and link telemetry figures reported in the dissertation.
+Additional platform/controller snapshots may be archived at the campaign level when vendor-managed platforms are used.
+
+\section{Quality control (QC): rules, semantics, and selection}
+\label{app:f-qc}
+
+\subsection{QC statuses and error modes}
+\label{app:f-qc-status}
+
+The QC library classifies each run as one of:
+\begin{itemize}
+  \item \textbf{OK}: all mandatory artifacts exist and basic semantic checks pass.
+  \item \textbf{WARN}: artifacts exist but one or more soft anomalies were detected (e.g., missing RTT line while a ping summary exists,
+  non-empty stderr logs, or an expected-key warning in a JSON structure).
+  \item \textbf{FAIL}: one or more hard requirements are violated (e.g., missing/empty mandatory file, SSID mismatch, missing ping summaries,
+  invalid JSON that cannot be parsed).
+\end{itemize}
+
+QC supports an \texttt{ERR\_MODE} option:
+\texttt{WARN} preserves the three-level status; \texttt{FAIL} promotes \texttt{WARN} to \texttt{FAIL} for strict gating.
+
+\subsection{Deterministic run enumeration}
+\label{app:f-qc-enumeration}
+
+QC enumerates run folders under a specified root, keeping only directories that match the run naming convention
+(including explicit \texttt{redo\_rN} labeling). This avoids accidentally incorporating unrelated folders and ensures
+repeatable QC results.
+
+\subsection{Metric-level validity and redo policy}
+\label{app:f-qc-redo}
+
+Validity is assessed \textbf{per metric} rather than per directory: a run may be valid for baseline RTT but invalid for
+uplink throughput if only the uplink tool output is missing/empty.
+Redo runs are executed \emph{only} to replace missing observations for the affected metric and are stored as new run
+directories (no overwriting).
+
+The reporting rule used throughout the dissertation is:
+\begin{enumerate}
+  \item Collect candidates that are valid for the metric under the given operating point.
+  \item Sort chronologically (UTC timestamp / run id).
+  \item Select the first $N$ non-redo observations; append redo runs only if needed to reach $N$.
+  \item Archive the final selection in a machine-readable manifest (e.g., \texttt{selected\_runs\_per\_metric.csv}).
+\end{enumerate}
+
+\section{Metric definitions and column contracts}
+\label{app:f-metrics-contract}
+
+\subsection{TCP throughput / goodput definition (thesis consistency)}
+\label{app:f-goodput}
+
+For TCP, the dissertation reports \textbf{receiver-side goodput} extracted from the \texttt{iperf3} JSON \texttt{[SUM]} receiver fields,
+to maintain a consistent definition across platforms and directions.
+Accordingly, \texttt{summary\_runs\_master.csv} stores \emph{both} sender-side and receiver-side rates for sanity checks, while
+the thesis-grade comparison suite prefers receiver-side columns when available.
+
+\subsection{Derived PHY/MAC stability indicators}
+\label{app:f-derived}
+
+The extractor computes per-run deltas from cumulative station counters when available:
+\texttt{delta\_tx\_retries}, \texttt{delta\_tx\_failed}, \texttt{delta\_tx\_pkts}, and derived rates
+\texttt{retry\_rate} and \texttt{fail\_rate}. These are used to relate throughput/latency behavior to MAC-layer retry dynamics.
+
+\section{Canonical command lines (example campaign: Single-AP, one band)}
+\label{app:f-canonical-commands}
+
+This section provides a canonical sequence to reproduce a complete near/mid/far band campaign.
+Substitute \texttt{--ap}, \texttt{--band}, and SSID values as needed.
+
+\subsection{Stage 1: acquisition (raw artifacts)}
+\label{app:f-stage1}
+
+\begin{verbatim}
+cd projet-ter/scripts
+./run_single_ap.sh --band 2p4g --distance near --ssid "U7Pro-2.4GHZ"
+./run_single_ap.sh --band 2p4g --distance mid  --ssid "U7Pro-2.4GHZ"
+./run_single_ap.sh --band 2p4g --distance far  --ssid "U7Pro-2.4GHZ"
+\end{verbatim}
+
+\paragraph{Expected outcome.}
+Each execution creates a new run directory under \texttt{data/raw/...}, including \texttt{00\_meta.txt} (with UTC timestamp and commit id)
+and a complete set of raw tool outputs.
+
+\subsection{Stage 2: QC audit (read-only)}
+\label{app:f-stage2}
+
+QC is executed per distance point. The SSID is required for deterministic checking; BSSID is optional.
+
+\begin{verbatim}
+cd projet-ter/scripts
+./check_runs.sh --band 2p4g --distance near --ssid "U7Pro-2.4GHZ"
+./check_runs.sh --band 2p4g --distance mid  --ssid "U7Pro-2.4GHZ"
+./check_runs.sh --band 2p4g --distance far  --ssid "U7Pro-2.4GHZ"
+\end{verbatim}
+
+\paragraph{Alternative layout support.}
+If the raw directory layout differs, provide an explicit root:
+\begin{verbatim}
+./check_runs.sh --root /path/to/runs/root --ssid "U7Pro-2.4GHZ"
+\end{verbatim}
+
+\subsection{Stage 3: extraction / per-distance summary tables}
+\label{app:f-stage3}
+
+\begin{verbatim}
+cd projet-ter/scripts
+python3 make_run_summary.py --ap u7-pro --band 2p4g --distance near
+python3 make_run_summary.py --ap u7-pro --band 2p4g --distance mid
+python3 make_run_summary.py --ap u7-pro --band 2p4g --distance far
+\end{verbatim}
+
+\paragraph{Expected outcome.}
+For each distance, the extractor writes \texttt{summary\_runs.csv} and \texttt{summary\_runs\_master.csv} under
+\texttt{results/<scenario>/<ap>/<band>/<distance>/excels/}. These files are the sole inputs to all plotting and statistical stages.
+
+\subsection{Stage 4: per-distance diagnostic plots}
+\label{app:f-stage4}
+
+\begin{verbatim}
+cd projet-ter/scripts
+python3 make_plots.py --ap u7-pro --band 2p4g --distance near
+python3 make_plots.py --ap u7-pro --band 2p4g --distance mid
+python3 make_plots.py --ap u7-pro --band 2p4g --distance far
+\end{verbatim}
+
+\paragraph{Interpretation.}
+These plots are intended for exploratory inspection and anomaly detection. Thesis results should rely on the cross-distance suite
+below, which standardizes column selection and emits an explicit data-quality report.
+
+\subsection{Stage 5: cross-distance comparative suite (thesis figures)}
+\label{app:f-stage5}
+
+\begin{verbatim}
+cd projet-ter/scripts
+python3 plot_compare_distances.py --scenario single-ap --ap u7-pro --band 2p4g
+\end{verbatim}
+
+\paragraph{Expected outcome.}
+The script writes a data-quality report, summary tables (CSV and LaTeX), hypothesis-test manifests (non-parametric omnibus and
+post-hoc tests with correction), correlations, and comparative figures (PNG/PDF) into a deterministic output folder.
+
+\section{Traceability pointers and versioning}
+\label{app:f-traceability}
+
+The mapping from reported results back to raw evidence is explicit:
+\begin{itemize}
+  \item \textbf{Raw evidence}: per-run directories created by \texttt{run\_single\_ap.sh}.
+  \item \textbf{QC evidence}: \texttt{check\_runs.sh} console outputs (and optionally archived QC logs).
+  \item \textbf{Processed datasets}: per-distance \texttt{summary\_runs\_master.csv} emitted by \texttt{make\_run\_summary.py}.
+  \item \textbf{Figures and tests}: PNG/PDF figures and CSV manifests emitted by \texttt{make\_plots.py} and
+  \texttt{plot\_compare\_distances.py}.
+\end{itemize}
+
+\paragraph{Versioning recommendation.}
+To prevent silent drift, each campaign should archive:
+(i) AP/controller firmware versions and configuration snapshot, (ii) client OS/kernel and tool versions,
+and (iii) the exact analysis script revision (e.g., repository commit hash). For public artifact bundles, include checksums
+for the processed datasets and figure directories.
+
+\section{Privacy and redaction note}
+\label{app:f-privacy}
+
+Operational secrets (e.g., WPA keys) and sensitive identifiers are not embedded in this appendix.
+When scripts require SSIDs or credentials, the dissertation documents the \emph{structure} (e.g., single-band SSIDs)
+but not secret values. If artifacts are shared publicly, configuration snapshots are redacted while preserving
+reproducibility-critical parameters (band/channel/width/power and policy toggles).
+
 
 
 % -------------------- Bibliography --------------------
