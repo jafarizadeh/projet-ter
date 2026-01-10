@@ -1,744 +1,611 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
-make_run_summary.py 
+make_run_summary.py (thesis-grade, robust)
 
-What changed:
-  1) FIX: band/distance loop bug in main() (prevents swapped band/dist when using --all)
-  2) Adds *useful derived metrics* for thesis:
-      - station counters are cumulative -> compute per-run deltas:
-          delta_tx_retries, delta_tx_failed, delta_tx_pkts, delta_rx_pkts, ...
-        + rates:
-          retry_rate = delta_tx_retries / delta_tx_pkts
-          fail_rate  = delta_tx_failed  / delta_tx_pkts
-      - link deltas: signal/phy changes before->after (optional insight)
-  3) Stronger QC:
-      - SSID mismatch before/after -> WARN or BAD (configurable)
-      - BSSID mismatch if expected exists in meta -> WARN
-      - Negative deltas in cumulative counters -> WARN (likely reconnect/reset)
-      - Ping parsing missing RTT/summary -> WARN
-  4) Keeps BOTH outputs:
-      - summary_runs.csv (compact, analysis-friendly)
-      - summary_runs_master.csv (rich, contains raw + derived)
-  5) Produces stable columns; numeric fields are kept as strings in CSV but are parseable.
+Scans RAW measurement folders and produces reproducible KPI tables under result/derived/.
 
-Input:
-  <proj>/data/raw/<scenario>/<ap>/<band>/<distance>/<RUN_DIR>/
+Defaults:
+  raw root:   <project_root>/result/raw/...
+  derived:    <project_root>/result/derived/...
 
-Output:
-  <proj>/results/<scenario>/<ap>/<band>/<distance>/excels/
-    summary_runs.csv
-    summary_runs_master.csv
+Supports:
+- T1–T6 single-ap runs from collector_single_ap.sh
+- T8 stability runs from stability_runner.sh (chunked) if run_id starts with STAB_
 
-Usage examples:
-  python3 make_run_summary.py --ap u7-pro
-  python3 make_run_summary.py --ap u7-pro --distance all --band all
+Key upgrades vs old version:
+- Robust discovery: identifies runs by 00_meta.txt (no hard-coded path parsing)
+- Robust labeling: reads scenario/ap/band/point/run_id from 00_meta.txt when possible
+- QC: uses run_valid=1 (if present) + fallbacks; warn logic becomes deterministic
+- Optional stability aggregation for chunk_index.tsv and chunk qc_flags
 """
+
+from __future__ import annotations
 
 import argparse
-import csv
 import json
+import math
 import re
-import sys
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Any, Optional, List, Tuple
+from typing import Dict, Iterable, List, Optional, Tuple
+
+import numpy as np
+import pandas as pd
+
+PING_TIME_RE = re.compile(r"time[=<]\s*([0-9.]+)\s*ms", re.IGNORECASE)
+RATE_RE = re.compile(r"(?P<num>\d+(?:\.\d+)?)(?P<unit>[KMG]?)", re.IGNORECASE)
+
+_IPERF_TCP_BPS_PATHS = [
+    ("end", "sum_received", "bits_per_second"),
+    ("end", "sum", "bits_per_second"),
+    ("end", "sum_sent", "bits_per_second"),
+]
+_IPERF_UDP_SUM_PATHS = [
+    ("end", "sum", "bits_per_second"),
+    ("end", "sum_received", "bits_per_second"),
+]
+_IPERF_UDP_LOST_PATHS = [
+    ("end", "sum", "lost_packets"),
+    ("end", "sum_received", "lost_packets"),
+]
+_IPERF_UDP_PKTS_PATHS = [
+    ("end", "sum", "packets"),
+    ("end", "sum_received", "packets"),
+]
+_IPERF_UDP_JITTER_PATHS = [
+    ("end", "sum", "jitter_ms"),
+    ("end", "sum_received", "jitter_ms"),
+]
 
 
-# -------- iw link / station dump --------
-RE_SSID = re.compile(r"SSID:\s*(.+)")
-RE_FREQ = re.compile(r"freq:\s*([\d.]+)")
-RE_SIG = re.compile(r"signal:\s*(-?\d+)\s*dBm")
-RE_RX = re.compile(r"rx bitrate:\s*([\d.]+)\s*MBit/s")
-RE_TX = re.compile(r"tx bitrate:\s*([\d.]+)\s*MBit/s")
-RE_BSSID = re.compile(r"Connected to\s+([0-9a-fA-F:]{17})")
+# ----------------------------- IO helpers -----------------------------
 
-# Station dump (best-effort, depends on driver/kernel)
-RE_ST_TX_RETRIES = re.compile(r"tx retries:\s*(\d+)")
-RE_ST_TX_FAILED = re.compile(r"tx failed:\s*(\d+)")
-RE_ST_RX_BYTES = re.compile(r"rx bytes:\s*(\d+)")
-RE_ST_TX_BYTES = re.compile(r"tx bytes:\s*(\d+)")
-RE_ST_RX_PKTS = re.compile(r"rx packets:\s*(\d+)")
-RE_ST_TX_PKTS = re.compile(r"tx packets:\s*(\d+)")
-RE_ST_SIG_AVG = re.compile(r"signal avg:\s*(-?\d+)\s*dBm")
-RE_ST_SIG_CURR = re.compile(r"signal:\s*(-?\d+)\s*dBm")
-
-# -------- ping summaries --------
-RE_PING_LOSS = re.compile(r"(\d+(?:\.\d+)?)%\s+packet loss")
-RE_PING_TXRX = re.compile(r"(\d+)\s+packets transmitted,\s+(\d+)\s+received")
-RE_RTT = re.compile(r"rtt min/avg/max/mdev = ([\d.]+)/([\d.]+)/([\d.]+)/([\d.]+)\s*ms")
-
-# -------- run folder pattern --------
-RE_RUN_DIR = re.compile(r".*_(?:r\d+|redo_r\d+)_\d{8}T\d{6}Z$")
-
-# -------- filenames --------
-F_META = "00_meta.txt"
-F_LINK_BEFORE = "03_link_before.txt"
-F_STA_BEFORE = "04_station_before.txt"
-F_PING_BASE = "05_ping_baseline.txt"
-F_IPERF_DL_J = "06_iperf3_tcp_DL.json"
-F_IPERF_UL_J = "07_iperf3_tcp_UL.json"
-F_IPERF_UN_J = "08_iperf3_under_load.json"
-F_PING_LOAD = "09_ping_under_load_to_AP.txt"
-F_LINK_AFTER = "10_link_after.txt"
-F_STA_AFTER = "11_station_after.txt"
-
-F_ERR_DL = "06_iperf3_tcp_DL_err.txt"
-F_ERR_UL = "07_iperf3_tcp_UL_err.txt"
-F_ERR_UN = "08_iperf3_under_load_err.txt"
-
-
-def eprint(msg: str) -> None:
-    print(msg, file=sys.stderr)
-
-
-def die(msg: str, code: int = 1) -> None:
-    eprint(msg)
-    raise SystemExit(code)
-
-
-def read_text(p: Path) -> str:
+def read_text(path: Path) -> str:
     try:
-        return p.read_text(encoding="utf-8", errors="replace")
-    except FileNotFoundError:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except Exception:
         return ""
 
 
-def read_json(p: Path) -> Optional[Dict[str, Any]]:
+def read_json(path: Path) -> Optional[dict]:
     try:
-        return json.loads(p.read_text(encoding="utf-8", errors="replace"))
-    except (FileNotFoundError, json.JSONDecodeError):
-        return None
-
-
-def classify_iperf_err(err_text: str) -> str:
-    """
-    Classify iperf3 stderr content into:
-      - none:     empty stderr
-      - teardown: common benign end-of-test / JSON finish / fd/cookie/mutex issues
-      - fatal:    anything else (conservative)
-    """
-    s = (err_text or "").strip()
-    if not s:
-        return "none"
-
-    sl = s.lower()
-    teardown_markers = (
-        "bad file descriptor",
-        "unable to receive cookie",
-        "pthread_mutex",
-        "iperf_json_finish",
-        "pthread_mutex_lock",
-        "pthread_mutex_unlock",
-    )
-    if any(m in sl for m in teardown_markers):
-        return "teardown"
-    return "fatal"
-
-
-def last_match(regex: re.Pattern, text: str, default: str = "") -> str:
-    m = regex.findall(text)
-    return m[-1].strip() if m else default
-
-
-def parse_link(text: str) -> Dict[str, str]:
-    return {
-        "ssid": last_match(RE_SSID, text, ""),
-        "bssid": last_match(RE_BSSID, text, ""),
-        "freq": last_match(RE_FREQ, text, ""),
-        "signal_dbm": last_match(RE_SIG, text, ""),
-        "rx_mbps": last_match(RE_RX, text, ""),
-        "tx_mbps": last_match(RE_TX, text, ""),
-    }
-
-
-def parse_station_dump(text: str) -> Dict[str, str]:
-    return {
-        "tx_retries": last_match(RE_ST_TX_RETRIES, text, ""),
-        "tx_failed": last_match(RE_ST_TX_FAILED, text, ""),
-        "rx_bytes": last_match(RE_ST_RX_BYTES, text, ""),
-        "tx_bytes": last_match(RE_ST_TX_BYTES, text, ""),
-        "rx_pkts": last_match(RE_ST_RX_PKTS, text, ""),
-        "tx_pkts": last_match(RE_ST_TX_PKTS, text, ""),
-        "signal_avg_dbm": last_match(RE_ST_SIG_AVG, text, ""),
-        "signal_dbm": last_match(RE_ST_SIG_CURR, text, ""),
-    }
-
-
-def parse_ping(text: str) -> Dict[str, str]:
-    out = {
-        "tx": "",
-        "rx": "",
-        "loss_pct": "",
-        "rtt_min_ms": "",
-        "rtt_avg_ms": "",
-        "rtt_max_ms": "",
-        "rtt_mdev_ms": "",
-        "has_summary": "0",
-        "has_rtt": "0",
-    }
-
-    m_txrx = RE_PING_TXRX.search(text)
-    if m_txrx:
-        out["tx"] = m_txrx.group(1)
-        out["rx"] = m_txrx.group(2)
-        out["has_summary"] = "1"
-
-    m_loss = RE_PING_LOSS.search(text)
-    if m_loss:
-        try:
-            out["loss_pct"] = f"{float(m_loss.group(1)):.3f}"
-        except Exception:
-            out["loss_pct"] = m_loss.group(1)
-
-    m_rtt = RE_RTT.search(text)
-    if m_rtt:
-        out["rtt_min_ms"] = m_rtt.group(1)
-        out["rtt_avg_ms"] = m_rtt.group(2)
-        out["rtt_max_ms"] = m_rtt.group(3)
-        out["rtt_mdev_ms"] = m_rtt.group(4)
-        out["has_rtt"] = "1"
-
-    return out
-
-
-def parse_meta(text: str) -> Dict[str, str]:
-    out: Dict[str, str] = {}
-    for line in text.splitlines():
-        if "=" in line:
-            k, v = line.split("=", 1)
-            out[k.strip()] = v.strip()
-    return out
-
-
-def bps_to_mbps(bps: float) -> float:
-    return bps / 1_000_000.0
-
-
-def iperf_extract(j: Optional[Dict[str, Any]]) -> Dict[str, str]:
-    """
-    Extract end-level sums. We keep both sender and receiver Mbps where available.
-    """
-    out = {
-        "mbps_sender": "",
-        "bytes_sender": "",
-        "seconds_sender": "",
-        "retransmits_sender": "",
-        "mbps_receiver": "",
-        "bytes_receiver": "",
-        "seconds_receiver": "",
-        "cpu_host_total_pct": "",
-        "cpu_remote_total_pct": "",
-    }
-    if not isinstance(j, dict):
-        return out
-
-    end = j.get("end", {})
-    if not isinstance(end, dict):
-        return out
-
-    cpu = end.get("cpu_utilization_percent", {})
-    if isinstance(cpu, dict):
-        ht = cpu.get("host_total")
-        rt = cpu.get("remote_total")
-        if ht is not None:
-            out["cpu_host_total_pct"] = str(ht)
-        if rt is not None:
-            out["cpu_remote_total_pct"] = str(rt)
-
-    sum_sent = end.get("sum_sent", {})
-    sum_recv = end.get("sum_received", {})
-
-    if isinstance(sum_sent, dict) and "bits_per_second" in sum_sent:
-        try:
-            out["mbps_sender"] = f"{bps_to_mbps(float(sum_sent['bits_per_second'])):.3f}"
-        except Exception:
-            pass
-        if "bytes" in sum_sent:
-            out["bytes_sender"] = str(sum_sent.get("bytes", ""))
-        if "seconds" in sum_sent:
-            out["seconds_sender"] = str(sum_sent.get("seconds", ""))
-        if "retransmits" in sum_sent:
-            out["retransmits_sender"] = str(sum_sent.get("retransmits", ""))
-
-    if isinstance(sum_recv, dict) and "bits_per_second" in sum_recv:
-        try:
-            out["mbps_receiver"] = f"{bps_to_mbps(float(sum_recv['bits_per_second'])):.3f}"
-        except Exception:
-            pass
-        if "bytes" in sum_recv:
-            out["bytes_receiver"] = str(sum_recv.get("bytes", ""))
-        if "seconds" in sum_recv:
-            out["seconds_receiver"] = str(sum_recv.get("seconds", ""))
-
-    return out
-
-
-def missing_flag(j: Optional[Dict[str, Any]], metric_str: str) -> str:
-    if j is None:
-        return "1"
-    return "1" if metric_str == "" else "0"
-
-
-def _to_int(s: str) -> Optional[int]:
-    try:
-        return int(s)
+        return json.loads(read_text(path))
     except Exception:
         return None
 
 
-def _to_float(s: str) -> Optional[float]:
+def safe_get(d: dict, path: Tuple[str, ...]) -> Optional[float]:
+    cur = d
     try:
-        return float(s)
+        for k in path:
+            cur = cur[k]
+        if isinstance(cur, (int, float)):
+            return float(cur)
     except Exception:
         return None
-
-
-def compute_delta(before: str, after: str) -> Tuple[str, str]:
-    """
-    Return (delta_str, delta_negative_flag):
-      - delta_str empty if cannot compute
-      - delta_negative_flag: "1" if delta < 0 else "0" (empty if unknown)
-    """
-    b = _to_int(before)
-    a = _to_int(after)
-    if b is None or a is None:
-        return "", ""
-    d = a - b
-    return str(d), ("1" if d < 0 else "0")
-
-
-def safe_rate(num_str: str, den_str: str) -> str:
-    n = _to_int(num_str)
-    d = _to_int(den_str)
-    if n is None or d is None or d <= 0:
-        return ""
-    return f"{(n / d):.6f}"
-
-
-def ssid_mismatch(expected: str, got: str) -> str:
-    if not expected or not got:
-        return "0"
-    return "1" if expected.strip() != got.strip() else "0"
-
-
-def bssid_mismatch(expected: str, got: str) -> str:
-    if not expected or not got:
-        return "0"
-    return "1" if expected.strip().lower() != got.strip().lower() else "0"
-
-
-def run_quality_enriched(flags: Dict[str, str]) -> str:
-    """
-    Conservative roll-up:
-      BAD  : missing iperf metrics OR fatal iperf error
-      WARN : teardown iperf error OR ping missing rtt/summary OR ssid mismatch OR negative deltas
-      OK   : clean
-    """
-    if flags.get("dl_missing") == "1" or flags.get("ul_missing") == "1" or flags.get("under_missing") == "1":
-        return "BAD"
-    if "fatal" in (flags.get("iperf_dl_err_class", ""), flags.get("iperf_ul_err_class", ""), flags.get("iperf_under_err_class", "")):
-        return "BAD"
-
-    warn_triggers = (
-        flags.get("iperf_dl_err_class") == "teardown"
-        or flags.get("iperf_ul_err_class") == "teardown"
-        or flags.get("iperf_under_err_class") == "teardown"
-        or flags.get("ping_base_has_summary") == "0"
-        or flags.get("ping_base_has_rtt") == "0"
-        or flags.get("ping_load_has_summary") == "0"
-        or flags.get("ping_load_has_rtt") == "0"
-        or flags.get("ssid_before_mismatch") == "1"
-        or flags.get("ssid_after_mismatch") == "1"
-        or flags.get("bssid_before_mismatch") == "1"
-        or flags.get("bssid_after_mismatch") == "1"
-        or flags.get("delta_negative_any") == "1"
-    )
-    return "WARN" if warn_triggers else "OK"
-
-
-def write_csv(path: Path, fieldnames: List[str], rows: List[Dict[str, Any]]) -> None:
-    with path.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
-        w.writeheader()
-        w.writerows(rows)
-
-
-def detect_project_root(start: Path) -> Optional[Path]:
-    cur = start.resolve()
-    for _ in range(12):
-        if (cur / "data").is_dir() and (cur / "results").is_dir():
-            return cur
-        cur = cur.parent
     return None
 
 
-def union_fieldnames(rows: List[Dict[str, Any]], prefer_first_row_order: bool = True) -> List[str]:
-    if not rows:
+# ----------------------------- parsers -----------------------------
+
+def parse_kv_meta(meta_txt: str) -> Dict[str, str]:
+    """
+    Parse 00_meta.txt written by bash collectors: key=value per line (best-effort).
+    """
+    out: Dict[str, str] = {}
+    for ln in meta_txt.splitlines():
+        ln = ln.strip()
+        if not ln or "=" not in ln:
+            continue
+        k, v = ln.split("=", 1)
+        k = k.strip()
+        v = v.strip()
+        if k:
+            out[k] = v
+    return out
+
+
+def parse_iperf_tcp_bps(path: Path) -> Optional[float]:
+    j = read_json(path)
+    if not isinstance(j, dict):
+        return None
+    for p in _IPERF_TCP_BPS_PATHS:
+        v = safe_get(j, p)
+        if v is not None:
+            return v
+    return None
+
+
+def parse_iperf_udp_stats(path: Path) -> Dict[str, Optional[float]]:
+    j = read_json(path)
+    if not isinstance(j, dict):
+        return {"bps": None, "loss_frac": None, "jitter_ms": None, "lost": None, "pkts": None}
+
+    bps = next((safe_get(j, p) for p in _IPERF_UDP_SUM_PATHS if safe_get(j, p) is not None), None)
+    lost = next((safe_get(j, p) for p in _IPERF_UDP_LOST_PATHS if safe_get(j, p) is not None), None)
+    pkts = next((safe_get(j, p) for p in _IPERF_UDP_PKTS_PATHS if safe_get(j, p) is not None), None)
+    jitter = next((safe_get(j, p) for p in _IPERF_UDP_JITTER_PATHS if safe_get(j, p) is not None), None)
+
+    loss_frac = None
+    if lost is not None and pkts is not None and pkts > 0:
+        loss_frac = float(lost) / float(pkts)
+
+    return {"bps": bps, "loss_frac": loss_frac, "jitter_ms": jitter, "lost": lost, "pkts": pkts}
+
+
+def parse_ping_times_ms(path: Path) -> List[float]:
+    if not path.exists():
         return []
-    first = list(rows[0].keys()) if prefer_first_row_order else []
-    seen = set(first)
-    extras = []
-    for r in rows:
-        for k in r.keys():
-            if k not in seen:
-                seen.add(k)
-                extras.append(k)
-    return first + sorted(extras)
+    times: List[float] = []
+    for line in read_text(path).splitlines():
+        m = PING_TIME_RE.search(line)
+        if m:
+            try:
+                times.append(float(m.group(1)))
+            except Exception:
+                pass
+    return times
 
 
-def build_rows_for_one_target(
-    proj_root: Path, scenario: str, ap: str, band: str, dist: str
-) -> Tuple[Path, Path, Path, List[Dict[str, Any]], List[Dict[str, Any]]]:
-
-    runs_root = proj_root / "data" / "raw" / scenario / ap / band / dist
-    out_dir = proj_root / "results" / scenario / ap / band / dist / "excels"
-    out_csv_compact = out_dir / "summary_runs.csv"
-    out_csv_master = out_dir / "summary_runs_master.csv"
-
-    run_dirs = sorted([p for p in runs_root.iterdir() if p.is_dir() and RE_RUN_DIR.match(p.name)])
-
-    compact_rows: List[Dict[str, Any]] = []
-    master_rows: List[Dict[str, Any]] = []
-
-    for run in run_dirs:
-        meta = parse_meta(read_text(run / F_META))
-
-        link_b = parse_link(read_text(run / F_LINK_BEFORE))
-        link_a = parse_link(read_text(run / F_LINK_AFTER))
-
-        sta_b = parse_station_dump(read_text(run / F_STA_BEFORE))
-        sta_a = parse_station_dump(read_text(run / F_STA_AFTER))
-
-        ping_base = parse_ping(read_text(run / F_PING_BASE))
-        ping_load = parse_ping(read_text(run / F_PING_LOAD))
-
-        dl_j = read_json(run / F_IPERF_DL_J)
-        ul_j = read_json(run / F_IPERF_UL_J)
-        un_j = read_json(run / F_IPERF_UN_J)
-
-        dl_ex = iperf_extract(dl_j)
-        ul_ex = iperf_extract(ul_j)
-        un_ex = iperf_extract(un_j)
-
-        dl_err = read_text(run / F_ERR_DL).strip()
-        ul_err = read_text(run / F_ERR_UL).strip()
-        un_err = read_text(run / F_ERR_UN).strip()
-
-        dl_err_class = classify_iperf_err(dl_err)
-        ul_err_class = classify_iperf_err(ul_err)
-        un_err_class = classify_iperf_err(un_err)
-
-        dl_missing = missing_flag(dl_j, dl_ex["mbps_sender"])
-        ul_missing = missing_flag(ul_j, ul_ex["mbps_sender"])
-        under_missing = missing_flag(un_j, un_ex["mbps_sender"])
-
-        # --- station cumulative counters -> per-run deltas ---
-        delta_retries, neg_retries = compute_delta(sta_b.get("tx_retries", ""), sta_a.get("tx_retries", ""))
-        delta_failed,  neg_failed  = compute_delta(sta_b.get("tx_failed", ""),  sta_a.get("tx_failed", ""))
-        delta_txpkts,  neg_txpkts  = compute_delta(sta_b.get("tx_pkts", ""),    sta_a.get("tx_pkts", ""))
-        delta_rxpkts,  neg_rxpkts  = compute_delta(sta_b.get("rx_pkts", ""),    sta_a.get("rx_pkts", ""))
-
-        delta_negative_any = "1" if ("1" in (neg_retries, neg_failed, neg_txpkts, neg_rxpkts)) else "0"
-
-        retry_rate = safe_rate(delta_retries, delta_txpkts)
-        fail_rate  = safe_rate(delta_failed,  delta_txpkts)
-
-        # --- SSID/BSSID mismatches (for QC) ---
-        expected_ssid = meta.get("ap_ssid", "")
-        expected_bssid = meta.get("ap_bssid_expected", "") or meta.get("ap_bssid", "")
-
-        ssid_before_mismatch = ssid_mismatch(expected_ssid, link_b.get("ssid", ""))
-        ssid_after_mismatch  = ssid_mismatch(expected_ssid, link_a.get("ssid", ""))
-
-        bssid_before_mismatch = bssid_mismatch(expected_bssid, link_b.get("bssid", ""))
-        bssid_after_mismatch  = bssid_mismatch(expected_bssid, link_a.get("bssid", ""))
-
-        # --- link deltas (optional helpful derived) ---
-        sig_b = _to_float(link_b.get("signal_dbm", ""))
-        sig_a = _to_float(link_a.get("signal_dbm", ""))
-        rxphy_b = _to_float(link_b.get("rx_mbps", ""))
-        rxphy_a = _to_float(link_a.get("rx_mbps", ""))
-        txphy_b = _to_float(link_b.get("tx_mbps", ""))
-        txphy_a = _to_float(link_a.get("tx_mbps", ""))
-
-        delta_signal = f"{(sig_a - sig_b):.3f}" if (sig_a is not None and sig_b is not None) else ""
-        delta_rxphy  = f"{(rxphy_a - rxphy_b):.3f}" if (rxphy_a is not None and rxphy_b is not None) else ""
-        delta_txphy  = f"{(txphy_a - txphy_b):.3f}" if (txphy_a is not None and txphy_b is not None) else ""
-
-        flags_for_quality = {
-            "dl_missing": dl_missing,
-            "ul_missing": ul_missing,
-            "under_missing": under_missing,
-            "iperf_dl_err_class": dl_err_class,
-            "iperf_ul_err_class": ul_err_class,
-            "iperf_under_err_class": un_err_class,
-            "ping_base_has_summary": ping_base.get("has_summary", "0"),
-            "ping_base_has_rtt": ping_base.get("has_rtt", "0"),
-            "ping_load_has_summary": ping_load.get("has_summary", "0"),
-            "ping_load_has_rtt": ping_load.get("has_rtt", "0"),
-            "ssid_before_mismatch": ssid_before_mismatch,
-            "ssid_after_mismatch": ssid_after_mismatch,
-            "bssid_before_mismatch": bssid_before_mismatch,
-            "bssid_after_mismatch": bssid_after_mismatch,
-            "delta_negative_any": delta_negative_any,
-        }
-
-        enriched_quality = run_quality_enriched(flags_for_quality)
-
-        compact = {
-            "scenario": scenario,
-            "ap": ap,
-            "band": band,
-            "distance": dist,
-
-            "run_dir": run.name,
-            "run_id": meta.get("run_id", run.name),
-            "ts_utc": meta.get("ts_utc", ""),
-
-            "ap_ssid_meta": expected_ssid,
-            "ap_bssid_expected_meta": expected_bssid,
-            "iface_meta": meta.get("iface", ""),
-            "ap_ip_meta": meta.get("ap_ip", ""),
-            "server_ip_meta": meta.get("server_ip", ""),
-            "dur_tcp_meta": meta.get("dur_tcp", ""),
-            "parallel_meta": meta.get("parallel", ""),
-
-            "ssid_before": link_b["ssid"],
-            "bssid_before": link_b["bssid"],
-            "freq_before": link_b["freq"],
-            "signal_dbm_before": link_b["signal_dbm"],
-            "rx_mbps_before": link_b["rx_mbps"],
-            "tx_mbps_before": link_b["tx_mbps"],
-
-            "ssid_after": link_a["ssid"],
-            "bssid_after": link_a["bssid"],
-            "freq_after": link_a["freq"],
-            "signal_dbm_after": link_a["signal_dbm"],
-            "rx_mbps_after": link_a["rx_mbps"],
-            "tx_mbps_after": link_a["tx_mbps"],
-
-            "delta_signal_dbm": delta_signal,
-            "delta_rxphy_mbps": delta_rxphy,
-            "delta_txphy_mbps": delta_txphy,
-
-            # Throughput
-            "tcp_dl_mbps_sum_sender": dl_ex["mbps_sender"],
-            "tcp_ul_mbps_sum_sender": ul_ex["mbps_sender"],
-            "underload_ul_mbps_sum_sender": un_ex["mbps_sender"],
-
-            # Also store receiver Mbps (useful sanity check)
-            "tcp_dl_mbps_sum_receiver": dl_ex["mbps_receiver"],
-            "tcp_ul_mbps_sum_receiver": ul_ex["mbps_receiver"],
-            "underload_ul_mbps_sum_receiver": un_ex["mbps_receiver"],
-
-            # TCP retrans (sender side sums)
-            "dl_retrans_sender": dl_ex["retransmits_sender"],
-            "ul_retrans_sender": ul_ex["retransmits_sender"],
-            "under_retrans_sender": un_ex["retransmits_sender"],
-
-            # Ping baseline (to server)
-            "ping_base_loss_pct": ping_base["loss_pct"],
-            "ping_base_rtt_avg_ms": ping_base["rtt_avg_ms"],
-            "ping_base_rtt_mdev_ms": ping_base["rtt_mdev_ms"],
-
-            # Ping under-load (to AP)
-            "ping_load_loss_pct": ping_load["loss_pct"],
-            "ping_load_rtt_avg_ms": ping_load["rtt_avg_ms"],
-            "ping_load_rtt_mdev_ms": ping_load["rtt_mdev_ms"],
-
-            # Station deltas + rates (thesis-ready)
-            "delta_tx_retries": delta_retries,
-            "delta_tx_failed": delta_failed,
-            "delta_tx_pkts": delta_txpkts,
-            "delta_rx_pkts": delta_rxpkts,
-            "retry_rate": retry_rate,
-            "fail_rate": fail_rate,
-
-            # QC flags
-            "dl_missing": dl_missing,
-            "ul_missing": ul_missing,
-            "under_missing": under_missing,
-
-            "iperf_dl_err_class": dl_err_class,
-            "iperf_ul_err_class": ul_err_class,
-            "iperf_under_err_class": un_err_class,
-            "iperf_dl_err_nonempty": "1" if dl_err else "0",
-            "iperf_ul_err_nonempty": "1" if ul_err else "0",
-            "iperf_under_err_nonempty": "1" if un_err else "0",
-
-            "ping_base_has_summary": ping_base.get("has_summary", "0"),
-            "ping_base_has_rtt": ping_base.get("has_rtt", "0"),
-            "ping_load_has_summary": ping_load.get("has_summary", "0"),
-            "ping_load_has_rtt": ping_load.get("has_rtt", "0"),
-
-            "ssid_before_mismatch": ssid_before_mismatch,
-            "ssid_after_mismatch": ssid_after_mismatch,
-            "bssid_before_mismatch": bssid_before_mismatch,
-            "bssid_after_mismatch": bssid_after_mismatch,
-            "delta_negative_any": delta_negative_any,
-
-            "run_quality": enriched_quality,
-        }
-        compact_rows.append(compact)
-
-        master = dict(compact)
-        master.update({
-            # Full ping fields
-            "ping_base_tx": ping_base["tx"],
-            "ping_base_rx": ping_base["rx"],
-            "ping_base_rtt_min_ms": ping_base["rtt_min_ms"],
-            "ping_base_rtt_max_ms": ping_base["rtt_max_ms"],
-
-            "ping_load_tx": ping_load["tx"],
-            "ping_load_rx": ping_load["rx"],
-            "ping_load_rtt_min_ms": ping_load["rtt_min_ms"],
-            "ping_load_rtt_max_ms": ping_load["rtt_max_ms"],
-
-            # DL details
-            "dl_mbps_sender": dl_ex["mbps_sender"],
-            "dl_bytes_sender": dl_ex["bytes_sender"],
-            "dl_seconds_sender": dl_ex["seconds_sender"],
-            "dl_mbps_receiver": dl_ex["mbps_receiver"],
-            "dl_bytes_receiver": dl_ex["bytes_receiver"],
-            "dl_seconds_receiver": dl_ex["seconds_receiver"],
-            "dl_cpu_host_total_pct": dl_ex["cpu_host_total_pct"],
-            "dl_cpu_remote_total_pct": dl_ex["cpu_remote_total_pct"],
-
-            # UL details
-            "ul_mbps_sender": ul_ex["mbps_sender"],
-            "ul_bytes_sender": ul_ex["bytes_sender"],
-            "ul_seconds_sender": ul_ex["seconds_sender"],
-            "ul_mbps_receiver": ul_ex["mbps_receiver"],
-            "ul_bytes_receiver": ul_ex["bytes_receiver"],
-            "ul_seconds_receiver": ul_ex["seconds_receiver"],
-            "ul_cpu_host_total_pct": ul_ex["cpu_host_total_pct"],
-            "ul_cpu_remote_total_pct": ul_ex["cpu_remote_total_pct"],
-
-            # Under-load details
-            "under_mbps_sender": un_ex["mbps_sender"],
-            "under_bytes_sender": un_ex["bytes_sender"],
-            "under_seconds_sender": un_ex["seconds_sender"],
-            "under_mbps_receiver": un_ex["mbps_receiver"],
-            "under_bytes_receiver": un_ex["bytes_receiver"],
-            "under_seconds_receiver": un_ex["seconds_receiver"],
-            "under_cpu_host_total_pct": un_ex["cpu_host_total_pct"],
-            "under_cpu_remote_total_pct": un_ex["cpu_remote_total_pct"],
-
-            # Station raw before/after (keep for traceability)
-            "sta_before_tx_retries": sta_b["tx_retries"],
-            "sta_before_tx_failed": sta_b["tx_failed"],
-            "sta_before_rx_bytes": sta_b["rx_bytes"],
-            "sta_before_tx_bytes": sta_b["tx_bytes"],
-            "sta_before_rx_pkts": sta_b["rx_pkts"],
-            "sta_before_tx_pkts": sta_b["tx_pkts"],
-            "sta_before_signal_avg_dbm": sta_b["signal_avg_dbm"],
-            "sta_before_signal_dbm": sta_b["signal_dbm"],
-
-            "sta_after_tx_retries": sta_a["tx_retries"],
-            "sta_after_tx_failed": sta_a["tx_failed"],
-            "sta_after_rx_bytes": sta_a["rx_bytes"],
-            "sta_after_tx_bytes": sta_a["tx_bytes"],
-            "sta_after_rx_pkts": sta_a["rx_pkts"],
-            "sta_after_tx_pkts": sta_a["tx_pkts"],
-            "sta_after_signal_avg_dbm": sta_a["signal_avg_dbm"],
-            "sta_after_signal_dbm": sta_a["signal_dbm"],
-
-            # Error heads for quick debugging
-            "iperf_dl_err_head": (dl_err[:160].replace("\n", " | ") if dl_err else ""),
-            "iperf_ul_err_head": (ul_err[:160].replace("\n", " | ") if ul_err else ""),
-            "iperf_under_err_head": (un_err[:160].replace("\n", " | ") if un_err else ""),
-        })
-        master_rows.append(master)
-
-    return runs_root, out_dir, out_csv_compact, compact_rows, master_rows
+def percentile(x: Iterable[float], p: float) -> float:
+    arr = np.array(list(x), dtype=float)
+    if arr.size == 0:
+        return math.nan
+    return float(np.percentile(arr, p))
 
 
-def run_one(
-    proj_root: Path,
-    scenario: str,
-    ap: str,
-    band: str,
-    dist: str,
-    quiet: bool,
-    strict: bool,
-) -> int:
-    runs_root = proj_root / "data" / "raw" / scenario / ap / band / dist
-    if not runs_root.exists():
-        if strict:
-            die(f"Missing raw folder: {runs_root}", 2)
-        if not quiet:
-            print(f"SKIP: missing raw folder: {runs_root}")
-        return 0
+def rate_to_bps(rate_str: str) -> Optional[float]:
+    s = rate_str.strip()
+    m = RATE_RE.fullmatch(s)
+    if not m:
+        return None
+    num = float(m.group("num"))
+    unit = m.group("unit").upper()
+    mult = {"": 1.0, "K": 1e3, "M": 1e6, "G": 1e9}.get(unit)
+    return None if mult is None else num * mult
 
-    run_dirs = sorted([p for p in runs_root.iterdir() if p.is_dir() and RE_RUN_DIR.match(p.name)])
-    if not run_dirs:
-        if strict:
-            die(f"No runs found under: {runs_root}", 3)
-        if not quiet:
-            print(f"SKIP: no runs found under: {runs_root}")
-        return 0
 
-    runs_root, out_dir, out_csv_compact, compact_rows, master_rows = build_rows_for_one_target(
-        proj_root, scenario, ap, band, dist
+def mbps_from_bps(x_bps: Optional[float]) -> float:
+    return math.nan if x_bps is None else float(x_bps) / 1e6
+
+
+# ----------------------------- QC helpers -----------------------------
+
+def parse_run_valid(flags_text: str) -> Optional[int]:
+    """
+    Returns 1/0 if run_valid= is present; otherwise None.
+    """
+    if not flags_text:
+        return None
+    m = re.search(r"^run_valid\s*=\s*([01])\s*$", flags_text, flags=re.MULTILINE)
+    if not m:
+        return None
+    return int(m.group(1))
+
+
+def is_warn_from_flags(flags_text: str) -> bool:
+    """
+    Deterministic warn:
+      - If run_valid exists: warn = (run_valid==0)
+      - Else: marker-based fallback
+    """
+    rv = parse_run_valid(flags_text)
+    if rv is not None:
+        return rv == 0
+
+    if not flags_text:
+        return False
+    markers = ["EMPTY_OR_MISSING", "JSON_SUSPECT", "MISMATCH", "_class=fatal", "_summary=MISSING", "_rtt=MISSING"]
+    return any(m in flags_text for m in markers)
+
+
+# ----------------------------- data model -----------------------------
+
+@dataclass
+class RunRow:
+    scenario: str
+    ap: str
+    band: str
+    point: str
+    run_id: str
+    run_type: str          # "single" or "stability"
+    warn: int
+    run_valid: int         # 1/0 if known, else -1
+    flags_excerpt: str
+
+    tcp_dl_mbps: float
+    tcp_ul_mbps: float
+
+    rtt_base_median_ms: float
+    rtt_base_p95_ms: float
+    rtt_base_p99_ms: float
+    rtt_base_n: int
+
+    rtt_load_ap_median_ms: float
+    rtt_load_ap_p95_ms: float
+    rtt_load_ap_p99_ms: float
+    rtt_load_ap_n: int
+
+    rtt_load_srv_median_ms: float
+    rtt_load_srv_p95_ms: float
+    rtt_load_srv_p99_ms: float
+    rtt_load_srv_n: int
+
+    udp_has_sweep: int
+    udp_capacity_mbps_at_loss_thr: float
+
+    # Stability (T8) extras (NaN/0 if not a stability run)
+    stab_chunks_total: int
+    stab_chunks_valid: int
+    stab_chunks_invalid: int
+    stab_invalid_ratio: float
+
+
+# ----------------------------- discovery -----------------------------
+
+def discover_run_dirs(raw_root: Path, scenario: str, ap: str) -> List[Path]:
+    """
+    Find directories that contain 00_meta.txt under:
+      raw_root/raw/<scenario>/<ap>/**
+    Compatible with different folder orderings (band/point swapped).
+    """
+    base = raw_root / "raw" / scenario / ap
+    if not base.exists():
+        return []
+    return [p for p in base.rglob("*") if p.is_dir() and (p / "00_meta.txt").exists()]
+
+
+# ----------------------------- UDP capacity -----------------------------
+
+def _guess_offered_rate_from_udp_filename(stem: str) -> Optional[str]:
+    """
+    Given stem like "10_udp_50M" or "10_udp_100M" or "10_udp_400M",
+    attempt to recover offered rate string.
+    """
+    label = stem.replace("10_udp_", "")
+    # collector often replaces non-alnum with underscore; accept a few patterns:
+    # 50M, 0_5G, 500K, 100 (no unit), etc.
+    m = re.match(r"^(\d+(?:_\d+)?)([KMG])?$", label, re.IGNORECASE)
+    if not m:
+        return None
+    num = m.group(1).replace("_", ".")
+    unit = m.group(2) or ""
+    return f"{num}{unit}"
+
+
+def compute_udp_capacity_for_run(run_dir: Path, loss_threshold: float) -> float:
+    candidates_bps: List[float] = []
+    for f in run_dir.glob("10_udp_*.json"):
+        offered = _guess_offered_rate_from_udp_filename(f.stem)
+        if not offered:
+            continue
+        offered_bps = rate_to_bps(offered)
+        if offered_bps is None:
+            continue
+        st = parse_iperf_udp_stats(f)
+        lf = st.get("loss_frac")
+        if lf is None:
+            continue
+        if lf <= loss_threshold:
+            candidates_bps.append(offered_bps)
+    if not candidates_bps:
+        return math.nan
+    return float(max(candidates_bps)) / 1e6
+
+
+# ----------------------------- Stability (T8) parsing -----------------------------
+
+def parse_stability_chunk_stats(run_dir: Path) -> Tuple[int, int, int, float]:
+    """
+    Reads timeseries/chunk_index.tsv if present (preferred) or scans chunk qc_flags.txt.
+    Returns: total, valid, invalid, invalid_ratio
+    """
+    chunk_index = run_dir / "timeseries" / "chunk_index.tsv"
+    if chunk_index.exists():
+        try:
+            df = pd.read_csv(chunk_index, sep="\t")
+            if "chunk_valid" in df.columns:
+                total = int(len(df))
+                valid = int((df["chunk_valid"].astype(str) == "1").sum())
+                invalid = total - valid
+                ratio = float(invalid) / float(total) if total else math.nan
+                return total, valid, invalid, ratio
+        except Exception:
+            pass
+
+    # fallback: scan chunks/*/qc_flags.txt
+    chunks_dir = run_dir / "timeseries" / "chunks"
+    if not chunks_dir.exists():
+        return 0, 0, 0, math.nan
+
+    total = valid = invalid = 0
+    for qc in chunks_dir.rglob("qc_flags.txt"):
+        total += 1
+        txt = read_text(qc)
+        m = re.search(r"^chunk_valid\s*=\s*([01])\s*$", txt, flags=re.MULTILINE)
+        if m and m.group(1) == "1":
+            valid += 1
+        else:
+            invalid += 1
+    ratio = float(invalid) / float(total) if total else math.nan
+    return total, valid, invalid, ratio
+
+
+# ----------------------------- per-run parsing -----------------------------
+
+def parse_one_run(run_dir: Path, default_scenario: str, default_ap: str, loss_threshold: float) -> RunRow:
+    meta = parse_kv_meta(read_text(run_dir / "00_meta.txt"))
+
+    scenario = meta.get("scenario", default_scenario)
+    ap = meta.get("ap", default_ap)
+    band = meta.get("band", "")
+    point = meta.get("point", "")
+    run_id = meta.get("run_id", run_dir.name)
+
+    # If band/point missing in meta, fallback to best-effort from path
+    if not band or not point:
+        # try to infer from path: .../<ap>/<something>/<something>/<run_id>
+        parts = list(run_dir.parts)
+        try:
+            # find ".../raw/<scenario>/<ap>/"
+            idx = parts.index("raw")
+            # after raw/scenario/ap => remaining segments may contain band/point in some order
+            tail = parts[idx + 3 : -1]
+            # keep last two as candidates
+            if len(tail) >= 2:
+                band = band or tail[-1]
+                point = point or tail[-2]
+        except Exception:
+            pass
+
+    flags_path = run_dir / "13_validity_flags.txt"
+    flags_text = read_text(flags_path) if flags_path.exists() else ""
+    rv = parse_run_valid(flags_text)
+    run_valid = rv if rv is not None else -1
+    warn = 1 if is_warn_from_flags(flags_text) else 0
+
+    flags_excerpt = ""
+    if flags_text:
+        lines = [ln.strip() for ln in flags_text.splitlines() if ln.strip()]
+        flags_excerpt = " | ".join(lines[:8])[:500]
+
+    # Determine run type
+    run_type = "stability" if str(run_id).startswith("STAB_") else "single"
+
+    # iperf
+    tcp_dl_bps = parse_iperf_tcp_bps(run_dir / "06_iperf3_tcp_DL.json")
+    tcp_ul_bps = parse_iperf_tcp_bps(run_dir / "07_iperf3_tcp_UL.json")
+
+    # ping series (single-ap conventions)
+    rtt_base = parse_ping_times_ms(run_dir / "05_ping_baseline_to_server.txt")
+    rtt_ap = parse_ping_times_ms(run_dir / "09_ping_under_load_to_AP.txt")
+    rtt_srv = parse_ping_times_ms(run_dir / "09b_ping_under_load_to_server.txt")
+
+    # Stability run: baseline RTT is timeseries/rtt_server_ping.txt
+    if run_type == "stability":
+        ts_ping = run_dir / "timeseries" / "rtt_server_ping.txt"
+        if ts_ping.exists():
+            rtt_base = parse_ping_times_ms(ts_ping)
+        # under-load RTT lives inside chunks; we do not merge it here (leave NaN),
+        # analysis/plots should use chunk_index + per-chunk ping files.
+
+    # warn if core items missing for single-ap runs (unless include_warn requested later)
+    if run_type == "single":
+        if tcp_dl_bps is None or tcp_ul_bps is None or len(rtt_base) < 5 or len(rtt_ap) < 5:
+            warn = 1
+
+    udp_files = list(run_dir.glob("10_udp_*.json"))
+    udp_has = 1 if len(udp_files) > 0 else 0
+    udp_cap = compute_udp_capacity_for_run(run_dir, loss_threshold=loss_threshold) if udp_has else math.nan
+
+    def med_p95_p99(arr: List[float]) -> Tuple[float, float, float, int]:
+        if not arr:
+            return math.nan, math.nan, math.nan, 0
+        return float(np.median(arr)), percentile(arr, 95), percentile(arr, 99), len(arr)
+
+    rb_med, rb_p95, rb_p99, rb_n = med_p95_p99(rtt_base)
+    ap_med, ap_p95, ap_p99, ap_n = med_p95_p99(rtt_ap)
+    sv_med, sv_p95, sv_p99, sv_n = med_p95_p99(rtt_srv)
+
+    # Stability extras
+    stab_total = stab_valid = stab_invalid = 0
+    stab_ratio = math.nan
+    if run_type == "stability":
+        stab_total, stab_valid, stab_invalid, stab_ratio = parse_stability_chunk_stats(run_dir)
+
+    return RunRow(
+        scenario=scenario, ap=ap, band=band, point=point, run_id=run_id,
+        run_type=run_type,
+        warn=warn,
+        run_valid=run_valid,
+        flags_excerpt=flags_excerpt,
+
+        tcp_dl_mbps=mbps_from_bps(tcp_dl_bps),
+        tcp_ul_mbps=mbps_from_bps(tcp_ul_bps),
+
+        rtt_base_median_ms=rb_med, rtt_base_p95_ms=rb_p95, rtt_base_p99_ms=rb_p99, rtt_base_n=rb_n,
+        rtt_load_ap_median_ms=ap_med, rtt_load_ap_p95_ms=ap_p95, rtt_load_ap_p99_ms=ap_p99, rtt_load_ap_n=ap_n,
+        rtt_load_srv_median_ms=sv_med, rtt_load_srv_p95_ms=sv_p95, rtt_load_srv_p99_ms=sv_p99, rtt_load_srv_n=sv_n,
+
+        udp_has_sweep=udp_has,
+        udp_capacity_mbps_at_loss_thr=udp_cap,
+
+        stab_chunks_total=int(stab_total),
+        stab_chunks_valid=int(stab_valid),
+        stab_chunks_invalid=int(stab_invalid),
+        stab_invalid_ratio=float(stab_ratio) if not math.isnan(stab_ratio) else math.nan,
     )
-    out_csv_master = out_dir / "summary_runs_master.csv"
+
+
+# ----------------------------- aggregation -----------------------------
+
+def median_iqr(values: List[float]) -> Tuple[float, float, float]:
+    arr = np.array([v for v in values if not math.isnan(v)], dtype=float)
+    if arr.size == 0:
+        return math.nan, math.nan, math.nan
+    med = float(np.median(arr))
+    q1 = float(np.percentile(arr, 25))
+    q3 = float(np.percentile(arr, 75))
+    return med, q1, q3
+
+
+def agg_scenario(df: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for (band, point), g in df.groupby(["band", "point"], dropna=False):
+        def agg_col(col: str) -> Dict[str, float]:
+            vals = g[col].astype(float).replace([np.inf, -np.inf], np.nan).dropna().tolist()
+            med, q1, q3 = median_iqr(vals)
+            return {"n": len(vals), "median": med, "q1": q1, "q3": q3}
+
+        dl = agg_col("tcp_dl_mbps")
+        ul = agg_col("tcp_ul_mbps")
+        rb = agg_col("rtt_base_median_ms")
+        la = agg_col("rtt_load_ap_median_ms")
+        la99 = agg_col("rtt_load_ap_p99_ms")
+        ucap = agg_col("udp_capacity_mbps_at_loss_thr")
+
+        warn_count = int(g["warn"].sum())
+        total = int(len(g))
+
+        rows.append({
+            "band": band, "point": point,
+            "runs_total": total,
+            "runs_warn": warn_count,
+            "runs_used": total - warn_count,
+
+            "tcp_dl_mbps_median": dl["median"], "tcp_dl_mbps_q1": dl["q1"], "tcp_dl_mbps_q3": dl["q3"], "tcp_dl_n": dl["n"],
+            "tcp_ul_mbps_median": ul["median"], "tcp_ul_mbps_q1": ul["q1"], "tcp_ul_mbps_q3": ul["q3"], "tcp_ul_n": ul["n"],
+
+            "rtt_base_median_ms_median": rb["median"], "rtt_base_median_ms_q1": rb["q1"], "rtt_base_median_ms_q3": rb["q3"], "rtt_base_n": rb["n"],
+            "rtt_load_ap_median_ms_median": la["median"], "rtt_load_ap_median_ms_q1": la["q1"], "rtt_load_ap_median_ms_q3": la["q3"], "rtt_load_ap_n": la["n"],
+            "rtt_load_ap_p99_ms_median": la99["median"], "rtt_load_ap_p99_ms_q1": la99["q1"], "rtt_load_ap_p99_ms_q3": la99["q3"], "rtt_load_ap_p99_n": la99["n"],
+
+            "udp_cap_mbps_at_loss_thr_median": ucap["median"], "udp_cap_mbps_at_loss_thr_q1": ucap["q1"], "udp_cap_mbps_at_loss_thr_q3": ucap["q3"], "udp_cap_n": ucap["n"],
+        })
+
+    out = pd.DataFrame(rows)
+    order = {"near": 0, "mid": 1, "far": 2}
+    out["point_sort"] = out["point"].astype(str).str.lower().map(lambda x: order.get(x, 99))
+    out = out.sort_values(["band", "point_sort", "point"]).drop(columns=["point_sort"])
+    return out
+
+
+def qc_report(df: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for (band, point), g in df.groupby(["band", "point"], dropna=False):
+        rows.append({
+            "band": band,
+            "point": point,
+            "runs_total": int(len(g)),
+            "runs_warn": int(g["warn"].sum()),
+            "warn_ratio": float(g["warn"].sum()) / float(len(g)) if len(g) else math.nan,
+            "missing_tcp_dl": int(g["tcp_dl_mbps"].isna().sum()),
+            "missing_tcp_ul": int(g["tcp_ul_mbps"].isna().sum()),
+            "missing_rtt_base": int(g["rtt_base_n"].eq(0).sum()),
+            "missing_rtt_load_ap": int(g["rtt_load_ap_n"].eq(0).sum()),
+            "stability_runs": int((g.get("run_type", "") == "stability").sum()) if "run_type" in g else 0,
+        })
+    return pd.DataFrame(rows).sort_values(["band", "point"])
+
+
+# ----------------------------- main -----------------------------
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--project-root", type=str, default=None,
+                    help="Project root. Default: auto-detect (script/..).")
+    ap.add_argument("--raw-root", type=str, default=None,
+                    help="Root that contains raw/. Default: <project_root>/result")
+    ap.add_argument("--scenario", type=str, default="single-ap")
+    ap.add_argument("--ap", type=str, required=True)
+    ap.add_argument("--include-warn", action="store_true", help="Keep WARN runs in aggregation (still flagged).")
+    ap.add_argument("--loss-threshold", type=float, default=0.01, help="UDP capacity: max rate with loss<=threshold.")
+    args = ap.parse_args()
+
+    script_dir = Path(__file__).resolve().parent
+    project_root = Path(args.project_root).resolve() if args.project_root else (script_dir / "..").resolve()
+    raw_root = Path(args.raw_root).resolve() if args.raw_root else (project_root / "result")
+
+    raw_base = raw_root / "raw" / args.scenario / args.ap
+    if not raw_base.exists():
+        print(f"No raw base found: {raw_base}")
+        print("Tip: pass --raw-root if your raw directory is elsewhere.")
+        return
+
+    out_dir = project_root / "result" / "derived" / args.scenario / args.ap
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    compact_fields = union_fieldnames(compact_rows, prefer_first_row_order=True)
-    master_fields = union_fieldnames(master_rows, prefer_first_row_order=True)
+    run_dirs = discover_run_dirs(raw_root, args.scenario, args.ap)
+    if not run_dirs:
+        print(f"No run directories found under: {raw_base}")
+        return
 
-    write_csv(out_csv_compact, compact_fields, compact_rows)
-    write_csv(out_csv_master, master_fields, master_rows)
+    rows: List[RunRow] = []
+    for rd in sorted(run_dirs):
+        rows.append(parse_one_run(rd, default_scenario=args.scenario, default_ap=args.ap, loss_threshold=args.loss_threshold))
 
-    if not quiet:
-        # Count quality
-        q = {}
-        for r in compact_rows:
-            q[r.get("run_quality", "UNK")] = q.get(r.get("run_quality", "UNK"), 0) + 1
-        print(f"[OK] {scenario}/{ap}/{band}/{dist}: {len(compact_rows)} runs  | quality={q}")
-        print(f"     Input : {runs_root}")
-        print(f"     Output: {out_csv_compact}")
-        print(f"     Output: {out_csv_master}")
+    df = pd.DataFrame([r.__dict__ for r in rows])
 
-    return 0
+    # Default aggregation: exclude warn (unless include_warn)
+    df_used = df if args.include_warn else df[df["warn"] == 0].copy()
 
+    df.to_csv(out_dir / "runs_summary.csv", index=False)
+    scen = agg_scenario(df_used[df_used["run_type"] == "single"].copy())
+    scen.to_csv(out_dir / "scenario_summary.csv", index=False)
 
-def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser()
-    p.add_argument(
-        "--proj-root",
-        default=None,
-        help="Path to project root (default: auto-detect; fallback: ~/projet-ter)",
-    )
-    p.add_argument("--scenario", default="single-ap", help="single-ap / multi-ap")
-    p.add_argument("--ap", required=True, help="AP folder name (e.g., u7-pro)")
-    p.add_argument("--band", default="2p4g", help="2p4g/5g/6g or all")
-    p.add_argument("--distance", default="near", help="near/mid/far or all")
-    p.add_argument("--quiet", action="store_true", help="Less console output")
-    p.add_argument("--strict", action="store_true", help="Fail if folders/runs are missing instead of SKIP")
-    return p.parse_args()
+    md_cols = [
+        "band", "point", "runs_total", "runs_warn", "runs_used",
+        "tcp_dl_mbps_median", "tcp_dl_mbps_q1", "tcp_dl_mbps_q3",
+        "tcp_ul_mbps_median", "tcp_ul_mbps_q1", "tcp_ul_mbps_q3",
+        "rtt_base_median_ms_median",
+        "rtt_load_ap_median_ms_median",
+        "rtt_load_ap_p99_ms_median",
+        "udp_cap_mbps_at_loss_thr_median",
+    ]
+    md_cols = [c for c in md_cols if c in scen.columns]
+    (out_dir / "scenario_summary.md").write_text(scen[md_cols].to_markdown(index=False), encoding="utf-8")
 
+    qc = qc_report(df)
+    qc.to_csv(out_dir / "qc_report.csv", index=False)
 
-def main() -> int:
-    args = parse_args()
+    # Stability summary (T8) if any
+    stab = df[df["run_type"] == "stability"].copy()
+    if not stab.empty:
+        stab_cols = [
+            "band", "point", "run_id", "warn", "run_valid",
+            "rtt_base_median_ms", "rtt_base_p95_ms", "rtt_base_p99_ms", "rtt_base_n",
+            "stab_chunks_total", "stab_chunks_valid", "stab_chunks_invalid", "stab_invalid_ratio",
+        ]
+        stab[stab_cols].to_csv(out_dir / "stability_runs_summary.csv", index=False)
 
-    if args.proj_root:
-        proj_root = Path(args.proj_root).expanduser().resolve()
-    else:
-        proj_root = detect_project_root(Path(__file__).resolve().parent) or (Path.home() / "projet-ter")
-        proj_root = proj_root.expanduser().resolve()
+    manifest = {
+        "created_utc": pd.Timestamp.utcnow().isoformat(),
+        "project_root": str(project_root),
+        "raw_root": str(raw_root),
+        "scenario": args.scenario,
+        "ap": args.ap,
+        "loss_threshold": args.loss_threshold,
+        "runs_found": int(len(df)),
+        "runs_used_in_aggregation": int(len(df_used)),
+        "include_warn": bool(args.include_warn),
+        "outputs": {
+            "runs_summary_csv": str(out_dir / "runs_summary.csv"),
+            "scenario_summary_csv": str(out_dir / "scenario_summary.csv"),
+            "scenario_summary_md": str(out_dir / "scenario_summary.md"),
+            "qc_report_csv": str(out_dir / "qc_report.csv"),
+            "stability_runs_summary_csv": str(out_dir / "stability_runs_summary.csv") if not stab.empty else None,
+        },
+    }
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
-    distances = ["near", "mid", "far"] if args.distance == "all" else [args.distance]
-    bands = ["2p4g", "5g", "6g"] if args.band == "all" else [args.band]
-
-    rc = 0
-    # FIX: correct loop order and naming (band, dist)
-    for band in bands:
-        for dist in distances:
-            rc = max(rc, run_one(proj_root, args.scenario, args.ap, band, dist, args.quiet, args.strict))
-    return rc
+    print("DONE")
+    print(f"Derived dir: {out_dir}")
+    print(f"Runs       : {out_dir / 'runs_summary.csv'}")
+    print(f"Scenario   : {out_dir / 'scenario_summary.csv'}")
+    print(f"QC         : {out_dir / 'qc_report.csv'}")
+    if not stab.empty:
+        print(f"Stability  : {out_dir / 'stability_runs_summary.csv'}")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

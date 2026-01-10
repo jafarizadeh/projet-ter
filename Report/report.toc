@@ -389,33 +389,46 @@
 \contentsline {paragraph}{Optional diagnostic: DL efficiency.}{110}{section*.99}%
 \contentsline {paragraph}{Optional diagnostic: cross-destination $\Delta $RTT.}{110}{section*.100}%
 \contentsline {section}{\numberline {E.5}Supplementary tables and analysis manifests}{110}{section.E.5}%
-\contentsline {chapter}{\numberline {F}Reproducibility Toolkit: Scripts, Contracts, and Workflow}{113}{appendix.F}%
-\contentsline {section}{\numberline {F.1}Design principles and reproducibility guarantees}{113}{section.F.1}%
-\contentsline {section}{\numberline {F.2}Pipeline overview (Single-AP campaigns)}{114}{section.F.2}%
-\contentsline {section}{\numberline {F.3}Repository layout and run naming convention}{114}{section.F.3}%
-\contentsline {subsection}{\numberline {F.3.1}Canonical on-disk layout used by scripts}{114}{subsection.F.3.1}%
-\contentsline {paragraph}{Note on alternative layouts.}{114}{section*.101}%
-\contentsline {subsection}{\numberline {F.3.2}Run folder naming}{114}{subsection.F.3.2}%
-\contentsline {section}{\numberline {F.4}Script inventory and I/O contract}{115}{section.F.4}%
-\contentsline {section}{\numberline {F.5}Per-run raw artifact schema (what a run directory contains)}{115}{section.F.5}%
-\contentsline {section}{\numberline {F.6}Quality control (QC): rules, semantics, and selection}{115}{section.F.6}%
-\contentsline {subsection}{\numberline {F.6.1}QC statuses and error modes}{115}{subsection.F.6.1}%
-\contentsline {subsection}{\numberline {F.6.2}Deterministic run enumeration}{117}{subsection.F.6.2}%
-\contentsline {subsection}{\numberline {F.6.3}Metric-level validity and redo policy}{117}{subsection.F.6.3}%
-\contentsline {section}{\numberline {F.7}Metric definitions and column contracts}{117}{section.F.7}%
-\contentsline {subsection}{\numberline {F.7.1}TCP throughput / goodput definition (thesis consistency)}{117}{subsection.F.7.1}%
-\contentsline {subsection}{\numberline {F.7.2}Derived PHY/MAC stability indicators}{117}{subsection.F.7.2}%
-\contentsline {section}{\numberline {F.8}Canonical command lines (example campaign: Single-AP, one band)}{118}{section.F.8}%
-\contentsline {subsection}{\numberline {F.8.1}Stage 1: acquisition (raw artifacts)}{118}{subsection.F.8.1}%
-\contentsline {paragraph}{Expected outcome.}{118}{section*.102}%
-\contentsline {subsection}{\numberline {F.8.2}Stage 2: QC audit (read-only)}{118}{subsection.F.8.2}%
-\contentsline {paragraph}{Alternative layout support.}{118}{section*.103}%
-\contentsline {subsection}{\numberline {F.8.3}Stage 3: extraction / per-distance summary tables}{118}{subsection.F.8.3}%
-\contentsline {paragraph}{Expected outcome.}{119}{section*.104}%
-\contentsline {subsection}{\numberline {F.8.4}Stage 4: per-distance diagnostic plots}{119}{subsection.F.8.4}%
-\contentsline {paragraph}{Interpretation.}{119}{section*.105}%
-\contentsline {subsection}{\numberline {F.8.5}Stage 5: cross-distance comparative suite (thesis figures)}{119}{subsection.F.8.5}%
-\contentsline {paragraph}{Expected outcome.}{119}{section*.106}%
-\contentsline {section}{\numberline {F.9}Traceability pointers and versioning}{119}{section.F.9}%
-\contentsline {paragraph}{Versioning recommendation.}{119}{section*.107}%
-\contentsline {section}{\numberline {F.10}Privacy and redaction note}{120}{section.F.10}%
+\contentsline {chapter}{\numberline {F}Experiment Automation and Data Processing Toolchain}{112}{appendix.F}%
+\contentsline {section}{\numberline {F.1}Overview and Design Rationale}{112}{section.F.1}%
+\contentsline {section}{\numberline {F.2}Common Conventions Used by All Scripts}{112}{section.F.2}%
+\contentsline {subsection}{\numberline {F.2.1}Directory Layout}{112}{subsection.F.2.1}%
+\contentsline {subsection}{\numberline {F.2.2}Timekeeping and Provenance}{113}{subsection.F.2.2}%
+\contentsline {subsection}{\numberline {F.2.3}Quality Control (QC) and Run Validity}{113}{subsection.F.2.3}%
+\contentsline {section}{\numberline {F.3}Mapping of Thesis Experiments (T1--T8) to the Toolchain}{114}{section.F.3}%
+\contentsline {section}{\numberline {F.4}Script 1 --- \texttt {collector\_single\_ap.sh}}{114}{section.F.4}%
+\contentsline {subsection}{\numberline {F.4.1}Purpose}{114}{subsection.F.4.1}%
+\contentsline {subsection}{\numberline {F.4.2}Inputs and Dependencies}{114}{subsection.F.4.2}%
+\contentsline {paragraph}{Key inputs (parameters).}{114}{section*.101}%
+\contentsline {paragraph}{Typical dependencies.}{115}{section*.102}%
+\contentsline {subsection}{\numberline {F.4.3}Procedure per Repetition}{115}{subsection.F.4.3}%
+\contentsline {subsection}{\numberline {F.4.4}Outputs}{116}{subsection.F.4.4}%
+\contentsline {subsection}{\numberline {F.4.5}Example}{116}{subsection.F.4.5}%
+\contentsline {section}{\numberline {F.5}Script 2 --- \texttt {campaign\_runner.sh}}{116}{section.F.5}%
+\contentsline {subsection}{\numberline {F.5.1}Purpose}{116}{subsection.F.5.1}%
+\contentsline {subsection}{\numberline {F.5.2}Reproducibility Features}{116}{subsection.F.5.2}%
+\contentsline {subsection}{\numberline {F.5.3}Inputs}{116}{subsection.F.5.3}%
+\contentsline {subsection}{\numberline {F.5.4}Outputs}{117}{subsection.F.5.4}%
+\contentsline {subsection}{\numberline {F.5.5}Example}{117}{subsection.F.5.5}%
+\contentsline {section}{\numberline {F.6}Script 3 --- \texttt {orchestrator\_multiclient.sh}}{117}{section.F.6}%
+\contentsline {subsection}{\numberline {F.6.1}Purpose}{117}{subsection.F.6.1}%
+\contentsline {subsection}{\numberline {F.6.2}Synchronization and Fairness Definition}{117}{subsection.F.6.2}%
+\contentsline {subsection}{\numberline {F.6.3}Inputs}{117}{subsection.F.6.3}%
+\contentsline {subsection}{\numberline {F.6.4}Outputs}{118}{subsection.F.6.4}%
+\contentsline {subsection}{\numberline {F.6.5}Example}{118}{subsection.F.6.5}%
+\contentsline {section}{\numberline {F.7}Script 4 --- \texttt {stability\_runner.sh}}{118}{section.F.7}%
+\contentsline {subsection}{\numberline {F.7.1}Purpose}{118}{subsection.F.7.1}%
+\contentsline {subsection}{\numberline {F.7.2}Method}{118}{subsection.F.7.2}%
+\contentsline {subsection}{\numberline {F.7.3}Outputs}{119}{subsection.F.7.3}%
+\contentsline {subsection}{\numberline {F.7.4}Example}{119}{subsection.F.7.4}%
+\contentsline {section}{\numberline {F.8}Script 5 --- \texttt {make\_run\_summary.py}}{119}{section.F.8}%
+\contentsline {subsection}{\numberline {F.8.1}Purpose}{119}{subsection.F.8.1}%
+\contentsline {subsection}{\numberline {F.8.2}Inputs}{119}{subsection.F.8.2}%
+\contentsline {subsection}{\numberline {F.8.3}Outputs}{119}{subsection.F.8.3}%
+\contentsline {subsection}{\numberline {F.8.4}KPI Definitions}{120}{subsection.F.8.4}%
+\contentsline {subsection}{\numberline {F.8.5}Example}{120}{subsection.F.8.5}%
+\contentsline {section}{\numberline {F.9}Visualization and Statistical Summaries --- \texttt {plot\_and\_stats.py} (Optional)}{120}{section.F.9}%
+\contentsline {subsection}{\numberline {F.9.1}Purpose}{120}{subsection.F.9.1}%
+\contentsline {subsection}{\numberline {F.9.2}Outputs}{120}{subsection.F.9.2}%
+\contentsline {section}{\numberline {F.10}Recommended Execution Order}{120}{section.F.10}%
+\contentsline {section}{\numberline {F.11}Reporting Guidance}{121}{section.F.11}%
