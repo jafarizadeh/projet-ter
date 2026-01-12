@@ -2,56 +2,59 @@
 set -euo pipefail
 
 # ============================================================
-# collector_single_ap.sh  (thesis-grade raw collector)
+# collector_single_ap.sh  (thesis-grade raw collector) — FINAL
 # ============================================================
 # Collect raw artifacts for ONE AP + ONE client + ONE (band, point)
-# Covers (default):
-#   T1: PHY/MAC snapshot (before/after): iw link/info + station dump + regdomain
-#   T2: TCP throughput DL/UL (iperf3 JSON)
-#   T3: UDP sweep (optional): throughput/loss/jitter sweep (iperf3 JSON)
-#   T4: baseline latency to server (ping)
-#   T5: latency under load (ping to AP + optional ping to server) + background load
+#
+# Key upgrades in this FINAL version:
+#   - Reads fixed testbed constants from env file (default: ../env/testbed_autb.env)
+#   - Auto-selects SSID/BSSID by BAND (2p4g/5g/6g) if not provided via CLI
+#   - Under-load pings (to AP and optional to server) run concurrently (true simultaneity)
+#   - iperf3 guarded with timeout and RC files (repro + debugging)
+#   - Thesis-aligned output root under result/
 #
 # Output directory (thesis-aligned):
-#   <proj>/data/raw/<scenario>/<ap>/<point>/<band>/<RUN_ID>/
+#   <proj>/data/raw/<scenario>/<ap>/<band>/<point>/<RUN_ID>/
 #
-# Artifacts (thesis-aligned naming, stable):
+# Artifacts (stable naming):
 #   00_meta.txt
 #   01_versions.txt
 #   02_iw_reg_get.txt
+#   02b_iw_survey_dump.txt             (optional)
 #   03_link_before.txt
 #   04_station_before.txt
+#   04b_route_before.txt
 #   05_ping_baseline_to_server.txt
-#   06_iperf3_tcp_DL.json + 06_iperf3_tcp_DL_err.txt
-#   07_iperf3_tcp_UL.json + 07_iperf3_tcp_UL_err.txt
-#   08_iperf3_under_load_<MODE>.json + 08_iperf3_under_load_<MODE>_err.txt
+#   06_iperf3_tcp_DL.json + 06_iperf3_tcp_DL_err.txt + 06_iperf3_tcp_DL_rc.txt
+#   07_iperf3_tcp_UL.json + 07_iperf3_tcp_UL_err.txt + 07_iperf3_tcp_UL_rc.txt
+#   08_iperf3_under_load_<MODE>.json + 08_iperf3_under_load_<MODE>_err.txt + 08_iperf3_under_load_<MODE>_rc.txt
 #   09_ping_under_load_to_AP.txt
-#   09b_ping_under_load_to_server.txt                  (optional)
-#   10_udp_sweep_manifest.txt                          (optional)
-#   10_udp_<label>.json + 10_udp_<label>_err.txt       (optional)
+#   09b_ping_under_load_to_server.txt  (optional)
+#   10_udp_sweep_manifest.txt          (optional)
+#   10_udp_<label>.json + 10_udp_<label>_err.txt + 10_udp_<label>_rc.txt (optional)
 #   11_link_after.txt
 #   12_station_after.txt
-#   13_validity_flags.txt                              (includes run_valid=0|1)
-#
-# Notes:
-# - This script is strictly for *raw capture*; summaries/plots belong in Python tools.
-# - Redo policy (without overwrite) is implemented by the campaign runner; this script
-#   always writes to a new RUN_ID directory.
+#   13_validity_flags.txt              (run_valid=0|1 + warn flags)
 # ============================================================
+
+export LC_ALL=C
 
 # ---------------- defaults ----------------
 SCENARIO="single-ap"
-AP_NAME="ap"
-BAND="5g"
-POINT="near"
+AP_NAME="U7-Pro"
+BAND="5g"             # 2p4g|5g|6g
+POINT="near"          # near|mid|far|grid_id
 
-AP_SSID=""
-AP_BSSID=""                  # optional lock
-IFACE="wlp0s20f3"
+# Prefer env-driven config; CLI can override
+ENV_FILE=""           # optional; default resolved later
 
-AP_IP=""                      # AP management IP (for T5 ping)
-SERVER_IP=""                  # wired server IP (iperf3 endpoint)
-IPERF_PORT="5201"
+AP_SSID=""            # can be auto-chosen from env via BAND
+AP_BSSID=""           # optional lock; can be auto-chosen from env via BAND
+IFACE=""              # if empty -> from env WIFI_IFACE (else fallback)
+
+AP_IP=""              # AP management IP (for T5 ping)  (env: AP_MGMT_IP)
+SERVER_IP=""          # wired server IP (env: SERVER_IP)
+IPERF_PORT=""         # env: IPERF_PORT (default 5201)
 
 TAG="RUN"
 RUNS=10
@@ -63,10 +66,8 @@ PING_BASELINE_COUNT=100
 
 PING_LOAD_SECONDS=60
 PING_LOAD_INTERVAL="0.05"
-PING_LOAD_TO_SERVER="0"       # 1 => also ping server during load
-
-# Make per-echo timeout explicit (improves robustness under loss)
-PING_ECHO_TIMEOUT="1"          # seconds, used as ping -W
+PING_LOAD_TO_SERVER="0"
+PING_ECHO_TIMEOUT="1"          # ping -W <sec>
 
 LOAD_MODE="tcp"                # tcp|udp
 LOAD_UDP_RATE="0"              # e.g. "300M" if LOAD_MODE=udp
@@ -77,8 +78,15 @@ UDP_SWEEP_SECONDS=30
 
 SLEEP_BETWEEN_RUNS=15
 
-# Behavior on non-critical errors (e.g., ICMP blocked)
 ERR_MODE="WARN"                # WARN|FAIL
+
+# QC policy knobs
+INVALIDATE_ON_SSID_MISMATCH="1"
+INVALIDATE_ON_BSSID_MISMATCH="1"
+INVALIDATE_ON_FREQ_DRIFT="0"
+MIN_PING_SAMPLES="5"
+
+CAPTURE_SURVEY_DUMP="1"
 # -----------------------------------------
 
 usage() {
@@ -86,12 +94,16 @@ usage() {
 Usage:
   $0 [options]
 
-Required (typical):
-  --ssid <SSID> --iface <wlan_iface> --ap-ip <AP_mgmt_ip> --server-ip <server_ip>
+Testbed env:
+  --env-file <path>            Default: <proj>/env/testbed_autb.env
 
-Scenario tags:
+Scenario:
   --scenario <name> --ap <ap_name> --band <2p4g|5g|6g> --point <near|mid|far|grid_id>
   --tag <TAG> --runs <N>
+
+Overrides (optional; otherwise read from env):
+  --ssid <SSID> --bssid <BSSID> --iface <wlan_iface>
+  --ap-ip <AP_mgmt_ip> --server-ip <server_ip> --iperf-port <port>
 
 TCP:
   --dur-tcp <sec> --parallel <P>
@@ -99,22 +111,29 @@ TCP:
 Pings:
   --ping-base-count <N>
   --ping-load-seconds <sec> --ping-load-interval <sec>
-  --ping-echo-timeout <sec>     (ping -W)
+  --ping-echo-timeout <sec>
   --ping-load-to-server <0|1>
 
 Under-load traffic:
   --load-mode <tcp|udp>
   --load-udp-rate <e.g. 300M>
 
-UDP Sweep (T3):
+UDP Sweep:
   --enable-udp-sweep <0|1>
   --udp-sweep-seconds <sec>
-  --udp-rates "50M,100M,200M"   (comma separated)
+  --udp-rates "50M,100M,200M"
+
+QC policy:
+  --invalidate-on-freq-drift <0|1>
+  --min-ping-samples <N>
+  --err-mode <WARN|FAIL>
 
 Other:
-  --bssid <BSSID>
   --sleep <sec>
-  --err-mode <WARN|FAIL>
+  --capture-survey-dump <0|1>
+
+Example (env-driven, only variables via CLI):
+  ./collector_single_ap.sh --band 2p4g --point near --tag AUTB --runs 10
 
 EOF
 }
@@ -122,6 +141,8 @@ EOF
 # -------------- parse args --------------
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --env-file) ENV_FILE="$2"; shift 2;;
+
     --scenario) SCENARIO="$2"; shift 2;;
     --ap) AP_NAME="$2"; shift 2;;
     --band) BAND="$2"; shift 2;;
@@ -160,6 +181,10 @@ while [[ $# -gt 0 ]]; do
     --sleep) SLEEP_BETWEEN_RUNS="$2"; shift 2;;
     --err-mode) ERR_MODE="$2"; shift 2;;
 
+    --invalidate-on-freq-drift) INVALIDATE_ON_FREQ_DRIFT="$2"; shift 2;;
+    --min-ping-samples) MIN_PING_SAMPLES="$2"; shift 2;;
+    --capture-survey-dump) CAPTURE_SURVEY_DUMP="$2"; shift 2;;
+
     -h|--help) usage; exit 0;;
     *) echo "Unknown arg: $1" >&2; usage; exit 2;;
   esac
@@ -167,16 +192,24 @@ done
 
 # -------------- helpers --------------
 need_cmd(){ command -v "$1" >/dev/null 2>&1 || { echo "Missing: $1" >&2; exit 1; }; }
-need_cmd iw; need_cmd ip; need_cmd ping; need_cmd iperf3; need_cmd date; need_cmd git; need_cmd awk; need_cmd sed; need_cmd id; need_cmd grep; need_cmd sort; need_cmd find
+need_cmd iw; need_cmd ip; need_cmd ping; need_cmd iperf3; need_cmd date; need_cmd awk; need_cmd sed; need_cmd id; need_cmd grep; need_cmd sort
+command -v timeout >/dev/null 2>&1 || { echo "Missing: timeout" >&2; exit 1; }
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJ_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 
-# Thesis-aligned folder ordering: <ap>/<point>/<band>/<run_id>
-OUT_ROOT="$PROJ_ROOT/data/raw/$SCENARIO/$AP_NAME/$POINT/$BAND"
-
 ts_utc(){ date -u +"%Y%m%dT%H%M%SZ"; }
-git_rev(){ git -C "$PROJ_ROOT" rev-parse --short HEAD 2>/dev/null || echo "unknown"; }
+iso_utc(){ date -u --iso-8601=seconds; }
+
+git_rev(){
+  if command -v git >/dev/null 2>&1; then
+    git -C "$PROJ_ROOT" rev-parse --short HEAD 2>/dev/null || echo "unknown"
+  else
+    echo "unknown"
+  fi
+}
+
+die(){ echo "ERROR: $*" >&2; exit 2; }
 
 fail_or_warn(){
   local msg="$1"
@@ -190,15 +223,45 @@ fail_or_warn(){
 
 require_nonempty(){
   local name="$1"; local val="${2:-}"
-  [[ -n "$val" ]] || { echo "ERROR: Missing required --$name" >&2; exit 2; }
+  [[ -n "$val" ]] || die "Missing required --$name"
 }
 
-# Parse key fields from iw link output
-iw_link_field(){
+# Source env file (KEY=VALUE lines), ignore comments/blank lines.
+load_env(){
+  local f="$1"
+  [[ -f "$f" ]] || die "env file not found: $f"
+  # shellcheck disable=SC1090
+  set -a
+  source "$f"
+  set +a
+}
+
+# Normalize MAC to lowercase
+mac_lc(){ echo "${1,,}"; }
+
+# Extract BSSID/SSID from iw link output (stdin)
+extract_ssid_from_iw_link(){
+  awk -F': ' '/SSID:/{print $2; exit}'
+}
+extract_bssid_from_iw_link(){
+  awk '/Connected to/{print $3; exit}'
+}
+
+# Parse key fields from "iw dev ... link" output file
+iw_link_field_file(){
   local f="$1" key="$2"
   awk -v k="$key" '
-    $0 ~ k":" {sub("^[^:]+: *",""); print; exit}
+    $0 ~ ("^"k":") {sub("^[^:]+: *",""); print; exit}
+    $0 ~ (" "k":") {sub(".*"k": *",""); print; exit}
   ' "$f" 2>/dev/null || true
+}
+
+iw_link_freq(){
+  local f="$1"
+  local v
+  v="$(iw_link_field_file "$f" "freq")"
+  [[ -n "$v" ]] && { echo "$v"; return; }
+  awk '/freq/ {for(i=1;i<=NF;i++) if($i ~ /^[0-9]+$/){print $i; exit}}' "$f" 2>/dev/null || true
 }
 
 json_valid(){
@@ -229,6 +292,11 @@ iperf_err_class(){
   fi
 }
 
+ping_time_samples(){
+  local f="$1"
+  grep -Eci 'time[=<][[:space:]]*[0-9.]+' "$f" 2>/dev/null || echo "0"
+}
+
 ping_summary_present(){
   local f="$1"
   grep -q "packets transmitted" "$f" 2>/dev/null && grep -q "packet loss" "$f" 2>/dev/null
@@ -238,16 +306,30 @@ ping_rtt_present(){
   grep -q "rtt min/avg/max/mdev" "$f" 2>/dev/null || grep -q "round-trip" "$f" 2>/dev/null
 }
 
-# QC / validity writer: produces run_valid=0|1 + machine-readable flags
+run_iperf(){
+  # run_iperf <name_prefix> <timeout_sec> <iperf_args...>
+  local name="$1"; shift
+  local tmo="$1"; shift
+
+  local out_json="$RUN_DIR/${name}.json"
+  local out_err="$RUN_DIR/${name}_err.txt"
+  local out_rc="$RUN_DIR/${name}_rc.txt"
+
+  set +e
+  timeout "$tmo" iperf3 "$@" -J >"$out_json" 2>"$out_err"
+  local rc=$?
+  set -e
+  echo "$rc" >"$out_rc"
+  return 0
+}
+
+# QC / validity writer
 qc_write_flags(){
   local run_dir="$1"
   local valid="1"
 
-  # Mandatory artifacts for a valid run (thesis-grade)
-  local required=(
+  local required_core=(
     "00_meta.txt"
-    "01_versions.txt"
-    "02_iw_reg_get.txt"
     "03_link_before.txt"
     "04_station_before.txt"
     "05_ping_baseline_to_server.txt"
@@ -259,7 +341,14 @@ qc_write_flags(){
     "12_station_after.txt"
   )
 
-  for f in "${required[@]}"; do
+  local optional_info=(
+    "01_versions.txt"
+    "02_iw_reg_get.txt"
+    "02b_iw_survey_dump.txt"
+    "04b_route_before.txt"
+  )
+
+  for f in "${required_core[@]}"; do
     if [[ -s "$run_dir/$f" ]]; then
       echo "$f=OK"
     else
@@ -268,7 +357,10 @@ qc_write_flags(){
     fi
   done
 
-  # JSON sanity
+  for f in "${optional_info[@]}"; do
+    [[ -s "$run_dir/$f" ]] && echo "$f=OK" || echo "$f=WARN_MISSING"
+  done
+
   for j in "06_iperf3_tcp_DL.json" "07_iperf3_tcp_UL.json" "08_iperf3_under_load_${LOAD_MODE}.json"; do
     if [[ -s "$run_dir/$j" ]]; then
       if json_valid "$run_dir/$j"; then
@@ -280,73 +372,91 @@ qc_write_flags(){
     fi
   done
 
-  # Ping completeness
-  if ping_summary_present "$run_dir/05_ping_baseline_to_server.txt"; then
-    echo "05_ping_baseline_summary=OK"
-  else
-    echo "05_ping_baseline_summary=MISSING"
-    valid="0"
-  fi
-  if ping_rtt_present "$run_dir/05_ping_baseline_to_server.txt"; then
-    echo "05_ping_baseline_rtt=OK"
-  else
-    echo "05_ping_baseline_rtt=MISSING"
-    valid="0"
-  fi
+  local n_base n_ap
+  n_base="$(ping_time_samples "$run_dir/05_ping_baseline_to_server.txt")"
+  n_ap="$(ping_time_samples "$run_dir/09_ping_under_load_to_AP.txt")"
 
-  if ping_summary_present "$run_dir/09_ping_under_load_to_AP.txt"; then
-    echo "09_ping_under_load_to_AP_summary=OK"
-  else
-    echo "09_ping_under_load_to_AP_summary=MISSING"
-    valid="0"
-  fi
-  if ping_rtt_present "$run_dir/09_ping_under_load_to_AP.txt"; then
-    echo "09_ping_under_load_to_AP_rtt=OK"
-  else
-    echo "09_ping_under_load_to_AP_rtt=MISSING"
-    valid="0"
-  fi
+  ping_summary_present "$run_dir/05_ping_baseline_to_server.txt" && echo "05_ping_baseline_summary=OK" || { echo "05_ping_baseline_summary=MISSING"; valid="0"; }
+  ping_rtt_present     "$run_dir/05_ping_baseline_to_server.txt" && echo "05_ping_baseline_rtt=OK"     || { echo "05_ping_baseline_rtt=MISSING"; valid="0"; }
+  echo "05_ping_baseline_samples=$n_base"
+  [[ "$n_base" -ge "$MIN_PING_SAMPLES" ]] && echo "05_ping_baseline_samples_ok=YES" || { echo "05_ping_baseline_samples_ok=NO"; valid="0"; }
+
+  ping_summary_present "$run_dir/09_ping_under_load_to_AP.txt" && echo "09_ping_under_load_to_AP_summary=OK" || { echo "09_ping_under_load_to_AP_summary=MISSING"; valid="0"; }
+  ping_rtt_present     "$run_dir/09_ping_under_load_to_AP.txt" && echo "09_ping_under_load_to_AP_rtt=OK"     || { echo "09_ping_under_load_to_AP_rtt=MISSING"; valid="0"; }
+  echo "09_ping_under_load_to_AP_samples=$n_ap"
+  [[ "$n_ap" -ge "$MIN_PING_SAMPLES" ]] && echo "09_ping_under_load_to_AP_samples_ok=YES" || { echo "09_ping_under_load_to_AP_samples_ok=NO"; valid="0"; }
 
   if [[ "$PING_LOAD_TO_SERVER" == "1" ]]; then
     if [[ -s "$run_dir/09b_ping_under_load_to_server.txt" ]]; then
       echo "09b_ping_under_load_to_server=OK"
       ping_summary_present "$run_dir/09b_ping_under_load_to_server.txt" && echo "09b_ping_under_load_to_server_summary=OK" || { echo "09b_ping_under_load_to_server_summary=MISSING"; valid="0"; }
-      ping_rtt_present "$run_dir/09b_ping_under_load_to_server.txt"     && echo "09b_ping_under_load_to_server_rtt=OK"     || { echo "09b_ping_under_load_to_server_rtt=MISSING"; valid="0"; }
+      ping_rtt_present     "$run_dir/09b_ping_under_load_to_server.txt" && echo "09b_ping_under_load_to_server_rtt=OK"     || { echo "09b_ping_under_load_to_server_rtt=MISSING"; valid="0"; }
+      echo "09b_ping_under_load_to_server_samples=$(ping_time_samples "$run_dir/09b_ping_under_load_to_server.txt")"
     else
       echo "09b_ping_under_load_to_server=EMPTY_OR_MISSING"
       valid="0"
     fi
   fi
 
-  # SSID/BSSID lock verification (hard requirement if user provided them)
+  # SSID check
   if [[ -n "$AP_SSID" ]]; then
-    grep -q "SSID: $AP_SSID" "$run_dir/03_link_before.txt" 2>/dev/null && echo "ssid_before=OK" || { echo "ssid_before=MISMATCH"; valid="0"; }
-    grep -q "SSID: $AP_SSID" "$run_dir/11_link_after.txt"  2>/dev/null && echo "ssid_after=OK"  || { echo "ssid_after=MISMATCH"; valid="0"; }
-  fi
-  if [[ -n "$AP_BSSID" ]]; then
-    local b="${AP_BSSID,,}"
-    grep -qi "Connected to $b" "$run_dir/03_link_before.txt" 2>/dev/null && echo "bssid_before=OK" || { echo "bssid_before=MISMATCH"; valid="0"; }
-    grep -qi "Connected to $b" "$run_dir/11_link_after.txt"  2>/dev/null && echo "bssid_after=OK"  || { echo "bssid_after=MISMATCH"; valid="0"; }
+    if grep -q "SSID: $AP_SSID" "$run_dir/03_link_before.txt" 2>/dev/null; then
+      echo "ssid_before=OK"
+    else
+      echo "ssid_before=MISMATCH"
+      [[ "$INVALIDATE_ON_SSID_MISMATCH" == "1" ]] && valid="0"
+    fi
+    if grep -q "SSID: $AP_SSID" "$run_dir/11_link_after.txt" 2>/dev/null; then
+      echo "ssid_after=OK"
+    else
+      echo "ssid_after=MISMATCH"
+      [[ "$INVALIDATE_ON_SSID_MISMATCH" == "1" ]] && valid="0"
+    fi
   fi
 
-  # Frequency drift check (informative; can be promoted to invalid if you prefer)
+  # BSSID check (exact compare, normalized)
+  if [[ -n "$AP_BSSID" ]]; then
+    local exp cur_b cur_a
+    exp="$(mac_lc "$AP_BSSID")"
+    cur_b="$(grep -i "Connected to" "$run_dir/03_link_before.txt" 2>/dev/null | awk '{print $3; exit}' || true)"
+    cur_a="$(grep -i "Connected to" "$run_dir/11_link_after.txt"  2>/dev/null | awk '{print $3; exit}' || true)"
+    cur_b="$(mac_lc "${cur_b:-}")"
+    cur_a="$(mac_lc "${cur_a:-}")"
+
+    if [[ -n "$cur_b" && "$cur_b" == "$exp" ]]; then
+      echo "bssid_before=OK"
+    else
+      echo "bssid_before=MISMATCH expected=$exp got=${cur_b:-none}"
+      [[ "$INVALIDATE_ON_BSSID_MISMATCH" == "1" ]] && valid="0"
+    fi
+
+    if [[ -n "$cur_a" && "$cur_a" == "$exp" ]]; then
+      echo "bssid_after=OK"
+    else
+      echo "bssid_after=MISMATCH expected=$exp got=${cur_a:-none}"
+      [[ "$INVALIDATE_ON_BSSID_MISMATCH" == "1" ]] && valid="0"
+    fi
+  fi
+
+  # Frequency drift (roam/channel switch)
   local freq_b freq_a
-  freq_b="$(iw_link_field "$run_dir/03_link_before.txt" "freq")"
-  freq_a="$(iw_link_field "$run_dir/11_link_after.txt" "freq")"
+  freq_b="$(iw_link_freq "$run_dir/03_link_before.txt")"
+  freq_a="$(iw_link_freq "$run_dir/11_link_after.txt")"
   [[ -n "$freq_b" ]] && echo "freq_before=$freq_b" || echo "freq_before=UNKNOWN"
   [[ -n "$freq_a" ]] && echo "freq_after=$freq_a"  || echo "freq_after=UNKNOWN"
+
   if [[ -n "$freq_b" && -n "$freq_a" && "$freq_b" != "$freq_a" ]]; then
     echo "freq_drift=YES"
-    # If you want this to be a hard invalidation, uncomment:
-    valid="0"
+    [[ "$INVALIDATE_ON_FREQ_DRIFT" == "1" ]] && valid="0"
   else
     echo "freq_drift=NO"
   fi
 
-  # iperf stderr classification
   for e in "06_iperf3_tcp_DL_err.txt" "07_iperf3_tcp_UL_err.txt" "08_iperf3_under_load_${LOAD_MODE}_err.txt"; do
-    echo "${e}_class=$(iperf_err_class "$run_dir/$e")"
-    [[ "$(iperf_err_class "$run_dir/$e")" == "fatal" ]] && valid="0"
+    local cls
+    cls="$(iperf_err_class "$run_dir/$e")"
+    echo "${e}_class=$cls"
+    [[ "$cls" == "fatal" ]] && valid="0"
   done
 
   echo "run_valid=$valid"
@@ -357,13 +467,65 @@ qc_status(){
   grep -q "^run_valid=1" "$flags_file" 2>/dev/null && echo "OK" || echo "INVALID"
 }
 
-# -------------- validate config --------------
-require_nonempty "ssid" "$AP_SSID"
+# ---------------- resolve env file + load ----------------
+if [[ -z "$ENV_FILE" ]]; then
+  # scripts/collector_single_ap.sh  -> project root is scripts/..
+  # env/testbed_autb.env is at <proj>/env/testbed_autb.env
+  ENV_FILE="$PROJ_ROOT/env/testbed_autb.env"
+fi
+
+if [[ -f "$ENV_FILE" ]]; then
+  load_env "$ENV_FILE"
+else
+  fail_or_warn "env file not found ($ENV_FILE); continuing with CLI/defaults only"
+fi
+
+# ---------------- merge env -> runtime (only if CLI empty) ----------------
+# Expected env keys (recommended):
+#   WIFI_IFACE, AP_MGMT_IP, SERVER_IP, IPERF_PORT
+#   SSID_2P4G, BSSID_2P4G
+#   SSID_5G,   BSSID_5G
+#   SSID_6G,   BSSID_6G
+#   (optional) DEFAULT_PARALLEL, DEFAULT_DUR_TCP, DEFAULT_RUNS ...
+
+[[ -z "$IFACE"      && -n "${WIFI_IFACE:-}" ]] && IFACE="$WIFI_IFACE"
+[[ -z "$AP_IP"      && -n "${AP_MGMT_IP:-}" ]] && AP_IP="$AP_MGMT_IP"
+[[ -z "$SERVER_IP"  && -n "${SERVER_IP:-}"  ]] && SERVER_IP="$SERVER_IP"
+[[ -z "$IPERF_PORT" && -n "${IPERF_PORT:-}" ]] && IPERF_PORT="$IPERF_PORT"
+[[ -z "$IPERF_PORT" ]] && IPERF_PORT="5201"
+
+# Auto pick SSID/BSSID by band if not provided in CLI
+BAND="${BAND,,}"
+case "$BAND" in
+  2p4g|2.4g|24g) BAND="2p4g";;
+  5g) ;;
+  6g) ;;
+  *) die "--band must be 2p4g|5g|6g";;
+esac
+
+if [[ -z "$AP_SSID" ]]; then
+  case "$BAND" in
+    2p4g) AP_SSID="${SSID_2P4G:-}";;
+    5g)   AP_SSID="${SSID_5G:-}";;
+    6g)   AP_SSID="${SSID_6G:-}";;
+  esac
+fi
+if [[ -z "$AP_BSSID" ]]; then
+  case "$BAND" in
+    2p4g) AP_BSSID="${BSSID_2P4G:-}";;
+    5g)   AP_BSSID="${BSSID_5G:-}";;
+    6g)   AP_BSSID="${BSSID_6G:-}";;
+  esac
+fi
+
+# ---------------- validate config ----------------
+require_nonempty "iface" "$IFACE"
 require_nonempty "ap-ip" "$AP_IP"
 require_nonempty "server-ip" "$SERVER_IP"
+require_nonempty "ssid" "$AP_SSID"
 
 LOAD_MODE="${LOAD_MODE,,}"
-[[ "$LOAD_MODE" == "tcp" || "$LOAD_MODE" == "udp" ]] || { echo "ERROR: --load-mode must be tcp or udp" >&2; exit 2; }
+[[ "$LOAD_MODE" == "tcp" || "$LOAD_MODE" == "udp" ]] || die "--load-mode must be tcp or udp"
 if [[ "$LOAD_MODE" == "udp" ]]; then
   require_nonempty "load-udp-rate" "$LOAD_UDP_RATE"
 fi
@@ -379,45 +541,53 @@ if [[ "$(id -u)" -ne 0 ]]; then
   fi
 fi
 
+# Thesis-aligned output root
+OUT_ROOT="$PROJ_ROOT/data/raw/$SCENARIO/$AP_NAME/$BAND/$POINT"
 mkdir -p "$OUT_ROOT"
 
-# -------------- sanity checks --------------
-echo "== COLLECTOR =="
+# ---------------- sanity checks (association) ----------------
+echo "== COLLECTOR (FINAL) =="
 echo "Project : $PROJ_ROOT"
+echo "Env     : $ENV_FILE"
 echo "Output  : $OUT_ROOT"
 echo "Config  : scenario=$SCENARIO ap=$AP_NAME band=$BAND point=$POINT runs=$RUNS"
 echo "SSID    : $AP_SSID  iface=$IFACE"
-[[ -n "$AP_BSSID" ]] && echo "BSSID   : $AP_BSSID (locked)"
+[[ -n "$AP_BSSID" ]] && echo "BSSID   : $AP_BSSID (locked via env/cli)"
 echo "AP IP   : $AP_IP"
 echo "Server  : $SERVER_IP:$IPERF_PORT"
-echo "Load    : mode=$LOAD_MODE ${LOAD_MODE/udp/udp_rate=$LOAD_UDP_RATE}"
+echo "Load    : mode=$LOAD_MODE"
 echo "UDPswp  : enable=$ENABLE_UDP_SWEEP rates=$(IFS=,; echo "${UDP_RATES[*]}") dur=$UDP_SWEEP_SECONDS"
+echo "QC      : invalidate_on_freq_drift=$INVALIDATE_ON_FREQ_DRIFT min_ping_samples=$MIN_PING_SAMPLES"
 echo
 
 CUR_INFO="$(iw dev "$IFACE" link 2>/dev/null || true)"
-CUR_SSID="$(awk -F': ' '/SSID:/{print $2; exit}' <<<"$CUR_INFO" || true)"
-CUR_BSSID="$(awk '/Connected to/{print $3; exit}' <<<"$CUR_INFO" || true)"
+CUR_SSID="$(extract_ssid_from_iw_link <<<"$CUR_INFO" || true)"
+CUR_BSSID="$(extract_bssid_from_iw_link <<<"$CUR_INFO" || true)"
 
 if [[ "${CUR_SSID:-}" != "$AP_SSID" ]]; then
-  echo "ERROR: Not connected to SSID=$AP_SSID (current: ${CUR_SSID:-none})" >&2
-  exit 2
+  die "Not connected to SSID=$AP_SSID (current: ${CUR_SSID:-none})"
 fi
-if [[ -n "$AP_BSSID" && "${CUR_BSSID,,}" != "${AP_BSSID,,}" ]]; then
-  echo "ERROR: Connected BSSID mismatch (current: ${CUR_BSSID:-none}, expected: $AP_BSSID)" >&2
-  exit 2
+if [[ -n "$AP_BSSID" && "$(mac_lc "${CUR_BSSID:-}")" != "$(mac_lc "$AP_BSSID")" ]]; then
+  die "Connected BSSID mismatch (current: ${CUR_BSSID:-none}, expected: $AP_BSSID)"
 fi
 
+# Reachability (non-fatal by default)
 ping -c 2 -W "$PING_ECHO_TIMEOUT" "$AP_IP" >/dev/null 2>&1 || fail_or_warn "AP ping failed (ICMP blocked?)"
 ping -c 2 -W "$PING_ECHO_TIMEOUT" "$SERVER_IP" >/dev/null 2>&1 || fail_or_warn "Server ping failed (ICMP blocked?)"
 
-# best-effort: reduce client-side variability
+# Best-effort: reduce client-side variability
 iw dev "$IFACE" set power_save off 2>/dev/null || true
 
-# -------------- run loop --------------
+# ---------------- run loop ----------------
 ok_runs=0
 invalid_runs=0
 total="$RUNS"
 w="${#total}"
+
+# iperf timeouts (guard rails)
+TMO_TCP=$((DUR_TCP + 15))
+TMO_LOAD=$((PING_LOAD_SECONDS + 15))
+TMO_UDP=$((UDP_SWEEP_SECONDS + 15))
 
 for i in $(seq -w 1 "$RUNS"); do
   RUN_ID="${TAG}_r${i}_$(ts_utc)"
@@ -427,8 +597,9 @@ for i in $(seq -w 1 "$RUNS"); do
   # ---- meta ----
   {
     echo "run_id=$RUN_ID"
-    echo "ts_utc=$(date -u --iso-8601=seconds)"
+    echo "ts_utc=$(iso_utc)"
     echo "git_commit=$(git_rev)"
+    echo "env_file=$ENV_FILE"
     echo "scenario=$SCENARIO"
     echo "ap=$AP_NAME"
     echo "band=$BAND"
@@ -450,6 +621,7 @@ for i in $(seq -w 1 "$RUNS"); do
     echo "ping_interval_clamped=$PING_INTERVAL_CLAMPED"
     echo "ping_echo_timeout=$PING_ECHO_TIMEOUT"
     echo "ping_load_to_server=$PING_LOAD_TO_SERVER"
+    echo "user_is_root=$([[ "$(id -u)" -eq 0 ]] && echo 1 || echo 0)"
 
     echo "load_mode=$LOAD_MODE"
     echo "load_udp_rate=$LOAD_UDP_RATE"
@@ -458,18 +630,28 @@ for i in $(seq -w 1 "$RUNS"); do
     echo "udp_rates=$(IFS=,; echo "${UDP_RATES[*]}")"
     echo "udp_sweep_seconds=$UDP_SWEEP_SECONDS"
 
+    echo "invalidate_on_freq_drift=$INVALIDATE_ON_FREQ_DRIFT"
+    echo "min_ping_samples=$MIN_PING_SAMPLES"
     uname -a
   } > "$RUN_DIR/00_meta.txt" 2>&1
 
-  # ---- versions ----
+  # ---- versions (informational) ----
   {
     echo "iperf3_version:"; iperf3 --version | head -n 3
     echo; echo "iw_version:"; iw --version 2>/dev/null || true
     echo; echo "kernel:"; uname -a
+    if command -v nmcli >/dev/null 2>&1; then
+      echo; echo "nmcli_version:"; nmcli --version || true
+    fi
   } > "$RUN_DIR/01_versions.txt" 2>&1 || true
 
-  # ---- regdomain ----
+  # ---- regdomain (informational) ----
   iw reg get > "$RUN_DIR/02_iw_reg_get.txt" 2>&1 || true
+
+  # ---- survey dump (informational) ----
+  if [[ "$CAPTURE_SURVEY_DUMP" == "1" ]]; then
+    iw dev "$IFACE" survey dump > "$RUN_DIR/02b_iw_survey_dump.txt" 2>&1 || true
+  fi
 
   # ---- link before ----
   {
@@ -479,48 +661,59 @@ for i in $(seq -w 1 "$RUNS"); do
   } > "$RUN_DIR/03_link_before.txt" 2>&1 || true
   iw dev "$IFACE" station dump > "$RUN_DIR/04_station_before.txt" 2>&1 || true
 
+  # ---- route snapshot (informational) ----
+  {
+    echo "ip route:"; ip route || true
+    echo; echo "ip neigh:"; ip neigh || true
+  } > "$RUN_DIR/04b_route_before.txt" 2>&1 || true
+
   # ---- baseline ping (T4) ----
   ping -D -c "$PING_BASELINE_COUNT" -W "$PING_ECHO_TIMEOUT" "$SERVER_IP" \
     > "$RUN_DIR/05_ping_baseline_to_server.txt" 2>&1 || true
 
   # ---- TCP DL (T2) ----
-  iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -R -t "$DUR_TCP" -P "$PARALLEL" -J \
-    > "$RUN_DIR/06_iperf3_tcp_DL.json" 2> "$RUN_DIR/06_iperf3_tcp_DL_err.txt" || true
+  run_iperf "06_iperf3_tcp_DL" "$TMO_TCP" -c "$SERVER_IP" -p "$IPERF_PORT" -R -t "$DUR_TCP" -P "$PARALLEL"
   sleep 1
 
   # ---- TCP UL (T2) ----
-  iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$DUR_TCP" -P "$PARALLEL" -J \
-    > "$RUN_DIR/07_iperf3_tcp_UL.json" 2> "$RUN_DIR/07_iperf3_tcp_UL_err.txt" || true
+  run_iperf "07_iperf3_tcp_UL" "$TMO_TCP" -c "$SERVER_IP" -p "$IPERF_PORT" -t "$DUR_TCP" -P "$PARALLEL"
   sleep 1
 
   # ---- under-load phase (T5) ----
   if [[ "$LOAD_MODE" == "tcp" ]]; then
-    (
-      iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$PING_LOAD_SECONDS" -P "$PARALLEL" -J \
-        > "$RUN_DIR/08_iperf3_under_load_tcp.json" 2> "$RUN_DIR/08_iperf3_under_load_tcp_err.txt" || true
-    ) &
+    ( run_iperf "08_iperf3_under_load_tcp" "$TMO_LOAD" -c "$SERVER_IP" -p "$IPERF_PORT" -t "$PING_LOAD_SECONDS" -P "$PARALLEL" ) &
   else
-    (
-      iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$LOAD_UDP_RATE" -t "$PING_LOAD_SECONDS" -J \
-        > "$RUN_DIR/08_iperf3_under_load_udp.json" 2> "$RUN_DIR/08_iperf3_under_load_udp_err.txt" || true
-    ) &
+    ( run_iperf "08_iperf3_under_load_udp" "$TMO_LOAD" -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$LOAD_UDP_RATE" -t "$PING_LOAD_SECONDS" ) &
   fi
   BG_LOAD=$!
 
-  # ping to AP during load (T5)
-  ping -D -i "$PING_LOAD_INTERVAL_EFFECTIVE" -w "$PING_LOAD_SECONDS" -W "$PING_ECHO_TIMEOUT" "$AP_IP" \
-    > "$RUN_DIR/09_ping_under_load_to_AP.txt" 2>&1 || true
+  # Under-load pings must be concurrent (AP + optional server)
+  PIDS=()
 
-  # optional ping to server during load (E2E)
-  if [[ "$PING_LOAD_TO_SERVER" == "1" ]]; then
-    ping -D -i "$PING_LOAD_INTERVAL_EFFECTIVE" -w "$PING_LOAD_SECONDS" -W "$PING_ECHO_TIMEOUT" "$SERVER_IP" \
-      > "$RUN_DIR/09b_ping_under_load_to_server.txt" 2>&1 || true
+  if [[ "$PING_LOAD_SECONDS" -gt 0 ]]; then
+    (
+      ping -D -i "$PING_LOAD_INTERVAL_EFFECTIVE" -w "$PING_LOAD_SECONDS" -W "$PING_ECHO_TIMEOUT" "$AP_IP" \
+        > "$RUN_DIR/09_ping_under_load_to_AP.txt" 2>&1 || true
+    ) &
+    PIDS+=("$!")
+
+    if [[ "$PING_LOAD_TO_SERVER" == "1" ]]; then
+      (
+        ping -D -i "$PING_LOAD_INTERVAL_EFFECTIVE" -w "$PING_LOAD_SECONDS" -W "$PING_ECHO_TIMEOUT" "$SERVER_IP" \
+          > "$RUN_DIR/09b_ping_under_load_to_server.txt" 2>&1 || true
+      ) &
+      PIDS+=("$!")
+    fi
   fi
 
-  wait "$BG_LOAD" || true
+  # wait for pings and load
+  for p in "${PIDS[@]:-}"; do
+    wait "$p" 2>/dev/null || true
+  done
+  wait "$BG_LOAD" 2>/dev/null || true
   sleep 1
 
-  # ---- UDP sweep (T3 optional) ----
+  # ---- UDP sweep (optional) ----
   if [[ "$ENABLE_UDP_SWEEP" == "1" ]]; then
     {
       echo "udp_sweep_seconds=$UDP_SWEEP_SECONDS"
@@ -529,8 +722,15 @@ for i in $(seq -w 1 "$RUNS"); do
 
     for rate in "${UDP_RATES[@]}"; do
       label="${rate//[^0-9A-Za-z]/_}"
-      iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$rate" -t "$UDP_SWEEP_SECONDS" -J \
-        > "$RUN_DIR/10_udp_${label}.json" 2> "$RUN_DIR/10_udp_${label}_err.txt" || true
+      # UDP sweep uses offered rate; keep it simple (no PARALLEL)
+      (
+        set +e
+        timeout "$TMO_UDP" iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$rate" -t "$UDP_SWEEP_SECONDS" -J \
+          > "$RUN_DIR/10_udp_${label}.json" 2> "$RUN_DIR/10_udp_${label}_err.txt"
+        rc=$?
+        set -e
+        echo "$rc" > "$RUN_DIR/10_udp_${label}_rc.txt"
+      ) || true
       sleep 1
     done
   fi
@@ -542,7 +742,7 @@ for i in $(seq -w 1 "$RUNS"); do
   } > "$RUN_DIR/11_link_after.txt" 2>&1 || true
   iw dev "$IFACE" station dump > "$RUN_DIR/12_station_after.txt" 2>&1 || true
 
-  # ---- QC flags (includes run_valid=0|1) ----
+  # ---- QC flags ----
   qc_write_flags "$RUN_DIR" > "$RUN_DIR/13_validity_flags.txt" 2>&1 || true
   status="$(qc_status "$RUN_DIR/13_validity_flags.txt")"
 

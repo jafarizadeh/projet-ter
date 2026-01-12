@@ -5,7 +5,7 @@ make_run_summary.py (thesis-grade, robust)
 Scans RAW measurement folders and produces reproducible KPI tables under result/derived/.
 
 Defaults:
-  raw root:   <project_root>/result/raw/...
+  raw root:   <project_root>/raw/...
   derived:    <project_root>/result/derived/...
 
 Supports:
@@ -515,7 +515,7 @@ def main():
     ap.add_argument("--project-root", type=str, default=None,
                     help="Project root. Default: auto-detect (script/..).")
     ap.add_argument("--raw-root", type=str, default=None,
-                    help="Root that contains raw/. Default: <project_root>/result")
+                    help="Root that contains raw/. Default: <project_root>/data")
     ap.add_argument("--scenario", type=str, default="single-ap")
     ap.add_argument("--ap", type=str, required=True)
     ap.add_argument("--include-warn", action="store_true", help="Keep WARN runs in aggregation (still flagged).")
@@ -524,7 +524,7 @@ def main():
 
     script_dir = Path(__file__).resolve().parent
     project_root = Path(args.project_root).resolve() if args.project_root else (script_dir / "..").resolve()
-    raw_root = Path(args.raw_root).resolve() if args.raw_root else (project_root / "result")
+    raw_root = Path(args.raw_root).resolve() if args.raw_root else (project_root / "data")
 
     raw_base = raw_root / "raw" / args.scenario / args.ap
     if not raw_base.exists():
