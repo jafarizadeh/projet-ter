@@ -1599,26 +1599,21 @@ Future work should prioritize queue-management controls and richer PHY/MAC telem
 
 %======================================================
 % Chapter 5 — Single-AP: Ubiquiti UniFi U7 Pro (AUT-B)
-% Thesis-grade, revised for consistency with the
-% automation/tooling appendix (App.~\ref{app:repro-toolkit})
 %======================================================
 \chapter{Single-AP: Ubiquiti UniFi U7 Pro (AUT-B)}
-\label{ch:autb-singleap}
 \IdenticalProcedureNote
 
 \section{Scope and Setup}
-\label{sec:autb-scope-setup}
-
 %------------------------------------------------------
 % 5.1.1 — AP Configuration Profile (Baseline) — AUT-B
 %------------------------------------------------------
 \subsection{AP configuration profile (baseline)}
 \label{sec:autb-baseline}
 
-This section documents the \textbf{baseline, thesis-grade configuration snapshot} used for the Single-AP experiments on \textbf{AUT-B (Ubiquiti UniFi U7 Pro)}. The goals are to (i) keep the RF operating point deterministic within each band, (ii) minimize features that can introduce time-varying behavior, and (iii) preserve full traceability from reported results back to raw configuration and run artifacts, consistent with the reproducibility principles defined in Chapter~3 and the automation/tooling workflow in Appendix~\ref{app:repro-toolkit}.
+This section documents the \textbf{baseline, thesis-grade configuration snapshot} used for the Single-AP experiments on \textbf{AUT-B (Ubiquiti UniFi U7 Pro)}. The goals are to (i) keep the RF operating point deterministic within each band, (ii) minimize policy features that can introduce time-varying behavior, and (iii) preserve full traceability from reported results back to raw configuration and run artifacts, consistent with the common-denominator and reproducibility principles defined in Chapter~3.
 
 \paragraph{Management plane and versioning}
-AUT-B is managed by a \textbf{UniFi Network Application (controller)} running on a \textbf{Windows host}. At snapshot time, the controller reported \verb|server_version = 10.0.160| via the \verb|/status| endpoint, while the installed UniFi Network Application version was recorded as \textbf{10.0.162}. These values are recorded to prevent silent drift across measurement blocks; controller upgrades are treated as a new baseline.
+AUT-B is managed by a \textbf{UniFi Network Application (controller)} running on a \textbf{Windows host}. At snapshot time, the controller reported \verb|server_version = 10.0.160| via the \verb|/status| endpoint, while the installed UniFi Network Application version was recorded as \textbf{10.0.162}. These values are recorded to prevent silent drift across measurement blocks (controller upgrades are treated as a new baseline).
 
 \paragraph{Platform snapshot (U7 Pro system identity)}
 The access point identifies as:
@@ -1629,7 +1624,7 @@ The access point identifies as:
   \item \textbf{Model / SoC board:} \texttt{Qualcomm Technologies, Inc. IPQ5332/AP-MI01.6}
   \item \textbf{Regulatory domain (PHY-reported):} \texttt{FR: DFS-ETSI}
 \end{itemize}
-These identifiers are treated as reproducibility-critical metadata: they are recorded with the campaign/session snapshot and referenced by per-run metadata.
+These platform identifiers are treated as reproducibility-critical metadata: they are recorded with the campaign snapshot and referenced by per-run metadata.
 
 \paragraph{Network topology and addressing}
 The U7 Pro operates as a \textbf{bridged AP} (no NAT in the AP datapath):
@@ -1640,10 +1635,10 @@ The U7 Pro operates as a \textbf{bridged AP} (no NAT in the AP datapath):
   \item \textbf{Default gateway:} \texttt{192.168.1.1}
   \item \textbf{SSID $\rightarrow$ network mapping (controller):} \texttt{Native Network}
 \end{itemize}
-This topology helps ensure that performance results reflect the wireless medium access behavior and the end-to-end client$\rightarrow$server path through the AP, rather than an AP-side routing/NAT bottleneck.
+This topology ensures that performance results reflect the wireless link and medium access behavior rather than an AP-side routing/NAT bottleneck, aligning with the testbed bottleneck-isolation goal.
 
 \paragraph{SSID design for band isolation}
-To eliminate ambiguity from client band selection and steering, the baseline uses \textbf{three single-band SSIDs} (one per band). Each SSID is mapped to the same wired LAN (Native Network), but restricted to exactly one band.
+To eliminate ambiguity from client band selection and steering, the baseline uses \textbf{three single-band SSIDs} (one per band). Each SSID is mapped to the same wired LAN (Native Network), but restricted to exactly one band.%
 \begin{table}[h]
   \centering
   \caption{Single-band SSIDs for AUT-B (band $\leftrightarrow$ SSID mapping).}
@@ -1661,6 +1656,7 @@ To eliminate ambiguity from client band selection and steering, the baseline use
 
 \paragraph{RF operating points (fixed per campaign)}
 Consistent with the methodology rule that \emph{band/channel/width are fixed per operating point} (and only varied when explicitly intended), the following RF parameters define the baseline operating points for Single-AP measurements.
+
 \begin{table}[h]
   \centering
   \caption{AUT-B RF operating points (band, channel, width, power).}
@@ -1681,10 +1677,10 @@ Consistent with the methodology rule that \emph{band/channel/width are fixed per
 \paragraph{Security and management protection (cipher/PMF/rekey)}
 Security settings are locked/recorded as part of the baseline profile (credentials are not stored in the thesis artifact set; PSKs are maintained separately and redacted in shared materials).
 \begin{itemize}
-  \item \Band{2.4 GHz} and \Band{5 GHz}: \textbf{WPA2/WPA3 transition mode}, \textbf{PMF Optional}
-  \item \Band{6 GHz}: \textbf{WPA3-Personal}, \textbf{PMF Required}
+  \item \Band{2.4 GHz} and \Band{5 GHz}: \textbf{WPA2/WPA3 transition mode} (compatibility), \textbf{PMF Optional}
+  \item \Band{6 GHz}: \textbf{WPA3-Personal}, \textbf{PMF Required} (where mandated/selected)
   \item \textbf{Group cipher:} \textbf{CCMP}
-  \item \textbf{Group rekey interval:} \textbf{Off} (\verb|wpa_group_rekey=0|), recorded as part of baseline
+  \item \textbf{Group rekey interval:} \textbf{Off} (\verb|wpa_group_rekey=0|) \emph{(recorded as baseline)}
 \end{itemize}
 
 \paragraph{Mobility/steering features (baseline Single-AP = ``no roaming policy'')}
@@ -1694,31 +1690,27 @@ Because this chapter reports \textbf{Single-AP} performance (no inter-AP transit
   \item \textbf{802.11v (BSS Transition / roaming assist):} \textbf{OFF}
   \item \textbf{Band steering:} \textbf{OFF}
 \end{itemize}
-Roaming-specific features are reserved for the Multi-AP roaming profiles (R0/R1/R2) and are not enabled in this baseline Single-AP configuration.
+Roaming-specific features are reserved for the dedicated Multi-AP roaming profiles (R0/R1/R2) and are not enabled in this baseline Single-AP configuration.
 
 \paragraph{Multicast, isolation, and mesh (confound hardening)}
 To reduce hidden overhead and uncontrolled path changes:
 \begin{itemize}
-  \item \textbf{Mesh / wireless uplink:} \textbf{OFF} (baseline uses strictly wired backhaul)
+  \item \textbf{Mesh / wireless uplink:} \textbf{OFF} (baseline must remain strictly wired backhaul)
   \item \textbf{Client isolation:} \textbf{OFF}
   \item \textbf{Multicast filtering / multicast-to-unicast / broadcast blocker:} \textbf{OFF}
   \item \textbf{Proxy ARP:} \textbf{OFF}
 \end{itemize}
 These settings are recorded because they can materially affect airtime consumption, buffering behavior, and observed latency tails.
 
-\paragraph{Artifact capture and traceability (aligned with thesis repository layout)}
-All baseline decisions above are captured in the project’s reproducible artifact model: each run directory stores a \verb|run_id|, timestamps, SSID/BSSID identifiers, and environment snapshots as raw logs. For Single-AP runs, raw outputs follow the standardized layout:
-\begin{center}
-\verb|result/raw/<scenario>/<ap>/<band>/<point>/<RUN_ID>/|
-\end{center}
-This enables end-to-end traceability from chapter figures and tables back to raw evidence.
+\paragraph{Artifact capture and traceability (aligned with project structure)}
+All baseline decisions above are captured in the project’s reproducible artifact model: each run directory stores a \verb|run_id|, timestamps, band/SSID identifiers, RF operating point (channel/width), TX power mode/value, and environment snapshots as raw logs. Run outputs are stored under the standardized repository layout (e.g., \verb|data/raw/single-ap/unifi-u7-pro/<pos>/<band>/<run_id>/|), enabling end-to-end traceability from Chapter results back to raw evidence.
 
 \medskip
-\noindent\textbf{Band matrix for AUT-B (baseline intention):}
+\noindent\textbf{Band matrix for this AUT (baseline intention):}
 \begin{itemize}
-  \item \Band{2.4 GHz}: execute all tests (T1--T8 where applicable)
-  \item \Band{5 GHz}: execute all tests (T1--T8 where applicable)
-  \item \Band{6 GHz}: execute all tests (T1--T8 where applicable)
+  \item \Band{2.4 GHz}: Execute all tests
+  \item \Band{5 GHz}: Execute all tests
+  \item \Band{6 GHz}: Execute all tests
 \end{itemize}
 
 %------------------------------------------------------
@@ -1727,13 +1719,13 @@ This enables end-to-end traceability from chapter figures and tables back to raw
 \section{Experiment Suite (same IDs as Chapter 4)}
 \label{sec:autb-exp-suite}
 
-This chapter applies the \textbf{same Single-AP experiment suite} defined in Chapter~4, with \textbf{identical traffic profiles, ordering, validity rules, and raw-artifact expectations}, varying only (i) the \textbf{AUT platform} (AUT-B: \textbf{Ubiquiti UniFi U7 Pro}) and (ii) the \textbf{band / measurement point}. Each measurement point is treated as an independent experimental condition and is considered closed only when replication and validity requirements are satisfied (default: \textbf{$N=10$ valid runs per point}, redo runs used only to replace invalid/missing observations).
+This chapter applies the \textbf{same Single-AP experiment suite} defined for the dissertation’s common procedure, with \textbf{identical traffic profiles, ordering, validity rules, and raw-artifact expectations}, varying only (i) the \textbf{AUT platform} (here: \textbf{AUT-B, Ubiquiti UniFi U7 Pro}) and (ii) the \textbf{band / measurement point} when supported. Each measurement point (e.g., near/mid/far placement) is treated as an independent experimental condition and is considered closed only when replication and validity requirements are satisfied (default: \textbf{$N=10$ valid runs per point}, redo runs used only to replace invalid/missing observations).
 
 \paragraph{Run automation and raw artifact structure}
-Single-AP runs are executed through a repeatable harness (Appendix~\ref{app:repro-toolkit}) that creates one directory per run and captures: (i) metadata and tool versions, (ii) regulatory snapshot, (iii) pre/post PHY/MAC link telemetry, (iv) baseline ICMP RTT, (v) TCP downlink and uplink throughput (iperf3 JSON), and (vi) ICMP RTT under load during a concurrent throughput interval. Mandatory artifact missingness, malformed JSON, or SSID/BSSID mismatch invalidates a run and triggers a controlled redo \emph{without overwriting} the original run directory, preserving traceability.
+As in Chapter~4, Single-AP runs are executed through a repeatable harness that creates one directory per run and captures: (i) metadata and tool versions, (ii) regulatory snapshot, (iii) pre/post PHY/MAC link telemetry, (iv) baseline ICMP RTT, (v) TCP downlink and uplink throughput, and (vi) ICMP RTT under load during a concurrent throughput interval. Missing/empty mandatory artifacts invalidate a run and trigger a controlled redo \emph{without overwriting} the original run directory, preserving traceability.
 
-\paragraph{Applicability note for AUT-B (vendor-managed platform)}
-In contrast to AUT-A’s Linux/hostapd-managed stack, the U7 Pro is a \textbf{vendor-managed platform} where some internal PHY/MAC mechanisms are not directly observable. Therefore, this chapter emphasizes (i) \textbf{observable KPIs} (goodput and latency/tail latency) and (ii) a \textbf{reproducibility-critical controller/device snapshot} (controller version, AP firmware, channel/width/power, and roaming/steering/mesh settings) recorded for each measurement block. If any feature/band becomes infeasible in practice (e.g., due to band-mandated security negotiation constraints), the corresponding cases are recorded as \textbf{N/A} with a concrete reason.
+\paragraph{Applicability note for AUT-B (UniFi U7 Pro)}
+In contrast to AUT-A’s Linux/hostapd-managed stack, the U7 Pro is a \textbf{vendor-managed platform} where some internal PHY/MAC mechanisms are not directly observable or verifiable across vendors. Therefore, this chapter emphasizes (i) \textbf{observable KPIs} (goodput and latency/tail latency) and (ii) a \textbf{reproducibility-critical controller/device snapshot} (controller version, AP firmware, channel/width/power, and roaming/steering/mesh settings) recorded for the campaign. To prevent confounding time-varying behavior during baseline Single-AP evaluation, the U7 Pro baseline is hardened by using \textbf{manual channel / width / TX power} and disabling features that can introduce drift (e.g., mesh and other ``auto'' optimizations) unless explicitly under test. Per the chapter band matrix, AUT-B executes the full suite on \Band{2.4 GHz}, \Band{5 GHz}, and \Band{6 GHz}; if any feature/band becomes infeasible in practice (e.g., due to band-mandated security negotiation constraints), the corresponding cases are recorded as \textbf{N/A} with a concrete reason.
 
 %------------------------------------------------------
 % 5.2.1 — [T1] Baseline Link Characterization (PHY/MAC)
@@ -1741,43 +1733,43 @@ In contrast to AUT-A’s Linux/hostapd-managed stack, the U7 Pro is a \textbf{ve
 \subsection{\TestID{1} Baseline Link Characterization (PHY/MAC)}
 \label{subsec:autb-t1}
 
-\textbf{Objective.} Characterize baseline wireless link state and record negotiated operating conditions that contextualize all subsequent performance metrics (throughput and latency). Captured variables include (where available) SSID association state, band/channel and channel width, RSSI/signal, negotiated rates/MCS, and station counters available from the client wireless stack.
+\textbf{Objective.} Characterize the baseline wireless link state at the PHY/MAC layer and document the negotiated operating conditions that contextualize all subsequent performance metrics (throughput and latency). The characterization captures (where available): SSID and association state, band/channel and channel width, RSSI/signal, negotiated TX/RX rates and MCS, and link counters available from the client wireless stack.
 
-\textbf{Procedure and ordering.} For each run, link characterization is performed twice: immediately \emph{before} traffic generation and immediately \emph{after} the run completes. This confirms the run remained on the intended band/channel/width and detects time-local degradation under sustained load (e.g., rate/MCS drops after saturation).
+\textbf{Procedure and ordering.} For each run, link characterization is performed twice: once immediately before traffic generation and once immediately after the run completes. This (i) confirms the run remained on the intended band/channel/width, and (ii) detects degradation under sustained load (e.g., rate/MCS drops after saturation).
 
-\textbf{Instrumentation and raw artifacts.} Per-run artifacts mirror Chapter~4 and the toolchain appendix:
+\textbf{Instrumentation and raw artifacts.} Per-run artifacts mirror Chapter~4:
 \begin{itemize}
   \item \texttt{02\_iw\_reg\_get.txt} (regulatory snapshot),
   \item \texttt{03\_link\_before.txt}, \texttt{04\_station\_before.txt} (association/rate state before load),
-  \item \texttt{11\_link\_after.txt}, \texttt{12\_station\_after.txt} (post-run state).
+  \item \texttt{10\_link\_after.txt}, \texttt{11\_station\_after.txt} (post-run state).
 \end{itemize}
-For AUT-B, the controller/device configuration snapshot is additionally archived at the campaign/session level.
+For AUT-B, the controller/device configuration snapshot (channel/width/power and enabled features) is additionally archived at the \textbf{campaign/session} level to ensure reproducibility on a vendor-managed platform.
 
 %------------------------------------------------------
-% 5.2.2 — [T2] TCP Throughput (DL/UL) + RFC 6349 alignment
+% 5.2.2 — [T2] TCP Throughput (DL/UL) + RFC 6349
 %------------------------------------------------------
-\subsection{\TestID{2} TCP Throughput (Downlink/Uplink) and RFC~6349 alignment}
+\subsection{\TestID{2} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}
 \label{subsec:autb-t2}
 
-\textbf{Objective.} Quantify end-to-end TCP goodput over the Single-AP path in both directions using a repeatable profile aligned with best practices for TCP throughput interpretation (receiver-side goodput, systematic repetition, and explicit reporting of test parameters).
+\textbf{Objective.} Quantify end-to-end TCP goodput over the Single-AP path in both directions using a repeatable profile aligned with best practices for TCP throughput interpretation (receiver-side goodput, bottleneck avoidance assumptions, and systematic repetition).
 
-\textbf{Topology and endpoints.} The \texttt{iperf3} server endpoint is located on the wired LAN and is reached over the U7 Pro’s wired uplink. Because SSIDs are mapped to the normal LAN (Native Network), traffic traverses the AP as a \textbf{bridged} WLAN$\rightarrow$LAN path, and measured throughput reflects the full client$\rightarrow$server path through the AP.
+\textbf{Topology and endpoints.} The \texttt{iperf3} server endpoint is located on the wired LAN and is reached over the U7 Pro’s wired uplink. For AUT-B, the SSIDs are mapped to the normal LAN (``Native Network''), so traffic typically traverses the AP as a \textbf{bridged} WLAN$\rightarrow$LAN path (rather than an AP-side NAT subnet), and the measured throughput reflects the full client$\rightarrow$server path through the AP.
 
-\textbf{Traffic profile and parameters.} Each run contains two TCP subtests:
+\textbf{Traffic profile and parameters.} Each run contains two TCP throughput subtests:
 \begin{itemize}
   \item \textbf{Downlink (DL):} server $\rightarrow$ client using \texttt{iperf3} reverse mode (\verb|-R|),
   \item \textbf{Uplink (UL):} client $\rightarrow$ server (default direction).
 \end{itemize}
-To reduce underfilling effects of single-stream TCP dynamics and to better saturate the WLAN path, \textbf{$P=4$ parallel TCP streams} are used. Each direction runs for a fixed duration (\textbf{60 s}) in the automation harness.
+To reduce underfilling effects of single-stream TCP dynamics and better saturate the WLAN path, \textbf{$P=4$ parallel TCP streams} are used. Each direction runs for a fixed duration (\textbf{60 s}) in the automation harness.
 
-\textbf{Captured outputs and KPI extraction.} Raw artifacts are captured as JSON:
+\textbf{Captured outputs and metric extraction.} Raw artifacts:
 \begin{itemize}
-  \item \texttt{06\_iperf3\_tcp\_DL.json} (DL),
-  \item \texttt{07\_iperf3\_tcp\_UL.json} (UL).
+  \item \texttt{06\_iperf3\_tcp\_DL.txt},
+  \item \texttt{07\_iperf3\_tcp\_UL.txt}.
 \end{itemize}
-Goodput is reported as \emph{receiver-side} throughput using the JSON summary field \texttt{end.sum\_received.bits\_per\_second} (with documented fallbacks when iperf JSON differs). Extraction is performed offline by \texttt{make\_run\_summary.py} (Appendix~\ref{app:repro-toolkit}).
+Analysis extracts the \textbf{[SUM] receiver} line as the receiver-side throughput estimate to preserve a consistent goodput definition across platforms.
 
-\textbf{Validity and failure handling.} Empty output files, malformed JSON, and connection reset errors are treated as measurement-tool failures. The run directory is preserved, the error is logged, and controlled redo runs are executed to maintain replication counts without overwriting original artifacts.
+\textbf{Validity and failure handling.} Empty output files and connection reset errors are treated as measurement-tool failures (not silently dropped). The run directory is preserved, the error is logged, and controlled redo runs are executed to maintain replication counts without overwriting original artifacts.
 
 %------------------------------------------------------
 % 5.2.3 — [T3] UDP Throughput, Loss, and Jitter
@@ -1785,9 +1777,9 @@ Goodput is reported as \emph{receiver-side} throughput using the JSON summary fi
 \subsection{\TestID{3} UDP Throughput, Loss, and Jitter}
 \label{subsec:autb-t3}
 
-\textbf{Objective.} Quantify UDP capacity and QoS behavior under offered-load control by measuring (i) achieved UDP throughput, (ii) loss fraction, and (iii) delay variation/jitter (RFC~3393 terminology where applicable). UDP complements TCP by removing congestion control as a confounder and enabling explicit offered-rate control.
+\textbf{Objective (suite definition).} Quantify UDP capacity and QoS behavior under offered-load control by measuring (i) achieved UDP throughput, (ii) loss fraction, and (iii) delay variation/jitter (RFC~3393 terminology where applicable). UDP complements TCP by removing congestion control as a confounder and enabling explicit offered-rate control.
 
-\textbf{Method.} When enabled, UDP tests use \texttt{iperf3} UDP mode with an offered-rate schedule recorded in the run directory (e.g., \texttt{10\_udp\_sweep\_manifest.txt}). For each offered rate, receiver-reported throughput, loss, and jitter are extracted from \texttt{10\_udp\_<label>.json}. A derived \emph{UDP capacity at loss $\le \tau$} can be reported as the maximum offered rate satisfying a specified loss threshold $\tau$, computed per run and then aggregated per band/point.
+\textbf{Method.} For each band/point, UDP tests (when executed) use \texttt{iperf3} UDP mode with an offered-rate schedule documented in run metadata (e.g., a sweep that brackets the sustainable goodput regime observed for TCP on that band). Outputs include receiver-reported throughput and loss statistics, and jitter/variation estimates as supported by the tooling and synchronization assumptions.
 
 %------------------------------------------------------
 % 5.2.4 — [T4] Latency and Tail Latency
@@ -1797,21 +1789,23 @@ Goodput is reported as \emph{receiver-side} throughput using the JSON summary fi
 
 \textbf{Objective.} Measure baseline RTT in an unloaded state and quantify latency inflation and tail behavior under load. Latency percentiles are reported because mean latency can hide rare but impactful delay spikes.
 
-\textbf{Baseline latency (idle).} Before throughput tests, an unloaded ICMP measurement is executed from the client toward the \textbf{server endpoint} using a long sequence (default: 100 packets) to estimate both loss and RTT dispersion. Raw output: \texttt{05\_ping\_baseline\_to\_server.txt}.
+\textbf{Baseline latency (idle).} Before throughput tests, an unloaded ICMP measurement is executed from the client toward the \textbf{server endpoint} (wired LAN) using a long sequence (100 packets) to estimate both loss and RTT dispersion. Raw output: \texttt{05\_ping\_baseline.txt}.
 
-\textbf{Tail latency reporting.} Percentiles (p50/p95/p99) are computed offline from the raw RTT sample series and reported per measurement point and band.
+\textbf{Under-load latency time series (near-AP probe).} To capture queueing delay close to the WLAN/AP region, an additional latency probe is executed during concurrent background load. For AUT-B (bridged topology), the probe target is the \textbf{AP management IP} (U7 Pro device IP on the LAN), rather than an AP gateway address on a private NAT subnet. The ping interval is configured for high-rate sampling and bounded by \texttt{timeout}. Raw output: \texttt{09\_ping\_under\_load\_to\_AP.txt}.
+
+\textbf{Tail latency reporting.} Percentiles (p50/p95/p99) are computed offline from the raw RTT sample series and reported per measurement point and band, alongside baseline RTT, to quantify inflation and tail growth.
 
 %------------------------------------------------------
 % 5.2.5 — [T5] Bufferbloat and Queueing Effects
 %------------------------------------------------------
-\subsection{\TestID{5} Queueing Effects under Load (bufferbloat symptom)}
+\subsection{\TestID{5} Bufferbloat and Queueing Effects under Load}
 \label{subsec:autb-t5}
 
 \textbf{Objective.} Detect and quantify queueing delay and bufferbloat-like behavior by observing RTT inflation while driving the link toward saturation. The goal is to measure the user-visible symptom (interactive delay under heavy load), not to attribute a specific queue discipline.
 
-\textbf{Method (concurrent load + probe).} A sustained \texttt{iperf3} load is generated while simultaneously pinging the AP management IP at a high sampling rate. Probing the AP directly emphasizes contention and buffering close to the Wi-Fi/AP region rather than downstream wired-LAN contributions. Optionally, a simultaneous end-to-end probe to the server is also recorded.
+\textbf{Method (concurrent load + probe).} A sustained \texttt{iperf3} TCP load is generated while simultaneously pinging the AP management IP at a high sampling rate. Probing the AP directly emphasizes contention and buffering close to the Wi-Fi/AP region rather than downstream wired-LAN contributions.
 
-\textbf{Artifacts and interpretation workflow.} Per run, the load generator output is recorded as \texttt{08\_iperf3\_under\_load\_tcp.json} (or \texttt{...\_udp.json}) and the RTT time series as \texttt{09\_ping\_under\_load\_to\_AP.txt} (plus optional \texttt{09b\_ping\_under\_load\_to\_server.txt}). Analysis compares baseline RTT (T4) to under-load RTT (T5), reporting both central inflation and tail growth.
+\textbf{Artifacts and interpretation workflow.} Per run, the load generator output is recorded as \texttt{08\_iperf3\_under\_load.txt} and the RTT time series as \texttt{09\_ping\_under\_load\_to\_AP.txt}. Analysis compares baseline RTT (T4) to under-load RTT (T5), reporting both central inflation and tail growth.
 
 %------------------------------------------------------
 % 5.2.6 — [T6] Coverage / Spatial (heatmaps)
@@ -1819,9 +1813,9 @@ Goodput is reported as \emph{receiver-side} throughput using the JSON summary fi
 \subsection{\TestID{6} Coverage/Spatial Performance (heatmaps)}
 \label{subsec:autb-t6}
 
-\textbf{Objective.} Characterize spatial performance across either (i) a coarse set of canonical points (near/mid/far) or (ii) a fixed physical grid by repeating the Single-AP run bundle at each point and producing heatmaps of throughput, RSSI, and latency.
+\textbf{Objective (suite definition).} Characterize spatial performance across a fixed physical grid by repeating the Single-AP run bundle at each grid point and producing heatmaps of throughput, RSSI, and latency. The grid design supports reproducible indoor coverage characterization under identical test logic.
 
-\textbf{Measurement-point operationalization.} Points are defined by fixed placement (and orientation/height per Chapter~3) and corroborated by recorded RSSI and negotiated link parameters at the start of each run (T1 artifacts).
+\textbf{Measurement-point operationalization.} Points are defined by fixed placement (and orientation/height per Chapter~3) and corroborated by recorded RSSI and negotiated link parameters at the start of each run.
 
 %------------------------------------------------------
 % 5.2.7 — [T7] Multi-client Fairness
@@ -1829,9 +1823,9 @@ Goodput is reported as \emph{receiver-side} throughput using the JSON summary fi
 \subsection{\TestID{7} Multi-client Fairness}
 \label{subsec:autb-t7}
 
-\textbf{Objective.} Evaluate throughput distribution and fairness under concurrent demand by running simultaneous traffic sessions from multiple stations and reporting aggregate throughput and fairness metrics (e.g., Jain’s fairness index).
+\textbf{Objective (suite definition).} Evaluate per-client throughput distribution and fairness under concurrent demand by running simultaneous traffic sessions from multiple stations and reporting aggregate throughput and fairness metrics (e.g., Jain’s fairness index).
 
-\textbf{Method.} Multiple client devices execute synchronized \texttt{iperf3} sessions with matched parameters (duration, streams, target endpoint). The multi-client orchestrator (Appendix~\ref{app:repro-toolkit}) coordinates aligned start times and records per-client raw artifacts; fairness is computed offline from per-client receiver-side goodput. Nominal group sizes are $n\in\{2,5,10\}$ when feasible; if constrained by available hardware, the achieved group sizes are reported explicitly.
+\textbf{Method.} Where additional clients (CUT/LST nodes) are available, concurrent \texttt{iperf3} sessions are orchestrated with identical durations and matched parameters, and fairness is computed offline from per-client results. Nominal group sizes: 2, 5, and 10 clients (if feasible).
 
 %------------------------------------------------------
 % 5.2.8 — [T8] Stability: long-run test
@@ -1839,9 +1833,9 @@ Goodput is reported as \emph{receiver-side} throughput using the JSON summary fi
 \subsection{\TestID{8} Stability: long-run test}
 \label{subsec:autb-t8}
 
-\textbf{Objective.} Assess whether AUT-B can sustain continuous operation over extended periods (1--6 hours) without resets, association collapse, or systematic performance degradation, and document any failure modes that would invalidate measurement campaigns.
+\textbf{Objective.} Assess whether the AUT can sustain continuous operation over extended periods (1--6 hours) without resets, association collapse, or systematic performance degradation, and document any failure modes that would invalidate measurement campaigns.
 
-\textbf{Method.} A long-duration experiment is executed at a fixed band/point. Throughput tests are chunked into repeated segments, while a continuous latency time series is recorded. Link snapshots are taken periodically and events (disconnects, SSID/BSSID mismatch, notable performance collapse) are logged for forensic interpretation (Appendix~\ref{app:repro-toolkit}).
+\textbf{Rationale for AUT-B.} Because vendor platforms can update autonomously or apply ``auto optimization'' behaviors, stability testing is interpreted together with configuration/version snapshots and baseline hardening (e.g., disabling auto-updates and avoiding auto channel/power during the measurement window).
 
 %------------------------------------------------------
 % 5.2.9 — [T9] Energy / Efficiency (optional)
@@ -1849,9 +1843,10 @@ Goodput is reported as \emph{receiver-side} throughput using the JSON summary fi
 \subsection{\TestID{9} Energy/Efficiency (optional but recommended)}
 \label{subsec:autb-t9}
 
-\textbf{Objective.} Evaluate energy/efficiency aspects (where measurable) using either (i) explicit power instrumentation (preferred) or (ii) a defensible proxy (e.g., external smart plug logging for AP, client-side power telemetry when available). This test is optional because instrumentation quality varies across devices, but it is recommended when feasible for completeness of platform comparison.
+\textbf{Objective (suite definition).} Evaluate energy/efficiency aspects (where measurable) using either (i) explicit power instrumentation (preferred) or (ii) a defensible power proxy (e.g., external smart plug logging for AP, client-side power telemetry when available). This test is optional because instrumentation quality varies across devices, but it is recommended when feasible for completeness of platform comparison.
 
-\textbf{Reporting.} Energy results, when collected, are reported with clear instrumentation boundaries (sampling rate, measurement point, uncertainty), and are not over-interpreted when only coarse proxies are available.
+\textbf{Reporting.} Energy results, when collected, are reported with clear instrumentation boundaries (sampling rate, measurement point, and uncertainty), and are not over-interpreted when only coarse proxies are available.
+
 \section{Results by Band}
 \subsection{2.4 GHz Results}
 \subsection{5 GHz Results}
@@ -2543,601 +2538,279 @@ This end-to-end mapping guarantees that any reported value can be audited back t
 \chapter{Additional Figures and Tables (AUT-A)}
 \label{app:auta-supp}
 
-This appendix provides supplementary figures and supporting artifacts that enhance transparency and auditability of the results reported in Chapter~4 (AUT-A Single-AP campaign).
-These figures are intentionally placed outside the main results flow to avoid clutter, while still documenting (i) data completeness and redo usage at the metric level,
-and (ii) distributional structure of key KPIs beyond the boxplots already presented.
-
-\section{Run completeness and metric-level redo transparency}
-\label{app:d1_run_completeness}
-
-Chapter~4 reports results using a fixed replication target ($N=10$ selected valid observations per metric and position, near/mid) and applies a \emph{metric-level redo policy}:
-if a run is valid for most artifacts but missing/empty for a specific metric (most notably TCP uplink in a small subset of runs), only that missing metric is re-measured via a controlled redo run.
-This preserves traceability and avoids discarding otherwise valid observations.
-The operational decision rule for closing a measurement point is described in Section~\ref{sec:exp-suite} and is enforced by the run-selection logic used to generate the Chapter~4 figures and tables.
-
-Figure~\ref{fig:app_audit_valid_runs} visualizes the availability of valid observations per metric and position, explicitly separating:
-(i) valid non-redo runs, (ii) valid redo runs, and (iii) invalid/missing artifacts.
-This figure serves as an audit companion to the Chapter~4 results, demonstrating that the reported KPIs meet the replication target while making redo usage visible.
-The underlying machine-readable manifests are archived in the experiment artifacts (e.g., \texttt{audit\_missing\_files.csv} and \texttt{selected\_runs\_per\_metric.csv}) and enable independent re-analysis.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.95\linewidth]{figures/RPI/fig_audit_valid_runs_by_metric.png}
-  \caption{Audit of run availability by metric and position for AUT-A (2.4\,GHz, Single-AP).
-  Bars separate valid observations originating from non-redo runs versus redo runs, and explicitly show missing/invalid artifacts.
-  Chapter~4 reports exactly $N=10$ selected valid observations per metric and position (near/mid) under a fixed selection rule; redo runs are used only when required to restore missing observations for a specific metric.}
-  \label{fig:app_audit_valid_runs}
-\end{figure}
-
-\paragraph{Interpretation note.}
-Counts above $N=10$ indicate that the campaign produced more than the minimum number of valid observations for that metric (e.g., additional valid runs beyond the replication target).
-The analysis pipeline still selects exactly $N=10$ per metric (time-ordered, non-redo preferred; redo used only if needed), to preserve a consistent sample size across metrics and positions.
-
-\section{Distribution-aware throughput visualization (violin plots)}
-\label{app:d2_violin_throughput}
-
-Chapter~4 reports TCP throughput primarily using boxplots (Figure~\ref{fig:tcp_boxplot}) and summary statistics (Table~\ref{tab:summary_24ghz}).
-Boxplots compactly convey median and interquartile range, but they can hide important distributional features such as skewness, multi-modality, or heavy tails.
-To make the structure of throughput variability more explicit, Figure~\ref{fig:app_violin_tcp} presents violin plots for the same selected-run sets used in Chapter~4.
-
-The violin representation helps distinguish between:
-(i) a tight, stable regime (narrow density concentration),
-(ii) broader variance (wider density over a larger range),
-and (iii) asymmetric behavior (e.g., a long lower tail indicating occasional collapses).
-This is especially relevant when interpreting the mid-field uplink degradation discussed in Chapter~4 (Section~\ref{sec:discussion_root_cause}),
-where distribution shape can provide additional evidence that the observed reduction is not driven solely by a single anomalous run.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.95\linewidth]{figures/RPI/fig_violin_tcp_throughput.png}
-  \caption{Violin distributions of TCP throughput for AUT-A (2.4\,GHz, Single-AP), using the same selected runs as Chapter~4 ($N=10$ per metric and position).
-  The violin shape highlights distributional structure (spread, skewness) that complements the boxplots in Figure~\ref{fig:tcp_boxplot}.}
-  \label{fig:app_violin_tcp}
-\end{figure}
-
-\paragraph{Relationship to Chapter~4 conclusions.}
-Figure~\ref{fig:app_violin_tcp} is consistent with the main findings: near-field throughput is concentrated at high values in both directions, while mid-field uplink exhibits a substantially shifted and tighter/lower regime compared to downlink.
-This distribution-aware view strengthens the interpretation that the mid-field uplink reduction is systematic rather than an artifact of a single anomalous run.
-
-\section{Supplementary tables (artifact manifests)}
-\label{app:d3_supp_tables}
-
-For completeness and reproducibility, the following processed artifacts accompany Chapter~4 and can be included in the project repository (or provided to reviewers upon request):
-\begin{itemize}
-  \item \textbf{\texttt{metrics\_per\_run.csv}}: per-run extracted metrics (TCP DL/UL throughput, baseline and under-load RTT percentiles, RSSI and selected station/link counters).
-  \item \textbf{\texttt{audit\_missing\_files.csv}}: per-run audit of expected artifacts, including missing/empty file flags (used to justify redo operations without deleting original runs).
-  \item \textbf{\texttt{selected\_runs\_per\_metric.csv}}: the explicit run-selection manifest used to build each Chapter~4 plot/table (metric-level selection; non-redo first, redo only if required).
-  \item \textbf{\texttt{summary\_stats\_by\_position.csv}}: summary statistics by position, including throughput point estimates and latency percentiles aligned with Table~\ref{tab:summary_24ghz}.
-\end{itemize}
-
-These tables are not reproduced verbatim in the dissertation body to conserve space, but they provide end-to-end traceability from reported figures/tables back to raw run directories and are suitable as supplementary material in a replication package.
-
 \clearpage
 
 % ========================= Appendix E =========================
 \chapter{Additional Figures and Tables (AUT-B)}
 \label{app:autb-supp}
-
-This appendix provides supplementary figures and supporting artifacts that enhance transparency and auditability of the results reported in Chapter~5 for \textbf{AUT-B}
-(Ubiquiti UniFi U7 Pro, Single-AP campaign). The intent mirrors Appendix~D for Chapter~4: (i) keep the main results flow focused, while (ii) exposing additional distributional and
-mechanism-supporting evidence that underpins the Chapter~5 interpretations.
-
-Unless noted otherwise, all plots in this appendix correspond to the same \textbf{2.4\,GHz baseline operating point} reported in Section~\ref{sec:autb-24ghz-531}
-(Channel~11, 20\,MHz, manual TX power) and use the same replication target ($N=10$ runs per distance point: near/mid/far).
-Where a specific metric has a missing observation (e.g., one missing \texttt{retry\_rate} at far), the figure caption notes the effective $N$.
-
-\section{Run completeness and selection notes (2.4\,GHz)}
-\label{app:e1_run_completeness}
-
-The Chapter~5 analysis uses the same selection discipline as Chapter~4: time-ordered selection with a fixed per-metric target ($N=10$), preferring non-redo runs where possible.
-For AUT-B at 2.4\,GHz, the primary KPIs (TCP DL/UL goodput, under-load RTT to AP, and under-load loss) satisfy $N=10$ per distance point.
-One far-distance observation is missing \texttt{retry\_rate} (thus \texttt{retry\_rate}-based plots use $N_{\mathrm{far}}=9$).
-No interpretation depends on removing or silently altering anomalous run directories; instead, traceability notes are carried into the chapter text and this appendix.
-
-\section{Supplementary distribution and tail evidence (2.4\,GHz)}
-\label{app:autb-supp-tail}
-
-Chapter~5 reports under-load latency primarily via summary statistics and mechanism-linked scatters.
-For tail-sensitive interpretation (buffering/queueing episodes, transient contention bursts), a complementary view is the empirical CDF of the under-load RTT samples
-(probe to the AP management IP). Figure~\ref{fig:autb24-cdf-underload-rtt} visualizes the full distribution shape per distance and is useful for validating heavy-tail claims
-(e.g., whether large delays are rare spikes versus a global shift).
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/19_cdf_underload_rtt_avg.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: empirical CDF of under-load RTT (to AP) by distance. This tail-aware view
-  complements the boxplots/scatters in Section~\ref{sec:autb-24ghz-531} by making rare delay spikes explicit.}
-  \label{fig:autb24-cdf-underload-rtt}
-\end{figure}
-
-Under-load delay variation can be expressed through the ICMP \texttt{mdev} statistic.
-Figure~\ref{fig:autb24-jitter-underload} provides a compact view of distance sensitivity in delay variation, supporting the interpretation that the far regime can exhibit episodic
-delay spikes even when its median under-load RTT is not the largest.
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/07_box_jitter_underload_mdev.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: under-load jitter (ICMP \texttt{mdev}, to AP) vs distance ($N=10$ per point).}
-  \label{fig:autb24-jitter-underload}
-\end{figure}
-
-For completeness, baseline (unloaded) latency and loss to the wired server endpoint are shown in Figures~\ref{fig:autb24-rtt-baseline} and~\ref{fig:autb24-loss-baseline}.
-These figures contextualize distance-related degradation, but should not be directly differenced against the under-load-to-AP series because the probe destinations differ
-(see Section~\ref{sec:autb-24ghz-531}).
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/04_box_rtt_baseline.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: baseline RTT (unloaded, to wired server) vs distance ($N=10$ per point).}
-  \label{fig:autb24-rtt-baseline}
-\end{figure}
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/08_box_loss_baseline.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: baseline ICMP loss (unloaded, to wired server) vs distance ($N=10$ per point).}
-  \label{fig:autb24-loss-baseline}
-\end{figure}
-
-\section{Supplementary link-state and reliability indicators (2.4\,GHz)}
-\label{app:autb-supp-link}
-
-This section collects additional link-state and reliability plots that are referenced implicitly throughout Section~\ref{sec:autb-24ghz-531}.
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/10_box_rssi_before.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: RSSI before load vs distance ($N=10$ per point).}
-  \label{fig:autb24-rssi-before}
-\end{figure}
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/11_box_rxphy_before.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: RX PHY rate before load vs distance ($N=10$ per point).}
-  \label{fig:autb24-rxphy-before}
-\end{figure}
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/12_box_txphy_before.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: TX PHY rate before load vs distance ($N=10$ per point).}
-  \label{fig:autb24-txphy-before}
-\end{figure}
-
-Wi-Fi retry and failure rates provide MAC-layer evidence of reliability/airtime waste.
-Figure~\ref{fig:autb24-retry-box} is a distributional view of \texttt{retry\_rate}; Figure~\ref{fig:autb24-fail-box} is the corresponding \texttt{fail\_rate} view when available.%
-\footnote{If \texttt{fail\_rate} is not populated by the platform’s station counters for a given campaign, this plot may be omitted without affecting the Chapter~5 conclusions,
-which rely primarily on goodput, under-load latency/loss, and retransmission-derived indicators.}
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/13_box_retry_rate.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: Wi-Fi \texttt{retry\_rate} vs distance.
-  \emph{Note:} Far uses $N_{\mathrm{far}}=9$ due to one missing \texttt{retry\_rate} observation.}
-  \label{fig:autb24-retry-box}
-\end{figure}
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/14_box_fail_rate.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: Wi-Fi \texttt{fail\_rate} vs distance (if available).}
-  \label{fig:autb24-fail-box}
-\end{figure}
-
-\section{Supplementary throughput and mechanism plots (2.4\,GHz)}
-\label{app:autb-supp-mech}
-
-Chapter~5 emphasizes UL sensitivity and its mechanism signatures. This section provides additional plots that (i) complete the DL/UL picture and (ii) offer alternative mechanistic
-views that are useful for reviewers and replication packages.
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/01_box_dl_throughput.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: DL TCP goodput vs distance ($N=10$ per point).}
-  \label{fig:autb24-dl-box}
-\end{figure}
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/03_box_under_ul_throughput.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: under-load TCP throughput (load generator) vs distance ($N=10$ per point).}
-  \label{fig:autb24-under-ul-box}
-\end{figure}
-
-The mapping from negotiated PHY to TCP goodput can also be visualized directly via scatters.
-Figure~\ref{fig:autb24-ul-txphy} complements the efficiency proxy in Section~\ref{sec:autb-24ghz-531} by exposing per-run dispersion: the same nominal TX PHY can yield very
-different UL goodput when recovery and airtime overhead dominate.
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/25_scatter_ul_vs_txphy.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: UL goodput vs TX PHY (by distance).}
-  \label{fig:autb24-ul-txphy}
-\end{figure}
-
-TCP retransmissions provide a transport-layer view of reliability cost.
-Figure~\ref{fig:autb24-ul-retrans} helps separate ``PHY-bounded'' behavior from ``recovery-bounded'' behavior: points with similar PHY can exhibit low goodput when retransmissions
-dominate delivered volume.
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/20_scatter_ul_vs_retrans.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: UL goodput vs TCP retransmissions (by distance).}
-  \label{fig:autb24-ul-retrans}
-\end{figure}
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/15_box_ul_efficiency.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: UL efficiency $\eta_{\mathrm{UL}}=\mathrm{UL\ goodput}/\mathrm{TX\ PHY}$ vs distance
-  ($N=10$ per point). This is included as a compact proxy for PHY-to-goodput conversion efficiency.}
-  \label{fig:autb24-ul-eff-app}
-\end{figure}
-
-\paragraph{Optional diagnostic: DL efficiency.}
-A DL efficiency proxy $\eta_{\mathrm{DL}}=\mathrm{DL\ goodput}/\mathrm{RX\ PHY}$ is attractive for symmetry, but the U7 Pro telemetry can occasionally report a transiently inconsistent
-RX PHY snapshot (see Section~\ref{sec:autb-24ghz-531}), which can produce non-physical $\eta_{\mathrm{DL}}>1$ outliers. Figure~\ref{fig:autb24-dl-eff-diagnostic} is therefore treated
-as a \emph{diagnostic} rather than a primary evidentiary plot, and is best interpreted together with the traceability note about snapshot alignment.
-
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{figures/U7pro/2p4g/16_box_dl_efficiency.png}
-  \caption{AUT-B (U7 Pro) 2.4\,GHz: diagnostic DL efficiency $\eta_{\mathrm{DL}}=\mathrm{DL\ goodput}/\mathrm{RX\ PHY}$ vs distance.
-  \emph{Note:} a non-physical outlier can occur due to transient RX PHY snapshot inconsistency; interpret as telemetry diagnostic.}
-  \label{fig:autb24-dl-eff-diagnostic}
-\end{figure}
-
-\paragraph{Optional diagnostic: cross-destination $\Delta$RTT.}
-Some plotting pipelines compute a ``queueing indicator'' as $\Delta \mathrm{RTT}=\mathrm{RTT}_{\mathrm{underload,toAP}}-\mathrm{RTT}_{\mathrm{baseline,toServer}}$.
-Because the probe destinations differ (AP vs wired server), this difference is not a standard end-to-end inflation metric and should not be over-interpreted.
-If included for completeness, it should be read strictly as a cross-target contrast that may co-vary with load and contention, not as a physical queueing delay estimate.
-
-% (If you decide to include the cross-target delta-RTT plot, uncomment below and ensure the file exists.)
-% \begin{figure}[p]
-%   \centering
-%   \includegraphics[width=\linewidth]{figures/U7pro/2p4g/15_box_delta_rtt.png}
-%   \caption{AUT-B (U7 Pro) 2.4\,GHz: optional diagnostic ``cross-target'' $\Delta$RTT (under-load RTT to AP minus baseline RTT to server).
-%   \emph{Interpretation warning:} destinations differ; do not treat as absolute latency inflation.}
-%   \label{fig:autb24-delta-rtt-cross}
-% \end{figure}
-
-\section{Supplementary tables and analysis manifests}
-\label{app:autb-supp-tables}
-
-For reproducibility and auditability, the following processed artifacts should accompany Chapter~5 in the project repository (or be provided to reviewers upon request).
-Filenames may be prefixed by band/AP identifiers depending on the analysis harness, but their roles are consistent with Appendix~D:
-
-\begin{itemize}
-  \item \texttt{metrics\_per\_run.csv}: per-run extracted metrics (TCP DL/UL goodput, baseline/under-load RTT summaries, RSSI and selected station/link counters,
-        retransmission-derived indicators such as retrans/MB, and efficiency proxies).
-  \item \texttt{audit\_missing\_files.csv}: per-run audit of expected artifacts, including missing/empty file flags (supports traceability for any redo policy decisions, without deleting original run directories).
-  \item \texttt{selected\_runs\_per\_metric.csv}: explicit run-selection manifest used to build each Chapter~5 plot/table (time-ordered selection; non-redo preferred; redo used only when required to restore missing metric observations).
-  \item \texttt{summary\_stats\_by\_distance.csv}: summary statistics by distance (median, IQR, and tail percentiles where applicable), aligned with the tables reported in Chapter~5.
-  \item \texttt{tests\_kruskal\_wallis.csv} and \texttt{tests\_pairwise\_mannwhitney\_holm.csv}: non-parametric omnibus and post-hoc significance tests for distance effects on key metrics (when used in the chapter narrative).
-\end{itemize}
-
-These tables are not reproduced verbatim in the dissertation body to conserve space, but they provide end-to-end traceability from reported figures/tables back to raw run directories and are suitable as supplementary material in a replication package.
-
 %======================================================
-% Appendix F — Reproducibility Toolkit (Scripts & Workflow)
+% Appendix F — Replication Toolkit (Scripts & Workflow)
 %======================================================
-% NOTE:
-% - Intended for \input/\include from the main thesis.
-% - No \documentclass / bibliography / \end{document} here.
-%======================================================
-\chapter{Experiment Automation and Data Processing Toolchain}
+
+\chapter{Replication Toolkit (Scripts \& Workflow)}
 \label{app:repro-toolkit}
 
-\section{Overview and Design Rationale}
-This thesis uses a reproducible measurement toolchain implemented as a small set of scripts with a strict separation of concerns:
+This appendix specifies the \textbf{replication-grade toolchain} used to generate (i) immutable per-run raw artifacts,
+(ii) read-only quality-control (QC) reports, (iii) machine-readable summary tables, and (iv) thesis-grade figures and
+statistical-test manifests.
+The intent is \textbf{auditability}: every reported figure/table can be traced back to immutable run directories and
+regenerated deterministically from version-controlled scripts.
+
+\section{Design principles and reproducibility guarantees}
+\label{app:f-principles}
+
+The pipeline is designed around five guarantees:
+
 \begin{enumerate}
-  \item \textbf{Data acquisition} (single-client, multi-client, stability)
-  \item \textbf{Campaign orchestration} (systematic looping over experimental conditions)
-  \item \textbf{Post-processing} (raw artifacts $\rightarrow$ KPI tables)
-  \item \textbf{Visualization and statistics} (KPI tables $\rightarrow$ publication-ready figures and statistical summaries)
+  \item \textbf{Immutable raw evidence}: each invocation of the acquisition harness creates a new run directory; reruns never overwrite originals.
+  \item \textbf{Deterministic identifiers}: run metadata includes an explicit UTC timestamp and a run index, preventing time-zone ambiguity and enabling global ordering.
+  \item \textbf{Read-only QC}: QC never deletes or mutates run directories; it emits machine-readable flags and PASS/WARN/FAIL summaries only.
+  \item \textbf{Single source of truth for analysis}: all figures and statistical tables are derived exclusively from extractor outputs under \texttt{result/}.
+  \item \textbf{Provenance capture}: each run stores metadata (parameters and repository revision identifier) and tool versions to prevent silent drift.
 \end{enumerate}
 
-The toolchain is designed to satisfy doctoral-level requirements for \textbf{repeatability}, \textbf{traceability}, \textbf{parameterization}, \textbf{quality control (QC)}, and \textbf{auditability}. Each measurement run is stored in a timestamped folder containing raw command outputs (iperf3 JSON, ping logs, radio link state, station statistics, and environment metadata). Post-processing preserves provenance by emitting manifests and machine-readable summaries.
+\section{Pipeline overview (Single-AP campaigns)}
+\label{app:f-pipeline-overview}
 
-All experimental outputs are stored under the project’s \texttt{result/} directory (not \texttt{data/}), ensuring a clear boundary between code/configuration and experimental artifacts.
+All Single-AP measurement operating points (AP, band, point/distance) follow the same staged pipeline:
 
-\section{Common Conventions Used by All Scripts}
+\begin{enumerate}
+  \item \textbf{Acquisition (raw artifacts)}: create one run directory per execution containing unmodified tool outputs.
+  \item \textbf{QC audit (read-only)}: verify presence, non-emptiness, and basic semantic validity of mandatory artifacts.
+  \item \textbf{Extraction / summarization}: parse raw logs into stable per-run tables with fixed column names.
+  \item \textbf{Thesis suite (figures \& tables)}: generate comparison figures (per band and across distances), summary tables, and statistical-test manifests.
+\end{enumerate}
 
-\subsection{Directory Layout}
-All raw measurements follow a hierarchical structure by experimental condition:
+\section{Repository layout and run discovery}
+\label{app:f-layout}
+
+\subsection{Canonical on-disk layout}
+\label{app:f-layout-canonical}
+
+The recommended canonical layout for run directories is:
 \begin{verbatim}
-result/raw/<scenario>/<ap>/<band>/<point>/<RUN_ID>/
-\end{verbatim}
-where:
-\begin{itemize}
-  \item \texttt{<scenario>}: scenario label (e.g., \texttt{single-ap})
-  \item \texttt{<ap>}: access point identifier (AUT label)
-  \item \texttt{<band>}: radio band identifier (e.g., \texttt{2p4g}, \texttt{5g}, \texttt{6g})
-  \item \texttt{<point>}: measurement point identifier (e.g., \texttt{near}, \texttt{mid}, \texttt{far}, or grid IDs)
-  \item \texttt{<RUN\_ID>}: unique run folder name including a tag, repetition index, and UTC timestamp
-\end{itemize}
-
-Derived outputs are produced under:
-\begin{verbatim}
-result/derived/<scenario>/<ap>/
-result/figures/<scenario>/<ap>/
-result/tables/<scenario>/<ap>/
-result/stats/<scenario>/<ap>/
+<proj>/data/raw/<scenario>/<ap>/<band>/<point>/<run_id>/
 \end{verbatim}
 
-Campaign- and multi-client-level orchestrator logs are stored under:
+Processed outputs are written under:
 \begin{verbatim}
-result/campaigns/<scenario>/<campaign_id>/
-result/multiclient/<scenario>/<RUN_GROUP_ID>/
+<proj>/result/derived/<scenario>/<ap>/
+<proj>/result/thesis/<scenario>/<ap>/
 \end{verbatim}
 
-\subsection{Timekeeping, Versioning, and Provenance}
-\begin{itemize}
-  \item Run identifiers include \textbf{UTC timestamps} to avoid ambiguity across hosts and time zones.
-  \item Each run folder contains reproducibility-critical metadata such as OS/kernel version, tool versions, and (when available) the git commit hash of the repository.
-  \item Orchestrator scripts produce a \textbf{manifest} (TSV/JSON) describing the executed parameter matrix and execution outcomes.
-\end{itemize}
+\subsection{Robust run discovery (layout-tolerant)}
+\label{app:f-layout-robust}
 
-\subsection{Testbed Constants via \texttt{env/testbed\_autb.env}}
-To reduce repeated CLI parameters and to prevent silent drift in key constants, this toolchain uses a testbed environment file:
+To avoid coupling analysis to a single directory ordering, the extractor performs \textbf{layout-tolerant discovery}:
+a directory is considered a run folder if and only if it contains \texttt{00\_meta.txt}. The extractor searches under:
 \begin{verbatim}
-<project_root>/env/testbed_autb.env
+<proj>/data/raw/<scenario>/<ap>/**/00_meta.txt
 \end{verbatim}
+and reads \texttt{scenario}, \texttt{ap}, \texttt{band}, \texttt{point}, and \texttt{run\_id} from \texttt{00\_meta.txt} when available.
+If \texttt{band/point} are absent in metadata, a best-effort inference from the path tail is used as a fallback.
 
-This file stores \textbf{fixed testbed constants} for AUT-B, such as:
-\begin{itemize}
-  \item Client Wi-Fi interface name (e.g., \texttt{WIFI\_IFACE})
-  \item AP management IP (e.g., \texttt{AP\_MGMT\_IP})
-  \item Wired iperf3 server IP and port (e.g., \texttt{SERVER\_IP}, \texttt{IPERF\_PORT})
-  \item Band-isolated SSIDs and (optionally) their BSSIDs:
-  \texttt{SSID\_2P4G}, \texttt{SSID\_5G}, \texttt{SSID\_6G} and
-  \texttt{BSSID\_2P4G}, \texttt{BSSID\_5G}, \texttt{BSSID\_6G}
-\end{itemize}
+\subsection{Configuration via environment files}
+\label{app:f-env}
 
-Acquisition scripts (notably \texttt{collector\_single\_ap.sh}) load this file by default and may auto-select SSID/BSSID based on the requested \texttt{--band}. CLI arguments always take precedence over the environment file to preserve explicit overrides when needed. The used environment file path is recorded per run (e.g., in \texttt{00\_meta.txt}) to ensure traceability.
+The workflow supports environment configuration files (e.g., \texttt{<proj>/env/*.env}) for reproducible parameterization
+of scripts (paths, scenario names, AP identifiers, and plotting defaults). Scripts accept explicit CLI overrides; environment
+files are used only to avoid hardcoding site-specific paths or secrets in the repository.
 
-\subsection{Quality Control (QC), Run Validity, and Warnings}
-Acquisition scripts emit a QC report per run (e.g., \texttt{13\_validity\_flags.txt}) that records both \textbf{file-level checks} and \textbf{semantic checks}. Two notions are distinguished:
+\section{Script inventory and I/O contract}
+\label{app:f-script-inventory}
 
-\begin{itemize}
-  \item \textbf{Validity} (\texttt{run\_valid}): a run is marked valid (\texttt{run\_valid=1}) only if all core artifacts required for that experiment type are present and parsable, and essential assumptions are satisfied (e.g., no SSID mismatch, and optionally no BSSID mismatch or frequency drift depending on policy).
-  \item \textbf{Warnings} (\texttt{warn}): a non-fatal flag indicating issues that may reduce interpretability (e.g., missing informational artifacts, partial ping sampling, benign iperf teardown messages). A run can be valid but still carry \texttt{warn=1}.
-\end{itemize}
+Table~\ref{tab:appendixF-scripts} summarizes the scripts used in the end-to-end workflow. The \emph{contract}
+(inputs/outputs, stable file names, and stable column names) is treated as reproducibility-critical: all dissertation
+figures and tables are derived only from the \texttt{result/} outputs of these stages.
 
-Post-processing produces a \texttt{runs\_summary.csv} that includes \texttt{run\_valid} and (when applicable) \texttt{warn}. By default, aggregated plots and tables \textbf{exclude invalid runs} (\texttt{run\_valid=0}). Excluding \texttt{warn=1} runs is optional and controlled by analysis scripts to support sensitivity checks.
-
-\section{Mapping of Thesis Experiments (T1--T8) to the Toolchain}
-Table~\ref{tab:toolchain-mapping} maps the thesis experimental tasks (T1--T8) to the automation scripts and the primary artifacts.
-
-\begin{table}[t]
-\centering
-\caption{Experiment-to-script mapping.}
-\label{tab:toolchain-mapping}
-\begin{tabular}{p{0.08\linewidth} p{0.20\linewidth} p{0.20\linewidth} p{0.26\linewidth} p{0.20\linewidth}}
-\hline
-\textbf{Task} & \textbf{Purpose} & \textbf{Implemented by} & \textbf{Primary raw artifacts} & \textbf{Primary derived outcomes} \\
-\hline
-T1 & PHY/MAC state characterization &
-\texttt{collector\_single\_ap.sh} &
-\texttt{iw link/info}, \texttt{iw station dump} (before/after) &
-Link-state context for interpretation \\
-T2 & TCP throughput (DL/UL) &
-\texttt{collector\_single\_ap.sh} &
-\texttt{06\_iperf3\_tcp\_DL.json}, \texttt{07\_iperf3\_tcp\_UL.json} &
-TCP goodput per run; band$\times$point aggregates \\
-T3 & UDP sweep (loss/jitter vs offered rate) &
-\texttt{collector\_single\_ap.sh} (optional) &
-\texttt{10\_udp\_*.json} &
-UDP capacity @ loss$\le$threshold; loss/jitter curves \\
-T4 & Baseline end-to-end latency &
-\texttt{collector\_single\_ap.sh} &
-\texttt{05\_ping\_baseline\_to\_server.txt} &
-Median/p95/p99 RTT baseline \\
-T5 & Latency under load &
-\texttt{collector\_single\_ap.sh} &
-\texttt{09\_ping\_under\_load\_to\_AP.txt} (+ optional server ping) &
-Median/p95/p99 RTT under load; tail latency \\
-T6 & Orchestration across conditions (band$\times$point and/or grids) &
-\texttt{campaign\_runner.sh} &
-\texttt{manifest.tsv}, \texttt{runlog.tsv} &
-Coverage completeness; reproducible ordering \\
-T7 & Multi-client contention and fairness &
-\texttt{orchestrator\_multiclient.sh} &
-Per-client raw runs + orchestrator logs &
-Per-client throughput; Jain’s fairness index \\
-T8 & Long-duration stability / time variation &
-\texttt{stability\_runner.sh} &
-Time-series ping + chunked iperf JSON + event log &
-Throughput/RTT vs time; event-rate and validity \\
-\hline
-\end{tabular}
+\begin{table}[p]
+  \centering
+  \caption{Reproducibility toolkit: scripts, role, and I/O contract (Single-AP workflow).}
+  \label{tab:appendixF-scripts}
+  \begin{tabular}{p{3.3cm} p{5.2cm} p{3.6cm} p{3.7cm}}
+    \toprule
+    \textbf{Script} & \textbf{Role / determinism properties} & \textbf{Primary inputs} & \textbf{Primary outputs} \\
+    \midrule
+    \texttt{run\_single\_ap.sh} (or equivalent harness) &
+      Acquisition harness. Creates one immutable run directory per execution; records run metadata and tool versions;
+      stores raw tool outputs (no post-processing). &
+      CLI parameters (scenario, ap, band, point, ssid; optional iface/bssid/endpoints). &
+      \texttt{data/raw/.../<run\_id>/} containing raw artifacts (Section~\ref{app:f-run-schema}). \\
+    \addlinespace
+    \texttt{check\_runs.sh} (QC) &
+      Read-only QC audit. Validates mandatory files and basic semantics; emits per-run flags. No deletion or mutation of run directories. &
+      Run directory root for a campaign and expected identifiers (SSID/BSSID when applicable). &
+      \texttt{13\_validity\_flags.txt} (per run), console report, and deterministic exit status. \\
+    \addlinespace
+    \texttt{make\_run\_summary.py} &
+      Extraction and summarization. Parses raw artifacts into stable per-run tables; computes derived KPIs and QC fields. &
+      Raw run directories discovered under \texttt{data/raw/<scenario>/<ap>/}. &
+      \texttt{result/derived/<scenario>/<ap>/}:
+      \texttt{runs\_summary.csv}, \texttt{scenario\_summary.csv}, \texttt{qc\_report.csv}, \texttt{manifest.json},
+      and (if present) stability tables under \texttt{stability/}. \\
+    \addlinespace
+    \texttt{thesis\_plots.py} (thesis suite) &
+      Thesis-grade figure/table generator. Produces per-band and cross-distance comparisons, plus statistical-test manifests,
+      with deterministic filenames and explicit data-quality reports. &
+      Extractor outputs under \texttt{result/derived/<scenario>/<ap>/}. &
+      \texttt{result/thesis/<scenario>/<ap>/}:
+      publication-ready figures (PDF/PNG) and LaTeX/CSV tables, plus test manifests. \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
-\section{Script 1 --- \texttt{collector\_single\_ap.sh}}
+\section{Per-run raw artifact schema}
+\label{app:f-run-schema}
 
-\subsection{Purpose}
-\texttt{collector\_single\_ap.sh} executes \textbf{one experimental condition} (one AP, one band, one point) for a specified number of repetitions, storing \textbf{raw measurement artifacts} for each repetition. It is the fundamental acquisition unit used by the rest of the toolchain.
+Each run directory contains a stable set of files (names are invariant across runs). The minimum set consumed by the extractor is:
 
-\subsection{Testbed Environment Integration (\texttt{env/testbed\_autb.env})}
-By default, the script loads:
+\begin{itemize}
+  \item \textbf{Metadata and provenance}:
+    \texttt{00\_meta.txt} (run id, UTC timestamp, parameters, scenario/ap/band/point, repository revision identifier when available).
+  \item \textbf{Throughput measurements}:
+    \texttt{06\_iperf3\_tcp\_DL.json}, \texttt{07\_iperf3\_tcp\_UL.json}.
+  \item \textbf{Latency probes}:
+    \texttt{05\_ping\_baseline\_to\_server.txt},
+    \texttt{09\_ping\_under\_load\_to\_AP.txt},
+    \texttt{09b\_ping\_under\_load\_to\_server.txt}.
+  \item \textbf{UDP sweep (optional)}:
+    \texttt{10\_udp\_*.json} (used to derive an offered-rate capacity at a loss threshold, when present).
+  \item \textbf{QC flags}:
+    \texttt{13\_validity\_flags.txt} including \texttt{run\_valid=0|1} when available (strongly recommended).
+\end{itemize}
+
+\paragraph{Stability (T8) raw schema.}
+For stability runs, baseline RTT time series is read from:
 \begin{verbatim}
-<project_root>/env/testbed_autb.env
+timeseries/rtt_server_ping.txt
 \end{verbatim}
-and uses it to resolve constants such as \texttt{WIFI\_IFACE}, \texttt{AP\_MGMT\_IP}, \texttt{SERVER\_IP}, \texttt{IPERF\_PORT}, and band-specific SSID/BSSID. If \texttt{--ssid} and/or \texttt{--bssid} are not passed on the command line, the script auto-selects them based on \texttt{--band}. The resolved values and the env file path are recorded in \texttt{00\_meta.txt} for traceability.
+Chunked artifacts (when present) are expected under:
+\begin{verbatim}
+timeseries/chunk_index.tsv
+timeseries/chunks/<chunk_id>/{iperf.json,qc_flags.txt,ping_under_load_to_*.txt}
+\end{verbatim}
 
-\subsection{Inputs and Dependencies}
-\paragraph{Key inputs (parameters).}
-\begin{itemize}
-  \item Scenario and condition labels: \texttt{--scenario}, \texttt{--ap}, \texttt{--band}, \texttt{--point}
-  \item Testbed env file (optional override): \texttt{--env-file <path>}
-  \item Client interface (optional override): \texttt{--iface}
-  \item Target Wi-Fi identity (optional override): \texttt{--ssid} and optional \texttt{--bssid}
-  \item AP management IP and server endpoint (optional override): \texttt{--ap-ip}, \texttt{--server-ip}, \texttt{--iperf-port}
-  \item Repetitions: \texttt{--runs}; tagging: \texttt{--tag}
-  \item TCP duration and parallelism: \texttt{--dur-tcp}, \texttt{--parallel}
-  \item Ping configuration: baseline count; under-load interval and duration; optional under-load server ping
-  \item Optional UDP sweep: offered-rate schedule and per-rate duration
-\end{itemize}
+\section{Quality control (QC): rules and selection}
+\label{app:f-qc}
 
-\paragraph{Typical dependencies.}
-\begin{itemize}
-  \item \texttt{iw}, \texttt{ip}, \texttt{ping}, \texttt{iperf3}, \texttt{timeout}, \texttt{date}, \texttt{awk}, \texttt{sed}, \texttt{grep}, \texttt{uname}
-  \item \texttt{nmcli} (recommended when NetworkManager is used)
-\end{itemize}
+\subsection{QC statuses}
+\label{app:f-qc-status}
 
-\subsection{Procedure per Repetition}
-Each repetition performs the following sequence:
+QC classifies each run as valid or invalid via machine-readable flags. The recommended authoritative field is:
+\begin{verbatim}
+run_valid=1  (valid)  or  run_valid=0  (invalid)
+\end{verbatim}
+stored in \texttt{13\_validity\_flags.txt}. When \texttt{run\_valid} is absent, scripts may apply conservative heuristics
+(e.g., reject hard-fail markers). The dissertation results are based on the run-level validity field.
+
+\subsection{Deterministic inclusion policy}
+\label{app:f-qc-selection}
+
+The analysis pipeline uses deterministic inclusion rules:
 \begin{enumerate}
-  \item \textbf{Sanity checks}: verify association with requested SSID (and BSSID if specified), and check reachability of AP and server (warn vs fail depending on configuration).
-  \item \textbf{Environment capture}: record run metadata, tool versions, and env file provenance; capture regulatory domain via \texttt{iw reg get}.
-  \item \textbf{Radio state capture (before)}: \texttt{iw dev <iface> link/info}; \texttt{iw dev <iface> station dump}.
-  \item \textbf{Baseline latency (T4)}: \texttt{ping} to the iperf3 server to obtain an end-to-end idle RTT distribution.
-  \item \textbf{TCP throughput (T2)}: TCP DL via \texttt{iperf3 -R} (JSON output) and TCP UL (JSON output).
-  \item \textbf{Latency under load (T5)}: start background load (TCP or UDP) and \emph{concurrently} sample RTT to AP and (optionally) to server.
-  \item \textbf{Radio state capture (after)}: repeat link and station dump.
-  \item \textbf{QC and validity report}: validate presence/size, JSON parseability, SSID/BSSID match, ping sample sufficiency, and classify iperf3 stderr anomalies.
+  \item Filter candidate runs by \texttt{run\_valid=1} (or equivalent deterministic criteria).
+  \item Sort chronologically using the UTC timestamp stored in metadata (or run-id convention).
+  \item For each metric family, include the first $N$ valid observations; add redo runs only if needed to reach $N$.
+  \item Record selection counts and parameters in \texttt{manifest.json} under \texttt{result/derived/...}.
 \end{enumerate}
 
-\subsection{Outputs}
-Each repetition produces a run directory:
+\section{Metric definitions and column contracts}
+\label{app:f-metrics-contract}
+
+\subsection{TCP throughput definition}
+\label{app:f-goodput}
+
+The dissertation reports \textbf{receiver-side goodput} for TCP when available, extracted from \texttt{iperf3} JSON receiver fields
+(e.g., \texttt{end.sum\_received.bits\_per\_second}). This provides a consistent definition across platforms and directions.
+Per-run tables store throughput in Mbps (\texttt{tcp\_dl\_mbps}, \texttt{tcp\_ul\_mbps}) and preserve QC fields.
+
+\subsection{Latency definition}
+\label{app:f-latency}
+
+ICMP RTT distributions are summarized using median and tail percentiles (P95/P99), reported separately for:
+baseline RTT to server, RTT under load to AP gateway, and (if available) RTT under load to server.
+
+\subsection{Stability (T8) definition}
+\label{app:f-stability}
+
+Stability is characterized using chunk-level time-series outputs and chunk validity. The derived dataset includes:
+(i) a run-level summary with validity counts, and (ii) a chunk-level table to support time-series plots and change-point diagnostics.
+
+\section{Canonical command lines (example campaign)}
+\label{app:f-canonical-commands}
+
+\subsection{Stage 1: acquisition}
+\label{app:f-stage1}
+
 \begin{verbatim}
-result/raw/<scenario>/<ap>/<band>/<point>/<RUN_ID>/
-\end{verbatim}
-containing iperf3 JSON outputs, ping logs, link snapshots, and a QC report (e.g., \texttt{13\_validity\_flags.txt}). Outputs are intentionally raw to allow re-analysis.
-
-\subsection{Example (env-driven)}
-\begin{verbatim}
-./collector_single_ap.sh \
-  --scenario single-ap --ap aut-b-u7-pro --band 2p4g --point near \
-  --runs 10 --dur-tcp 60 --parallel 4
-\end{verbatim}
-
-\section{Script 2 --- \texttt{campaign\_runner.sh}}
-
-\subsection{Purpose}
-\texttt{campaign\_runner.sh} orchestrates a full \textbf{measurement campaign} by iterating over the experimental matrix (band $\times$ point, and optionally multiple AP entries). For each condition it invokes \texttt{collector\_single\_ap.sh} with the appropriate parameters and produces a complete \textbf{campaign manifest} and execution log.
-
-\subsection{Integration with \texttt{env/testbed\_autb.env}}
-In the AUT-B workflow, stable constants are stored once in \texttt{env/testbed\_autb.env}. The campaign runner can therefore remain minimal: it enumerates \texttt{band} and \texttt{point} conditions and forwards only the variables that change per condition (e.g., \texttt{--band}, \texttt{--point}, \texttt{--tag}). This reduces the risk of inconsistent IP/SSID parameters across conditions and improves reproducibility.
-
-\subsection{Reproducibility Features}
-\begin{itemize}
-  \item Enumerates the full parameter matrix in \texttt{manifest.tsv}.
-  \item Optional shuffling to reduce ordering effects (e.g., thermal drift, rate adaptation hysteresis).
-  \item Configurable cool-down between scenarios.
-  \item Records per-scenario exit code and status for audit and re-runs.
-\end{itemize}
-
-\subsection{Inputs}
-\begin{itemize}
-  \item Campaign definition: \texttt{--bands}, \texttt{--points}. (Optional: \texttt{--ap-file <aps.tsv>} for multi-AUT scenarios.)
-  \item Collector parameters forwarded (runs, durations, ping settings, UDP options).
-  \item Orchestration policy: \texttt{--shuffle}, \texttt{--continue-on-error}, \texttt{--sleep-between-scenarios}.
-\end{itemize}
-
-\subsection{Outputs}
-Campaign artifacts are stored under:
-\begin{verbatim}
-result/campaigns/<scenario>/<campaign_id>/
-\end{verbatim}
-including \texttt{manifest.tsv}, \texttt{runlog.tsv}, and \texttt{summary.txt}.
-
-\subsection{Example}
-\begin{verbatim}
-./campaign_runner.sh \
-  --bands "2p4g,5g,6g" --points "near,mid,far" \
-  --runs 10 --dur-tcp 60 --parallel 4 \
-  --shuffle 1 --continue-on-error 1
+cd <proj>/scripts
+./run_single_ap.sh --scenario single-ap --ap u7-pro --band 2p4g --point near --ssid "U7Pro-2.4GHZ"
+./run_single_ap.sh --scenario single-ap --ap u7-pro --band 2p4g --point mid  --ssid "U7Pro-2.4GHZ"
+./run_single_ap.sh --scenario single-ap --ap u7-pro --band 2p4g --point far  --ssid "U7Pro-2.4GHZ"
 \end{verbatim}
 
-\section{Script 3 --- \texttt{orchestrator\_multiclient.sh}}
-\subsection{Purpose}
-\texttt{orchestrator\_multiclient.sh} executes \textbf{simultaneous multi-client tests} for contention and fairness analysis. It coordinates multiple Wi-Fi client machines via SSH, ensuring synchronized start times, consistent parameters, and a shared run-group identifier.
+\subsection{Stage 2: QC audit (read-only)}
+\label{app:f-stage2}
 
-\subsection{Synchronization and Fairness Definition}
-Clients start via a barrier mechanism using a scheduled UTC epoch time. Each client runs acquisition locally, producing raw artifacts under its local \texttt{result/raw/...} hierarchy. Fairness is computed using Jain’s index:
-\[
-J = \frac{\left(\sum_{i=1}^{n} x_i\right)^2}{n\sum_{i=1}^{n} x_i^2},
-\]
-where $x_i$ is the per-client throughput statistic (e.g., median TCP DL goodput across valid runs).
-
-\subsection{Inputs}
-\begin{itemize}
-  \item Client inventory file (TSV): client id, SSH host, iface, band, point, and optional SSID/BSSID overrides.
-  \item Shared parameters: \texttt{--runs}, \texttt{--dur-tcp}, \texttt{--parallel}, ping configuration.
-  \item Synchronization: \texttt{--start-delay <sec>}.
-  \item Each client maintains its own \texttt{env/testbed\_*.env} (or equivalent) to pin its local constants.
-\end{itemize}
-
-\subsection{Outputs}
-On the orchestrator host:
 \begin{verbatim}
-result/multiclient/<scenario>/<RUN_GROUP_ID>/
+cd <proj>/scripts
+./check_runs.sh --scenario single-ap --ap u7-pro --band 2p4g --point near --ssid "U7Pro-2.4GHZ"
+./check_runs.sh --scenario single-ap --ap u7-pro --band 2p4g --point mid  --ssid "U7Pro-2.4GHZ"
+./check_runs.sh --scenario single-ap --ap u7-pro --band 2p4g --point far  --ssid "U7Pro-2.4GHZ"
 \end{verbatim}
-including \texttt{manifest.tsv}, per-client SSH logs under \texttt{per\_client/}, and \texttt{fairness\_summary.tsv}.
 
-\section{Script 4 --- \texttt{stability\_runner.sh}}
-\subsection{Purpose}
-\texttt{stability\_runner.sh} executes \textbf{long-duration stability experiments} (hours-scale) by chunking throughput tests into manageable segments while collecting latency time series and event logs.
+\subsection{Stage 3: extraction (derived tables)}
+\label{app:f-stage3}
 
-\subsection{Outputs}
-Stability results are stored under:
 \begin{verbatim}
-result/raw/<scenario>/<ap>/<band>/<point>/STAB_<TAG>_<UTC>/
+cd <proj>/scripts
+python3 make_run_summary.py --scenario single-ap --ap u7-pro
 \end{verbatim}
-including time-series RTT logs, chunk subfolders with \texttt{iperf.json}, an event log (\texttt{90\_event\_log.txt}), and a summary (\texttt{99\_summary.txt}).
 
-\section{Script 5 --- \texttt{make\_run\_summary.py}}
-\subsection{Purpose}
-\texttt{make\_run\_summary.py} is the official \emph{raw $\rightarrow$ KPI extraction} stage. It transforms raw run folders into clean KPI tables suitable for analysis and plotting, preserving provenance via manifests.
-
-\subsection{Inputs}
-Raw folders under:
+\paragraph{Expected outcome.}
+The extractor writes deterministic outputs under:
 \begin{verbatim}
-result/raw/<scenario>/<ap>/<band>/<point>/<RUN_ID>/
-\end{verbatim}
-including iperf3 JSON (TCP DL/UL), ping logs (baseline and under-load), QC flags, and optional UDP sweep artifacts.
-
-\subsection{Outputs}
-Written to:
-\begin{verbatim}
-result/derived/<scenario>/<ap>/
+<proj>/result/derived/single-ap/u7-pro/
 \end{verbatim}
 including \texttt{runs\_summary.csv}, \texttt{scenario\_summary.csv}, \texttt{qc\_report.csv}, and \texttt{manifest.json}.
+If stability runs exist, stability tables are written under \texttt{stability/}.
 
-\subsection{KPI Definitions}
+\subsection{Stage 4: thesis suite (figures, tables, and tests)}
+\label{app:f-stage4}
+
+\begin{verbatim}
+cd <proj>/scripts
+python3 thesis_plots.py --scenario single-ap --ap u7-pro
+\end{verbatim}
+
+\paragraph{Expected outcome.}
+The script generates publication-ready figures and tables under:
+\begin{verbatim}
+<proj>/result/thesis/single-ap/u7-pro/
+\end{verbatim}
+including per-band comparisons across \{near, mid, far\}, and (when available) stability time-series plots and QC summaries.
+
+\section{Traceability pointers and versioning}
+\label{app:f-traceability}
+
+The mapping from reported results back to raw evidence is explicit:
 \begin{itemize}
-  \item \textbf{TCP goodput (Mbps):} extracted from iperf3 JSON using receiver-side throughput
-  (\texttt{end.sum\_received.bits\_per\_second}/$10^6$), ensuring a consistent goodput definition across DL/UL tests.
-  \item \textbf{Baseline RTT (ms):} median/p95/p99 from ping samples to the server (\texttt{05\_ping\_baseline\_to\_server.txt}).
-  \item \textbf{Under-load RTT (ms):} median/p95/p99 from ping samples during load to AP (and optionally server).
-  \item \textbf{UDP capacity (optional):} maximum offered rate satisfying loss fraction $\le$ threshold, derived from UDP sweep results.
-  \item \textbf{Aggregations:} band$\times$point summaries use \textbf{median} and \textbf{IQR} (Q1--Q3) unless explicitly stated otherwise.
+  \item \textbf{Raw evidence}: per-run directories under \texttt{data/raw/...} created by the acquisition harness.
+  \item \textbf{QC evidence}: per-run \texttt{13\_validity\_flags.txt} and QC console logs (optionally archived).
+  \item \textbf{Processed datasets}: CSV outputs under \texttt{result/derived/...}.
+  \item \textbf{Figures and tests}: outputs under \texttt{result/thesis/...}, including statistical-test manifests.
 \end{itemize}
 
-\section{Visualization and Statistical Summaries --- \texttt{plot\_and\_stats.py} (Optional)}
-\subsection{Purpose}
-\texttt{plot\_and\_stats.py} generates thesis-ready figures and tables using \texttt{runs\_summary.csv} as the single standardized input, ensuring that plots are derived from consistent KPI definitions.
+\paragraph{Versioning recommendation.}
+Each campaign should archive: (i) AP/controller firmware versions and configuration snapshot, (ii) client OS/kernel and tool versions,
+and (iii) the analysis script revision identifier (e.g., repository commit hash). For public bundles, include checksums for derived CSVs and figures.
 
-\section{Recommended Execution Order}
-For the single-AP study described in this thesis:
-\begin{enumerate}
-  \item Define and freeze AUT-B constants in \texttt{env/testbed\_autb.env}.
-  \item Run \texttt{campaign\_runner.sh} to collect raw data for all conditions (e.g., 3 bands $\times$ 3 points, with $N$ repetitions each).
-  \item Run \texttt{make\_run\_summary.py} to generate KPI tables and QC reports.
-  \item Run \texttt{plot\_and\_stats.py} to generate final figures and tables.
-  \item Run \texttt{orchestrator\_multiclient.sh} for fairness experiments (selected band/point).
-  \item Run \texttt{stability\_runner.sh} for long-duration stability experiments (selected band/point).
-\end{enumerate}
+\section{Privacy and redaction note}
+\label{app:f-privacy}
 
-\section{Reporting Guidance}
-\begin{itemize}
-  \item Report $N$ (repetitions) and iperf parameters (duration, parallel streams, UDP offered rates) in each figure caption or in a dedicated parameter table.
-  \item Always report how many runs were invalid (\texttt{run\_valid=0}) and whether \texttt{warn=1} runs were excluded.
-  \item Prefer median+IQR for throughput and RTT aggregates; report tail latency (p95/p99) when making latency claims.
-  \item For multi-client contention, explicitly state the fairness metric (Jain’s index) and the throughput statistic used for $x_i$.
-\end{itemize}
+Operational secrets (e.g., WPA keys) and sensitive identifiers are not embedded in this appendix. When scripts require SSIDs or credentials,
+the dissertation documents the structure (e.g., per-band SSIDs) but not secret values. Public artifacts should redact secrets while preserving
+reproducibility-critical parameters (band/channel/width/power and policy toggles).
 
 
 % -------------------- Bibliography --------------------

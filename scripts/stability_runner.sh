@@ -2,123 +2,211 @@
 set -euo pipefail
 
 # ============================================================
-# stability_runner.sh  (thesis-grade long-run stability runner)
+# stability_runner.sh — Long-run stability experiment (T8)
+#
+# Goal
+#   Run a long-duration stability test (hours) for a fixed AP/band/point and
+#   produce thesis-ready, time-resolved artifacts:
+#     - chunked throughput (iperf3 JSON per chunk)
+#     - continuous RTT baseline to server (ping -D for entire run)
+#     - optional RTT-under-load during each chunk (to AP and/or server)
+#     - periodic PHY/MAC snapshots (iw link + station dump)
+#     - event log + per-chunk QC flags (chunk_valid + reasons)
+#
+# Reads (inputs)
+#   - Active Wi-Fi connection on IFACE to the target SSID (and optional BSSID lock).
+#   - Network endpoints:
+#       AP_IP      : AP management IP (used for optional ping-under-load-to-AP)
+#       SERVER_IP  : iperf3 server + baseline RTT destination
+#       IPERF_PORT : iperf3 port (default 5201)
+#   - Optional env-file via --env-file for per-AP/per-band defaults.
+#
+# Writes (outputs)
+#   Raw run directory (never modifies other runs):
+#     $PROJ_ROOT/data/raw/$SCENARIO/$AP_NAME/$BAND/$POINT/<RUN_ID>/
+#       00_meta.txt              (parameters + provenance)
+#       01_versions.txt          (tool versions)
+#       02_iw_reg_get.txt        (regulatory domain snapshot)
+#       03_link_start.txt        (iw link + iface info at start)
+#       04_station_start.txt     (iw station dump at start)
+#       timeseries/
+#         rtt_server_ping.txt    (baseline RTT time series for the whole run)
+#         chunk_index.tsv        (one row per chunk: times, file paths, qc)
+#         chunks/chunk_0001/
+#           meta.txt
+#           iperf.json (+ iperf_err.txt)
+#           ping_under_load_to_AP.txt        (optional)
+#           ping_under_load_to_server.txt    (optional)
+#           link_before.txt / station_before.txt (optional snapshots)
+#           link_after.txt  / station_after.txt  (optional snapshots)
+#           qc_flags.txt     (chunk_valid=0|1 + reasons)
+#       90_event_log.txt         (disconnect / SSID/BSSID mismatch / chunk_invalid)
+#       99_summary.txt           (run-level totals and key pointers)
+#
+# How it works
+#   1) Verifies the client is connected to the expected SSID (and BSSID if set).
+#   2) Starts a background ping (-D) to SERVER_IP for TOTAL_SECONDS (baseline RTT).
+#   3) Repeats chunk loop until TOTAL_SECONDS elapses:
+#        - optional SSID/BSSID re-check
+#        - optional PHY/MAC snapshots (iw link + station dump)
+#        - runs iperf3 for CHUNK_SECONDS (tcp or udp)
+#        - concurrently runs optional ping-under-load during the chunk
+#        - writes per-chunk QC flags and appends to chunk_index.tsv
+#        - sleeps GAP_SECONDS between chunks
+#   4) Stops background ping, writes final summary.
+#
+# Run (CLI)
+#   ./stability_runner.sh --ssid <SSID> --iface <iface> --ap-ip <AP_IP> --server-ip <SERVER_IP> \
+#     [--scenario <name>] [--ap <ap_name>] [--band <band>] [--point <point>] \
+#     [--bssid <BSSID>] [--iperf-port 5201] \
+#     [--total-seconds 7200] [--chunk-seconds 120] [--gap-seconds 5] \
+#     [--mode tcp|udp] [--parallel 4] [--udp-rate 300M] \
+#     [--ping-bg-interval 1] [--ping-load-interval 0.2] \
+#     [--ping-load-to-server 0|1] [--ping-to-ap 0|1] \
+#     [--err-mode WARN|FAIL]
+#
+#   Example (2 hours, TCP, RTT-under-load enabled):
+#     ./stability_runner.sh --ssid MyWiFi --iface wlp0s20f3 --ap-ip 192.168.1.1 --server-ip 192.168.1.10 \
+#       --scenario single-ap --ap ap1 --band 5g --point near \
+#       --total-seconds 7200 --chunk-seconds 120 --parallel 4 \
+#       --ping-to-ap 1 --ping-load-to-server 1 --err-mode WARN
+#
+# Run (env-file)
+#   Typical env keys (example):
+#     PROJ_ROOT=...
+#     SCENARIO_DEFAULT=single-ap
+#     AP_NAME_DEFAULT=ap1
+#     BAND=5g
+#     POINT=near
+#     SSID_DEFAULT=MyWiFi
+#     IFACE_DEFAULT=wlp0s20f3
+#     AP_IP_DEFAULT=192.168.1.1
+#     SERVER_IP_DEFAULT=192.168.1.10
+#     IPERF_PORT_DEFAULT=5201
+#
+#   Command:
+#     ./stability_runner.sh --env-file ./env/ap1_5g.env \
+#       --total-seconds 10800 --chunk-seconds 180 --parallel 4
+#
+# Parameter precedence
+#   CLI flags > env-file values > existing environment > script defaults
+#
+# Notes / safety
+#   - Read-only with respect to other raw runs (creates a new <RUN_ID> folder only).
+#   - ping intervals < 0.2s usually require root; script may clamp intervals otherwise.
+#   - In ERR_MODE=WARN the run continues and records invalid chunks; ERR_MODE=FAIL stops early.
 # ============================================================
-# Purpose (T8: Stability):
-#   Long-duration (1–6+ hours) stability experiment for fixed AP/band/point,
-#   collecting chunked time-series artifacts suitable for thesis-level analysis.
-#
-# Core thesis-grade properties:
-#   - Chunked iperf runs (recoverable, manageable files)
-#   - Continuous-ish RTT time series (ping -D) to server over entire run
-#   - Optional RTT under load during each chunk (ping to AP and/or server), truly concurrent
-#   - Periodic PHY/MAC snapshots (iw link + station dump)
-#   - Event log (disconnect/SSID mismatch/BSSID mismatch/iperf anomalies)
-#   - Machine-readable QC per chunk: chunk_valid=0|1 + reasons
-#
-# Output directory (aligned with collector/campaign convention used earlier):
-#   <proj>/data/raw/<scenario>/<ap>/<point>/<band>/<RUN_ID>/
-#
-# Layout:
-#   00_meta.txt
-#   01_versions.txt
-#   02_iw_reg_get.txt
-#   03_link_start.txt
-#   04_station_start.txt
-#   timeseries/
-#     rtt_server_ping.txt
-#     chunk_index.tsv
-#     chunks/chunk_0001/...
-#   90_event_log.txt
-#   99_summary.txt
-#
-# Dependencies: iw, ping, iperf3, ip, date, awk, grep, find, sort
-# ============================================================
 
-# ---------------- defaults ----------------
-SCENARIO="single-ap"
-AP_NAME="ap"
-BAND="5g"
-POINT="near"
 
-AP_SSID=""
-AP_BSSID=""                 # optional lock
-IFACE="wlp0s20f3"
+die(){ echo "ERROR: $*" >&2; exit 2; }
+need_cmd(){ command -v "$1" >/dev/null 2>&1 || die "Missing required command: $1"; }
 
-AP_IP=""
-SERVER_IP=""
-IPERF_PORT="5201"
+iso_utc(){ date -u --iso-8601=seconds 2>/dev/null || date -u +"%Y-%m-%dT%H:%M:%SZ"; }
+ts_utc(){ date -u +"%Y%m%dT%H%M%SZ"; }
 
-TAG="STABILITY"
+# -----------------------------
+# Defaults (may be overridden by env/CLI)
+# -----------------------------
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJ_ROOT_DEFAULT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 
-TOTAL_SECONDS=$((2*60*60))  # 2h
-CHUNK_SECONDS=120           # 60–300 typical
-GAP_SECONDS=5               # cooldown between chunks
+PROJ_ROOT="${PROJ_ROOT:-$PROJ_ROOT_DEFAULT}"
 
-MODE="tcp"                  # tcp|udp
-PARALLEL=4                  # tcp streams per chunk
-UDP_RATE="0"                # udp only, e.g. 300M
+ENV_FILE=""
 
-# continuous RTT stream (baseline E2E)
-PING_BG_INTERVAL="1"        # seconds
-PING_ECHO_TIMEOUT="1"       # per-echo timeout (-W)
+SCENARIO="${SCENARIO:-${SCENARIO_DEFAULT:-single-ap}}"
+AP_NAME="${AP_NAME:-${AP_NAME_DEFAULT:-ap}}"
+BAND="${BAND:-5g}"
+POINT="${POINT:-near}"
 
-# under-load RTT during each chunk (concurrent with iperf)
-PING_LOAD_INTERVAL="0.2"    # seconds
-PING_LOAD_TO_SERVER="1"
-PING_TO_AP_DURING_CHUNK="1"
+SSID="${SSID:-${SSID_DEFAULT:-}}"
+BSSID="${BSSID:-${BSSID_DEFAULT:-}}"          # optional lock
+IFACE="${IFACE:-${IFACE_DEFAULT:-wlan0}}"
 
-# snapshots and checks
-SNAPSHOT_EVERY_CHUNKS=1
-CHECK_SSID_EVERY_CHUNKS=1
+AP_IP="${AP_IP:-${AP_GW_IP:-${AP_MGMT_IP:-${AP_IP_DEFAULT:-}}}}"
+SERVER_IP="${SERVER_IP:-${IPERF_SERVER_IP:-${SERVER_HOST_IP:-${SERVER_IP_DEFAULT:-}}}}"
+IPERF_PORT="${IPERF_PORT:-${IPERF_PORT_DEFAULT:-5201}}"
 
-# safety / behavior
-ERR_MODE="WARN"             # WARN|FAIL
-DRY_RUN="0"
-# -----------------------------------------
+TAG="${TAG:-STABILITY}"
+
+TOTAL_SECONDS="${TOTAL_SECONDS:-7200}"         # 2h default
+CHUNK_SECONDS="${CHUNK_SECONDS:-120}"          # 60–300 typical
+GAP_SECONDS="${GAP_SECONDS:-5}"
+
+MODE="${MODE:-tcp}"                            # tcp|udp
+PARALLEL="${PARALLEL:-4}"                      # tcp streams per chunk
+UDP_RATE="${UDP_RATE:-300M}"                   # udp only
+
+# Continuous RTT stream (baseline E2E)
+PING_BG_INTERVAL="${PING_BG_INTERVAL:-1}"      # seconds
+PING_ECHO_TIMEOUT="${PING_ECHO_TIMEOUT:-1}"    # per-echo timeout (-W)
+
+# Under-load RTT during each chunk
+PING_LOAD_INTERVAL="${PING_LOAD_INTERVAL:-0.2}" # seconds
+PING_LOAD_TO_SERVER="${PING_LOAD_TO_SERVER:-1}"
+PING_TO_AP_DURING_CHUNK="${PING_TO_AP_DURING_CHUNK:-1}"
+
+# Snapshots/checks
+SNAPSHOT_EVERY_CHUNKS="${SNAPSHOT_EVERY_CHUNKS:-1}"
+CHECK_SSID_EVERY_CHUNKS="${CHECK_SSID_EVERY_CHUNKS:-1}"
+
+# Behavior
+ERR_MODE="${ERR_MODE:-WARN}"                   # WARN|FAIL
+DRY_RUN="${DRY_RUN:-0}"
 
 usage(){
   cat <<EOF
 Usage:
-  $0 --ssid <SSID> --iface <iface> --ap-ip <AP_mgmt_ip> --server-ip <server_ip> [options]
+  $0 --env-file <file> [options]
+  or
+  $0 --ssid <SSID> --iface <iface> --ap-ip <AP_ip> --server-ip <server_ip> [options]
 
-Scenario:
-  --scenario <name> --ap <ap_name> --band <band> --point <point>
-  --bssid <BSSID> (optional lock)
-  --iperf-port <port>
+Core:
+  --env-file <file>
+  --proj-root <path>        default: $PROJ_ROOT
+  --scenario <name>         default: $SCENARIO
+  --ap <ap_name>            default: $AP_NAME
+  --band <band>             default: $BAND
+  --point <point>           default: $POINT
+
+Wi-Fi / endpoints:
+  --ssid <SSID>             required unless in env
+  --bssid <BSSID>           optional lock
+  --iface <iface>           default: $IFACE
+  --ap-ip <ip>              required unless in env
+  --server-ip <ip>          required unless in env
+  --iperf-port <port>       default: $IPERF_PORT
 
 Duration:
-  --total-seconds <sec>        default: $TOTAL_SECONDS
-  --chunk-seconds <sec>        default: $CHUNK_SECONDS
-  --gap-seconds <sec>          default: $GAP_SECONDS
+  --total-seconds <sec>     default: $TOTAL_SECONDS
+  --chunk-seconds <sec>     default: $CHUNK_SECONDS
+  --gap-seconds <sec>       default: $GAP_SECONDS
 
 Mode:
-  --mode <tcp|udp>             default: $MODE
-  --parallel <P>               default: $PARALLEL   (tcp)
-  --udp-rate <rate>            default: $UDP_RATE   (udp)
+  --mode <tcp|udp>          default: $MODE
+  --parallel <P>            default: $PARALLEL   (tcp)
+  --udp-rate <rate>         default: $UDP_RATE   (udp)
 
 Pings:
-  --ping-bg-interval <sec>     default: $PING_BG_INTERVAL
-  --ping-echo-timeout <sec>    default: $PING_ECHO_TIMEOUT
-  --ping-load-interval <sec>   default: $PING_LOAD_INTERVAL
-  --ping-load-to-server <0|1>  default: $PING_LOAD_TO_SERVER
-  --ping-to-ap <0|1>           default: $PING_TO_AP_DURING_CHUNK
+  --ping-bg-interval <sec>  default: $PING_BG_INTERVAL
+  --ping-echo-timeout <sec> default: $PING_ECHO_TIMEOUT
+  --ping-load-interval <sec>default: $PING_LOAD_INTERVAL
+  --ping-load-to-server <0|1> default: $PING_LOAD_TO_SERVER
+  --ping-to-ap <0|1>        default: $PING_TO_AP_DURING_CHUNK
 
 Other:
-  --tag <TAG>
-  --err-mode <WARN|FAIL>
-  --dry-run <0|1>
+  --tag <TAG>               default: $TAG
+  --snapshot-every-chunks <N> default: $SNAPSHOT_EVERY_CHUNKS (0 disables)
+  --check-ssid-every-chunks <N> default: $CHECK_SSID_EVERY_CHUNKS (0 disables)
+  --err-mode <WARN|FAIL>    default: $ERR_MODE
+  --dry-run <0|1>           default: $DRY_RUN
 
 EOF
 }
 
-need_cmd(){ command -v "$1" >/dev/null 2>&1 || { echo "Missing: $1" >&2; exit 1; }; }
-need_cmd iw; need_cmd ping; need_cmd iperf3; need_cmd ip; need_cmd date; need_cmd awk; need_cmd sed; need_cmd grep; need_cmd mkdir; need_cmd find; need_cmd sort; need_cmd id
-command -v nmcli >/dev/null 2>&1 || true
-command -v timeout >/dev/null 2>&1 || true
-
-die(){ echo "ERROR: $*" >&2; exit 2; }
-
+# -----------------------------
+# Helpers
+# -----------------------------
 fail_or_warn(){
   local msg="$1"
   if [[ "${ERR_MODE^^}" == "FAIL" ]]; then
@@ -129,14 +217,12 @@ fail_or_warn(){
   fi
 }
 
-ts_utc(){ date -u +"%Y%m%dT%H%M%SZ"; }
-iso_utc(){ date -u --iso-8601=seconds; }
-
 clamp_ping_interval(){
   local requested="$1"
   local effective="$requested"
+  # ping typically requires root for very small intervals; clamp to 0.2 if not root
   if [[ "$(id -u)" -ne 0 ]]; then
-    if awk "BEGIN{exit !($requested < 0.2)}"; then
+    if awk "BEGIN{exit !($requested+0 < 0.2)}"; then
       effective="0.2"
     fi
   fi
@@ -150,14 +236,15 @@ json_valid(){
 import json,sys
 p=sys.argv[1]
 try:
-    with open(p,'r',encoding='utf-8',errors='replace') as fp:
-        json.load(fp)
-    sys.exit(0)
+  with open(p,'r',encoding='utf-8',errors='replace') as fp:
+    json.load(fp)
+  raise SystemExit(0)
 except Exception:
-    sys.exit(1)
+  raise SystemExit(1)
 PY
     return $?
   fi
+  # fallback heuristic
   grep -q '"end"' "$f" 2>/dev/null
 }
 
@@ -167,7 +254,14 @@ ping_summary_present(){
 }
 ping_rtt_present(){
   local f="$1"
-  grep -q "rtt min/avg/max/mdev" "$f" 2>/dev/null || grep -q "round-trip" "$f" 2>/dev/null
+  grep -q "rtt min/avg/max" "$f" 2>/dev/null || grep -q "round-trip" "$f" 2>/dev/null
+}
+
+extract_ssid_from_iwlink(){
+  awk -F': ' '/SSID:/{print $2; exit}'
+}
+extract_bssid_from_iwlink(){
+  awk '/Connected to/{print $3; exit}'
 }
 
 log_event(){
@@ -175,21 +269,33 @@ log_event(){
   echo -e "$(iso_utc)\t$event\t$msg" >> "$EVENT_LOG"
 }
 
-extract_ssid_from_iwlink(){
-  awk -F': ' '/SSID:/{print $2; exit}'
+maybe_run(){
+  # Usage: maybe_run <outfile> <command...>
+  local out="$1"; shift
+  {
+    echo "### CMD: $*"
+    "$@"
+    echo "### RC=$?"
+  } >"$out" 2>&1 || true
 }
 
-# ---------------- parse args ----------------
+# -----------------------------
+# Parse CLI
+# -----------------------------
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --env-file) ENV_FILE="$2"; shift 2;;
+    --proj-root) PROJ_ROOT="$2"; shift 2;;
+
     --scenario) SCENARIO="$2"; shift 2;;
     --ap) AP_NAME="$2"; shift 2;;
     --band) BAND="$2"; shift 2;;
     --point) POINT="$2"; shift 2;;
 
-    --ssid) AP_SSID="$2"; shift 2;;
-    --bssid) AP_BSSID="$2"; shift 2;;
+    --ssid) SSID="$2"; shift 2;;
+    --bssid) BSSID="$2"; shift 2;;
     --iface) IFACE="$2"; shift 2;;
+
     --ap-ip) AP_IP="$2"; shift 2;;
     --server-ip) SERVER_IP="$2"; shift 2;;
     --iperf-port) IPERF_PORT="$2"; shift 2;;
@@ -210,6 +316,9 @@ while [[ $# -gt 0 ]]; do
     --ping-load-to-server) PING_LOAD_TO_SERVER="$2"; shift 2;;
     --ping-to-ap) PING_TO_AP_DURING_CHUNK="$2"; shift 2;;
 
+    --snapshot-every-chunks) SNAPSHOT_EVERY_CHUNKS="$2"; shift 2;;
+    --check-ssid-every-chunks) CHECK_SSID_EVERY_CHUNKS="$2"; shift 2;;
+
     --err-mode) ERR_MODE="$2"; shift 2;;
     --dry-run) DRY_RUN="$2"; shift 2;;
 
@@ -218,18 +327,120 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# ---------------- validate ----------------
-[[ -n "$AP_SSID" ]] || die "Missing --ssid"
-[[ -n "$AP_IP" ]] || die "Missing --ap-ip"
-[[ -n "$SERVER_IP" ]] || die "Missing --server-ip"
+# -----------------------------
+# Load env-file with proper precedence (CLI > env)
+# -----------------------------
+if [[ -z "${ENV_FILE:-}" ]]; then
+  if [[ -n "${AP_NAME:-}" && -n "${BAND:-}" ]]; then
+    ENV_FILE="$PROJ_ROOT/env/generated/${AP_NAME}_${BAND}.env"
+  fi
+fi
+
+# If still empty, require explicit env-file (when ap/band not known from CLI)
+[[ -n "${ENV_FILE:-}" ]] || die "No --env-file provided and auto-pick not possible. Provide --env-file or pass --ap and --band."
+
+if [[ -n "${ENV_FILE:-}" ]]; then
+  [[ -f "$ENV_FILE" ]] || die "env-file not found: $ENV_FILE"
+
+  # Snapshot CLI values
+  _cli_PROJ_ROOT="${PROJ_ROOT:-}"
+  _cli_SCENARIO="${SCENARIO:-}"
+  _cli_AP_NAME="${AP_NAME:-}"
+  _cli_BAND="${BAND:-}"
+  _cli_POINT="${POINT:-}"
+
+  _cli_SSID="${SSID:-}"
+  _cli_BSSID="${BSSID:-}"
+  _cli_IFACE="${IFACE:-}"
+  _cli_AP_IP="${AP_IP:-}"
+  _cli_SERVER_IP="${SERVER_IP:-}"
+  _cli_IPERF_PORT="${IPERF_PORT:-}"
+
+  _cli_TAG="${TAG:-}"
+  _cli_TOTAL_SECONDS="${TOTAL_SECONDS:-}"
+  _cli_CHUNK_SECONDS="${CHUNK_SECONDS:-}"
+  _cli_GAP_SECONDS="${GAP_SECONDS:-}"
+  _cli_MODE="${MODE:-}"
+  _cli_PARALLEL="${PARALLEL:-}"
+  _cli_UDP_RATE="${UDP_RATE:-}"
+
+  _cli_PING_BG_INTERVAL="${PING_BG_INTERVAL:-}"
+  _cli_PING_ECHO_TIMEOUT="${PING_ECHO_TIMEOUT:-}"
+  _cli_PING_LOAD_INTERVAL="${PING_LOAD_INTERVAL:-}"
+  _cli_PING_LOAD_TO_SERVER="${PING_LOAD_TO_SERVER:-}"
+  _cli_PING_TO_AP="${PING_TO_AP_DURING_CHUNK:-}"
+
+  _cli_SNAPSHOT_EVERY="${SNAPSHOT_EVERY_CHUNKS:-}"
+  _cli_CHECK_SSID_EVERY="${CHECK_SSID_EVERY_CHUNKS:-}"
+  _cli_ERR_MODE="${ERR_MODE:-}"
+  _cli_DRY_RUN="${DRY_RUN:-}"
+
+  # shellcheck disable=SC1090
+  set -a; source "$ENV_FILE"; set +a
+
+  PROJ_ROOT="${_cli_PROJ_ROOT:-${PROJ_ROOT:-$PROJ_ROOT_DEFAULT}}"
+
+  SCENARIO="${_cli_SCENARIO:-${SCENARIO:-${SCENARIO_DEFAULT:-single-ap}}}"
+  AP_NAME="${_cli_AP_NAME:-${AP_NAME:-${AP_NAME_DEFAULT:-ap}}}"
+  BAND="${_cli_BAND:-${BAND:-5g}}"
+  POINT="${_cli_POINT:-${POINT:-near}}"
+
+  SSID="${_cli_SSID:-${SSID:-${SSID_DEFAULT:-}}}"
+  BSSID="${_cli_BSSID:-${BSSID:-${BSSID_DEFAULT:-}}}"
+  IFACE="${_cli_IFACE:-${IFACE:-${IFACE_DEFAULT:-wlan0}}}"
+
+  AP_IP="${_cli_AP_IP:-${AP_IP:-${AP_GW_IP:-${AP_MGMT_IP:-${AP_IP_DEFAULT:-}}}}}"
+  SERVER_IP="${_cli_SERVER_IP:-${SERVER_IP:-${IPERF_SERVER_IP:-${SERVER_HOST_IP:-${SERVER_IP_DEFAULT:-}}}}}"
+  IPERF_PORT="${_cli_IPERF_PORT:-${IPERF_PORT:-${IPERF_PORT_DEFAULT:-5201}}}"
+
+  TAG="${_cli_TAG:-${TAG:-STABILITY}}"
+  TOTAL_SECONDS="${_cli_TOTAL_SECONDS:-${TOTAL_SECONDS:-7200}}"
+  CHUNK_SECONDS="${_cli_CHUNK_SECONDS:-${CHUNK_SECONDS:-120}}"
+  GAP_SECONDS="${_cli_GAP_SECONDS:-${GAP_SECONDS:-5}}"
+  MODE="${_cli_MODE:-${MODE:-tcp}}"
+  PARALLEL="${_cli_PARALLEL:-${PARALLEL:-4}}"
+  UDP_RATE="${_cli_UDP_RATE:-${UDP_RATE:-300M}}"
+
+  PING_BG_INTERVAL="${_cli_PING_BG_INTERVAL:-${PING_BG_INTERVAL:-1}}"
+  PING_ECHO_TIMEOUT="${_cli_PING_ECHO_TIMEOUT:-${PING_ECHO_TIMEOUT:-1}}"
+  PING_LOAD_INTERVAL="${_cli_PING_LOAD_INTERVAL:-${PING_LOAD_INTERVAL:-0.2}}"
+  PING_LOAD_TO_SERVER="${_cli_PING_LOAD_TO_SERVER:-${PING_LOAD_TO_SERVER:-1}}"
+  PING_TO_AP_DURING_CHUNK="${_cli_PING_TO_AP:-${PING_TO_AP_DURING_CHUNK:-1}}"
+
+  SNAPSHOT_EVERY_CHUNKS="${_cli_SNAPSHOT_EVERY:-${SNAPSHOT_EVERY_CHUNKS:-1}}"
+  CHECK_SSID_EVERY_CHUNKS="${_cli_CHECK_SSID_EVERY:-${CHECK_SSID_EVERY_CHUNKS:-1}}"
+  ERR_MODE="${_cli_ERR_MODE:-${ERR_MODE:-WARN}}"
+  DRY_RUN="${_cli_DRY_RUN:-${DRY_RUN:-0}}"
+fi
+
+# Normalize PROJ_ROOT
+PROJ_ROOT="$(cd -- "$PROJ_ROOT" && pwd)"
+
+# -----------------------------
+# Validate prereqs
+# -----------------------------
+need_cmd iw; need_cmd ping; need_cmd iperf3; need_cmd ip; need_cmd date; need_cmd awk; need_cmd sed; need_cmd grep; need_cmd mkdir; need_cmd find; need_cmd sort; need_cmd id
+command -v timeout >/dev/null 2>&1 || true
+command -v nmcli  >/dev/null 2>&1 || true
+command -v git    >/dev/null 2>&1 || true
+command -v python3 >/dev/null 2>&1 || true
+
 MODE="${MODE,,}"
 [[ "$MODE" == "tcp" || "$MODE" == "udp" ]] || die "--mode must be tcp|udp"
-if [[ "$MODE" == "udp" && ( -z "$UDP_RATE" || "$UDP_RATE" == "0" ) ]]; then
-  die "--udp-rate is required when --mode udp"
+[[ "$ERR_MODE" == "WARN" || "$ERR_MODE" == "FAIL" ]] || die "--err-mode must be WARN or FAIL"
+
+[[ -n "${SSID:-}" ]] || die "SSID is required (use --ssid or env-file)"
+[[ -n "${AP_IP:-}" ]] || die "AP_IP is required (use --ap-ip or env-file)"
+[[ -n "${SERVER_IP:-}" ]] || die "SERVER_IP is required (use --server-ip or env-file)"
+[[ -n "${IFACE:-}" ]] || die "IFACE is required"
+
+if [[ "$MODE" == "udp" ]]; then
+  [[ -n "${UDP_RATE:-}" && "$UDP_RATE" != "0" ]] || die "--udp-rate is required when --mode udp"
 fi
 
 PING_LOAD_INTERVAL_EFFECTIVE="$(clamp_ping_interval "$PING_LOAD_INTERVAL")"
 PING_BG_INTERVAL_EFFECTIVE="$(clamp_ping_interval "$PING_BG_INTERVAL")"
+
 if [[ "$PING_LOAD_INTERVAL_EFFECTIVE" != "$PING_LOAD_INTERVAL" ]]; then
   fail_or_warn "ping-load-interval $PING_LOAD_INTERVAL clamped to $PING_LOAD_INTERVAL_EFFECTIVE (need root for <0.2s)"
 fi
@@ -237,46 +448,53 @@ if [[ "$PING_BG_INTERVAL_EFFECTIVE" != "$PING_BG_INTERVAL" ]]; then
   fail_or_warn "ping-bg-interval $PING_BG_INTERVAL clamped to $PING_BG_INTERVAL_EFFECTIVE (need root for <0.2s)"
 fi
 
-# ---------------- output dirs ----------------
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-PROJ_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
-
-# aligned ordering: <ap>/<point>/<band>
-BASE_OUT="$PROJ_ROOT/data/raw/$SCENARIO/$AP_NAME/$POINT/$BAND"
-RUN_ID="STAB_${TAG}_$(ts_utc)"
+# -----------------------------
+# Output dirs (canonical)
+# -----------------------------
+BASE_OUT="$PROJ_ROOT/data/raw/$SCENARIO/$AP_NAME/$BAND/$POINT"
+RUN_ID="stability_${TAG}_$(ts_utc)"
 RUN_DIR="$BASE_OUT/$RUN_ID"
 TS_DIR="$RUN_DIR/timeseries"
 CH_DIR="$TS_DIR/chunks"
 
 mkdir -p "$CH_DIR"
+
 EVENT_LOG="$RUN_DIR/90_event_log.txt"
 SUMMARY="$RUN_DIR/99_summary.txt"
 CHUNK_INDEX="$TS_DIR/chunk_index.tsv"
 
-# ---------------- sanity check connection ----------------
+# -----------------------------
+# Sanity check connection
+# -----------------------------
 CUR_INFO="$(iw dev "$IFACE" link 2>/dev/null || true)"
-CUR_SSID="$(awk -F': ' '/SSID:/{print $2; exit}' <<<"$CUR_INFO" || true)"
-CUR_BSSID="$(awk '/Connected to/{print $3; exit}' <<<"$CUR_INFO" || true)"
+CUR_SSID="$(extract_ssid_from_iwlink <<<"$CUR_INFO" || true)"
+CUR_BSSID="$(extract_bssid_from_iwlink <<<"$CUR_INFO" || true)"
 
-if [[ "${CUR_SSID:-}" != "$AP_SSID" ]]; then
-  die "Not connected to SSID=$AP_SSID (current: ${CUR_SSID:-none})"
+if [[ "${CUR_SSID:-}" != "$SSID" ]]; then
+  die "Not connected to SSID=$SSID (current: ${CUR_SSID:-none})"
 fi
-if [[ -n "$AP_BSSID" && "${CUR_BSSID,,}" != "${AP_BSSID,,}" ]]; then
-  die "Connected BSSID mismatch (current: ${CUR_BSSID:-none}, expected: $AP_BSSID)"
+if [[ -n "${BSSID:-}" && "${CUR_BSSID,,}" != "${BSSID,,}" ]]; then
+  die "Connected BSSID mismatch (current: ${CUR_BSSID:-none}, expected: $BSSID)"
 fi
 
 ping -c 2 -W "$PING_ECHO_TIMEOUT" "$AP_IP" >/dev/null 2>&1 || fail_or_warn "AP ping failed (ICMP blocked?)"
 ping -c 2 -W "$PING_ECHO_TIMEOUT" "$SERVER_IP" >/dev/null 2>&1 || fail_or_warn "Server ping failed (ICMP blocked?)"
 iw dev "$IFACE" set power_save off 2>/dev/null || true
 
-# ---------------- write run meta ----------------
+# -----------------------------
+# Write run meta / provenance
+# -----------------------------
 {
   echo "run_id=$RUN_ID"
   echo "created_utc=$(iso_utc)"
-  echo "git_commit=$(git -C "$PROJ_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  if command -v git >/dev/null 2>&1 && [[ -d "$PROJ_ROOT/.git" ]]; then
+    echo "git_commit=$(git -C "$PROJ_ROOT" rev-parse HEAD 2>/dev/null || true)"
+    echo "git_branch=$(git -C "$PROJ_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
+  fi
   echo "scenario=$SCENARIO ap=$AP_NAME band=$BAND point=$POINT"
-  echo "ssid=$AP_SSID bssid_expected=$AP_BSSID iface=$IFACE"
+  echo "ssid=$SSID bssid_expected=$BSSID iface=$IFACE"
   echo "ap_ip=$AP_IP server_ip=$SERVER_IP iperf_port=$IPERF_PORT"
+  echo "tag=$TAG"
   echo "total_seconds=$TOTAL_SECONDS chunk_seconds=$CHUNK_SECONDS gap_seconds=$GAP_SECONDS"
   echo "mode=$MODE parallel=$PARALLEL udp_rate=$UDP_RATE"
   echo "ping_bg_interval_requested=$PING_BG_INTERVAL ping_bg_interval_effective=$PING_BG_INTERVAL_EFFECTIVE"
@@ -284,25 +502,35 @@ iw dev "$IFACE" set power_save off 2>/dev/null || true
   echo "ping_echo_timeout=$PING_ECHO_TIMEOUT"
   echo "ping_load_to_server=$PING_LOAD_TO_SERVER ping_to_ap=$PING_TO_AP_DURING_CHUNK"
   echo "snapshot_every_chunks=$SNAPSHOT_EVERY_CHUNKS check_ssid_every_chunks=$CHECK_SSID_EVERY_CHUNKS"
-  uname -a
+  echo "err_mode=$ERR_MODE dry_run=$DRY_RUN"
+  echo "uname=$(uname -a 2>/dev/null || true)"
 } > "$RUN_DIR/00_meta.txt" 2>&1
 
 {
-  echo "iperf3_version:"; iperf3 --version | head -n 3
-  echo; echo "iw_version:"; iw --version 2>/dev/null || true
+  echo "created_utc=$(iso_utc)"
+  echo ""
+  echo "iperf3:"; iperf3 --version 2>/dev/null | head -n 3 || true
+  echo ""
+  echo "ping:"; ping -V 2>/dev/null | head -n 1 || true
+  echo ""
+  echo "iw:"; iw -v 2>/dev/null | head -n 1 || true
+  echo ""
+  echo "ip:"; ip -V 2>/dev/null | head -n 1 || true
   if command -v nmcli >/dev/null 2>&1; then
-    echo; echo "nmcli_version:"; nmcli --version || true
+    echo ""
+    echo "nmcli:"; nmcli --version 2>/dev/null || true
   fi
 } > "$RUN_DIR/01_versions.txt" 2>&1 || true
 
-iw reg get > "$RUN_DIR/02_iw_reg_get.txt" 2>&1 || true
+maybe_run "$RUN_DIR/02_iw_reg_get.txt" iw reg get
 
 {
-  echo "ip -4 addr show $IFACE"; ip -4 addr show "$IFACE"
-  echo; echo "iw dev $IFACE info"; iw dev "$IFACE" info
-  echo; echo "iw dev $IFACE link"; iw dev "$IFACE" link
+  echo "ip -4 addr show $IFACE"; ip -4 addr show "$IFACE" 2>/dev/null || true
+  echo; echo "iw dev $IFACE info"; iw dev "$IFACE" info 2>/dev/null || true
+  echo; echo "iw dev $IFACE link"; iw dev "$IFACE" link 2>/dev/null || true
 } > "$RUN_DIR/03_link_start.txt" 2>&1 || true
-iw dev "$IFACE" station dump > "$RUN_DIR/04_station_start.txt" 2>&1 || true
+
+maybe_run "$RUN_DIR/04_station_start.txt" iw dev "$IFACE" station dump
 
 {
   echo -e "created_utc\t$(iso_utc)"
@@ -311,28 +539,25 @@ iw dev "$IFACE" station dump > "$RUN_DIR/04_station_start.txt" 2>&1 || true
 
 echo -e "chunk\tchunk_start_utc\tchunk_end_utc\tiperf_json\tping_ap\tping_server\tchunk_valid\tvalid_reasons" > "$CHUNK_INDEX"
 
-# ---------------- background ping to server (entire run) ----------------
-mkdir -p "$TS_DIR"
+# -----------------------------
+# Background ping to server (entire run)
+# -----------------------------
 BG_PING_FILE="$TS_DIR/rtt_server_ping.txt"
 BG_PING_PID=""
 
+mkdir -p "$TS_DIR"
+
 if [[ "$DRY_RUN" == "1" ]]; then
-  echo "DRY_RUN: would start background ping -> $BG_PING_FILE"
+  echo "DRY_RUN: would start background ping to $SERVER_IP" > "$BG_PING_FILE"
 else
   ( ping -D -i "$PING_BG_INTERVAL_EFFECTIVE" -W "$PING_ECHO_TIMEOUT" -w "$TOTAL_SECONDS" "$SERVER_IP" \
       > "$BG_PING_FILE" 2>&1 || true ) &
   BG_PING_PID=$!
 fi
 
-# ---------------- chunk loop ----------------
-start_epoch="$(date -u +%s)"
-end_epoch=$((start_epoch + TOTAL_SECONDS))
-
-chunk_idx=0
-chunks_valid=0
-chunks_invalid=0
-
-# QC for a chunk directory
+# -----------------------------
+# Per-chunk QC function
+# -----------------------------
 qc_chunk(){
   local cdir="$1"
   local reasons=()
@@ -342,15 +567,12 @@ qc_chunk(){
     reasons+=("iperf_missing")
     valid="0"
   else
-    if json_valid "$cdir/iperf.json"; then
-      : # ok
-    else
+    if ! json_valid "$cdir/iperf.json"; then
       reasons+=("iperf_json_invalid")
       valid="0"
     fi
   fi
 
-  # ping during chunk (if enabled)
   if [[ "$PING_TO_AP_DURING_CHUNK" == "1" ]]; then
     if [[ -s "$cdir/ping_under_load_to_AP.txt" ]]; then
       ping_summary_present "$cdir/ping_under_load_to_AP.txt" || { reasons+=("ping_ap_no_summary"); valid="0"; }
@@ -371,7 +593,6 @@ qc_chunk(){
     fi
   fi
 
-  # connectivity check based on iw link outputs if present
   if [[ -s "$cdir/link_after.txt" ]]; then
     if grep -q "Not connected" "$cdir/link_after.txt" 2>/dev/null; then
       reasons+=("wifi_disconnected")
@@ -395,6 +616,16 @@ echo "Mode       : $MODE"
 echo "Start UTC  : $(iso_utc)"
 echo
 
+# -----------------------------
+# Chunk loop
+# -----------------------------
+start_epoch="$(date -u +%s)"
+end_epoch=$((start_epoch + TOTAL_SECONDS))
+
+chunk_idx=0
+chunks_valid=0
+chunks_invalid=0
+
 while true; do
   now="$(date -u +%s)"
   [[ "$now" -lt "$end_epoch" ]] || break
@@ -413,69 +644,65 @@ while true; do
     echo "seconds_remaining=$((end_epoch - now))"
   } > "$cdir/meta.txt" 2>&1
 
-  # SSID/BSSID check
-  if [[ "$CHECK_SSID_EVERY_CHUNKS" == "1" ]]; then
+  # Periodic SSID/BSSID checks (every N chunks if N>0)
+  if [[ "$CHECK_SSID_EVERY_CHUNKS" -gt 0 ]] && (( (chunk_idx - 1) % CHECK_SSID_EVERY_CHUNKS == 0 )); then
     cur="$(iw dev "$IFACE" link 2>/dev/null || true)"
     ssid_now="$(extract_ssid_from_iwlink <<<"$cur" || true)"
-    bssid_now="$(awk '/Connected to/{print $3; exit}' <<<"$cur" || true)"
+    bssid_now="$(extract_bssid_from_iwlink <<<"$cur" || true)"
 
     if [[ -z "${ssid_now:-}" ]]; then
       log_event "disconnect" "iw_link_empty"
       fail_or_warn "Wi-Fi disconnected during stability run"
     fi
-    if [[ "${ssid_now:-}" != "$AP_SSID" ]]; then
-      log_event "ssid_mismatch" "expected=$AP_SSID got=${ssid_now:-none}"
+    if [[ "${ssid_now:-}" != "$SSID" ]]; then
+      log_event "ssid_mismatch" "expected=$SSID got=${ssid_now:-none}"
       fail_or_warn "SSID mismatch detected during stability run"
     fi
-    if [[ -n "$AP_BSSID" && "${bssid_now,,}" != "${AP_BSSID,,}" ]]; then
-      log_event "bssid_mismatch" "expected=$AP_BSSID got=${bssid_now:-none}"
+    if [[ -n "$BSSID" && "${bssid_now,,}" != "${BSSID,,}" ]]; then
+      log_event "bssid_mismatch" "expected=$BSSID got=${bssid_now:-none}"
       fail_or_warn "BSSID mismatch detected during stability run"
     fi
   fi
 
-  # snapshots before
-  if [[ "$SNAPSHOT_EVERY_CHUNKS" == "1" ]]; then
-    ( iw dev "$IFACE" link > "$cdir/link_before.txt" 2>&1 || true )
-    ( iw dev "$IFACE" station dump > "$cdir/station_before.txt" 2>&1 || true )
+  # Snapshots before (every N chunks if N>0)
+  if [[ "$SNAPSHOT_EVERY_CHUNKS" -gt 0 ]] && (( (chunk_idx - 1) % SNAPSHOT_EVERY_CHUNKS == 0 )); then
+    maybe_run "$cdir/link_before.txt" iw dev "$IFACE" link
+    maybe_run "$cdir/station_before.txt" iw dev "$IFACE" station dump
   fi
 
-  # Run iperf + ping(s) concurrently for CHUNK_SECONDS
   iperf_pid=""
   ping_ap_pid=""
   ping_srv_pid=""
 
   if [[ "$DRY_RUN" == "1" ]]; then
-    echo "DRY_RUN: would run chunk $chunk_name in $cdir"
-    : > "$cdir/iperf.json"
+    echo "DRY_RUN: would run chunk $chunk_name" > "$cdir/iperf.json"
     : > "$cdir/iperf_err.txt"
-    [[ "$PING_TO_AP_DURING_CHUNK" == "1" ]] && : > "$cdir/ping_under_load_to_AP.txt"
-    [[ "$PING_LOAD_TO_SERVER" == "1" ]] && : > "$cdir/ping_under_load_to_server.txt"
+    [[ "$PING_TO_AP_DURING_CHUNK" == "1" ]] && echo "DRY_RUN" > "$cdir/ping_under_load_to_AP.txt"
+    [[ "$PING_LOAD_TO_SERVER" == "1" ]] && echo "DRY_RUN" > "$cdir/ping_under_load_to_server.txt"
   else
-    # iperf (guarded by timeout if available)
-    if [[ "$MODE" == "tcp" ]]; then
-      (
-        if command -v timeout >/dev/null 2>&1; then
-          timeout $((CHUNK_SECONDS + 10)) iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$CHUNK_SECONDS" -P "$PARALLEL" -J \
+    # iperf3 chunk
+    (
+      if command -v timeout >/dev/null 2>&1; then
+        if [[ "$MODE" == "tcp" ]]; then
+          timeout $((CHUNK_SECONDS + 10)) iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$CHUNK_SECONDS" -P "$PARALLEL" --json \
             > "$cdir/iperf.json" 2> "$cdir/iperf_err.txt" || true
         else
-          iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$CHUNK_SECONDS" -P "$PARALLEL" -J \
+          timeout $((CHUNK_SECONDS + 10)) iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$UDP_RATE" -t "$CHUNK_SECONDS" --json \
             > "$cdir/iperf.json" 2> "$cdir/iperf_err.txt" || true
         fi
-      ) &
-    else
-      (
-        if command -v timeout >/dev/null 2>&1; then
-          timeout $((CHUNK_SECONDS + 10)) iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$UDP_RATE" -t "$CHUNK_SECONDS" -J \
+      else
+        if [[ "$MODE" == "tcp" ]]; then
+          iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$CHUNK_SECONDS" -P "$PARALLEL" --json \
             > "$cdir/iperf.json" 2> "$cdir/iperf_err.txt" || true
         else
-          iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$UDP_RATE" -t "$CHUNK_SECONDS" -J \
+          iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$UDP_RATE" -t "$CHUNK_SECONDS" --json \
             > "$cdir/iperf.json" 2> "$cdir/iperf_err.txt" || true
         fi
-      ) &
-    fi
+      fi
+    ) &
     iperf_pid=$!
 
-    # ping to AP (background)
+    # Ping to AP during chunk
     if [[ "$PING_TO_AP_DURING_CHUNK" == "1" ]]; then
       (
         if command -v timeout >/dev/null 2>&1; then
@@ -489,7 +716,7 @@ while true; do
       ping_ap_pid=$!
     fi
 
-    # ping to server during chunk (background)
+    # Ping to server during chunk
     if [[ "$PING_LOAD_TO_SERVER" == "1" ]]; then
       (
         if command -v timeout >/dev/null 2>&1; then
@@ -509,10 +736,10 @@ while true; do
     [[ -n "${ping_srv_pid:-}" ]] && wait "$ping_srv_pid" 2>/dev/null || true
   fi
 
-  # snapshots after
-  if [[ "$SNAPSHOT_EVERY_CHUNKS" == "1" ]]; then
-    ( iw dev "$IFACE" link > "$cdir/link_after.txt" 2>&1 || true )
-    ( iw dev "$IFACE" station dump > "$cdir/station_after.txt" 2>&1 || true )
+  # Snapshots after (every N chunks if N>0)
+  if [[ "$SNAPSHOT_EVERY_CHUNKS" -gt 0 ]] && (( (chunk_idx - 1) % SNAPSHOT_EVERY_CHUNKS == 0 )); then
+    maybe_run "$cdir/link_after.txt" iw dev "$IFACE" link
+    maybe_run "$cdir/station_after.txt" iw dev "$IFACE" station dump
   fi
 
   # QC
@@ -544,17 +771,24 @@ while true; do
   sleep "$GAP_SECONDS"
 done
 
-# ---------------- teardown background ping ----------------
+# -----------------------------
+# Teardown background ping
+# -----------------------------
 if [[ -n "${BG_PING_PID:-}" ]]; then
   wait "$BG_PING_PID" 2>/dev/null || true
 fi
 
-# ---------------- write summary ----------------
+# -----------------------------
+# Summary
+# -----------------------------
 {
   echo "run_id=$RUN_ID"
   echo "finished_utc=$(iso_utc)"
+  echo "scenario=$SCENARIO ap=$AP_NAME band=$BAND point=$POINT"
   echo "total_seconds=$TOTAL_SECONDS"
   echo "chunk_seconds=$CHUNK_SECONDS"
+  echo "gap_seconds=$GAP_SECONDS"
+  echo "mode=$MODE parallel=$PARALLEL udp_rate=$UDP_RATE"
   echo "chunks_total=$chunk_idx"
   echo "chunks_valid=$chunks_valid"
   echo "chunks_invalid=$chunks_invalid"

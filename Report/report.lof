@@ -26,22 +26,5 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {D.1}{\ignorespaces Audit of run availability by metric and position for AUT-A (2.4\,GHz, Single-AP). Bars separate valid observations originating from non-redo runs versus redo runs, and explicitly show missing/invalid artifacts. Chapter~4 reports exactly $N=10$ selected valid observations per metric and position (near/mid) under a fixed selection rule; redo runs are used only when required to restore missing observations for a specific metric.}}{91}{figure.D.1}%
-\contentsline {figure}{\numberline {D.2}{\ignorespaces Violin distributions of TCP throughput for AUT-A (2.4\,GHz, Single-AP), using the same selected runs as Chapter~4 ($N=10$ per metric and position). The violin shape highlights distributional structure (spread, skewness) that complements the boxplots in Figure~\ref {fig:tcp_boxplot}.}}{92}{figure.D.2}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {E.1}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: empirical CDF of under-load RTT (to AP) by distance. This tail-aware view complements the boxplots/scatters in Section~\ref {sec:autb-24ghz-531} by making rare delay spikes explicit.}}{95}{figure.E.1}%
-\contentsline {figure}{\numberline {E.2}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: under-load jitter (ICMP \texttt {mdev}, to AP) vs distance ($N=10$ per point).}}{95}{figure.E.2}%
-\contentsline {figure}{\numberline {E.3}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: baseline RTT (unloaded, to wired server) vs distance ($N=10$ per point).}}{96}{figure.E.3}%
-\contentsline {figure}{\numberline {E.4}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: baseline ICMP loss (unloaded, to wired server) vs distance ($N=10$ per point).}}{96}{figure.E.4}%
-\contentsline {figure}{\numberline {E.5}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: RSSI before load vs distance ($N=10$ per point).}}{97}{figure.E.5}%
-\contentsline {figure}{\numberline {E.6}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: RX PHY rate before load vs distance ($N=10$ per point).}}{97}{figure.E.6}%
-\contentsline {figure}{\numberline {E.7}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: TX PHY rate before load vs distance ($N=10$ per point).}}{98}{figure.E.7}%
-\contentsline {figure}{\numberline {E.8}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: Wi-Fi \texttt {retry\_rate} vs distance. \emph {Note:} Far uses $N_{\mathrm {far}}=9$ due to one missing \texttt {retry\_rate} observation.}}{98}{figure.E.8}%
-\contentsline {figure}{\numberline {E.9}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: Wi-Fi \texttt {fail\_rate} vs distance (if available).}}{99}{figure.E.9}%
-\contentsline {figure}{\numberline {E.10}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: DL TCP goodput vs distance ($N=10$ per point).}}{99}{figure.E.10}%
-\contentsline {figure}{\numberline {E.11}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: under-load TCP throughput (load generator) vs distance ($N=10$ per point).}}{100}{figure.E.11}%
-\contentsline {figure}{\numberline {E.12}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: UL goodput vs TX PHY (by distance).}}{100}{figure.E.12}%
-\contentsline {figure}{\numberline {E.13}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: UL goodput vs TCP retransmissions (by distance).}}{101}{figure.E.13}%
-\contentsline {figure}{\numberline {E.14}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: UL efficiency $\eta _{\mathrm {UL}}=\mathrm {UL\ goodput}/\mathrm {TX\ PHY}$ vs distance ($N=10$ per point). This is included as a compact proxy for PHY-to-goodput conversion efficiency.}}{103}{figure.E.14}%
-\contentsline {figure}{\numberline {E.15}{\ignorespaces AUT-B (U7 Pro) 2.4\,GHz: diagnostic DL efficiency $\eta _{\mathrm {DL}}=\mathrm {DL\ goodput}/\mathrm {RX\ PHY}$ vs distance. \emph {Note:} a non-physical outlier can occur due to transient RX PHY snapshot inconsistency; interpret as telemetry diagnostic.}}{103}{figure.E.15}%
 \addvspace {10\p@ }

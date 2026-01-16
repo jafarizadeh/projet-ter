@@ -1,0 +1,33 @@
+{
+  "created_utc": "2026-01-14T17:11:26.613339+00:00",
+  "project_root": "/home/lord/projet-ter",
+  "raw_root": "/home/lord/projet-ter/data",
+  "scenario": "single-ap",
+  "ap": "rpi-ap",
+  "testbed_id": "",
+  "loss_threshold": 0.01,
+  "runs_found": 32,
+  "runs_used_in_aggregation": 32,
+  "include_warn": false,
+  "stability_runs_found": 2,
+  "outputs": {
+    "runs_summary_csv": "/home/lord/projet-ter/result/single-ap/rpi-ap/runs_summary.csv",
+    "scenario_summary_csv": "/home/lord/projet-ter/result/single-ap/rpi-ap/scenario_summary.csv",
+    "scenario_summary_md": "/home/lord/projet-ter/result/single-ap/rpi-ap/scenario_summary.md",
+    "qc_report_csv": "/home/lord/projet-ter/result/single-ap/rpi-ap/qc_report.csv",
+    "readme": "/home/lord/projet-ter/result/single-ap/rpi-ap/README_outputs.md",
+    "plot_inputs": {
+      "kpi_long_csv": "/home/lord/projet-ter/result/single-ap/rpi-ap/plot_inputs/kpi_long.csv",
+      "scenario_long_csv": "/home/lord/projet-ter/result/single-ap/rpi-ap/plot_inputs/scenario_long.csv"
+    },
+    "udp": {
+      "udp_sweep_samples_csv": null
+    },
+    "stability": {
+      "run_level_summary_csv": "/home/lord/projet-ter/result/single-ap/rpi-ap/stability/run_level_summary.csv",
+      "chunks_summary_csv": "/home/lord/projet-ter/result/single-ap/rpi-ap/stability/chunks_summary.csv",
+      "chunks_qc_report_csv": "/home/lord/projet-ter/result/single-ap/rpi-ap/stability/chunks_qc_report.csv",
+      "chunks_long_csv": "/home/lord/projet-ter/result/single-ap/rpi-ap/stability/chunks_long.csv"
+    }
+  }
+}

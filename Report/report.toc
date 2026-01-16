@@ -1,4 +1,4 @@
-\contentsline {chapter}{Nomenclature and Abbreviations}{xvi}{chapter*.5}%
+\contentsline {chapter}{Nomenclature and Abbreviations}{xiv}{chapter*.5}%
 \contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Context and Motivation}{1}{section.1.1}%
 \contentsline {section}{\numberline {1.2}Problem Statement}{2}{section.1.2}%
@@ -186,15 +186,15 @@
 \contentsline {paragraph}{Security and management protection (cipher/PMF/rekey)}{55}{section*.74}%
 \contentsline {paragraph}{Mobility/steering features (baseline Single-AP = ``no roaming policy'')}{55}{section*.75}%
 \contentsline {paragraph}{Multicast, isolation, and mesh (confound hardening)}{55}{section*.76}%
-\contentsline {paragraph}{Artifact capture and traceability (aligned with thesis repository layout)}{56}{section*.77}%
+\contentsline {paragraph}{Artifact capture and traceability (aligned with project structure)}{56}{section*.77}%
 \contentsline {section}{\numberline {5.2}Experiment Suite (same IDs as Chapter 4)}{56}{section.5.2}%
 \contentsline {paragraph}{Run automation and raw artifact structure}{56}{section*.78}%
-\contentsline {paragraph}{Applicability note for AUT-B (vendor-managed platform)}{56}{section*.79}%
+\contentsline {paragraph}{Applicability note for AUT-B (UniFi U7 Pro)}{56}{section*.79}%
 \contentsline {subsection}{\numberline {5.2.1}\textbf {[T1]} Baseline Link Characterization (PHY/MAC)}{57}{subsection.5.2.1}%
-\contentsline {subsection}{\numberline {5.2.2}\textbf {[T2]} TCP Throughput (Downlink/Uplink) and RFC~6349 alignment}{57}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.2}\textbf {[T2]} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}{57}{subsection.5.2.2}%
 \contentsline {subsection}{\numberline {5.2.3}\textbf {[T3]} UDP Throughput, Loss, and Jitter}{58}{subsection.5.2.3}%
 \contentsline {subsection}{\numberline {5.2.4}\textbf {[T4]} Latency and Tail Latency}{58}{subsection.5.2.4}%
-\contentsline {subsection}{\numberline {5.2.5}\textbf {[T5]} Queueing Effects under Load (bufferbloat symptom)}{59}{subsection.5.2.5}%
+\contentsline {subsection}{\numberline {5.2.5}\textbf {[T5]} Bufferbloat and Queueing Effects under Load}{59}{subsection.5.2.5}%
 \contentsline {subsection}{\numberline {5.2.6}\textbf {[T6]} Coverage/Spatial Performance (heatmaps)}{59}{subsection.5.2.6}%
 \contentsline {subsection}{\numberline {5.2.7}\textbf {[T7]} Multi-client Fairness}{59}{subsection.5.2.7}%
 \contentsline {subsection}{\numberline {5.2.8}\textbf {[T8]} Stability: long-run test}{60}{subsection.5.2.8}%
@@ -365,57 +365,31 @@
 \contentsline {section}{\numberline {C.5}Processed Data Products}{88}{section.C.5}%
 \contentsline {section}{\numberline {C.6}Figure and Table Traceability}{89}{section.C.6}%
 \contentsline {chapter}{\numberline {D}Additional Figures and Tables (AUT-A)}{90}{appendix.D}%
-\contentsline {section}{\numberline {D.1}Run completeness and metric-level redo transparency}{90}{section.D.1}%
-\contentsline {paragraph}{Interpretation note.}{91}{section*.86}%
-\contentsline {section}{\numberline {D.2}Distribution-aware throughput visualization (violin plots)}{91}{section.D.2}%
-\contentsline {paragraph}{Relationship to Chapter~4 conclusions.}{91}{section*.87}%
-\contentsline {section}{\numberline {D.3}Supplementary tables (artifact manifests)}{92}{section.D.3}%
-\contentsline {chapter}{\numberline {E}Additional Figures and Tables (AUT-B)}{93}{appendix.E}%
-\contentsline {section}{\numberline {E.1}Run completeness and selection notes (2.4\,GHz)}{93}{section.E.1}%
-\contentsline {section}{\numberline {E.2}Supplementary distribution and tail evidence (2.4\,GHz)}{93}{section.E.2}%
-\contentsline {section}{\numberline {E.3}Supplementary link-state and reliability indicators (2.4\,GHz)}{94}{section.E.3}%
-\contentsline {section}{\numberline {E.4}Supplementary throughput and mechanism plots (2.4\,GHz)}{94}{section.E.4}%
-\contentsline {paragraph}{Optional diagnostic: DL efficiency.}{102}{section*.88}%
-\contentsline {paragraph}{Optional diagnostic: cross-destination $\Delta $RTT.}{102}{section*.89}%
-\contentsline {section}{\numberline {E.5}Supplementary tables and analysis manifests}{102}{section.E.5}%
-\contentsline {chapter}{\numberline {F}Experiment Automation and Data Processing Toolchain}{104}{appendix.F}%
-\contentsline {section}{\numberline {F.1}Overview and Design Rationale}{104}{section.F.1}%
-\contentsline {section}{\numberline {F.2}Common Conventions Used by All Scripts}{104}{section.F.2}%
-\contentsline {subsection}{\numberline {F.2.1}Directory Layout}{104}{subsection.F.2.1}%
-\contentsline {subsection}{\numberline {F.2.2}Timekeeping, Versioning, and Provenance}{105}{subsection.F.2.2}%
-\contentsline {subsection}{\numberline {F.2.3}Testbed Constants via \texttt {env/testbed\_autb.env}}{105}{subsection.F.2.3}%
-\contentsline {subsection}{\numberline {F.2.4}Quality Control (QC), Run Validity, and Warnings}{106}{subsection.F.2.4}%
-\contentsline {section}{\numberline {F.3}Mapping of Thesis Experiments (T1--T8) to the Toolchain}{106}{section.F.3}%
-\contentsline {section}{\numberline {F.4}Script 1 --- \texttt {collector\_single\_ap.sh}}{106}{section.F.4}%
-\contentsline {subsection}{\numberline {F.4.1}Purpose}{106}{subsection.F.4.1}%
-\contentsline {subsection}{\numberline {F.4.2}Testbed Environment Integration (\texttt {env/testbed\_autb.env})}{107}{subsection.F.4.2}%
-\contentsline {subsection}{\numberline {F.4.3}Inputs and Dependencies}{107}{subsection.F.4.3}%
-\contentsline {paragraph}{Key inputs (parameters).}{107}{section*.90}%
-\contentsline {paragraph}{Typical dependencies.}{108}{section*.91}%
-\contentsline {subsection}{\numberline {F.4.4}Procedure per Repetition}{108}{subsection.F.4.4}%
-\contentsline {subsection}{\numberline {F.4.5}Outputs}{109}{subsection.F.4.5}%
-\contentsline {subsection}{\numberline {F.4.6}Example (env-driven)}{109}{subsection.F.4.6}%
-\contentsline {section}{\numberline {F.5}Script 2 --- \texttt {campaign\_runner.sh}}{109}{section.F.5}%
-\contentsline {subsection}{\numberline {F.5.1}Purpose}{109}{subsection.F.5.1}%
-\contentsline {subsection}{\numberline {F.5.2}Integration with \texttt {env/testbed\_autb.env}}{109}{subsection.F.5.2}%
-\contentsline {subsection}{\numberline {F.5.3}Reproducibility Features}{109}{subsection.F.5.3}%
-\contentsline {subsection}{\numberline {F.5.4}Inputs}{110}{subsection.F.5.4}%
-\contentsline {subsection}{\numberline {F.5.5}Outputs}{110}{subsection.F.5.5}%
-\contentsline {subsection}{\numberline {F.5.6}Example}{110}{subsection.F.5.6}%
-\contentsline {section}{\numberline {F.6}Script 3 --- \texttt {orchestrator\_multiclient.sh}}{110}{section.F.6}%
-\contentsline {subsection}{\numberline {F.6.1}Purpose}{110}{subsection.F.6.1}%
-\contentsline {subsection}{\numberline {F.6.2}Synchronization and Fairness Definition}{110}{subsection.F.6.2}%
-\contentsline {subsection}{\numberline {F.6.3}Inputs}{111}{subsection.F.6.3}%
-\contentsline {subsection}{\numberline {F.6.4}Outputs}{111}{subsection.F.6.4}%
-\contentsline {section}{\numberline {F.7}Script 4 --- \texttt {stability\_runner.sh}}{111}{section.F.7}%
-\contentsline {subsection}{\numberline {F.7.1}Purpose}{111}{subsection.F.7.1}%
-\contentsline {subsection}{\numberline {F.7.2}Outputs}{111}{subsection.F.7.2}%
-\contentsline {section}{\numberline {F.8}Script 5 --- \texttt {make\_run\_summary.py}}{112}{section.F.8}%
-\contentsline {subsection}{\numberline {F.8.1}Purpose}{112}{subsection.F.8.1}%
-\contentsline {subsection}{\numberline {F.8.2}Inputs}{112}{subsection.F.8.2}%
-\contentsline {subsection}{\numberline {F.8.3}Outputs}{112}{subsection.F.8.3}%
-\contentsline {subsection}{\numberline {F.8.4}KPI Definitions}{112}{subsection.F.8.4}%
-\contentsline {section}{\numberline {F.9}Visualization and Statistical Summaries --- \texttt {plot\_and\_stats.py} (Optional)}{113}{section.F.9}%
-\contentsline {subsection}{\numberline {F.9.1}Purpose}{113}{subsection.F.9.1}%
-\contentsline {section}{\numberline {F.10}Recommended Execution Order}{113}{section.F.10}%
-\contentsline {section}{\numberline {F.11}Reporting Guidance}{113}{section.F.11}%
+\contentsline {chapter}{\numberline {E}Additional Figures and Tables (AUT-B)}{91}{appendix.E}%
+\contentsline {chapter}{\numberline {F}Replication Toolkit (Scripts \& Workflow)}{92}{appendix.F}%
+\contentsline {section}{\numberline {F.1}Design principles and reproducibility guarantees}{92}{section.F.1}%
+\contentsline {section}{\numberline {F.2}Pipeline overview (Single-AP campaigns)}{93}{section.F.2}%
+\contentsline {section}{\numberline {F.3}Repository layout and run discovery}{93}{section.F.3}%
+\contentsline {subsection}{\numberline {F.3.1}Canonical on-disk layout}{93}{subsection.F.3.1}%
+\contentsline {subsection}{\numberline {F.3.2}Robust run discovery (layout-tolerant)}{93}{subsection.F.3.2}%
+\contentsline {subsection}{\numberline {F.3.3}Configuration via environment files}{94}{subsection.F.3.3}%
+\contentsline {section}{\numberline {F.4}Script inventory and I/O contract}{94}{section.F.4}%
+\contentsline {section}{\numberline {F.5}Per-run raw artifact schema}{94}{section.F.5}%
+\contentsline {paragraph}{Stability (T8) raw schema.}{94}{section*.86}%
+\contentsline {section}{\numberline {F.6}Quality control (QC): rules and selection}{96}{section.F.6}%
+\contentsline {subsection}{\numberline {F.6.1}QC statuses}{96}{subsection.F.6.1}%
+\contentsline {subsection}{\numberline {F.6.2}Deterministic inclusion policy}{96}{subsection.F.6.2}%
+\contentsline {section}{\numberline {F.7}Metric definitions and column contracts}{96}{section.F.7}%
+\contentsline {subsection}{\numberline {F.7.1}TCP throughput definition}{96}{subsection.F.7.1}%
+\contentsline {subsection}{\numberline {F.7.2}Latency definition}{96}{subsection.F.7.2}%
+\contentsline {subsection}{\numberline {F.7.3}Stability (T8) definition}{97}{subsection.F.7.3}%
+\contentsline {section}{\numberline {F.8}Canonical command lines (example campaign)}{97}{section.F.8}%
+\contentsline {subsection}{\numberline {F.8.1}Stage 1: acquisition}{97}{subsection.F.8.1}%
+\contentsline {subsection}{\numberline {F.8.2}Stage 2: QC audit (read-only)}{97}{subsection.F.8.2}%
+\contentsline {subsection}{\numberline {F.8.3}Stage 3: extraction (derived tables)}{97}{subsection.F.8.3}%
+\contentsline {paragraph}{Expected outcome.}{97}{section*.87}%
+\contentsline {subsection}{\numberline {F.8.4}Stage 4: thesis suite (figures, tables, and tests)}{97}{subsection.F.8.4}%
+\contentsline {paragraph}{Expected outcome.}{97}{section*.88}%
+\contentsline {section}{\numberline {F.9}Traceability pointers and versioning}{98}{section.F.9}%
+\contentsline {paragraph}{Versioning recommendation.}{98}{section*.89}%
+\contentsline {section}{\numberline {F.10}Privacy and redaction note}{98}{section.F.10}%

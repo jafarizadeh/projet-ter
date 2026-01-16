@@ -1,0 +1,3 @@
+testbed_id,scenario,ap,band,point,run_id,warn,run_valid,rtt_base_median_ms,rtt_base_p95_ms,rtt_base_p99_ms,rtt_base_n,stab_chunks_total,stab_chunks_valid,stab_chunks_invalid,stab_invalid_ratio
+,single-ap ap=rpi-ap band=2p4g point=mid,rpi-ap,mid,stability,STAB_STABILITY_20260112T200425Z,0,-1,35.2,102.0,205.4399999999996,7157,56,56,0,0.0
+,single-ap ap=rpi-ap band=2p4g point=near,rpi-ap,near,stability,STAB_STABILITY_20260112T180112Z,0,-1,30.2,66.3,108.0,7159,56,56,0,0.0
