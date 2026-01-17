@@ -2,100 +2,76 @@
 set -euo pipefail
 
 # ============================================================
-# stability_runner.sh — Long-run stability experiment (T8)
+# stability_runner.sh — T8 Stability (Long-run) — raw acquisition
 #
-# Goal
-#   Run a long-duration stability test (hours) for a fixed AP/band/point and
-#   produce thesis-ready, time-resolved artifacts:
-#     - chunked throughput (iperf3 JSON per chunk)
-#     - continuous RTT baseline to server (ping -D for entire run)
-#     - optional RTT-under-load during each chunk (to AP and/or server)
-#     - periodic PHY/MAC snapshots (iw link + station dump)
-#     - event log + per-chunk QC flags (chunk_valid + reasons)
+# Purpose
+#   Run a multi-hour stability test for a fixed AP/Band/Point and generate
+#   thesis-ready, time-resolved raw artifacts:
+#     - Chunked throughput measurements (iperf3 JSON per chunk)
+#     - Continuous baseline RTT to SERVER_IP for the entire run (ping -D)
+#     - Optional RTT-under-load during each chunk (to AP_IP and/or SERVER_IP)
+#     - Periodic PHY/MAC snapshots (iw link + station dump)
+#     - Event log + per-chunk QC flags (chunk_valid + reasons)
 #
-# Reads (inputs)
-#   - Active Wi-Fi connection on IFACE to the target SSID (and optional BSSID lock).
+# Inputs (Reads)
+#   - Wi-Fi state on the client:
+#       IFACE : wireless interface connected to SSID (optionally locked to BSSID)
+#       SSID  : expected SSID for the run (must match current connection)
+#       BSSID : optional lock; if set, mismatches are logged/handled
 #   - Network endpoints:
-#       AP_IP      : AP management IP (used for optional ping-under-load-to-AP)
+#       AP_IP      : gateway/AP management IP (used for optional ping-under-load-to-AP)
 #       SERVER_IP  : iperf3 server + baseline RTT destination
 #       IPERF_PORT : iperf3 port (default 5201)
-#   - Optional env-file via --env-file for per-AP/per-band defaults.
+#   - Optional configuration via env-file (recommended):
+#       <project_root>/env/generated/<ap>_<band>.env
 #
-# Writes (outputs)
-#   Raw run directory (never modifies other runs):
-#     $PROJ_ROOT/data/raw/$SCENARIO/$AP_NAME/$BAND/$POINT/<RUN_ID>/
-#       00_meta.txt              (parameters + provenance)
-#       01_versions.txt          (tool versions)
-#       02_iw_reg_get.txt        (regulatory domain snapshot)
-#       03_link_start.txt        (iw link + iface info at start)
-#       04_station_start.txt     (iw station dump at start)
+# Outputs (Writes)
+#   Creates a new run folder only (never overwrites old runs):
+#     <project_root>/data/raw/single-ap/stability/<ap>/<band>/<point>/<RUN_ID>/
+#       00_meta.txt                  parameters + provenance (includes env_file path)
+#       01_versions.txt              tool/system versions
+#       02_iw_reg_get.txt            regulatory domain snapshot
+#       03_link_start.txt            iface/link snapshot at start
+#       04_station_start.txt         station dump at start
 #       timeseries/
-#         rtt_server_ping.txt    (baseline RTT time series for the whole run)
-#         chunk_index.tsv        (one row per chunk: times, file paths, qc)
+#         rtt_server_ping.txt        baseline RTT time series (whole run)
+#         chunk_index.tsv            one row per chunk: times, file paths, QC
 #         chunks/chunk_0001/
-#           meta.txt
-#           iperf.json (+ iperf_err.txt)
-#           ping_under_load_to_AP.txt        (optional)
-#           ping_under_load_to_server.txt    (optional)
-#           link_before.txt / station_before.txt (optional snapshots)
-#           link_after.txt  / station_after.txt  (optional snapshots)
-#           qc_flags.txt     (chunk_valid=0|1 + reasons)
-#       90_event_log.txt         (disconnect / SSID/BSSID mismatch / chunk_invalid)
-#       99_summary.txt           (run-level totals and key pointers)
+#           meta.txt                 per-chunk timing/context
+#           iperf.json               throughput result (+ iperf_err.txt)
+#           ping_under_load_to_AP.txt        optional
+#           ping_under_load_to_server.txt    optional
+#           link_before.txt / station_before.txt  optional snapshots
+#           link_after.txt  / station_after.txt   optional snapshots
+#           qc_flags.txt              chunk_valid=0|1 + reasons
+#       90_event_log.txt             disconnect / SSID/BSSID mismatch / chunk_invalid
+#       99_summary.txt               run-level totals and key pointers
 #
-# How it works
+# How it works (High level)
 #   1) Verifies the client is connected to the expected SSID (and BSSID if set).
-#   2) Starts a background ping (-D) to SERVER_IP for TOTAL_SECONDS (baseline RTT).
-#   3) Repeats chunk loop until TOTAL_SECONDS elapses:
+#   2) Starts a background ping stream to SERVER_IP for TOTAL_SECONDS.
+#   3) Repeats a chunk loop until time elapses:
 #        - optional SSID/BSSID re-check
-#        - optional PHY/MAC snapshots (iw link + station dump)
-#        - runs iperf3 for CHUNK_SECONDS (tcp or udp)
-#        - concurrently runs optional ping-under-load during the chunk
-#        - writes per-chunk QC flags and appends to chunk_index.tsv
-#        - sleeps GAP_SECONDS between chunks
-#   4) Stops background ping, writes final summary.
+#        - optional PHY/MAC snapshots
+#        - iperf3 for CHUNK_SECONDS (TCP or UDP)
+#        - optional pings under load during the chunk
+#        - per-chunk QC + append to chunk_index.tsv
+#        - sleep GAP_SECONDS between chunks
+#   4) Waits for background ping and writes the final summary.
 #
-# Run (CLI)
-#   ./stability_runner.sh --ssid <SSID> --iface <iface> --ap-ip <AP_IP> --server-ip <SERVER_IP> \
-#     [--scenario <name>] [--ap <ap_name>] [--band <band>] [--point <point>] \
-#     [--bssid <BSSID>] [--iperf-port 5201] \
-#     [--total-seconds 7200] [--chunk-seconds 120] [--gap-seconds 5] \
-#     [--mode tcp|udp] [--parallel 4] [--udp-rate 300M] \
-#     [--ping-bg-interval 1] [--ping-load-interval 0.2] \
-#     [--ping-load-to-server 0|1] [--ping-to-ap 0|1] \
-#     [--err-mode WARN|FAIL]
-#
-#   Example (2 hours, TCP, RTT-under-load enabled):
-#     ./stability_runner.sh --ssid MyWiFi --iface wlp0s20f3 --ap-ip 192.168.1.1 --server-ip 192.168.1.10 \
-#       --scenario single-ap --ap ap1 --band 5g --point near \
-#       --total-seconds 7200 --chunk-seconds 120 --parallel 4 \
-#       --ping-to-ap 1 --ping-load-to-server 1 --err-mode WARN
-#
-# Run (env-file)
-#   Typical env keys (example):
-#     PROJ_ROOT=...
-#     SCENARIO_DEFAULT=single-ap
-#     AP_NAME_DEFAULT=ap1
-#     BAND=5g
-#     POINT=near
-#     SSID_DEFAULT=MyWiFi
-#     IFACE_DEFAULT=wlp0s20f3
-#     AP_IP_DEFAULT=192.168.1.1
-#     SERVER_IP_DEFAULT=192.168.1.10
-#     IPERF_PORT_DEFAULT=5201
-#
-#   Command:
-#     ./stability_runner.sh --env-file ./env/ap1_5g.env \
-#       --total-seconds 10800 --chunk-seconds 180 --parallel 4
-#
-# Parameter precedence
+# Configuration & precedence
 #   CLI flags > env-file values > existing environment > script defaults
 #
+# Quick start
+#   ./scripts/stability_runner.sh --env-file u7pro_5g.env --point near \
+#     --total-seconds 14400 --chunk-seconds 180 --gap-seconds 5
+#
 # Notes / safety
-#   - Read-only with respect to other raw runs (creates a new <RUN_ID> folder only).
-#   - ping intervals < 0.2s usually require root; script may clamp intervals otherwise.
-#   - In ERR_MODE=WARN the run continues and records invalid chunks; ERR_MODE=FAIL stops early.
+#   - Read-only w.r.t. other raw runs (creates a new <RUN_ID> folder only).
+#   - ping intervals < 0.2s typically require root; intervals may be clamped otherwise.
+#   - ERR_MODE=WARN continues and records invalid chunks; ERR_MODE=FAIL stops early.
 # ============================================================
+
 
 
 die(){ echo "ERROR: $*" >&2; exit 2; }
@@ -129,9 +105,10 @@ IPERF_PORT="${IPERF_PORT:-${IPERF_PORT_DEFAULT:-5201}}"
 
 TAG="${TAG:-STABILITY}"
 
-TOTAL_SECONDS="${TOTAL_SECONDS:-7200}"         # 2h default
-CHUNK_SECONDS="${CHUNK_SECONDS:-120}"          # 60–300 typical
-GAP_SECONDS="${GAP_SECONDS:-5}"
+TOTAL_SECONDS="${TOTAL_SECONDS:-14400}"        # 4h default
+CHUNK_SECONDS="${CHUNK_SECONDS:-180}"          # 3 min chunks
+GAP_SECONDS="${GAP_SECONDS:-5}"                # 5s gap
+
 
 MODE="${MODE:-tcp}"                            # tcp|udp
 PARALLEL="${PARALLEL:-4}"                      # tcp streams per chunk
@@ -282,19 +259,22 @@ maybe_run(){
 # -----------------------------
 # Parse CLI
 # -----------------------------
+_cli_IFACE_SET=0
+_cli_IFACE_VAL=""
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --env-file) ENV_FILE="$2"; shift 2;;
     --proj-root) PROJ_ROOT="$2"; shift 2;;
 
     --scenario) SCENARIO="$2"; shift 2;;
-    --ap) AP_NAME="$2"; shift 2;;
-    --band) BAND="$2"; shift 2;;
+    --ap) AP_NAME="$2"; _cli_AP_SET=1; _cli_AP_VAL="$2"; shift 2;;
+    --band) BAND="$2"; _cli_BAND_SET=1; _cli_BAND_VAL="$2"; shift 2;;
     --point) POINT="$2"; shift 2;;
 
     --ssid) SSID="$2"; shift 2;;
     --bssid) BSSID="$2"; shift 2;;
-    --iface) IFACE="$2"; shift 2;;
+    --iface) IFACE="$2"; _cli_IFACE_SET=1; _cli_IFACE_VAL="$2"; shift 2;;
 
     --ap-ip) AP_IP="$2"; shift 2;;
     --server-ip) SERVER_IP="$2"; shift 2;;
@@ -332,12 +312,24 @@ done
 # -----------------------------
 if [[ -z "${ENV_FILE:-}" ]]; then
   if [[ -n "${AP_NAME:-}" && -n "${BAND:-}" ]]; then
-    ENV_FILE="$PROJ_ROOT/env/generated/${AP_NAME}_${BAND}.env"
+    cand1="$PROJ_ROOT/env/generated/${AP_NAME}_${BAND}.env"
+    cand2="$PROJ_ROOT/env/generated/${AP_NAME}-${BAND}.env"
+    if [[ -f "$cand1" ]]; then
+      ENV_FILE="$cand1"
+    elif [[ -f "$cand2" ]]; then
+      ENV_FILE="$cand2"
+    fi
   fi
 fi
 
-# If still empty, require explicit env-file (when ap/band not known from CLI)
+
 [[ -n "${ENV_FILE:-}" ]] || die "No --env-file provided and auto-pick not possible. Provide --env-file or pass --ap and --band."
+
+# resolve basename under env/generated
+if [[ -n "${ENV_FILE:-}" && "$ENV_FILE" != */* ]]; then
+  [[ "$ENV_FILE" == *.env ]] || ENV_FILE="${ENV_FILE}.env"
+  ENV_FILE="$PROJ_ROOT/env/generated/$ENV_FILE"
+fi
 
 if [[ -n "${ENV_FILE:-}" ]]; then
   [[ -f "$ENV_FILE" ]] || die "env-file not found: $ENV_FILE"
@@ -351,7 +343,6 @@ if [[ -n "${ENV_FILE:-}" ]]; then
 
   _cli_SSID="${SSID:-}"
   _cli_BSSID="${BSSID:-}"
-  _cli_IFACE="${IFACE:-}"
   _cli_AP_IP="${AP_IP:-}"
   _cli_SERVER_IP="${SERVER_IP:-}"
   _cli_IPERF_PORT="${IPERF_PORT:-}"
@@ -376,41 +367,66 @@ if [[ -n "${ENV_FILE:-}" ]]; then
   _cli_DRY_RUN="${DRY_RUN:-}"
 
   # shellcheck disable=SC1090
+    # shellcheck disable=SC1090
   set -a; source "$ENV_FILE"; set +a
 
-  PROJ_ROOT="${_cli_PROJ_ROOT:-${PROJ_ROOT:-$PROJ_ROOT_DEFAULT}}"
+  # ---- Final config resolution (CLI > env-file > defaults) ----
+  PROJ_ROOT="${PROJ_ROOT:-${PROJ_ROOT_DEFAULT}}"
 
-  SCENARIO="${_cli_SCENARIO:-${SCENARIO:-${SCENARIO_DEFAULT:-single-ap}}}"
-  AP_NAME="${_cli_AP_NAME:-${AP_NAME:-${AP_NAME_DEFAULT:-ap}}}"
-  BAND="${_cli_BAND:-${BAND:-5g}}"
-  POINT="${_cli_POINT:-${POINT:-near}}"
+  SCENARIO="${_cli_SCENARIO:-${SCENARIO_DEFAULT:-${SCENARIO:-single-ap}}}"
+  # AP_NAME: CLI only if user passed --ap
+  if [[ "${_cli_AP_SET:-0}" -eq 1 ]]; then
+    AP_NAME="$_cli_AP_VAL"
+  else
+    AP_NAME="${AP_NAME_DEFAULT:-${AP_NAME:-ap}}"
+  fi
 
-  SSID="${_cli_SSID:-${SSID:-${SSID_DEFAULT:-}}}"
-  BSSID="${_cli_BSSID:-${BSSID:-${BSSID_DEFAULT:-}}}"
-  IFACE="${_cli_IFACE:-${IFACE:-${IFACE_DEFAULT:-wlan0}}}"
+  # BAND: CLI only if user passed --band
+  if [[ "${_cli_BAND_SET:-0}" -eq 1 ]]; then
+    BAND="$_cli_BAND_VAL"
+  else
+    BAND="${BAND_DEFAULT:-${BAND:-5g}}"
+  fi
 
-  AP_IP="${_cli_AP_IP:-${AP_IP:-${AP_GW_IP:-${AP_MGMT_IP:-${AP_IP_DEFAULT:-}}}}}"
-  SERVER_IP="${_cli_SERVER_IP:-${SERVER_IP:-${IPERF_SERVER_IP:-${SERVER_HOST_IP:-${SERVER_IP_DEFAULT:-}}}}}"
-  IPERF_PORT="${_cli_IPERF_PORT:-${IPERF_PORT:-${IPERF_PORT_DEFAULT:-5201}}}"
+  [[ -n "${BAND:-}" ]] || BAND="5g"
 
-  TAG="${_cli_TAG:-${TAG:-STABILITY}}"
-  TOTAL_SECONDS="${_cli_TOTAL_SECONDS:-${TOTAL_SECONDS:-7200}}"
-  CHUNK_SECONDS="${_cli_CHUNK_SECONDS:-${CHUNK_SECONDS:-120}}"
-  GAP_SECONDS="${_cli_GAP_SECONDS:-${GAP_SECONDS:-5}}"
-  MODE="${_cli_MODE:-${MODE:-tcp}}"
-  PARALLEL="${_cli_PARALLEL:-${PARALLEL:-4}}"
-  UDP_RATE="${_cli_UDP_RATE:-${UDP_RATE:-300M}}"
+  POINT="${_cli_POINT:-${POINT_DEFAULT:-${POINT:-near}}}"
 
-  PING_BG_INTERVAL="${_cli_PING_BG_INTERVAL:-${PING_BG_INTERVAL:-1}}"
-  PING_ECHO_TIMEOUT="${_cli_PING_ECHO_TIMEOUT:-${PING_ECHO_TIMEOUT:-1}}"
-  PING_LOAD_INTERVAL="${_cli_PING_LOAD_INTERVAL:-${PING_LOAD_INTERVAL:-0.2}}"
-  PING_LOAD_TO_SERVER="${_cli_PING_LOAD_TO_SERVER:-${PING_LOAD_TO_SERVER:-1}}"
-  PING_TO_AP_DURING_CHUNK="${_cli_PING_TO_AP:-${PING_TO_AP_DURING_CHUNK:-1}}"
+  SSID="${SSID:-${SSID_DEFAULT:-}}"
+  BSSID="${BSSID:-${BSSID_DEFAULT:-}}"
+  if [[ "${_cli_IFACE_SET:-0}" -eq 1 ]]; then
+    IFACE="$_cli_IFACE_VAL"
+  else
+    IFACE="${IFACE_DEFAULT:-${IFACE:-wlan0}}"
+  fi
 
-  SNAPSHOT_EVERY_CHUNKS="${_cli_SNAPSHOT_EVERY:-${SNAPSHOT_EVERY_CHUNKS:-1}}"
-  CHECK_SSID_EVERY_CHUNKS="${_cli_CHECK_SSID_EVERY:-${CHECK_SSID_EVERY_CHUNKS:-1}}"
-  ERR_MODE="${_cli_ERR_MODE:-${ERR_MODE:-WARN}}"
-  DRY_RUN="${_cli_DRY_RUN:-${DRY_RUN:-0}}"
+  AP_IP="${AP_IP:-${AP_GW_IP:-${AP_MGMT_IP:-${AP_IP_DEFAULT:-}}}}"
+  SERVER_IP="${SERVER_IP:-${IPERF_SERVER_IP:-${SERVER_HOST_IP:-${SERVER_IP_DEFAULT:-}}}}"
+  IPERF_PORT="${IPERF_PORT:-${IPERF_PORT_DEFAULT:-5201}}"
+
+  TAG="${TAG:-STABILITY}"
+
+  # Thesis defaults (4h / 3min chunks / 5s gap)
+  TOTAL_SECONDS="${TOTAL_SECONDS:-14400}"
+  CHUNK_SECONDS="${CHUNK_SECONDS:-180}"
+  GAP_SECONDS="${GAP_SECONDS:-5}"
+
+  MODE="${MODE:-tcp}"
+  PARALLEL="${PARALLEL:-4}"
+  UDP_RATE="${UDP_RATE:-300M}"
+
+  PING_BG_INTERVAL="${PING_BG_INTERVAL:-1}"
+  PING_ECHO_TIMEOUT="${PING_ECHO_TIMEOUT:-1}"
+
+  PING_LOAD_INTERVAL="${PING_LOAD_INTERVAL:-0.2}"
+  PING_LOAD_TO_SERVER="${PING_LOAD_TO_SERVER:-1}"
+  PING_TO_AP_DURING_CHUNK="${PING_TO_AP_DURING_CHUNK:-1}"
+
+  SNAPSHOT_EVERY_CHUNKS="${SNAPSHOT_EVERY_CHUNKS:-1}"
+  CHECK_SSID_EVERY_CHUNKS="${CHECK_SSID_EVERY_CHUNKS:-1}"
+
+  ERR_MODE="${ERR_MODE:-WARN}"
+  DRY_RUN="${DRY_RUN:-0}"
 fi
 
 # Normalize PROJ_ROOT
@@ -451,8 +467,8 @@ fi
 # -----------------------------
 # Output dirs (canonical)
 # -----------------------------
-BASE_OUT="$PROJ_ROOT/data/raw/$SCENARIO/$AP_NAME/$BAND/$POINT"
-RUN_ID="stability_${TAG}_$(ts_utc)"
+BASE_OUT="$PROJ_ROOT/data/raw/$SCENARIO/stability"
+RUN_ID="${AP_NAME}_${BAND}_${POINT}_${TAG}_$(ts_utc)"
 RUN_DIR="$BASE_OUT/$RUN_ID"
 TS_DIR="$RUN_DIR/timeseries"
 CH_DIR="$TS_DIR/chunks"

@@ -9,34 +9,23 @@ set -euo pipefail
 # Generates per-band env files for a given Access Point name (AP_NAME),
 # by combining:
 #   1) stable defaults from: <project_root>/env/common.env
-#   2) probed live Wi-Fi connection facts from the current machine
+#   2) best-effort probed live Wi-Fi connection facts (current machine)
+#
+# IMPORTANT (fix vs old version)
+# ------------------------------
+# - Per-band SSID/BSSID are taken from common.env if provided:
+#     SSID_2P4G_DEFAULT / SSID_5G_DEFAULT / SSID_6G_DEFAULT
+#     BSSID_2P4G_DEFAULT / BSSID_5G_DEFAULT / BSSID_6G_DEFAULT (optional)
+# - Live SSID/BSSID are ONLY used for the currently connected band when
+#   per-band values are missing (to avoid copying one band into all files).
 #
 # Input
 # -----
 #   ./scripts/env_probe.sh <ap_name>
 #
-# Example
+# Outputs
 # -------
-#   ./scripts/env_probe.sh u7pro
-#
-# Outputs (fixed paths)
-# ---------------------
-# Writes exactly 3 files under:
-#   <project_root>/env/generated/
-#     <ap_name>_2p4g.env
-#     <ap_name>_5g.env
-#     <ap_name>_6g.env
-#
-# Each generated file contains (at minimum):
-#   PROJ_ROOT, SCENARIO_DEFAULT, AP_NAME_DEFAULT, BAND, SSID_DEFAULT, IFACE_DEFAULT
-# and best-effort discovered values if available:
-#   BSSID_DEFAULT, AP_IP_DEFAULT
-#
-# Notes
-# -----
-# - Requires an active Wi-Fi connection on the client machine.
-# - Does NOT modify raw runs; it only writes env files.
-# - Downstream precedence: CLI > env-file > environment > defaults
+#   <project_root>/env/generated/<ap_name>_{2p4g,5g,6g}.env
 # ============================================================
 
 die(){ echo "ERROR: $*" >&2; exit 2; }
@@ -58,10 +47,10 @@ Usage:
 Example:
   $0 u7pro
 
-This reads:
+Reads:
   <project_root>/env/common.env
 
-And writes:
+Writes:
   <project_root>/env/generated/<ap_name>_{2p4g,5g,6g}.env
 EOF
 }
@@ -85,7 +74,6 @@ mkdir -p "$OUT_DIR"
 # ---------- helpers ----------
 
 env_get_from_file(){
-  # Reads KEY=VALUE from env file (best effort). Returns first match.
   local file="$1" key="$2"
   awk -F'=' -v k="$key" '
     $0 ~ /^[[:space:]]*#/ {next}
@@ -106,8 +94,6 @@ env_get_from_file(){
 }
 
 pick_iface(){
-  # 1) IFACE_DEFAULT from common.env
-  # 2) first interface from `iw dev`
   local from_common="$1"
   if [[ -n "$from_common" ]]; then
     echo "$from_common"
@@ -131,6 +117,39 @@ band_from_freq(){
 
 default_gw_ip(){
   ip route show default 2>/dev/null | awk '($1=="default"){for(i=1;i<=NF;i++){if($i=="via"){print $(i+1); exit}}}' || true
+}
+
+per_band_key(){
+  local what="$1" band="$2"   # what: SSID or BSSID
+  case "$band" in
+    2p4g) echo "${what}_2P4G_DEFAULT" ;;
+    5g)   echo "${what}_5G_DEFAULT" ;;
+    6g)   echo "${what}_6G_DEFAULT" ;;
+    *)    echo "" ;;
+  esac
+}
+
+pick_value_for_band(){
+  local what="$1" band="$2" live_band="$3" live_val="$4"
+  local key
+  key="$(per_band_key "$what" "$band")"
+  local from_common=""
+  if [[ -n "$key" ]]; then
+    from_common="$(env_get_from_file "$COMMON_ENV" "$key")"
+  fi
+
+  # Prefer per-band value from common.env
+  if [[ -n "${from_common:-}" ]]; then
+    echo "$from_common"
+    return
+  fi
+
+  # Fallback: only use live value for the currently connected band
+  if [[ -n "${live_band:-}" && "$band" == "$live_band" && -n "${live_val:-}" ]]; then
+    echo "$live_val"
+  else
+    echo ""
+  fi
 }
 
 write_env_file(){
@@ -167,7 +186,7 @@ write_env_file(){
   } > "$out"
 }
 
-# ---------- probe live connection ----------
+# ---------- probe live connection (best effort) ----------
 IFACE_COMMON="$(env_get_from_file "$COMMON_ENV" "IFACE_DEFAULT")"
 IFACE="$(pick_iface "$IFACE_COMMON")"
 [[ -n "$IFACE" ]] || die "Could not determine Wi-Fi interface. Set IFACE_DEFAULT in env/common.env or connect Wi-Fi."
@@ -183,14 +202,15 @@ FREQ_LIVE="$(awk '/freq:/{print $2; exit}' <<<"$LINK" || true)"
 BAND_LIVE="$(band_from_freq "$FREQ_LIVE" || true)"
 AP_IP_LIVE="$(default_gw_ip || true)"
 
-if [[ -z "${SSID_LIVE:-}" ]]; then
-  echo "WARN: Could not read SSID from iw link. SSID_DEFAULT will be empty in generated files." >&2
-fi
-
 # ---------- generate 3 band files ----------
 for band in 2p4g 5g 6g; do
   out_file="$OUT_DIR/${AP_NAME_IN}_${band}.env"
-  write_env_file "$out_file" "$band" "$SSID_LIVE" "$IFACE" "${BSSID_LIVE:-}" "${AP_IP_LIVE:-}" "${FREQ_LIVE:-}" "${BAND_LIVE:-}"
+
+  SSID_FOR_BAND="$(pick_value_for_band "SSID" "$band" "$BAND_LIVE" "${SSID_LIVE:-}")"
+  BSSID_FOR_BAND="$(pick_value_for_band "BSSID" "$band" "$BAND_LIVE" "${BSSID_LIVE:-}")"
+
+  write_env_file "$out_file" "$band" "$SSID_FOR_BAND" "$IFACE" "$BSSID_FOR_BAND" \
+    "${AP_IP_LIVE:-}" "${FREQ_LIVE:-}" "${BAND_LIVE:-}"
 done
 
 echo "== ENV GENERATION DONE =="
@@ -199,6 +219,8 @@ echo "Common env   : $COMMON_ENV"
 echo "Wi-Fi iface  : $IFACE"
 echo "SSID (live)  : ${SSID_LIVE:-}"
 echo "BSSID (live) : ${BSSID_LIVE:-}"
+echo "Freq (live)  : ${FREQ_LIVE:-}"
+echo "Band (live)  : ${BAND_LIVE:-}"
 echo "AP_IP (gw)   : ${AP_IP_LIVE:-}"
 echo ""
 echo "Generated files:"
