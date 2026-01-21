@@ -467,7 +467,7 @@ fi
 # -----------------------------
 # Output dirs (canonical)
 # -----------------------------
-BASE_OUT="$PROJ_ROOT/data/raw/$SCENARIO/stability"
+BASE_OUT="$PROJ_ROOT/data/raw/$SCENARIO/stability/$AP_NAME"
 RUN_ID="${AP_NAME}_${BAND}_${POINT}_${TAG}_$(ts_utc)"
 RUN_DIR="$BASE_OUT/$RUN_ID"
 TS_DIR="$RUN_DIR/timeseries"

@@ -392,7 +392,7 @@ fi
 # -----------------------------
 # Output base (as requested)
 # -----------------------------
-OUT_BASE="$PROJ_ROOT/data/raw/$SCENARIO/$AP_NAME/$BAND/$POINT"
+OUT_BASE="$PROJ_ROOT/data/raw/$SCENARIO/baseline/$AP_NAME/$BAND/$POINT"
 mkdir -p "$OUT_BASE"
 cli_info "RUN_SINGLE_AP (T1–T5) starting"
 cli_kv "env-file" "$ENV_FILE"

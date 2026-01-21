@@ -1,0 +1,11 @@
+checked_utc	scenario	mode	ap	band	point	run_id	status	run_valid	warn	run_dir	reasons	chunks_total	chunks_ok	chunks_bad
+2026-01-21T22:23:34+00:00	single-ap	stability	u7pro	2p4g	far	u7pro_2p4g_far_STABILITY_20260120T104500Z	OK	1	0	/home/lord/projet-ter/data/raw/single-ap/stability/u7pro/u7pro_2p4g_far_STABILITY_20260120T104500Z	OK	78	78	0
+2026-01-21T22:23:34+00:00	single-ap	stability	u7pro	2p4g	far	u7pro_2p4g_far_STABILITY_20260121T114310Z	OK	1	0	/home/lord/projet-ter/data/raw/single-ap/stability/u7pro/u7pro_2p4g_far_STABILITY_20260121T114310Z	OK	78	78	0
+2026-01-21T22:23:34+00:00	single-ap	stability	u7pro	5g	mid	u7pro_5g_mid_STABILITY_20260117T155932Z	OK	1	0	/home/lord/projet-ter/data/raw/single-ap/stability/u7pro/u7pro_5g_mid_STABILITY_20260117T155932Z	OK	78	78	0
+2026-01-21T22:23:34+00:00	single-ap	stability	u7pro	5g	mid	u7pro_5g_mid_STABILITY_20260120T154541Z	OK	1	0	/home/lord/projet-ter/data/raw/single-ap/stability/u7pro/u7pro_5g_mid_STABILITY_20260120T154541Z	OK	78	78	0
+2026-01-21T22:23:34+00:00	single-ap	stability	u7pro	5g	near	u7pro_5g_near_STABILITY_20260117T085546Z	OK	1	0	/home/lord/projet-ter/data/raw/single-ap/stability/u7pro/u7pro_5g_near_STABILITY_20260117T085546Z	OK	78	78	0
+2026-01-21T22:23:34+00:00	single-ap	stability	u7pro	5g	near	u7pro_5g_near_STABILITY_20260121T072208Z	OK	1	0	/home/lord/projet-ter/data/raw/single-ap/stability/u7pro/u7pro_5g_near_STABILITY_20260121T072208Z	OK	78	78	0
+2026-01-21T22:23:34+00:00	single-ap	stability	u7pro	6g	mid	u7pro_6g_mid_STABILITY_20260118T160120Z	OK	1	0	/home/lord/projet-ter/data/raw/single-ap/stability/u7pro/u7pro_6g_mid_STABILITY_20260118T160120Z	OK	78	78	0
+2026-01-21T22:23:34+00:00	single-ap	stability	u7pro	6g	mid	u7pro_6g_mid_STABILITY_20260120T063213Z	OK	1	0	/home/lord/projet-ter/data/raw/single-ap/stability/u7pro/u7pro_6g_mid_STABILITY_20260120T063213Z	OK	78	78	0
+2026-01-21T22:23:34+00:00	single-ap	stability	u7pro	6g	near	u7pro_6g_near_STABILITY_20260118T090418Z	OK	1	0	/home/lord/projet-ter/data/raw/single-ap/stability/u7pro/u7pro_6g_near_STABILITY_20260118T090418Z	OK	78	78	0
+2026-01-21T22:23:34+00:00	single-ap	stability	u7pro	6g	near	u7pro_6g_near_STABILITY_20260119T145147Z	OK	1	0	/home/lord/projet-ter/data/raw/single-ap/stability/u7pro/u7pro_6g_near_STABILITY_20260119T145147Z	OK	78	78	0

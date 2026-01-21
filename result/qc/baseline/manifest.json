@@ -1,0 +1,41 @@
+{
+  "checked_utc": "2026-01-21T22:24:08.928075Z",
+  "proj_root": "/home/lord/projet-ter",
+  "raw_root": "/home/lord/projet-ter/data",
+  "raw_base": "/home/lord/projet-ter/data/raw",
+  "mode": "baseline",
+  "filters": {
+    "scenario": "",
+    "ap": "",
+    "band": "",
+    "point": ""
+  },
+  "allow_warn": 0,
+  "strict_tag_match": 1,
+  "auto_env": 1,
+  "progress_every": 1,
+  "baseline": {
+    "ssid_expected_global": "",
+    "bssid_expected_global": "",
+    "ping_min_samples": {
+      "base": 5,
+      "load_ap": 5,
+      "load_srv": 5
+    }
+  },
+  "stability": {
+    "min_chunks": 5,
+    "chunk_glob": "*"
+  },
+  "counts": {
+    "total": 90,
+    "ok": 90,
+    "warn": 0,
+    "fail": 0
+  },
+  "final_approved": 1,
+  "outputs": {
+    "qc_runs_tsv": "/home/lord/projet-ter/result/qc/baseline/qc_runs.tsv",
+    "qc_summary_txt": "/home/lord/projet-ter/result/qc/baseline/qc_summary.txt"
+  }
+}
