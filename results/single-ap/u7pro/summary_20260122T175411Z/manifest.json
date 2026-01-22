@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-01-22T16:11:33Z",
+  "generated_at_utc": "2026-01-22T17:54:23Z",
   "defaults": {
     "proj_root": "/home/lord/projet-ter",
     "scenario": "single-ap"
@@ -8,10 +8,10 @@
     "proj_root": "/home/lord/projet-ter",
     "scenario": "single-ap",
     "ap_name": "u7pro",
-    "out_name": "summary_20260122T161121Z"
+    "out_name": "summary_20260122T175411Z"
   },
   "row_counts": {
-    "baseline_runs": 90,
+    "baseline_runs": 180,
     "baseline_ping_samples": 59104,
     "baseline_udp_long": 450,
     "stability_chunks": 780,

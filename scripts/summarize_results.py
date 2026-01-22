@@ -26,6 +26,52 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import pandas as pd
 
+import sys
+import time
+from dataclasses import dataclass
+
+
+@dataclass
+class Progress:
+    total: int
+    label: str = ""
+    done: int = 0
+    _last_pct: int = -1
+    _last_len: int = 0
+    _t0: float = 0.0
+
+    def step(self, item: str = "", status: str = "OK") -> None:
+        if self._t0 == 0.0:
+            self._t0 = time.time()
+
+        self.done += 1
+
+        denom = self.total if self.total > 0 else 1
+        pct = int((self.done / denom) * 100)
+        if self.total > 0 and self.done >= self.total:
+            pct = 100
+
+        if pct == self._last_pct and (self.total <= 0 or self.done < self.total):
+            return
+        self._last_pct = pct
+
+        elapsed = max(time.time() - self._t0, 1e-9)
+        rate = self.done / elapsed
+        remaining = max(self.total - self.done, 0)
+        eta_s = int(remaining / rate) if rate > 0 else 0
+
+        msg = f"{pct}% ({self.done}/{self.total}) ETA~{eta_s:3d}s -> {status}"
+        pad = max(self._last_len - len(msg), 0)
+        self._last_len = len(msg)
+
+        sys.stdout.write("\r" + msg + (" " * pad))
+        sys.stdout.flush()
+
+        if self.total > 0 and self.done >= self.total:
+            sys.stdout.write("\n")
+            sys.stdout.flush()
+
+
 # -----------------------------
 # Defaults (as requested)
 # -----------------------------
@@ -566,6 +612,15 @@ def collect_baseline(
     if not base_dir.exists():
         warnings.append({"scope": "baseline", "path": str(base_dir), "warning": "missing_baseline_dir"})
         return pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
+    
+        # progress (count total runs first)
+    run_total = 0
+    for band_dir in sorted([p for p in base_dir.iterdir() if p.is_dir()]):
+        for point_dir in sorted([p for p in band_dir.iterdir() if p.is_dir()]):
+            run_total += len([p for p in point_dir.iterdir() if p.is_dir()])
+
+    prog = Progress(total=run_total, label="BASELINE")
+
 
     for band_dir in sorted([p for p in base_dir.iterdir() if p.is_dir()]):
         band = band_dir.name
@@ -573,14 +628,28 @@ def collect_baseline(
             point = point_dir.name
             for run_dir in sorted([p for p in point_dir.iterdir() if p.is_dir()]):
                 run_id = run_dir.name
-                row: Dict[str, Any] = {
-                    "scenario": scenario,
-                    "ap_name": ap,
-                    "band": band,
-                    "point": point,
-                    "run_id": run_id,
-                    "run_path": str(run_dir),
-                }
+                ctx = {"scenario": scenario, "ap_name": ap, "band": band, "point": point, "run_id": run_id}
+
+                try:
+                    row: Dict[str, Any] = {
+                        "scenario": scenario,
+                        "ap_name": ap,
+                        "band": band,
+                        "point": point,
+                        "run_id": run_id,
+                        "run_path": str(run_dir),
+                    }
+
+                    rows.append(row)
+                    prog.step(f"{band}/{point}/{run_id}", "OK")
+
+
+
+                except Exception as e:
+                    warnings.append({**ctx, "scope": "baseline", "warning": "exception", "detail": f"{type(e).__name__}: {e}"})
+                    prog.step(f"{band}/{point}/{run_id}", "FAIL")
+                    continue
+
 
                 ctx = {"scenario": scenario, "ap_name": ap, "band": band, "point": point, "run_id": run_id}
 
@@ -781,6 +850,8 @@ def collect_stability(
         return pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
 
     run_dirs = infer_stability_runs(stab_root)
+    run_prog = Progress(total=len(run_dirs), label="STABILITY")
+
     if not run_dirs:
         warnings.append({"scope": "stability", "path": str(stab_root), "warning": "no_run_dirs_found"})
         return pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
@@ -855,7 +926,9 @@ def collect_stability(
         chunks_dir = ts_dir / "chunks"
         if not chunks_dir.exists():
             warnings.append({"scope": "stability", "path": str(chunks_dir), "warning": "missing_chunks_dir", "run_id": run_id})
+            run_prog.step(run_id, "FAIL")
             continue
+
 
         for cdir in sorted([p for p in chunks_dir.iterdir() if p.is_dir()]):
             chunk_id = cdir.name
@@ -935,6 +1008,8 @@ def collect_stability(
             run_row["chunks_valid_for_stats"] = 0
 
         run_summary_rows.append(run_row)
+        run_prog.step(run_id, "OK")
+
 
     return pd.DataFrame(chunk_rows), pd.DataFrame(run_summary_rows), pd.DataFrame(rtt_ts_rows)
 
@@ -991,7 +1066,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--proj-root", default=str(DEFAULT_PROJ_ROOT_PATH), help=f"Project root path (default: {DEFAULT_PROJ_ROOT_PATH})")
     p.add_argument("--scenario", default=DEFAULT_SCENARIO, help=f"Scenario name (default: {DEFAULT_SCENARIO})")
-    p.add_argument("--ap", required=True, help="AP name")
+    p.add_argument("--ap", "--ap-name", dest="ap", required=True, help="AP name")
     p.add_argument(
         "--out-name",
         default=f"summary_{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
@@ -1008,7 +1083,7 @@ def main():
         proj_root = proj_root.resolve()
 
     scenario = args.scenario
-    ap_name = args.ap_name
+    ap_name = args.ap
     out_name = args.out_name
 
     out_dir = proj_root / "results" / scenario / ap_name / out_name
