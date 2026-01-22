@@ -550,8 +550,8 @@ for ((ri=1; ri<=RUNS; ri++)); do
       rate_trim="$(echo "$rate" | xargs)"
       [[ -n "${rate_trim// }" ]] || continue
       safe_label="$(echo "$rate_trim" | sed 's/\./_/g')"
-      out_json="$RUN_DIR/10_udp_${safe_label}.json"
-      out_err="$RUN_DIR/10_udp_${safe_label}_err.txt"
+      out_json="$RUN_DIR/12_udp_${safe_label}.json"
+      out_err="$RUN_DIR/12_udp_${safe_label}_err.txt"
 
       if [[ "$UDP_DIR" == "dl" ]]; then
         if command -v timeout >/dev/null 2>&1; then

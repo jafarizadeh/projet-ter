@@ -1,108 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-make_run_summary.py — Audit-grade extractor (FINAL)
+make_run_summary.py — Audit-grade extractor 
 
-Purpose
-  Produces the definitive, analysis-ready datasets for your thesis by extracting
-  every available metric from raw run directories. This script is READ-ONLY:
-  it never modifies raw data.
+Fixes vs previous version (high impact)
+  1) Correct run_type detection:
+       - No longer relies on run_id prefix (STAB_)
+       - Uses artifacts: timeseries/chunk_index.tsv OR timeseries/chunks/
+       - Also treats run_id containing 'STABILITY' as a weak signal (fallback)
 
-Where it sits in the pipeline
-  1) Raw acquisition scripts generate:
-       $PROJ_ROOT/data/raw/$SCENARIO/$AP_NAME/$BAND/$POINT/<run_id>/
-  2) Final QC gate (check_runs.sh) validates raw runs and writes:
-       $PROJ_ROOT/result/qc/$SCENARIO/$AP_NAME/$BAND/$POINT/qc_runs.tsv
-  3) This extractor runs AFTER QC and produces stable, analysis-ready tables:
-       $PROJ_ROOT/result/derived/[<TESTBED_ID>/]$SCENARIO/$AP_NAME/
+  2) Correct UDP sweep filenames:
+       - run_single_ap.sh produces 12_udp_<rate>.json
+       - This script now reads 12_udp_*.json (not 10_udp_*.json)
 
-Inputs (reads)
-  Raw runs (discovery rule):
-    A directory is treated as a run if it contains:
-      00_meta.txt
+  3) Stability chunks support TCP *and* UDP iperf.json:
+       - If iperf TCP paths fail, falls back to UDP parsing
+       - Exposes chunk_throughput_mbps, chunk_loss_frac, chunk_jitter_ms, chunk_mode
 
-  Expected raw root layout:
-    <RAW_ROOT>/raw/<scenario>/<ap>/**/<run_dir>/00_meta.txt
+  4) Adds "under load" throughput KPI from 08_iperf3_under_load.json:
+       - load_mbps (+ optional load_loss_frac, load_jitter_ms, load_mode_detected)
 
-  Optional QC input (recommended):
-    qc_runs.tsv from check_runs.sh, used to select only QC-approved runs.
-
-Outputs (writes)
-  Base output directory:
-    <PROJECT_ROOT>/result/derived/[<TESTBED_ID>/]<scenario>/<ap>/
-
-  Core tables:
-    runs_master.csv
-      - Wide table: one row per run, all parsed metrics + missingness stability.
-    runs_kpi.csv
-      - Compact KPI subset for reporting/plotting.
-    scenario_summary.csv
-      - Median + IQR (q1/q3) per band/point (QC-approved runs by default).
-    qc_report.csv
-      - Missingness + warning ratios (always reports across all discovered runs).
-    manifest.json
-      - Provenance: inputs, parameters, run counts, output paths.
-    README_outputs.md
-      - Description of generated files and intended usage.
-
-  Plot-ready (tidy/long) tables:
-    plot_inputs/kpi_long.csv
-      - Run-level long table: (metric, value, unit) + identifiers.
-    plot_inputs/scenario_long.csv
-      - Scenario-level long table for error bars/IQR plots.
-
-  UDP sweep (only if UDP artifacts exist):
-    udp/udp_sweep_samples.csv
-      - One row per offered-rate JSON file (offered, achieved, loss, jitter).
-
-  Stability (only if stability artifacts exist):
-    stability/run_level_summary.csv
-    stability/chunks_master.csv
-    stability/chunks_long.csv
-    stability/chunks_qc_report.csv
-
-  Optional (if enabled):
-    assets_index.csv
-      - Inventory of which artifacts exist per run and their paths.
-
-Selection / validity logic (important)
-  - qc_status (from check_runs.sh):
-      Used to decide which runs are “approved” for aggregation by default.
-      Typically: OK only (optionally include WARN if you allow it).
-  - run_valid (from 13_validity_flags.txt or conservative heuristics):
-      Preserved as a separate field to avoid mixing “collector validity”
-      with “final QC approval”.
-
-Parameter precedence
-  CLI flags > env-file values > environment > script defaults
-
-Run (CLI)
-  python3 make_run_summary.py --scenario <scenario> --ap <ap_name> \
-    [--project-root <path>] [--raw-root <path>] \
-    [--qc-runs <path/to/qc_runs.tsv>] \
-    [--include-warn] [--loss-threshold 0.01] [--write-assets-index]
-
-Example (recommended: use QC-approved runs only)
-  python3 make_run_summary.py --scenario single-ap --ap ap1 \
-    --qc-runs "$PROJ_ROOT/result/qc/single-ap/ap1/5g/near/qc_runs.tsv"
-
-Run (env-file)
-  Example env keys:
-    PROJ_ROOT=...
-    RAW_ROOT=...              # optional override
-    SCENARIO_DEFAULT=single-ap
-    AP_NAME_DEFAULT=ap1
-    TESTBED_ID=labA            # optional
-
-  Command:
-    python3 make_run_summary.py --env-file ./env/ap1.env --scenario single-ap --ap ap1
-
-Notes
-  - Collector-agnostic by design: parses whatever exists, records missingness
-    deterministically, and keeps a stable schema for thesis reproducibility.
-  - Raw data is never altered: all outputs are written under result/derived/.
+Everything else remains read-only and audit-oriented.
 """
-
 
 from __future__ import annotations
 
@@ -337,6 +256,48 @@ def parse_iperf_udp(path: Path) -> Dict[str, Optional[float]]:
     return {"bps": bps, "loss_frac": loss_frac, "jitter_ms": jitter, "lost": lost, "pkts": pkts}
 
 
+def parse_iperf_any(path: Path) -> Dict[str, Optional[float]]:
+    """
+    Detects TCP/UDP by availability of fields; returns a unified dict.
+
+    Output keys:
+      mode: "tcp"|"udp"|None
+      bps: float|None
+      retransmits: float|None (tcp only)
+      seconds: float|None (tcp only)
+      loss_frac: float|None (udp only)
+      jitter_ms: float|None (udp only)
+    """
+    tcp = parse_iperf_tcp(path)
+    if tcp.get("bps") is not None:
+        return {
+            "mode": "tcp",
+            "bps": tcp.get("bps"),
+            "retransmits": tcp.get("retransmits"),
+            "seconds": tcp.get("seconds"),
+            "loss_frac": None,
+            "jitter_ms": None,
+        }
+    udp = parse_iperf_udp(path)
+    if udp.get("bps") is not None:
+        return {
+            "mode": "udp",
+            "bps": udp.get("bps"),
+            "retransmits": None,
+            "seconds": None,
+            "loss_frac": udp.get("loss_frac"),
+            "jitter_ms": udp.get("jitter_ms"),
+        }
+    return {
+        "mode": None,
+        "bps": None,
+        "retransmits": None,
+        "seconds": None,
+        "loss_frac": None,
+        "jitter_ms": None,
+    }
+
+
 def mbps_from_bps(x_bps: Optional[float]) -> float:
     return math.nan if x_bps is None else float(x_bps) / 1e6
 
@@ -406,45 +367,114 @@ def parse_chunk_valid(flags_text: str) -> Optional[int]:
 # Discovery and path inference
 # -----------------------------
 
-def discover_run_dirs(raw_root: Path, scenario: str, ap: str) -> List[Path]:
-    base = raw_root / "raw" / scenario / ap
+def _raw_top(raw_root: Path) -> Path:
+    """Normalize raw_root so both of these work:
+
+    - raw_root = <PROJ_ROOT>/data      -> raw_top = <PROJ_ROOT>/data/raw
+    - raw_root = <PROJ_ROOT>/data/raw  -> raw_top = <PROJ_ROOT>/data/raw
+    """
+    if (raw_root / "raw").exists():
+        return raw_root / "raw"
+    if raw_root.name == "raw" and raw_root.exists():
+        return raw_root
+    return raw_root / "raw"
+
+
+def discover_run_dirs(raw_root: Path, scenario: str) -> List[Path]:
+    """Discovers run directories in your *actual* layout.
+
+    Baseline (run_single_ap.sh):
+      <raw_top>/<scenario>/baseline/<ap>/<band>/<point>/<run_id>/00_meta.txt
+
+    Stability (stability_runner):
+      <raw_top>/<scenario>/stability/<run_id>/00_meta.txt
+    """
+    raw_top = _raw_top(raw_root)
+    base = raw_top / scenario
     if not base.exists():
         return []
-    # A directory is a run if it contains 00_meta.txt
-    return [p for p in base.rglob("*") if p.is_dir() and (p / "00_meta.txt").exists()]
+
+    out: List[Path] = []
+
+    # Baseline runs
+    base_baseline = base / "baseline"
+    if base_baseline.exists():
+        out.extend([p for p in base_baseline.rglob("*") if p.is_dir() and (p / "00_meta.txt").exists()])
+
+    # Stability runs (one directory per run)
+    base_stab = base / "stability"
+    if base_stab.exists():
+        out.extend([p for p in base_stab.iterdir() if p.is_dir() and (p / "00_meta.txt").exists()])
+
+    return sorted(set(out))
 
 
 def infer_band_point_from_path(run_dir: Path) -> Tuple[str, str]:
     """
     Robust best-effort inference.
 
-    Normal runs layout:
-      .../raw/<scenario>/<ap>/<band>/<point>/<run_id>
+    Baseline runs layout (run_single_ap.sh):
+      .../raw/<scenario>/baseline/<ap>/<band>/<point>/<run_id>
 
-    Stability runs layout (from your stability_runner.sh):
-      .../raw/<scenario>/<ap>/<band>/stability/<point>/<run_id>
+    Stability runs layout (stability_runner):
+      .../raw/<scenario>/stability/<run_id>
 
     Returns: (band, point)
     """
     parts = list(run_dir.parts)
     try:
         idx = parts.index("raw")
-        tail = parts[idx + 3: -1]  # after raw/scenario/ap, before run_id
-        # Examples:
-        #   normal:   [band, point]
-        #   stability:[band, 'stability', point]
-        if len(tail) >= 2 and tail[-2].lower() == "stability":
-            # .../<band>/stability/<point>/<run_id>
-            band = tail[-3] if len(tail) >= 3 else ""
-            point = tail[-1]
-            return band, point
-        if len(tail) >= 2:
-            band = tail[-2]
-            point = tail[-1]
-            return band, point
+        # Expect: raw/<scenario>/(baseline|stability)/...
+        if len(parts) <= idx + 2:
+            return "", ""
+        mode = parts[idx + 2].lower() if len(parts) > idx + 2 else ""
+
+        if mode == "baseline":
+            # raw/scenario/baseline/ap/band/point/run_id
+            if len(parts) >= idx + 7:
+                band = parts[idx + 4]
+                point = parts[idx + 5]
+                return band, point
+        elif mode == "stability":
+            # no band/point in path typically; infer from run_id if possible
+            b, p = infer_band_point_from_run_id(run_dir.name)
+            return b, p
     except Exception:
         pass
     return "", ""
+
+
+def infer_band_point_from_run_id(run_id: str) -> Tuple[str, str]:
+    """Best-effort parse for names like: u7pro_2p4g_far_STABILITY_2026..."""
+    s = str(run_id).lower()
+    band = ""
+    point = ""
+
+    # band tokens commonly used in your project
+    for b in ("2p4g", "5g", "6g"):
+        if f"_{b}_" in s or s.endswith(f"_{b}") or s.startswith(f"{b}_"):
+            band = b
+            break
+    # point tokens
+    for p in ("near", "mid", "far"):
+        if f"_{p}_" in s or s.endswith(f"_{p}") or s.startswith(f"{p}_"):
+            point = p
+            break
+    return band, point
+
+
+def infer_run_type_from_artifacts(run_dir: Path, run_id: str) -> str:
+    """
+    Primary: detect stability via artifacts.
+    Secondary: detect via run_id containing 'STABILITY'.
+    """
+    if (run_dir / "timeseries" / "chunk_index.tsv").exists():
+        return "stability"
+    if (run_dir / "timeseries" / "chunks").exists():
+        return "stability"
+    if "STABILITY" in str(run_id).upper():
+        return "stability"
+    return "single"
 
 
 # -----------------------------
@@ -472,7 +502,6 @@ def load_qc_reports(qc_root: Path) -> pd.DataFrame:
     if not dfs:
         return pd.DataFrame([])
     out = pd.concat(dfs, ignore_index=True)
-    # Normalize
     out["status"] = out.get("status", "").astype(str).str.upper()
     out["run_id"] = out.get("run_id", "").astype(str)
     return out
@@ -500,11 +529,12 @@ def qc_map_best_status(df_qc: pd.DataFrame) -> Dict[str, str]:
 
 
 # -----------------------------
-# UDP sweep samples
+# UDP sweep samples (FIX: 12_udp_*.json)
 # -----------------------------
 
 def _guess_offered_rate_from_udp_filename(stem: str) -> Optional[str]:
-    label = stem.replace("10_udp_", "")
+    # stems are like: 12_udp_200M or 12_udp_100_5M (dot replaced with _)
+    label = stem.replace("12_udp_", "")
     m = re.match(r"^(\d+(?:_\d+)?)([KMG])?$", label, re.IGNORECASE)
     if not m:
         return None
@@ -515,7 +545,7 @@ def _guess_offered_rate_from_udp_filename(stem: str) -> Optional[str]:
 
 def compute_udp_capacity_for_run(run_dir: Path, loss_threshold: float) -> float:
     candidates_bps: List[float] = []
-    for f in run_dir.glob("10_udp_*.json"):
+    for f in run_dir.glob("12_udp_*.json"):
         offered = _guess_offered_rate_from_udp_filename(f.stem)
         if not offered:
             continue
@@ -535,7 +565,7 @@ def compute_udp_capacity_for_run(run_dir: Path, loss_threshold: float) -> float:
 
 def build_udp_sweep_samples(run_dir: Path, meta: Dict[str, str], testbed_id: str) -> pd.DataFrame:
     rows: List[Dict[str, object]] = []
-    for f in sorted(run_dir.glob("10_udp_*.json")):
+    for f in sorted(run_dir.glob("12_udp_*.json")):
         offered = _guess_offered_rate_from_udp_filename(f.stem)
         offered_bps = rate_to_bps(offered) if offered else None
         st = parse_iperf_udp(f)
@@ -559,7 +589,7 @@ def build_udp_sweep_samples(run_dir: Path, meta: Dict[str, str], testbed_id: str
 
 
 # -----------------------------
-# Stability chunk parsing
+# Stability chunk parsing (TCP+UDP)
 # -----------------------------
 
 def parse_stability_chunk_index(run_dir: Path) -> Optional[pd.DataFrame]:
@@ -602,9 +632,13 @@ def parse_chunk_metrics(chunk_dir: Path) -> Dict[str, object]:
     cv = parse_chunk_valid(qc_txt)
     chunk_valid = int(cv) if cv in (0, 1) else -1
 
-    tcp = parse_iperf_tcp(chunk_dir / "iperf.json")
-    tcp_mbps = mbps_from_bps(tcp.get("bps"))
-    tcp_retr = tcp.get("retransmits")
+    # iperf per chunk can be TCP or UDP (stability_runner supports both)
+    ip_any = parse_iperf_any(chunk_dir / "iperf.json")
+    thr_mbps = mbps_from_bps(ip_any.get("bps"))
+    retr = ip_any.get("retransmits")
+    loss = ip_any.get("loss_frac")
+    jit = ip_any.get("jitter_ms")
+    mode = ip_any.get("mode")
 
     rtt_ap = parse_ping_times_ms(chunk_dir / "ping_under_load_to_AP.txt")
     rtt_srv = parse_ping_times_ms(chunk_dir / "ping_under_load_to_server.txt")
@@ -620,8 +654,11 @@ def parse_chunk_metrics(chunk_dir: Path) -> Dict[str, object]:
     return {
         "chunk_valid": chunk_valid,
         "chunk_flags_excerpt": flags_excerpt,
-        "chunk_tcp_mbps": float(tcp_mbps),
-        "chunk_tcp_retransmits": float(tcp_retr) if tcp_retr is not None else math.nan,
+        "chunk_mode": mode or "",
+        "chunk_throughput_mbps": float(thr_mbps),
+        "chunk_retransmits": float(retr) if retr is not None else math.nan,
+        "chunk_loss_frac": float(loss) if loss is not None else math.nan,
+        "chunk_jitter_ms": float(jit) if jit is not None else math.nan,
         "chunk_rtt_ap_median_ms": float(ap_med),
         "chunk_rtt_ap_p95_ms": float(ap_p95),
         "chunk_rtt_ap_p99_ms": float(ap_p99),
@@ -687,7 +724,7 @@ def chunks_qc_report(df_chunks: pd.DataFrame) -> pd.DataFrame:
             "chunks_invalid": invalid,
             "chunks_unknown": unknown,
             "invalid_ratio": (invalid / total) if total else math.nan,
-            "missing_tcp": int(pd.to_numeric(g["chunk_tcp_mbps"], errors="coerce").isna().sum()),
+            "missing_throughput": int(pd.to_numeric(g["chunk_throughput_mbps"], errors="coerce").isna().sum()),
             "missing_rtt_ap": int(g["chunk_rtt_ap_n"].eq(0).sum()),
             "missing_rtt_srv": int(g["chunk_rtt_srv_n"].eq(0).sum()),
         })
@@ -753,13 +790,19 @@ class RunRow:
     warn: int
     flags_excerpt: str
 
-    # TCP KPIs
+    # TCP KPIs (T2)
     tcp_dl_mbps: float
     tcp_ul_mbps: float
     tcp_dl_retransmits: float
     tcp_ul_retransmits: float
     tcp_dl_seconds: float
     tcp_ul_seconds: float
+
+    # Under-load KPI (T5)
+    load_mode_detected: str   # tcp|udp|""
+    load_mbps: float
+    load_loss_frac: float
+    load_jitter_ms: float
 
     # RTT KPIs
     rtt_base_median_ms: float
@@ -777,7 +820,7 @@ class RunRow:
     rtt_load_srv_p99_ms: float
     rtt_load_srv_n: int
 
-    # UDP sweep
+    # UDP sweep (T3)
     udp_has_sweep: int
     udp_capacity_mbps_at_loss_thr: float
 
@@ -824,6 +867,7 @@ def agg_scenario(df: pd.DataFrame) -> pd.DataFrame:
         la = agg_col("rtt_load_ap_median_ms")
         la99 = agg_col("rtt_load_ap_p99_ms")
         ucap = agg_col("udp_capacity_mbps_at_loss_thr")
+        lmb = agg_col("load_mbps")
 
         warn_count = int(pd.to_numeric(g["warn"], errors="coerce").fillna(0).sum())
         total = int(len(g))
@@ -832,9 +876,12 @@ def agg_scenario(df: pd.DataFrame) -> pd.DataFrame:
             "band": band, "point": point,
             "runs_total": total,
             "runs_warn": warn_count,
-            "runs_used": total - warn_count,
+
             "tcp_dl_mbps_median": dl["median"], "tcp_dl_mbps_q1": dl["q1"], "tcp_dl_mbps_q3": dl["q3"], "tcp_dl_n": dl["n"],
             "tcp_ul_mbps_median": ul["median"], "tcp_ul_mbps_q1": ul["q1"], "tcp_ul_mbps_q3": ul["q3"], "tcp_ul_n": ul["n"],
+
+            "load_mbps_median": lmb["median"], "load_mbps_q1": lmb["q1"], "load_mbps_q3": lmb["q3"], "load_n": lmb["n"],
+
             "rtt_base_median_ms_median": rb["median"], "rtt_base_median_ms_q1": rb["q1"], "rtt_base_median_ms_q3": rb["q3"], "rtt_base_n": rb["n"],
             "rtt_load_ap_median_ms_median": la["median"], "rtt_load_ap_median_ms_q1": la["q1"], "rtt_load_ap_median_ms_q3": la["q3"], "rtt_load_ap_n": la["n"],
             "rtt_load_ap_p99_ms_median": la99["median"], "rtt_load_ap_p99_ms_q1": la99["q1"], "rtt_load_ap_p99_ms_q3": la99["q3"], "rtt_load_ap_p99_n": la99["n"],
@@ -860,6 +907,7 @@ def qc_report(df: pd.DataFrame) -> pd.DataFrame:
             "warn_ratio": float((g["warn"] == 1).sum()) / float(len(g)) if len(g) else math.nan,
             "missing_tcp_dl": int(pd.to_numeric(g["tcp_dl_mbps"], errors="coerce").isna().sum()),
             "missing_tcp_ul": int(pd.to_numeric(g["tcp_ul_mbps"], errors="coerce").isna().sum()),
+            "missing_load": int(pd.to_numeric(g["load_mbps"], errors="coerce").isna().sum()),
             "missing_rtt_base": int(g["rtt_base_n"].eq(0).sum()),
             "missing_rtt_load_ap": int(g["rtt_load_ap_n"].eq(0).sum()),
             "missing_udp_cap": int(pd.to_numeric(g["udp_capacity_mbps_at_loss_thr"], errors="coerce").isna().sum()),
@@ -878,12 +926,16 @@ def make_kpi_long(df_runs: pd.DataFrame) -> pd.DataFrame:
         ("tcp_ul_mbps", "Mbps"),
         ("tcp_dl_retransmits", "count"),
         ("tcp_ul_retransmits", "count"),
+        ("load_mbps", "Mbps"),
+        ("load_loss_frac", "ratio"),
+        ("load_jitter_ms", "ms"),
         ("rtt_base_median_ms", "ms"),
         ("rtt_load_ap_median_ms", "ms"),
         ("rtt_load_ap_p99_ms", "ms"),
         ("udp_capacity_mbps_at_loss_thr", "Mbps"),
         ("link_before_signal_dbm", "dBm"),
         ("link_after_signal_dbm", "dBm"),
+        ("stab_invalid_ratio", "ratio"),
     ]
     base_cols = ["testbed_id", "scenario", "ap", "band", "point", "run_id", "run_type", "warn", "run_valid", "qc_status", "qc_approved"]
     rows: List[pd.DataFrame] = []
@@ -922,10 +974,12 @@ def make_scenario_long(df_scenario: pd.DataFrame) -> pd.DataFrame:
 def make_chunks_long(df_chunks: pd.DataFrame) -> pd.DataFrame:
     if df_chunks.empty:
         return pd.DataFrame([])
-    base_cols = ["testbed_id", "scenario", "ap", "band", "point", "run_id", "chunk_id", "chunk_valid"]
+    base_cols = ["testbed_id", "scenario", "ap", "band", "point", "run_id", "chunk_id", "chunk_valid", "chunk_mode"]
     metrics = [
-        ("chunk_tcp_mbps", "Mbps"),
-        ("chunk_tcp_retransmits", "count"),
+        ("chunk_throughput_mbps", "Mbps"),
+        ("chunk_retransmits", "count"),
+        ("chunk_loss_frac", "ratio"),
+        ("chunk_jitter_ms", "ms"),
         ("chunk_rtt_ap_median_ms", "ms"),
         ("chunk_rtt_srv_median_ms", "ms"),
     ]
@@ -960,6 +1014,7 @@ def build_assets_index(run_dir: Path, meta: Dict[str, str], testbed_id: str) -> 
         "validity": run_dir / "13_validity_flags.txt",
         "tcp_dl": run_dir / "06_iperf3_tcp_DL.json",
         "tcp_ul": run_dir / "07_iperf3_tcp_UL.json",
+        "load": run_dir / "08_iperf3_under_load.json",
         "ping_base": run_dir / "05_ping_baseline_to_server.txt",
         "ping_load_ap": run_dir / "09_ping_under_load_to_AP.txt",
         "ping_load_srv": run_dir / "09b_ping_under_load_to_server.txt",
@@ -983,7 +1038,7 @@ def build_assets_index(run_dir: Path, meta: Dict[str, str], testbed_id: str) -> 
         out[f"has_{k}"] = int(p.exists() and p.is_file())
         out[f"path_{k}"] = rel(p) if p.exists() else ""
 
-    udp_files = sorted(run_dir.glob("10_udp_*.json"))
+    udp_files = sorted(run_dir.glob("12_udp_*.json"))
     out["udp_files_n"] = int(len(udp_files))
     out["udp_files_list"] = ";".join([rel(f) for f in udp_files]) if udp_files else ""
     return out
@@ -1004,7 +1059,7 @@ This folder contains analysis-ready tables extracted from raw run directories.
 - runs_kpi.csv
   - Compact run-level KPI subset.
 - scenario_summary.csv
-  - Aggregated median/q1/q3 per band/point.
+  - Aggregated median/q1/q3 per band/point (single runs).
 - qc_report.csv
   - Missingness + WARN ratios per band/point.
 - manifest.json
@@ -1084,7 +1139,7 @@ def parse_one_run(
         lines = [ln.strip() for ln in flags_text.splitlines() if ln.strip()]
         flags_excerpt = " | ".join(lines[:8])[:500]
 
-    run_type = "stability" if str(run_id).startswith("STAB_") else "single"
+    run_type = infer_run_type_from_artifacts(run_dir, run_id=run_id)
 
     # QC status from check_runs.sh output (if provided)
     qc_status = qc_status_map.get(run_id, "MISSING")
@@ -1102,20 +1157,25 @@ def parse_one_run(
         elif qc_status == "FAIL":
             qc_approved = 0
         else:
-            # No QC: fall back to run_valid where possible
             qc_approved = 1 if run_valid == 1 else 0
 
     # Soft warn signal:
-    # - qc_status WARN is a warn
-    # - flags markers on otherwise "valid-looking" runs
     warn = 0
     if qc_status == "WARN":
         warn = 1
     if run_valid == 1 and flags_markers_present(flags_text):
         warn = 1
 
+    # T2: TCP DL/UL
     tcp_dl = parse_iperf_tcp(run_dir / "06_iperf3_tcp_DL.json")
     tcp_ul = parse_iperf_tcp(run_dir / "07_iperf3_tcp_UL.json")
+
+    # T5: Under-load iperf (could be TCP or UDP depending on load_mode)
+    load_any = parse_iperf_any(run_dir / "08_iperf3_under_load.json")
+    load_mode = load_any.get("mode") or ""
+    load_mbps = mbps_from_bps(load_any.get("bps"))
+    load_loss = load_any.get("loss_frac")
+    load_jit = load_any.get("jitter_ms")
 
     # RTT parsing
     rtt_base = parse_ping_times_ms(run_dir / "05_ping_baseline_to_server.txt")
@@ -1132,8 +1192,8 @@ def parse_one_run(
     ap_med, ap_p95, ap_p99, ap_n = med_p95_p99(rtt_ap)
     sv_med, sv_p95, sv_p99, sv_n = med_p95_p99(rtt_srv)
 
-    # UDP sweep
-    udp_files = list(run_dir.glob("10_udp_*.json"))
+    # UDP sweep (T3) — FIX: 12_udp_*.json
+    udp_files = list(run_dir.glob("12_udp_*.json"))
     udp_has = 1 if len(udp_files) > 0 else 0
     udp_cap = compute_udp_capacity_for_run(run_dir, loss_threshold=loss_threshold) if udp_has else math.nan
     udp_samples_df = build_udp_sweep_samples(run_dir, meta, testbed_id=testbed_id) if udp_has else pd.DataFrame([])
@@ -1182,6 +1242,11 @@ def parse_one_run(
         tcp_ul_retransmits=float(tcp_ul.get("retransmits")) if tcp_ul.get("retransmits") is not None else math.nan,
         tcp_dl_seconds=float(tcp_dl.get("seconds")) if tcp_dl.get("seconds") is not None else math.nan,
         tcp_ul_seconds=float(tcp_ul.get("seconds")) if tcp_ul.get("seconds") is not None else math.nan,
+
+        load_mode_detected=load_mode,
+        load_mbps=float(load_mbps),
+        load_loss_frac=float(load_loss) if load_loss is not None else math.nan,
+        load_jitter_ms=float(load_jit) if load_jit is not None else math.nan,
 
         rtt_base_median_ms=rb_med,
         rtt_base_p95_ms=rb_p95,
@@ -1254,7 +1319,8 @@ def main() -> None:
                     help="Write assets_index.csv (artifact inventory).")
 
     args = ap.parse_args()
-    # Resolve project_root first (needed for default env search paths)
+
+    # Resolve project_root first
     script_dir = Path(__file__).resolve().parent
     project_root = Path(args.project_root).resolve() if args.project_root else (script_dir / "..").resolve()
 
@@ -1265,20 +1331,17 @@ def main() -> None:
         x = Path(p).expanduser()
         if x.is_absolute():
             return x
-        # 1) relative to current working directory
         if x.exists():
             return x
-        # 2) PROJ_ROOT/env/<file>
         cand = env_dir_default / x
         if cand.exists():
             return cand
-        # 3) PROJ_ROOT/env/generated/<file>
         cand = env_gen_dir_default / x
         if cand.exists():
             return cand
-        return x  # will error below
+        return x
 
-    # Load env files (after project_root is known)
+    # Load env files
     for ef in args.env_file:
         ef_path = resolve_env_file(ef)
         if not ef_path.exists():
@@ -1322,16 +1385,26 @@ def main() -> None:
     for d in (plot_dir, udp_dir, stab_dir):
         d.mkdir(parents=True, exist_ok=True)
 
-    raw_base = raw_root / "raw" / scenario / ap_name
-    if not raw_base.exists():
+    raw_top = _raw_top(raw_root)
+    baseline_base = raw_top / scenario / "baseline" / ap_name
+    stability_base = raw_top / scenario / "stability"
+
+    if not baseline_base.exists() and not stability_base.exists():
         raise SystemExit(
-            f"ERROR: No raw base found: {raw_base}\n"
-            f"Tip: pass --raw-root or set RAW_ROOT/DATA_ROOT/PROJECT_DATA_DIR in env."
+            "ERROR: No raw data found for this scenario.\n"
+            f"  expected baseline under : {baseline_base}\n"
+            f"  expected stability under : {stability_base}\n"
+            "Tip: pass --raw-root (either <PROJ_ROOT>/data OR <PROJ_ROOT>/data/raw) "
+            "or set RAW_ROOT/DATA_ROOT/PROJECT_DATA_DIR in env."
         )
 
-    run_dirs = discover_run_dirs(raw_root, scenario, ap_name)
+    run_dirs = discover_run_dirs(raw_root, scenario)
     if not run_dirs:
-        raise SystemExit(f"ERROR: No run directories found under: {raw_base}")
+        raise SystemExit(
+            "ERROR: No run directories found.\n"
+            f"  baseline scanned : {baseline_base}\n"
+            f"  stability scanned: {stability_base}"
+        )
 
     rows: List[RunRow] = []
     udp_samples_all: List[pd.DataFrame] = []
@@ -1350,6 +1423,11 @@ def main() -> None:
             qc_allow_warn=bool(args.qc_allow_warn),
             require_qc=bool(args.require_qc),
         )
+
+        # Keep only the requested AP/scenario (stability dirs are shared under scenario/stability/)
+        if row.ap != ap_name or row.scenario != scenario:
+            continue
+
         rows.append(row)
         assets_rows.append(assets_idx)
 
@@ -1381,16 +1459,23 @@ def main() -> None:
                 "stab_invalid_ratio": row.stab_invalid_ratio,
             })
 
+    if not rows:
+        raise SystemExit(
+            f"ERROR: No runs found for scenario='{scenario}' ap='{ap_name}' under: {raw_top / scenario}\n"
+            f"Check your --scenario/--ap values or pass the correct --raw-root."
+        )
+
     df_master = pd.DataFrame([asdict(r) for r in rows])
 
-    # Always write master outputs (audit-grade)
+    # Always write master outputs
     df_master.to_csv(out_dir / "runs_master.csv", index=False)
 
-    # Compact KPI view (stable subset)
+    # Compact KPI view
     kpi_cols = [
         "testbed_id", "scenario", "ap", "band", "point", "run_id", "run_type",
         "qc_status", "qc_approved", "warn", "run_valid", "run_valid_source",
         "tcp_dl_mbps", "tcp_ul_mbps",
+        "load_mode_detected", "load_mbps", "load_loss_frac", "load_jitter_ms",
         "rtt_base_median_ms", "rtt_load_ap_median_ms", "rtt_load_ap_p99_ms",
         "udp_capacity_mbps_at_loss_thr",
         "link_before_signal_dbm", "link_after_signal_dbm",

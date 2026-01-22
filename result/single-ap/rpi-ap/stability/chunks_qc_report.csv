@@ -1,3 +1,0 @@
-band,point,run_id,chunks_total,chunks_valid,chunks_invalid,chunks_unknown,invalid_ratio,missing_tcp,missing_rtt_ap,missing_rtt_srv
-mid,stability,STAB_STABILITY_20260112T200425Z,56,56,0,0,0.0,0,0,0
-near,stability,STAB_STABILITY_20260112T180112Z,56,56,0,0,0.0,0,0,0
