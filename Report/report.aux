@@ -2,7 +2,7 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
-\@writefile{toc}{\contentsline {chapter}{Nomenclature and Abbreviations}{xiv}{chapter*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{Nomenclature and Abbreviations}{xv}{chapter*.5}\protected@file@percent }
 \citation{eu_2021_1067}
 \citation{etsi_en_303687}
 \citation{intel_ax211_specs}
@@ -152,11 +152,11 @@
 \citation{rfc2544}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.5.4}Delay Variation (Jitter) as IP Packet Delay Variation}{16}{subsection.2.5.4}\protected@file@percent }
 \newlabel{subsec:jitter}{{2.5.4}{16}{Delay Variation (Jitter) as IP Packet Delay Variation}{subsection.2.5.4}{}}
-\newlabel{eq:ipdv}{{2.1}{16}{Delay Variation (Jitter) as IP Packet Delay Variation}{equation.2.5.1}{}}
+\newlabel{eq:ipdv}{{2.1}{16}{Delay Variation (Jitter) as IP Packet Delay Variation}{equation.2.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.5.5}Loss, Retransmissions, and Robustness}{16}{subsection.2.5.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.5.6}Fairness under Multi-Client Load}{16}{subsection.2.5.6}\protected@file@percent }
 \newlabel{subsec:fairness}{{2.5.6}{16}{Fairness under Multi-Client Load}{subsection.2.5.6}{}}
-\newlabel{eq:jain}{{2.2}{16}{Fairness under Multi-Client Load}{equation.2.5.2}{}}
+\newlabel{eq:jain}{{2.2}{16}{Fairness under Multi-Client Load}{equation.2.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.5.7}Benchmarking Principles and Reproducibility Requirements}{16}{subsection.2.5.7}\protected@file@percent }
 \newlabel{subsec:benchmarking_principles}{{2.5.7}{16}{Benchmarking Principles and Reproducibility Requirements}{subsection.2.5.7}{}}
 \citation{rfc6349}
@@ -368,371 +368,482 @@
 \@writefile{toc}{\contentsline {paragraph}{Why stability is a first-order methodological requirement.}{44}{section*.57}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Observed stability boundary and mitigation (AUT-A bring-up evidence).}{44}{section*.58}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Status for the AUT-A Single-AP campaign.}{45}{section*.59}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.9}\textbf  {[T9]} Energy/Efficiency (optional but recommended): TWT or power proxy}{45}{subsection.4.2.9}\protected@file@percent }
-\newlabel{subsec:t9-energy}{{4.2.9}{45}{\TestID {9} Energy/Efficiency (optional but recommended): TWT or power proxy}{subsection.4.2.9}{}}
-\@writefile{toc}{\contentsline {paragraph}{Objective (suite definition).}{45}{section*.60}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Status for the AUT-A Single-AP campaign.}{45}{section*.61}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {4.3}Results by Band}{45}{section.4.3}\protected@file@percent }
-\newlabel{sec:results_by_band}{{4.3}{45}{Results by Band}{section.4.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces RSSI (captured before each run) versus TCP throughput for AUT-A at 2.4\,GHz. DL corresponds to \texttt  {iperf3} reverse mode (server$\rightarrow $client), UL to normal mode (client$\rightarrow $server). Points reflect the $n=10$ selected runs per metric (redo runs may contribute only where a metric was missing).}}{46}{figure.4.1}\protected@file@percent }
-\newlabel{fig:rssi_vs_tcp}{{4.1}{46}{RSSI (captured before each run) versus TCP throughput for AUT-A at 2.4\,GHz. DL corresponds to \texttt {iperf3} reverse mode (server$\rightarrow $client), UL to normal mode (client$\rightarrow $server). Points reflect the $n=10$ selected runs per metric (redo runs may contribute only where a metric was missing)}{figure.4.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}2.4 GHz Results}{46}{subsection.4.3.1}\protected@file@percent }
-\newlabel{subsec:results_24ghz}{{4.3.1}{46}{2.4 GHz Results}{subsection.4.3.1}{}}
-\@writefile{toc}{\contentsline {subsubsection}{Link regime and baseline characterization}{46}{section*.62}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{TCP throughput (Downlink/Uplink)}{46}{section*.63}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Baseline RTT ECDF for AUT-A at 2.4\,GHz (ping to server). The ECDF is aggregated over received RTT samples across $n=10$ runs per position (Near/Mid).}}{47}{figure.4.2}\protected@file@percent }
-\newlabel{fig:ecdf_baseline_rtt}{{4.2}{47}{Baseline RTT ECDF for AUT-A at 2.4\,GHz (ping to server). The ECDF is aggregated over received RTT samples across $n=10$ runs per position (Near/Mid)}{figure.4.2}{}}
-\@writefile{toc}{\contentsline {subsubsection}{Latency under load: queueing and tail behavior}{47}{section*.64}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces TCP throughput distributions for AUT-A at 2.4\,GHz. Each boxplot uses $n=10$ valid observations per metric and position; redo runs are included only when required to replace missing observations for that specific metric. DL: server$\rightarrow $client; UL: client$\rightarrow $server.}}{48}{figure.4.3}\protected@file@percent }
-\newlabel{fig:tcp_boxplot}{{4.3}{48}{TCP throughput distributions for AUT-A at 2.4\,GHz. Each boxplot uses $n=10$ valid observations per metric and position; redo runs are included only when required to replace missing observations for that specific metric. DL: server$\rightarrow $client; UL: client$\rightarrow $server}{figure.4.3}{}}
-\@writefile{toc}{\contentsline {subsubsection}{Summary of key 2.4 GHz results}{48}{section*.65}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}5 GHz Results}{48}{subsection.4.3.2}\protected@file@percent }
-\newlabel{subsec:results_5ghz}{{4.3.2}{48}{5 GHz Results}{subsection.4.3.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.4}{\ignorespaces Under-load RTT ECDF for AUT-A at 2.4\,GHz (ping to AP gateway during concurrent TCP load). The ECDF is aggregated over received RTT samples across $n=10$ runs per position.}}{49}{figure.4.4}\protected@file@percent }
-\newlabel{fig:ecdf_underload_rtt}{{4.4}{49}{Under-load RTT ECDF for AUT-A at 2.4\,GHz (ping to AP gateway during concurrent TCP load). The ECDF is aggregated over received RTT samples across $n=10$ runs per position}{figure.4.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Key 2.4\,GHz results for AUT-A (Raspberry Pi AP). Values are based on $n=10$ valid runs per metric and position; RTT percentiles are computed per-run and summarized by the median across runs.}}{49}{table.4.1}\protected@file@percent }
-\newlabel{tab:summary_24ghz}{{4.1}{49}{Key 2.4\,GHz results for AUT-A (Raspberry Pi AP). Values are based on $n=10$ valid runs per metric and position; RTT percentiles are computed per-run and summarized by the median across runs}{table.4.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.3}6 GHz Results}{49}{subsection.4.3.3}\protected@file@percent }
-\newlabel{subsec:results_6ghz}{{4.3.3}{49}{6 GHz Results}{subsection.4.3.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.5}{\ignorespaces Tail latency (p99 RTT) for AUT-A at 2.4\,GHz, computed per run and summarized across runs. Baseline corresponds to ping-to-server without load; under-load corresponds to ping-to-AP-gateway during concurrent TCP traffic.}}{50}{figure.4.5}\protected@file@percent }
-\newlabel{fig:p99_boxplot}{{4.5}{50}{Tail latency (p99 RTT) for AUT-A at 2.4\,GHz, computed per run and summarized across runs. Baseline corresponds to ping-to-server without load; under-load corresponds to ping-to-AP-gateway during concurrent TCP traffic}{figure.4.5}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.4}Discussion: Strengths, Limitations, and Root-Cause Analysis}{50}{section.4.4}\protected@file@percent }
-\newlabel{sec:discussion_strengths_limitations}{{4.4}{50}{Discussion: Strengths, Limitations, and Root-Cause Analysis}{section.4.4}{}}
-\newlabel{sec:discussion_root_cause}{{4.4}{50}{Discussion: Strengths, Limitations, and Root-Cause Analysis}{section.4.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.1}Strengths of the methodology and evidence quality}{50}{subsection.4.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.2}Limitations and scope boundaries}{50}{subsection.4.4.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.6}{\ignorespaces Under-load RTT time series for the worst run (by p99) in each regime (Near/Mid). Time is approximate due to ICMP loss and scheduling effects; spikes illustrate transient queue buildup under load.}}{51}{figure.4.6}\protected@file@percent }
-\newlabel{fig:underload_timeseries_worst}{{4.6}{51}{Under-load RTT time series for the worst run (by p99) in each regime (Near/Mid). Time is approximate due to ICMP loss and scheduling effects; spikes illustrate transient queue buildup under load}{figure.4.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.3}Root-cause hypotheses consistent with observed effects}{51}{subsection.4.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Hypothesis H1: Mid operates closer to an airtime/queueing threshold.}{51}{section*.66}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Hypothesis H2: Uplink is more sensitive to reduced link margin and contention.}{52}{section*.67}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Interpretation boundary.}{52}{section*.68}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.5}Interim Conclusion for AUT-A}{52}{section.4.5}\protected@file@percent }
-\newlabel{sec:interim_conclusion_aut_a}{{4.5}{52}{Interim Conclusion for AUT-A}{section.4.5}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {5}Single-AP: Ubiquiti UniFi U7 Pro (AUT-B)}{53}{chapter.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}2.4 GHz Results}{45}{subsection.4.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}5 GHz Results}{45}{subsection.4.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.3}6 GHz Results}{45}{subsection.4.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Single-AP: Ubiquiti UniFi U7 Pro (AUT-B)}{46}{chapter.5}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {5.1}Scope and Setup}{53}{section.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.1}AP configuration profile (baseline)}{53}{subsection.5.1.1}\protected@file@percent }
-\newlabel{sec:autb-baseline}{{5.1.1}{53}{AP configuration profile (baseline)}{subsection.5.1.1}{}}
-\@writefile{toc}{\contentsline {paragraph}{Management plane and versioning}{53}{section*.69}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Platform snapshot (U7 Pro system identity)}{53}{section*.70}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Network topology and addressing}{54}{section*.71}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{SSID design for band isolation}{54}{section*.72}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces Single-band SSIDs for AUT-B (band $\leftrightarrow $ SSID mapping).}}{54}{table.5.1}\protected@file@percent }
-\newlabel{tab:autb-ssids}{{5.1}{54}{Single-band SSIDs for AUT-B (band $\leftrightarrow $ SSID mapping)}{table.5.1}{}}
-\@writefile{toc}{\contentsline {paragraph}{RF operating points (fixed per campaign)}{54}{section*.73}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces AUT-B RF operating points (band, channel, width, power).}}{55}{table.5.2}\protected@file@percent }
-\newlabel{tab:autb-rf}{{5.2}{55}{AUT-B RF operating points (band, channel, width, power)}{table.5.2}{}}
-\@writefile{toc}{\contentsline {paragraph}{Security and management protection (cipher/PMF/rekey)}{55}{section*.74}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Mobility/steering features (baseline Single-AP = ``no roaming policy'')}{55}{section*.75}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Multicast, isolation, and mesh (confound hardening)}{55}{section*.76}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Artifact capture and traceability (aligned with project structure)}{56}{section*.77}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.2}Experiment Suite (same IDs as Chapter 4)}{56}{section.5.2}\protected@file@percent }
-\newlabel{sec:autb-exp-suite}{{5.2}{56}{Experiment Suite (same IDs as Chapter 4)}{section.5.2}{}}
-\@writefile{toc}{\contentsline {paragraph}{Run automation and raw artifact structure}{56}{section*.78}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Applicability note for AUT-B (UniFi U7 Pro)}{56}{section*.79}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.1}\textbf  {[T1]} Baseline Link Characterization (PHY/MAC)}{57}{subsection.5.2.1}\protected@file@percent }
-\newlabel{subsec:autb-t1}{{5.2.1}{57}{\TestID {1} Baseline Link Characterization (PHY/MAC)}{subsection.5.2.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.2}\textbf  {[T2]} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}{57}{subsection.5.2.2}\protected@file@percent }
-\newlabel{subsec:autb-t2}{{5.2.2}{57}{\TestID {2} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}{subsection.5.2.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.3}\textbf  {[T3]} UDP Throughput, Loss, and Jitter}{58}{subsection.5.2.3}\protected@file@percent }
-\newlabel{subsec:autb-t3}{{5.2.3}{58}{\TestID {3} UDP Throughput, Loss, and Jitter}{subsection.5.2.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.4}\textbf  {[T4]} Latency and Tail Latency}{58}{subsection.5.2.4}\protected@file@percent }
-\newlabel{subsec:autb-t4}{{5.2.4}{58}{\TestID {4} Latency and Tail Latency}{subsection.5.2.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.5}\textbf  {[T5]} Bufferbloat and Queueing Effects under Load}{59}{subsection.5.2.5}\protected@file@percent }
-\newlabel{subsec:autb-t5}{{5.2.5}{59}{\TestID {5} Bufferbloat and Queueing Effects under Load}{subsection.5.2.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.6}\textbf  {[T6]} Coverage/Spatial Performance (heatmaps)}{59}{subsection.5.2.6}\protected@file@percent }
-\newlabel{subsec:autb-t6}{{5.2.6}{59}{\TestID {6} Coverage/Spatial Performance (heatmaps)}{subsection.5.2.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.7}\textbf  {[T7]} Multi-client Fairness}{59}{subsection.5.2.7}\protected@file@percent }
-\newlabel{subsec:autb-t7}{{5.2.7}{59}{\TestID {7} Multi-client Fairness}{subsection.5.2.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.8}\textbf  {[T8]} Stability: long-run test}{60}{subsection.5.2.8}\protected@file@percent }
-\newlabel{subsec:autb-t8}{{5.2.8}{60}{\TestID {8} Stability: long-run test}{subsection.5.2.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.9}\textbf  {[T9]} Energy/Efficiency (optional but recommended)}{60}{subsection.5.2.9}\protected@file@percent }
-\newlabel{subsec:autb-t9}{{5.2.9}{60}{\TestID {9} Energy/Efficiency (optional but recommended)}{subsection.5.2.9}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.3}Results by Band}{60}{section.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.1}2.4 GHz Results}{60}{subsection.5.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.2}5 GHz Results}{60}{subsection.5.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.3}6 GHz Results}{60}{subsection.5.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.4}Discussion: Strengths, Limitations, and Root-Cause Analysis}{60}{section.5.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.5}Interim Conclusion for AUT-B}{60}{section.5.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {6}Single-AP: Cisco Catalyst C9115 (AUT-C)}{61}{chapter.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Scope and Setup}{46}{section.5.1}\protected@file@percent }
+\newlabel{sec:5-1-scope-setup}{{5.1}{46}{Scope and Setup}{section.5.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.1}AP configuration profile (baseline)}{46}{subsection.5.1.1}\protected@file@percent }
+\newlabel{subsec:5-1-1-ap-config-baseline}{{5.1.1}{46}{AP configuration profile (baseline)}{subsection.5.1.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Management plane and versioning}{46}{section*.60}\protected@file@percent }
+\newlabel{subsubsec:5-1-1-mgmt-plane-versioning}{{5.1.1}{46}{Management plane and versioning}{section*.60}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Platform snapshot (U7 Pro system identity)}{47}{section*.61}\protected@file@percent }
+\newlabel{subsubsec:5-1-1-platform-snapshot}{{5.1.1}{47}{Platform snapshot (U7 Pro system identity)}{section*.61}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Network topology and addressing}{47}{section*.62}\protected@file@percent }
+\newlabel{subsubsec:5-1-1-network-topology-addressing}{{5.1.1}{47}{Network topology and addressing}{section*.62}{}}
+\@writefile{toc}{\contentsline {subsubsection}{SSID design for band isolation}{47}{section*.63}\protected@file@percent }
+\newlabel{subsubsec:5-1-1-ssid-band-isolation}{{5.1.1}{47}{SSID design for band isolation}{section*.63}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces Single-band SSIDs for AUT-B (band $\leftrightarrow $ SSID mapping).}}{48}{table.5.1}\protected@file@percent }
+\newlabel{tab:autb_single_band_ssids}{{5.1}{48}{Single-band SSIDs for AUT-B (band $\leftrightarrow $ SSID mapping)}{table.5.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{RF operating points (fixed per campaign)}{48}{section*.64}\protected@file@percent }
+\newlabel{subsubsec:5-1-1-rf-operating-points}{{5.1.1}{48}{RF operating points (fixed per campaign)}{section*.64}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces AUT-B RF operating points (band, channel, width, power).}}{48}{table.5.2}\protected@file@percent }
+\newlabel{tab:autb_rf_operating_points}{{5.2}{48}{AUT-B RF operating points (band, channel, width, power)}{table.5.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Security and management protection (cipher / PMF / rekey)}{48}{section*.65}\protected@file@percent }
+\newlabel{subsubsec:5-1-1-security-pmf-rekey}{{5.1.1}{48}{Security and management protection (cipher / PMF / rekey)}{section*.65}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Mobility/steering features (Single-AP baseline)}{49}{section*.66}\protected@file@percent }
+\newlabel{subsubsec:5-1-1-mobility-steering-singleap}{{5.1.1}{49}{Mobility/steering features (Single-AP baseline)}{section*.66}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Multicast, isolation, and mesh (overhead and path control)}{49}{section*.67}\protected@file@percent }
+\newlabel{subsubsec:5-1-1-multicast-isolation-mesh}{{5.1.1}{49}{Multicast, isolation, and mesh (overhead and path control)}{section*.67}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Artifact capture and traceability}{49}{section*.68}\protected@file@percent }
+\newlabel{subsubsec:5-1-1-artifact-capture-traceability}{{5.1.1}{49}{Artifact capture and traceability}{section*.68}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Band matrix for AUT-B (baseline intention)}{49}{section*.69}\protected@file@percent }
+\newlabel{subsubsec:5-1-1-band-matrix-autb}{{5.1.1}{49}{Band matrix for AUT-B (baseline intention)}{section*.69}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}Experiment Suite (IDs consistent with Chapter 4)}{50}{section.5.2}\protected@file@percent }
+\newlabel{sec:5-2-experiment-suite}{{5.2}{50}{Experiment Suite (IDs consistent with Chapter 4)}{section.5.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.1}\textbf  {[T1]} Baseline Link Characterization (PHY/MAC)}{51}{subsection.5.2.1}\protected@file@percent }
+\newlabel{subsec:5-2-1-t1-phy-mac}{{5.2.1}{51}{\TestID {1} Baseline Link Characterization (PHY/MAC)}{subsection.5.2.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.2}\textbf  {[T2]} TCP Throughput (Downlink/Uplink), interpretation guided by RFC 6349}{51}{subsection.5.2.2}\protected@file@percent }
+\newlabel{subsec:5-2-2-t2-tcp-rfc6349}{{5.2.2}{51}{\TestID {2} TCP Throughput (Downlink/Uplink), interpretation guided by RFC 6349}{subsection.5.2.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.3}\textbf  {[T3]} UDP Throughput, Loss, and Jitter}{52}{subsection.5.2.3}\protected@file@percent }
+\newlabel{subsec:5-2-3-t3-udp-loss-jitter}{{5.2.3}{52}{\TestID {3} UDP Throughput, Loss, and Jitter}{subsection.5.2.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.4}\textbf  {[T4]} Latency and Tail Latency}{52}{subsection.5.2.4}\protected@file@percent }
+\newlabel{subsec:5-2-4-t4-latency-tail}{{5.2.4}{52}{\TestID {4} Latency and Tail Latency}{subsection.5.2.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.5}\textbf  {[T5]} Bufferbloat and Queueing Effects under Load}{52}{subsection.5.2.5}\protected@file@percent }
+\newlabel{subsec:5-2-5-t5-bufferbloat-queueing}{{5.2.5}{52}{\TestID {5} Bufferbloat and Queueing Effects under Load}{subsection.5.2.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.6}\textbf  {[T6]} Coverage / Spatial Performance (Heatmaps)}{53}{subsection.5.2.6}\protected@file@percent }
+\newlabel{subsec:5-2-6-t6-coverage-heatmaps}{{5.2.6}{53}{\TestID {6} Coverage / Spatial Performance (Heatmaps)}{subsection.5.2.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.7}\textbf  {[T7]} Multi-client Fairness}{53}{subsection.5.2.7}\protected@file@percent }
+\newlabel{subsec:5-2-7-t7-multiclient-fairness}{{5.2.7}{53}{\TestID {7} Multi-client Fairness}{subsection.5.2.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.8}\textbf  {[T8]} Stability: Long-run Test}{53}{subsection.5.2.8}\protected@file@percent }
+\newlabel{subsec:5-2-8-t8-stability-longrun}{{5.2.8}{53}{\TestID {8} Stability: Long-run Test}{subsection.5.2.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.3}Overview of Results and Reading Guide}{54}{section.5.3}\protected@file@percent }
+\newlabel{sec:5-3-overview-reading-guide}{{5.3}{54}{Overview of Results and Reading Guide}{section.5.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.4}TCP Goodput across Bands and Distances}{55}{section.5.4}\protected@file@percent }
+\newlabel{sec:ch5_tcp_goodput}{{5.4}{55}{TCP Goodput across Bands and Distances}{section.5.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4.1}Downlink TCP goodput (Figure 5.x: \texttt  {T2\_tcp\_DL\_bar\_\_bands\_by\_distance})}{55}{subsection.5.4.1}\protected@file@percent }
+\newlabel{subsec:ch5_tcp_dl}{{5.4.1}{55}{Downlink TCP goodput (Figure 5.x: \texttt {T2\_tcp\_DL\_bar\_\_bands\_by\_distance})}{subsection.5.4.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Downlink TCP receiver-side goodput across bands and distances (\texttt  {T2\_tcp\_DL\_bar\_\_bands\_by\_distance}).}}{55}{figure.5.1}\protected@file@percent }
+\newlabel{fig:T2_tcp_DL_bar__bands_by_distance}{{5.1}{55}{Downlink TCP receiver-side goodput across bands and distances (\texttt {T2\_tcp\_DL\_bar\_\_bands\_by\_distance})}{figure.5.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4.2}Uplink TCP goodput (Figure 5.y: \texttt  {T2\_tcp\_UL\_bar\_\_bands\_by\_distance})}{56}{subsection.5.4.2}\protected@file@percent }
+\newlabel{subsec:ch5_tcp_ul}{{5.4.2}{56}{Uplink TCP goodput (Figure 5.y: \texttt {T2\_tcp\_UL\_bar\_\_bands\_by\_distance})}{subsection.5.4.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.2}{\ignorespaces Uplink TCP receiver-side goodput across bands and distances (\texttt  {T2\_tcp\_UL\_bar\_\_bands\_by\_distance}).}}{57}{figure.5.2}\protected@file@percent }
+\newlabel{fig:T2_tcp_UL_bar__bands_by_distance}{{5.2}{57}{Uplink TCP receiver-side goodput across bands and distances (\texttt {T2\_tcp\_UL\_bar\_\_bands\_by\_distance})}{figure.5.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Key takeaways (anchored, quantitative)}{57}{section*.70}\protected@file@percent }
+\newlabel{subsubsec:ch5_tcp_key_takeaways}{{5.4.2}{57}{Key takeaways (anchored, quantitative)}{section*.70}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.5}Latency and Tail Behavior}{58}{section.5.5}\protected@file@percent }
+\newlabel{sec:ch5_latency_tail}{{5.5}{58}{Latency and Tail Behavior}{section.5.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5.1}Near: RTT distribution under baseline vs under-load (Figure 5.*a: \texttt  {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_near})}{58}{subsection.5.5.1}\protected@file@percent }
+\newlabel{subsec:ch5_rtt_near}{{5.5.1}{58}{Near: RTT distribution under baseline vs under-load (Figure 5.*a: \texttt {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_near})}{subsection.5.5.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces Empirical CDF of ICMP RTT at near placement, baseline vs under-load (\texttt  {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_near}).}}{58}{figure.5.3}\protected@file@percent }
+\newlabel{fig:T4_rtt_cdf__bands_overlay__distance_near}{{5.3}{58}{Empirical CDF of ICMP RTT at near placement, baseline vs under-load (\texttt {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_near})}{figure.5.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5.2}Mid: RTT distribution under baseline vs under-load (Figure 5.*b: \texttt  {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_mid})}{59}{subsection.5.5.2}\protected@file@percent }
+\newlabel{subsec:ch5_rtt_mid}{{5.5.2}{59}{Mid: RTT distribution under baseline vs under-load (Figure 5.*b: \texttt {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_mid})}{subsection.5.5.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces Empirical CDF of ICMP RTT at mid placement, baseline vs under-load (\texttt  {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_mid}).}}{59}{figure.5.4}\protected@file@percent }
+\newlabel{fig:T4_rtt_cdf__bands_overlay__distance_mid}{{5.4}{59}{Empirical CDF of ICMP RTT at mid placement, baseline vs under-load (\texttt {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_mid})}{figure.5.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5.3}Far: RTT distribution under baseline vs under-load (Figure 5.*c: \texttt  {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_far})}{60}{subsection.5.5.3}\protected@file@percent }
+\newlabel{subsec:ch5_rtt_far}{{5.5.3}{60}{Far: RTT distribution under baseline vs under-load (Figure 5.*c: \texttt {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_far})}{subsection.5.5.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.5}{\ignorespaces Empirical CDF of ICMP RTT at far placement, baseline vs under-load (\texttt  {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_far}).}}{60}{figure.5.5}\protected@file@percent }
+\newlabel{fig:T4_rtt_cdf__bands_overlay__distance_far}{{5.5}{60}{Empirical CDF of ICMP RTT at far placement, baseline vs under-load (\texttt {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_far})}{figure.5.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Connection to TCP goodput (Sections 5.4 and 5.5).}{61}{section*.71}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.6}UDP Capacity and QoS Indicators}{61}{section.5.6}\protected@file@percent }
+\newlabel{sec:ch5_udp_qos}{{5.6}{61}{UDP Capacity and QoS Indicators}{section.5.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6.1}UDP throughput versus offered load (Near/Mid/Far)}{61}{subsection.5.6.1}\protected@file@percent }
+\newlabel{subsec:ch5_udp_throughput_offered}{{5.6.1}{61}{UDP throughput versus offered load (Near/Mid/Far)}{subsection.5.6.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.6}{\ignorespaces UDP achieved throughput versus offered load at near placement (\texttt  {T3\_udp\_throughput\_\_bands\_overlay\_\_distance\_near}).}}{62}{figure.5.6}\protected@file@percent }
+\newlabel{fig:T3_udp_throughput__bands_overlay__distance_near}{{5.6}{62}{UDP achieved throughput versus offered load at near placement (\texttt {T3\_udp\_throughput\_\_bands\_overlay\_\_distance\_near})}{figure.5.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.7}{\ignorespaces UDP achieved throughput versus offered load at mid placement (\texttt  {T3\_udp\_throughput\_\_bands\_overlay\_\_distance\_mid}).}}{62}{figure.5.7}\protected@file@percent }
+\newlabel{fig:T3_udp_throughput__bands_overlay__distance_mid}{{5.7}{62}{UDP achieved throughput versus offered load at mid placement (\texttt {T3\_udp\_throughput\_\_bands\_overlay\_\_distance\_mid})}{figure.5.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.8}{\ignorespaces UDP achieved throughput versus offered load at far placement (\texttt  {T3\_udp\_throughput\_\_bands\_overlay\_\_distance\_far}).}}{63}{figure.5.8}\protected@file@percent }
+\newlabel{fig:T3_udp_throughput__bands_overlay__distance_far}{{5.8}{63}{UDP achieved throughput versus offered load at far placement (\texttt {T3\_udp\_throughput\_\_bands\_overlay\_\_distance\_far})}{figure.5.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6.2}UDP loss behavior under increasing load (Representative: near)}{64}{subsection.5.6.2}\protected@file@percent }
+\newlabel{subsec:ch5_udp_loss_near}{{5.6.2}{64}{UDP loss behavior under increasing load (Representative: near)}{subsection.5.6.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.9}{\ignorespaces UDP loss versus offered load at near placement (\texttt  {T3\_udp\_loss\_\_bands\_overlay\_\_distance\_near}).}}{64}{figure.5.9}\protected@file@percent }
+\newlabel{fig:T3_udp_loss__bands_overlay__distance_near}{{5.9}{64}{UDP loss versus offered load at near placement (\texttt {T3\_udp\_loss\_\_bands\_overlay\_\_distance\_near})}{figure.5.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6.3}UDP jitter under increasing load (Representative: near)}{65}{subsection.5.6.3}\protected@file@percent }
+\newlabel{subsec:ch5_udp_jitter_near}{{5.6.3}{65}{UDP jitter under increasing load (Representative: near)}{subsection.5.6.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.10}{\ignorespaces UDP jitter versus offered load at near placement (\texttt  {T3\_udp\_jitter\_\_bands\_overlay\_\_distance\_near}).}}{65}{figure.5.10}\protected@file@percent }
+\newlabel{fig:T3_udp_jitter__bands_overlay__distance_near}{{5.10}{65}{UDP jitter versus offered load at near placement (\texttt {T3\_udp\_jitter\_\_bands\_overlay\_\_distance\_near})}{figure.5.10}{}}
+\@writefile{toc}{\contentsline {paragraph}{Implications for applications.}{65}{section*.72}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.7}Stability Over Time}{66}{section.5.7}\protected@file@percent }
+\newlabel{sec:ch5_stability_time}{{5.7}{66}{Stability Over Time}{section.5.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7.1}Throughput stability timeseries}{66}{subsection.5.7.1}\protected@file@percent }
+\newlabel{subsec:ch5_tp_stability_timeseries}{{5.7.1}{66}{Throughput stability timeseries}{subsection.5.7.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.11}{\ignorespaces Throughput stability timeseries at near placement (\texttt  {T8\_tp\_timeseries\_\_bands\_overlay\_\_distance\_near}).}}{66}{figure.5.11}\protected@file@percent }
+\newlabel{fig:T8_tp_timeseries__bands_overlay__distance_near}{{5.11}{66}{Throughput stability timeseries at near placement (\texttt {T8\_tp\_timeseries\_\_bands\_overlay\_\_distance\_near})}{figure.5.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7.2}Tail latency stability (RTT p95) timeseries}{67}{subsection.5.7.2}\protected@file@percent }
+\newlabel{subsec:ch5_tail_latency_p95_timeseries}{{5.7.2}{67}{Tail latency stability (RTT p95) timeseries}{subsection.5.7.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.12}{\ignorespaces Tail latency stability timeseries (RTT p95) at near placement (\texttt  {T8\_rtt\_p95\_timeseries\_\_bands\_overlay\_\_distance\_near}).}}{67}{figure.5.12}\protected@file@percent }
+\newlabel{fig:T8_rtt_p95_timeseries__bands_overlay__distance_near}{{5.12}{67}{Tail latency stability timeseries (RTT p95) at near placement (\texttt {T8\_rtt\_p95\_timeseries\_\_bands\_overlay\_\_distance\_near})}{figure.5.12}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.8}Synthesis and Cross-metric Discussion}{68}{section.5.8}\protected@file@percent }
+\newlabel{sec:ch5_synthesis_cross_metric}{{5.8}{68}{Synthesis and Cross-metric Discussion}{section.5.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.8.1}S1: Band trade-offs (TCP goodput vs tail latency vs UDP loss/jitter)}{68}{subsection.5.8.1}\protected@file@percent }
+\newlabel{subsec:ch5_s1_band_tradeoffs}{{5.8.1}{68}{S1: Band trade-offs (TCP goodput vs tail latency vs UDP loss/jitter)}{subsection.5.8.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.8.2}S2: Distance sensitivity (which band degrades fastest with distance)}{69}{subsection.5.8.2}\protected@file@percent }
+\newlabel{subsec:ch5_s2_distance_sensitivity}{{5.8.2}{69}{S2: Distance sensitivity (which band degrades fastest with distance)}{subsection.5.8.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.8.3}S3: Operational guidance (thesis-scoped empirical guidance, not commercial advice)}{70}{subsection.5.8.3}\protected@file@percent }
+\newlabel{subsec:ch5_s3_operational_guidance}{{5.8.3}{70}{S3: Operational guidance (thesis-scoped empirical guidance, not commercial advice)}{subsection.5.8.3}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {6}Single-AP: Cisco Catalyst C9115 (AUT-C)}{71}{chapter.6}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {6.1}Scope and Setup}{61}{section.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1.1}AP configuration profile (baseline)}{61}{subsection.6.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1.2}Client configuration profile}{61}{subsection.6.1.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1.3}Band matrix for this AUT}{61}{subsection.6.1.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6.2}Experiment Suite (same IDs as Chapter 4)}{62}{section.6.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.1}\textbf  {[T1]} Baseline Link Characterization (PHY/MAC)}{62}{subsection.6.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.2}\textbf  {[T2]} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}{62}{subsection.6.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.3}\textbf  {[T3]} UDP Throughput, Loss, and Jitter}{62}{subsection.6.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.4}\textbf  {[T4]} Latency and Tail Latency}{62}{subsection.6.2.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.5}\textbf  {[T5]} Bufferbloat and Queueing Effects under Load}{62}{subsection.6.2.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.6}\textbf  {[T6]} Coverage/Spatial Performance (heatmaps)}{62}{subsection.6.2.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.7}\textbf  {[T7]} Multi-client Fairness}{62}{subsection.6.2.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.8}\textbf  {[T8]} Stability: long-run test}{62}{subsection.6.2.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.9}\textbf  {[T9]} Energy/Efficiency (optional but recommended)}{62}{subsection.6.2.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6.3}Results by Band}{62}{section.6.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.1}2.4 GHz Results}{62}{subsection.6.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.2}5 GHz Results}{62}{subsection.6.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.3}6 GHz Results (\textbf  {N/A (document reason)})}{62}{subsection.6.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6.4}Discussion: Strengths, Limitations, and Root-Cause Analysis}{62}{section.6.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6.5}Interim Conclusion for AUT-C}{62}{section.6.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {7}Cross-Platform Comparison (Single-AP)}{63}{chapter.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.1}Scope and Setup}{71}{section.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1.1}AP configuration profile (baseline)}{71}{subsection.6.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1.2}Client configuration profile}{71}{subsection.6.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1.3}Band matrix for this AUT}{71}{subsection.6.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.2}Experiment Suite (same IDs as Chapter 4)}{72}{section.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.1}\textbf  {[T1]} Baseline Link Characterization (PHY/MAC)}{72}{subsection.6.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.2}\textbf  {[T2]} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}{72}{subsection.6.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.3}\textbf  {[T3]} UDP Throughput, Loss, and Jitter}{72}{subsection.6.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.4}\textbf  {[T4]} Latency and Tail Latency}{72}{subsection.6.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.5}\textbf  {[T5]} Bufferbloat and Queueing Effects under Load}{72}{subsection.6.2.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.6}\textbf  {[T6]} Coverage/Spatial Performance (heatmaps)}{72}{subsection.6.2.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.7}\textbf  {[T7]} Multi-client Fairness}{72}{subsection.6.2.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.8}\textbf  {[T8]} Stability: long-run test}{72}{subsection.6.2.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.3}Results by Band}{72}{section.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.1}2.4 GHz Results}{72}{subsection.6.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.2}5 GHz Results}{72}{subsection.6.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.3}6 GHz Results (\textbf  {N/A (document reason)})}{72}{subsection.6.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.4}Discussion: Strengths, Limitations, and Root-Cause Analysis}{72}{section.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.5}Interim Conclusion for AUT-C}{72}{section.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {7}Cross-Platform Comparison (Single-AP)}{73}{chapter.7}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {7.1}Common-denominator comparison (fair comparison)}{63}{section.7.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7.2}Best-case comparison (platform-optimized)}{63}{section.7.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7.3}Explanatory analysis: PHY/MAC indicators vs performance}{63}{section.7.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7.4}Reproducibility and sensitivity analysis}{63}{section.7.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7.5}Single-AP Summary}{63}{section.7.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {part}{II\hspace  {1em}Multi-AP Evaluation (Interference, Load Distribution, Roaming)}{64}{part.2}\protected@file@percent }
-\newlabel{part:multi}{{II}{65}{Multi-AP Evaluation (Interference, Load Distribution, Roaming)}{part.2}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {8}Multi-AP Methodology and Scenarios}{65}{chapter.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.1}Common-denominator comparison (fair comparison)}{73}{section.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.2}Best-case comparison (platform-optimized)}{73}{section.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.3}Explanatory analysis: PHY/MAC indicators vs performance}{73}{section.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.4}Reproducibility and sensitivity analysis}{73}{section.7.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.5}Single-AP Summary}{73}{section.7.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {part}{II\hspace  {1em}Multi-AP Evaluation (Interference, Load Distribution, Roaming)}{74}{part.2}\protected@file@percent }
+\newlabel{part:multi}{{II}{75}{Multi-AP Evaluation (Interference, Load Distribution, Roaming)}{part.2}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {8}Multi-AP Methodology and Scenarios}{75}{chapter.8}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {8.1}Multi-AP Topologies}{66}{section.8.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.1.1}Topology M1: 2-AP line (coverage overlap controlled)}{66}{subsection.8.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.1.2}Topology M2: 3-AP triangle (dense area)}{66}{subsection.8.1.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.1.3}Topology M3: mixed-band planning (2.4/5/6 separation)}{66}{subsection.8.1.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {8.2}Roaming Profiles}{66}{section.8.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.2.1}R0: baseline roaming (no 11k/v/r enhancements)}{66}{subsection.8.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.2.2}R1: assisted roaming (11k/11v where available)}{66}{subsection.8.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.2.3}R2: fast transition (11r where available)}{66}{subsection.8.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {8.3}Multi-AP Metrics}{66}{section.8.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.3.1}Handoff time, outage time, throughput dip area}{66}{subsection.8.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.3.2}Fairness across APs and clients}{66}{subsection.8.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.3.3}Interference sensitivity (co-channel/adjacent-channel)}{66}{subsection.8.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {8.4}Multi-AP Experiment IDs (shared across all AUTs)}{66}{section.8.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.4.1}\textbf  {[T10]} Static Multi-AP Interference (same channel / adjacent channel)}{66}{subsection.8.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.4.2}\textbf  {[T11]} Load Distribution and Airtime Fairness}{66}{subsection.8.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.4.3}\textbf  {[T12]} Roaming Under Load (R0/R1/R2)}{66}{subsection.8.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.4.4}\textbf  {[T13]} Band Steering / 6 GHz Preference (if supported)}{66}{subsection.8.4.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.4.5}\textbf  {[T14]} Resilience (AP reboot/failure, recovery)}{66}{subsection.8.4.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.4.6}\textbf  {[T15]} Long-run Multi-AP Stability (hours/days)}{66}{subsection.8.4.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {9}Multi-AP: Raspberry Pi CM4 + Intel AX210 (AUT-A)}{67}{chapter.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8.1}Multi-AP Topologies}{76}{section.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1.1}Topology M1: 2-AP line (coverage overlap controlled)}{76}{subsection.8.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1.2}Topology M2: 3-AP triangle (dense area)}{76}{subsection.8.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1.3}Topology M3: mixed-band planning (2.4/5/6 separation)}{76}{subsection.8.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8.2}Roaming Profiles}{76}{section.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2.1}R0: baseline roaming (no 11k/v/r enhancements)}{76}{subsection.8.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2.2}R1: assisted roaming (11k/11v where available)}{76}{subsection.8.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2.3}R2: fast transition (11r where available)}{76}{subsection.8.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8.3}Multi-AP Metrics}{76}{section.8.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3.1}Handoff time, outage time, throughput dip area}{76}{subsection.8.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3.2}Fairness across APs and clients}{76}{subsection.8.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3.3}Interference sensitivity (co-channel/adjacent-channel)}{76}{subsection.8.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8.4}Multi-AP Experiment IDs (shared across all AUTs)}{76}{section.8.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4.1}\textbf  {[T10]} Static Multi-AP Interference (same channel / adjacent channel)}{76}{subsection.8.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4.2}\textbf  {[T11]} Load Distribution and Airtime Fairness}{76}{subsection.8.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4.3}\textbf  {[T12]} Roaming Under Load (R0/R1/R2)}{76}{subsection.8.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4.4}\textbf  {[T13]} Band Steering / 6 GHz Preference (if supported)}{76}{subsection.8.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4.5}\textbf  {[T14]} Resilience (AP reboot/failure, recovery)}{76}{subsection.8.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4.6}\textbf  {[T15]} Long-run Multi-AP Stability (hours/days)}{76}{subsection.8.4.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {9}Multi-AP: Raspberry Pi CM4 + Intel AX210 (AUT-A)}{77}{chapter.9}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {9.1}Deployment Model}{67}{section.9.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.1.1}Homogeneous (if multiple Pi APs available)}{67}{subsection.9.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.1.2}Heterogeneous (Pi participates with other APs) }{67}{subsection.9.1.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.2}Experiments by Band}{67}{section.9.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.2.1}2.4 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{67}{subsection.9.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.2.2}5 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{67}{subsection.9.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.2.3}6 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{67}{subsection.9.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.3}Roaming Profiles (R0/R1/R2) feasibility and configuration}{67}{section.9.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.4}Results and Discussion}{67}{section.9.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9.5}Interim Conclusion for AUT-A (Multi-AP)}{67}{section.9.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {10}Multi-AP: Ubiquiti UniFi U7 Pro (AUT-B)}{68}{chapter.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.1}Deployment Model}{77}{section.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1.1}Homogeneous (if multiple Pi APs available)}{77}{subsection.9.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1.2}Heterogeneous (Pi participates with other APs) }{77}{subsection.9.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.2}Experiments by Band}{77}{section.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2.1}2.4 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{77}{subsection.9.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2.2}5 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{77}{subsection.9.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2.3}6 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{77}{subsection.9.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.3}Roaming Profiles (R0/R1/R2) feasibility and configuration}{77}{section.9.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.4}Results and Discussion}{77}{section.9.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.5}Interim Conclusion for AUT-A (Multi-AP)}{77}{section.9.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {10}Multi-AP: Ubiquiti UniFi U7 Pro (AUT-B)}{78}{chapter.10}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {10.1}Deployment Model}{68}{section.10.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.1.1}Homogeneous (if multiple U7 Pro units available)}{68}{subsection.10.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.1.2}Heterogeneous (U7 Pro participates with other APs)}{68}{subsection.10.1.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10.2}Experiments by Band}{68}{section.10.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.2.1}2.4 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{68}{subsection.10.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.2.2}5 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{68}{subsection.10.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.2.3}6 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{68}{subsection.10.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10.3}Roaming Profiles (R0/R1/R2) feasibility and configuration}{68}{section.10.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10.4}Results and Discussion}{68}{section.10.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10.5}Interim Conclusion for AUT-B (Multi-AP)}{68}{section.10.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {11}Multi-AP: Cisco Catalyst C9115 (AUT-C)}{69}{chapter.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.1}Deployment Model}{78}{section.10.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.1.1}Homogeneous (if multiple U7 Pro units available)}{78}{subsection.10.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.1.2}Heterogeneous (U7 Pro participates with other APs)}{78}{subsection.10.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.2}Experiments by Band}{78}{section.10.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.2.1}2.4 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{78}{subsection.10.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.2.2}5 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{78}{subsection.10.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.2.3}6 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{78}{subsection.10.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.3}Roaming Profiles (R0/R1/R2) feasibility and configuration}{78}{section.10.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.4}Results and Discussion}{78}{section.10.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.5}Interim Conclusion for AUT-B (Multi-AP)}{78}{section.10.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {11}Multi-AP: Cisco Catalyst C9115 (AUT-C)}{79}{chapter.11}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {11.1}Deployment Model}{69}{section.11.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {11.1.1}Homogeneous (if multiple C9115 units available)}{69}{subsection.11.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {11.1.2}Heterogeneous (C9115 participates with other APs)}{69}{subsection.11.1.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {11.2}Experiments by Band}{69}{section.11.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {11.2.1}2.4 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{69}{subsection.11.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {11.2.2}5 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{69}{subsection.11.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {11.2.3}6 GHz: \textbf  {N/A (document reason)}}{69}{subsection.11.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {11.3}Roaming Profiles (R0/R1/R2) feasibility and configuration}{69}{section.11.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {11.4}Results and Discussion}{69}{section.11.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {11.5}Interim Conclusion for AUT-C (Multi-AP)}{69}{section.11.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {12}Cross-Platform Comparison (Multi-AP)}{70}{chapter.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11.1}Deployment Model}{79}{section.11.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.1.1}Homogeneous (if multiple C9115 units available)}{79}{subsection.11.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.1.2}Heterogeneous (C9115 participates with other APs)}{79}{subsection.11.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11.2}Experiments by Band}{79}{section.11.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.2.1}2.4 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{79}{subsection.11.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.2.2}5 GHz: \textbf  {[T10]}--\textbf  {[T15]}}{79}{subsection.11.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.2.3}6 GHz: \textbf  {N/A (document reason)}}{79}{subsection.11.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11.3}Roaming Profiles (R0/R1/R2) feasibility and configuration}{79}{section.11.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11.4}Results and Discussion}{79}{section.11.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11.5}Interim Conclusion for AUT-C (Multi-AP)}{79}{section.11.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {12}Cross-Platform Comparison (Multi-AP)}{80}{chapter.12}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {12.1}Interference and capacity in dense deployments}{70}{section.12.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {12.2}Roaming robustness under load}{70}{section.12.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {12.3}Band strategy: 2.4 vs 5 vs 6 GHz outcomes}{70}{section.12.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {12.4}Operational recommendations and design guidelines}{70}{section.12.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {13}General Discussion, Limitations, and Validity}{71}{chapter.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12.1}Interference and capacity in dense deployments}{80}{section.12.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12.2}Roaming robustness under load}{80}{section.12.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12.3}Band strategy: 2.4 vs 5 vs 6 GHz outcomes}{80}{section.12.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12.4}Operational recommendations and design guidelines}{80}{section.12.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {13}General Discussion, Limitations, and Validity}{81}{chapter.13}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {13.1}Internal validity (controls, confounders, bias)}{71}{section.13.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {13.2}External validity (generalizability)}{71}{section.13.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {13.3}Measurement uncertainty and repeatability}{71}{section.13.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {13.4}Regulatory and feature-availability constraints}{71}{section.13.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {14}Conclusion and Future Work}{72}{chapter.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {13.1}Internal validity (controls, confounders, bias)}{81}{section.13.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {13.2}External validity (generalizability)}{81}{section.13.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {13.3}Measurement uncertainty and repeatability}{81}{section.13.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {13.4}Regulatory and feature-availability constraints}{81}{section.13.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {14}Conclusion and Future Work}{82}{chapter.14}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {14.1}Summary of findings (Single vs Multi)}{72}{section.14.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {14.2}Contributions and artifacts (datasets, scripts)}{72}{section.14.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {14.3}Future directions (modeling, optimization, new PHY/MAC features)}{72}{section.14.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {A}Raspberry Pi AP Setup and Troubleshooting Journal}{73}{appendix.A}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {14.1}Summary of findings (Single vs Multi)}{82}{section.14.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {14.2}Contributions and artifacts (datasets, scripts)}{82}{section.14.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {14.3}Future directions (modeling, optimization, new PHY/MAC features)}{82}{section.14.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {A}Raspberry Pi AP Setup and Troubleshooting Journal}{83}{appendix.A}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{app:rpi_ap_journal}{{A}{73}{Raspberry Pi AP Setup and Troubleshooting Journal}{appendix.A}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {A.1}Purpose and Scope}{73}{section.A.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.2}Platform Snapshot}{73}{section.A.2}\protected@file@percent }
-\newlabel{sec:app_platform_snapshot}{{A.2}{73}{Platform Snapshot}{section.A.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {A.3}Initial System Identification and Baseline Checks}{73}{section.A.3}\protected@file@percent }
-\newlabel{sec:app_baseline_checks}{{A.3}{73}{Initial System Identification and Baseline Checks}{section.A.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.3.1}OS and Kernel Confirmation}{73}{subsection.A.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.3.2}Hardware Model and CPU}{74}{subsection.A.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.3.3}Network Interfaces}{74}{subsection.A.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.3.4}Confirm AP Capability (nl80211)}{74}{subsection.A.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.4}First Attempt with a Wi-Fi 7 Card: Kernel Panic}{74}{section.A.4}\protected@file@percent }
-\newlabel{sec:app_wifi7_panic}{{A.4}{74}{First Attempt with a Wi-Fi 7 Card: Kernel Panic}{section.A.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.4.1}Symptom}{74}{subsection.A.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.4.2}Evidence}{75}{subsection.A.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.4.3}Decision}{75}{subsection.A.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.5}Hardware Change: Intel AX210 (Wi-Fi 6E)}{75}{section.A.5}\protected@file@percent }
-\newlabel{sec:app_ax210_switch}{{A.5}{75}{Hardware Change: Intel AX210 (Wi-Fi 6E)}{section.A.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.5.1}Device Detection and Driver Binding}{75}{subsection.A.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.5.2}Firmware Load Confirmation}{75}{subsection.A.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.6}Networking Approach: Netplan + NetworkManager}{75}{section.A.6}\protected@file@percent }
-\newlabel{sec:app_netplan_nm}{{A.6}{75}{Networking Approach: Netplan + NetworkManager}{section.A.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.6.1}Rationale}{75}{subsection.A.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.6.2}Renderer Verification}{76}{subsection.A.6.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.6.3}Disable cloud-init Network Overrides}{76}{subsection.A.6.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.7}Baseline Working AP: 2.4 GHz Hotspot}{76}{section.A.7}\protected@file@percent }
-\newlabel{sec:app_24ghz_hotspot}{{A.7}{76}{Baseline Working AP: 2.4 GHz Hotspot}{section.A.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.7.1}AP Creation with \texttt  {nmcli}}{76}{subsection.A.7.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.7.2}Note on Scanning Commands in AP Mode}{77}{subsection.A.7.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.8}Attempted Migration to 5 GHz: Channel 36 Timeout}{77}{section.A.8}\protected@file@percent }
-\newlabel{sec:app_5ghz_fail}{{A.8}{77}{Attempted Migration to 5 GHz: Channel 36 Timeout}{section.A.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.8.1}Objective}{77}{subsection.A.8.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.8.2}Failure Mode}{77}{subsection.A.8.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.8.3}Log Collection}{77}{subsection.A.8.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.9}Regulatory Domain Investigation (FR) and Channel Operability}{78}{section.A.9}\protected@file@percent }
-\newlabel{sec:app_regdom_investigation}{{A.9}{78}{Regulatory Domain Investigation (FR) and Channel Operability}{section.A.9}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.9.1}Regulatory Snapshot}{78}{subsection.A.9.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.9.2}Temporary Domain Set}{78}{subsection.A.9.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.10}Breakthrough: 5 GHz Works on Channel 149}{78}{section.A.10}\protected@file@percent }
-\newlabel{sec:app_5ghz_ch149}{{A.10}{78}{Breakthrough: 5 GHz Works on Channel 149}{section.A.10}{}}
-\@writefile{toc}{\contentsline {paragraph}{Conclusion.}{78}{section*.80}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.11}Client Compatibility Issue: Phone Cannot Join (Laptop Can)}{79}{section.A.11}\protected@file@percent }
-\newlabel{sec:app_client_compatibility}{{A.11}{79}{Client Compatibility Issue: Phone Cannot Join (Laptop Can)}{section.A.11}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.11.1}Observed Behavior}{79}{subsection.A.11.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.11.2}Association Verification (Station Dump)}{79}{subsection.A.11.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.11.3}Likely Causes}{79}{subsection.A.11.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.12}Feasibility Notes for 6 GHz AP Operation}{79}{section.A.12}\protected@file@percent }
-\newlabel{sec:app_6ghz_notes}{{A.12}{79}{Feasibility Notes for 6 GHz AP Operation}{section.A.12}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {A.13}Final Working Configuration Summary}{80}{section.A.13}\protected@file@percent }
-\newlabel{sec:app_final_summary}{{A.13}{80}{Final Working Configuration Summary}{section.A.13}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {A.14}Operational Checklist for Reproducible Re-runs}{80}{section.A.14}\protected@file@percent }
-\newlabel{sec:app_checklist}{{A.14}{80}{Operational Checklist for Reproducible Re-runs}{section.A.14}{}}
-\@writefile{toc}{\contentsline {paragraph}{Security note.}{80}{section*.81}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {B}Configuration Templates}{81}{appendix.B}\protected@file@percent }
+\newlabel{app:rpi_ap_journal}{{A}{83}{Raspberry Pi AP Setup and Troubleshooting Journal}{appendix.A}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A.1}Purpose and Scope}{83}{section.A.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.2}Platform Snapshot}{83}{section.A.2}\protected@file@percent }
+\newlabel{sec:app_platform_snapshot}{{A.2}{83}{Platform Snapshot}{section.A.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A.3}Initial System Identification and Baseline Checks}{83}{section.A.3}\protected@file@percent }
+\newlabel{sec:app_baseline_checks}{{A.3}{83}{Initial System Identification and Baseline Checks}{section.A.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3.1}OS and Kernel Confirmation}{83}{subsection.A.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3.2}Hardware Model and CPU}{84}{subsection.A.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3.3}Network Interfaces}{84}{subsection.A.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3.4}Confirm AP Capability (nl80211)}{84}{subsection.A.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.4}First Attempt with a Wi-Fi 7 Card: Kernel Panic}{84}{section.A.4}\protected@file@percent }
+\newlabel{sec:app_wifi7_panic}{{A.4}{84}{First Attempt with a Wi-Fi 7 Card: Kernel Panic}{section.A.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.4.1}Symptom}{84}{subsection.A.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.4.2}Evidence}{85}{subsection.A.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.4.3}Decision}{85}{subsection.A.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.5}Hardware Change: Intel AX210 (Wi-Fi 6E)}{85}{section.A.5}\protected@file@percent }
+\newlabel{sec:app_ax210_switch}{{A.5}{85}{Hardware Change: Intel AX210 (Wi-Fi 6E)}{section.A.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.5.1}Device Detection and Driver Binding}{85}{subsection.A.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.5.2}Firmware Load Confirmation}{85}{subsection.A.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.6}Networking Approach: Netplan + NetworkManager}{85}{section.A.6}\protected@file@percent }
+\newlabel{sec:app_netplan_nm}{{A.6}{85}{Networking Approach: Netplan + NetworkManager}{section.A.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.6.1}Rationale}{85}{subsection.A.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.6.2}Renderer Verification}{86}{subsection.A.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.6.3}Disable cloud-init Network Overrides}{86}{subsection.A.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.7}Baseline Working AP: 2.4 GHz Hotspot}{86}{section.A.7}\protected@file@percent }
+\newlabel{sec:app_24ghz_hotspot}{{A.7}{86}{Baseline Working AP: 2.4 GHz Hotspot}{section.A.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.7.1}AP Creation with \texttt  {nmcli}}{86}{subsection.A.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.7.2}Note on Scanning Commands in AP Mode}{87}{subsection.A.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.8}Attempted Migration to 5 GHz: Channel 36 Timeout}{87}{section.A.8}\protected@file@percent }
+\newlabel{sec:app_5ghz_fail}{{A.8}{87}{Attempted Migration to 5 GHz: Channel 36 Timeout}{section.A.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.8.1}Objective}{87}{subsection.A.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.8.2}Failure Mode}{87}{subsection.A.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.8.3}Log Collection}{87}{subsection.A.8.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.9}Regulatory Domain Investigation (FR) and Channel Operability}{88}{section.A.9}\protected@file@percent }
+\newlabel{sec:app_regdom_investigation}{{A.9}{88}{Regulatory Domain Investigation (FR) and Channel Operability}{section.A.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.9.1}Regulatory Snapshot}{88}{subsection.A.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.9.2}Temporary Domain Set}{88}{subsection.A.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.10}Breakthrough: 5 GHz Works on Channel 149}{88}{section.A.10}\protected@file@percent }
+\newlabel{sec:app_5ghz_ch149}{{A.10}{88}{Breakthrough: 5 GHz Works on Channel 149}{section.A.10}{}}
+\@writefile{toc}{\contentsline {paragraph}{Conclusion.}{88}{section*.73}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.11}Client Compatibility Issue: Phone Cannot Join (Laptop Can)}{89}{section.A.11}\protected@file@percent }
+\newlabel{sec:app_client_compatibility}{{A.11}{89}{Client Compatibility Issue: Phone Cannot Join (Laptop Can)}{section.A.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.11.1}Observed Behavior}{89}{subsection.A.11.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.11.2}Association Verification (Station Dump)}{89}{subsection.A.11.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.11.3}Likely Causes}{89}{subsection.A.11.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.12}Feasibility Notes for 6 GHz AP Operation}{89}{section.A.12}\protected@file@percent }
+\newlabel{sec:app_6ghz_notes}{{A.12}{89}{Feasibility Notes for 6 GHz AP Operation}{section.A.12}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A.13}Final Working Configuration Summary}{90}{section.A.13}\protected@file@percent }
+\newlabel{sec:app_final_summary}{{A.13}{90}{Final Working Configuration Summary}{section.A.13}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A.14}Operational Checklist for Reproducible Re-runs}{90}{section.A.14}\protected@file@percent }
+\newlabel{sec:app_checklist}{{A.14}{90}{Operational Checklist for Reproducible Re-runs}{section.A.14}{}}
+\@writefile{toc}{\contentsline {paragraph}{Security note.}{90}{section*.74}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {B}Configuration Templates}{91}{appendix.B}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{app:config-templates}{{B}{81}{Configuration Templates}{appendix.B}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {B.1}Access Point Configuration (AUT-A: Raspberry Pi CM4 + Intel AX210)}{81}{section.B.1}\protected@file@percent }
-\newlabel{app:ap-config}{{B.1}{81}{Access Point Configuration (AUT-A: Raspberry Pi CM4 + Intel AX210)}{section.B.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.1.1}Platform snapshot (reproducibility-critical)}{81}{subsection.B.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.1.2}Baseline AP implementation used in this thesis: NetworkManager Hotspot (IPv4 shared mode)}{81}{subsection.B.1.2}\protected@file@percent }
-\newlabel{app:ap-baseline-nm}{{B.1.2}{81}{Baseline AP implementation used in this thesis: NetworkManager Hotspot (IPv4 shared mode)}{subsection.B.1.2}{}}
-\@writefile{toc}{\contentsline {paragraph}{Rationale.}{81}{section*.82}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Baseline hotspot creation.}{82}{section*.83}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Network topology / addressing.}{82}{section*.84}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Security.}{82}{section*.85}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.1.3}5\,GHz and 6\,GHz operability constraints (recorded, not assumed)}{82}{subsection.B.1.3}\protected@file@percent }
-\newlabel{app:ap-5g-6g-notes}{{B.1.3}{82}{5\,GHz and 6\,GHz operability constraints (recorded, not assumed)}{subsection.B.1.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.1.4}Regulatory domain template (France / ETSI)}{82}{subsection.B.1.4}\protected@file@percent }
-\newlabel{app:regdom}{{B.1.4}{82}{Regulatory domain template (France / ETSI)}{subsection.B.1.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {B.2}B.2 Client Configuration (Primary CUT laptop)}{82}{section.B.2}\protected@file@percent }
-\newlabel{app:client-config}{{B.2}{82}{B.2 Client Configuration (Primary CUT laptop)}{section.B.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.2.1}Platform snapshot}{82}{subsection.B.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.2.2}Required tooling (minimal)}{83}{subsection.B.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.2.3}Association and addressing}{83}{subsection.B.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {B.3}iperf3 Server Configuration (wired LAN endpoint)}{83}{section.B.3}\protected@file@percent }
-\newlabel{app:iperf-server-config}{{B.3}{83}{iperf3 Server Configuration (wired LAN endpoint)}{section.B.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.3.1}Always-on server requirement}{83}{subsection.B.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.3.2}Port and firewall rule}{83}{subsection.B.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {B.4}Measurement-session invariants and logging expectations}{83}{section.B.4}\protected@file@percent }
-\newlabel{app:invariants-logging}{{B.4}{83}{Measurement-session invariants and logging expectations}{section.B.4}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {C}Data Schema and Repository Layout}{85}{appendix.C}\protected@file@percent }
+\newlabel{app:config-templates}{{B}{91}{Configuration Templates}{appendix.B}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B.1}Access Point Configuration (AUT-A: Raspberry Pi CM4 + Intel AX210)}{91}{section.B.1}\protected@file@percent }
+\newlabel{app:ap-config}{{B.1}{91}{Access Point Configuration (AUT-A: Raspberry Pi CM4 + Intel AX210)}{section.B.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.1.1}Platform snapshot (reproducibility-critical)}{91}{subsection.B.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.1.2}Baseline AP implementation used in this thesis: NetworkManager Hotspot (IPv4 shared mode)}{91}{subsection.B.1.2}\protected@file@percent }
+\newlabel{app:ap-baseline-nm}{{B.1.2}{91}{Baseline AP implementation used in this thesis: NetworkManager Hotspot (IPv4 shared mode)}{subsection.B.1.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Rationale.}{91}{section*.75}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Baseline hotspot creation.}{92}{section*.76}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Network topology / addressing.}{92}{section*.77}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Security.}{92}{section*.78}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.1.3}5\,GHz and 6\,GHz operability constraints (recorded, not assumed)}{92}{subsection.B.1.3}\protected@file@percent }
+\newlabel{app:ap-5g-6g-notes}{{B.1.3}{92}{5\,GHz and 6\,GHz operability constraints (recorded, not assumed)}{subsection.B.1.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.1.4}Regulatory domain template (France / ETSI)}{92}{subsection.B.1.4}\protected@file@percent }
+\newlabel{app:regdom}{{B.1.4}{92}{Regulatory domain template (France / ETSI)}{subsection.B.1.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B.2}B.2 Client Configuration (Primary CUT laptop)}{92}{section.B.2}\protected@file@percent }
+\newlabel{app:client-config}{{B.2}{92}{B.2 Client Configuration (Primary CUT laptop)}{section.B.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.2.1}Platform snapshot}{92}{subsection.B.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.2.2}Required tooling (minimal)}{93}{subsection.B.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.2.3}Association and addressing}{93}{subsection.B.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {B.3}iperf3 Server Configuration (wired LAN endpoint)}{93}{section.B.3}\protected@file@percent }
+\newlabel{app:iperf-server-config}{{B.3}{93}{iperf3 Server Configuration (wired LAN endpoint)}{section.B.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.3.1}Always-on server requirement}{93}{subsection.B.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.3.2}Port and firewall rule}{93}{subsection.B.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {B.4}Measurement-session invariants and logging expectations}{93}{section.B.4}\protected@file@percent }
+\newlabel{app:invariants-logging}{{B.4}{93}{Measurement-session invariants and logging expectations}{section.B.4}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {C}Data Schema and Repository Layout}{95}{appendix.C}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{app:data_schema_layout}{{C}{85}{Data Schema and Repository Layout}{appendix.C}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {C.1}Repository Layout}{85}{section.C.1}\protected@file@percent }
-\newlabel{app:repo_layout}{{C.1}{85}{Repository Layout}{section.C.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {C.2}Run Naming Convention}{87}{section.C.2}\protected@file@percent }
-\newlabel{app:run_naming}{{C.2}{87}{Run Naming Convention}{section.C.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {C.3}Per-Run Raw Log Schema}{87}{section.C.3}\protected@file@percent }
-\newlabel{app:raw_schema}{{C.3}{87}{Per-Run Raw Log Schema}{section.C.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {C.4}Run Validity, Missing Observations, and Redo Policy}{88}{section.C.4}\protected@file@percent }
-\newlabel{app:redo_policy}{{C.4}{88}{Run Validity, Missing Observations, and Redo Policy}{section.C.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {C.5}Processed Data Products}{88}{section.C.5}\protected@file@percent }
-\newlabel{app:processed_schema}{{C.5}{88}{Processed Data Products}{section.C.5}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {C.6}Figure and Table Traceability}{89}{section.C.6}\protected@file@percent }
-\newlabel{app:traceability}{{C.6}{89}{Figure and Table Traceability}{section.C.6}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {D}Additional Figures and Tables (AUT-A)}{90}{appendix.D}\protected@file@percent }
+\newlabel{app:data_schema_layout}{{C}{95}{Data Schema and Repository Layout}{appendix.C}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {C.1}Repository Layout}{95}{section.C.1}\protected@file@percent }
+\newlabel{app:repo_layout}{{C.1}{95}{Repository Layout}{section.C.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {C.2}Run Naming Convention}{97}{section.C.2}\protected@file@percent }
+\newlabel{app:run_naming}{{C.2}{97}{Run Naming Convention}{section.C.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {C.3}Per-Run Raw Log Schema}{97}{section.C.3}\protected@file@percent }
+\newlabel{app:raw_schema}{{C.3}{97}{Per-Run Raw Log Schema}{section.C.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {C.4}Run Validity, Missing Observations, and Redo Policy}{98}{section.C.4}\protected@file@percent }
+\newlabel{app:redo_policy}{{C.4}{98}{Run Validity, Missing Observations, and Redo Policy}{section.C.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {C.5}Processed Data Products}{98}{section.C.5}\protected@file@percent }
+\newlabel{app:processed_schema}{{C.5}{98}{Processed Data Products}{section.C.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {C.6}Figure and Table Traceability}{99}{section.C.6}\protected@file@percent }
+\newlabel{app:traceability}{{C.6}{99}{Figure and Table Traceability}{section.C.6}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {D}Additional Figures and Tables (AUT-A)}{100}{appendix.D}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{app:auta-supp}{{D}{90}{Additional Figures and Tables (AUT-A)}{appendix.D}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {E}Additional Figures and Tables (AUT-B)}{91}{appendix.E}\protected@file@percent }
+\newlabel{app:auta-supp}{{D}{100}{Additional Figures and Tables (AUT-A)}{appendix.D}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {E}Additional Figures and Tables (AUT-B)}{101}{appendix.E}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{app:autb-supp}{{E}{91}{Additional Figures and Tables (AUT-B)}{appendix.E}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {F}Replication Toolkit (Scripts \& Workflow)}{92}{appendix.F}\protected@file@percent }
+\newlabel{app:autb-supp}{{E}{101}{Additional Figures and Tables (AUT-B)}{appendix.E}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {E.1}Data validity and replication integrity}{101}{section.E.1}\protected@file@percent }
+\newlabel{app:ch5_e1_validity_replication}{{E.1}{101}{Data validity and replication integrity}{section.E.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Validity definition and exclusion policy.}{101}{section*.79}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Baseline validity across band $\times $ distance}{101}{section*.80}\protected@file@percent }
+\newlabel{app:ch5_e1_validity_baseline}{{E.1}{101}{Baseline validity across band $\times $ distance}{section*.80}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {E.1}{\ignorespaces Validity ratio for baseline runs across bands and distances (\texttt  {Validity\_baseline\_\_bands\_by\_distance}).}}{102}{figure.E.1}\protected@file@percent }
+\newlabel{fig:app_validity_baseline_bands_by_distance}{{E.1}{102}{Validity ratio for baseline runs across bands and distances (\texttt {Validity\_baseline\_\_bands\_by\_distance})}{figure.E.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Stability validity and comparability scope}{102}{section*.81}\protected@file@percent }
+\newlabel{app:ch5_e1_validity_stability}{{E.1}{102}{Stability validity and comparability scope}{section*.81}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Baseline replication cross-check (Table~\ref {tab:E1-baseline-summary})}{102}{section*.82}\protected@file@percent }
+\newlabel{app:E:baseline-crosscheck}{{E.1}{102}{Baseline replication cross-check (Table~\ref {tab:E1-baseline-summary})}{section*.82}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {E.2}{\ignorespaces Validity ratio for stability chunks across bands and distances (\texttt  {Validity\_stability\_\_bands\_by\_distance}).}}{103}{figure.E.2}\protected@file@percent }
+\newlabel{fig:app_validity_stability_bands_by_distance}{{E.2}{103}{Validity ratio for stability chunks across bands and distances (\texttt {Validity\_stability\_\_bands\_by\_distance})}{figure.E.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {E.2}Link-layer operating context (PHY rate proxy across bands and distances)}{103}{section.E.2}\protected@file@percent }
+\newlabel{app:ch5_e2_phy_proxy_context}{{E.2}{103}{Link-layer operating context (PHY rate proxy across bands and distances)}{section.E.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {E.1}{\ignorespaces Baseline summary}}{104}{table.E.1}\protected@file@percent }
+\newlabel{tab:E1-baseline-summary}{{E.1}{104}{Baseline summary}{table.E.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {E.3}End-to-end efficiency (TCP goodput / PHY proxy)}{104}{section.E.3}\protected@file@percent }
+\newlabel{app:ch5_e3_tcp_efficiency}{{E.3}{104}{End-to-end efficiency (TCP goodput / PHY proxy)}{section.E.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {E.3}{\ignorespaces Distribution of PHY rate proxy across bands and distances (\texttt  {T1\_phy\_rate\_box\_\_bands\_by\_distance}).}}{105}{figure.E.3}\protected@file@percent }
+\newlabel{fig:app_phy_rate_box_bands_by_distance}{{E.3}{105}{Distribution of PHY rate proxy across bands and distances (\texttt {T1\_phy\_rate\_box\_\_bands\_by\_distance})}{figure.E.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Definition.}{105}{section*.83}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Downlink efficiency}{105}{section*.84}\protected@file@percent }
+\newlabel{app:ch5_e3_eff_dl}{{E.3}{105}{Downlink efficiency}{section*.84}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {E.4}{\ignorespaces Downlink TCP efficiency (goodput/PHY proxy) across bands and distances (\texttt  {T2\_tcp\_DL\_efficiency\_box\_\_bands\_by\_distance}).}}{106}{figure.E.4}\protected@file@percent }
+\newlabel{fig:app_tcp_dl_efficiency_box}{{E.4}{106}{Downlink TCP efficiency (goodput/PHY proxy) across bands and distances (\texttt {T2\_tcp\_DL\_efficiency\_box\_\_bands\_by\_distance})}{figure.E.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Uplink efficiency}{106}{section*.85}\protected@file@percent }
+\newlabel{app:ch5_e3_eff_ul}{{E.3}{106}{Uplink efficiency}{section*.85}{}}
+\@writefile{toc}{\contentsline {paragraph}{Interpretation boundaries (why this is still useful).}{106}{section*.86}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {E.5}{\ignorespaces Uplink TCP efficiency (goodput/PHY proxy) across bands and distances (\texttt  {T2\_tcp\_UL\_efficiency\_box\_\_bands\_by\_distance}).}}{107}{figure.E.5}\protected@file@percent }
+\newlabel{fig:app_tcp_ul_efficiency_box}{{E.5}{107}{Uplink TCP efficiency (goodput/PHY proxy) across bands and distances (\texttt {T2\_tcp\_UL\_efficiency\_box\_\_bands\_by\_distance})}{figure.E.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {E.4}Queueing / bufferbloat indicator (RTT p95 vs throughput under load)}{107}{section.E.4}\protected@file@percent }
+\newlabel{app:ch5_e4_rtt_vs_throughput_indicator}{{E.4}{107}{Queueing / bufferbloat indicator (RTT p95 vs throughput under load)}{section.E.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {E.6}{\ignorespaces Cross-plot indicator: RTT tail (p95) versus throughput under load, with band and distance encoding (\texttt  {T5\_rtt\_vs\_throughput\_\_bands\_and\_distance}).}}{108}{figure.E.6}\protected@file@percent }
+\newlabel{fig:app_rtt_vs_throughput_bands_distance}{{E.6}{108}{Cross-plot indicator: RTT tail (p95) versus throughput under load, with band and distance encoding (\texttt {T5\_rtt\_vs\_throughput\_\_bands\_and\_distance})}{figure.E.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Bridge to Chapter~5.}{108}{section*.87}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {E.5}UDP median table (offered-load sweep summary)}{109}{section.E.5}\protected@file@percent }
+\newlabel{app:udp_median_table}{{E.5}{109}{UDP median table (offered-load sweep summary)}{section.E.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {E.2}{\ignorespaces Median UDP sweep summary by band, distance (placement), and offered load}}{110}{table.E.2}\protected@file@percent }
+\newlabel{tab:udp_median_by_band_distance_offered}{{E.2}{110}{Median UDP sweep summary by band, distance (placement), and offered load}{table.E.2}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {F}Experimental Artifacts and Reproducibility Pipeline}{111}{appendix.F}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{app:repro-toolkit}{{F}{92}{Replication Toolkit (Scripts \& Workflow)}{appendix.F}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {F.1}Design principles and reproducibility guarantees}{92}{section.F.1}\protected@file@percent }
-\newlabel{app:f-principles}{{F.1}{92}{Design principles and reproducibility guarantees}{section.F.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {F.2}Pipeline overview (Single-AP campaigns)}{93}{section.F.2}\protected@file@percent }
-\newlabel{app:f-pipeline-overview}{{F.2}{93}{Pipeline overview (Single-AP campaigns)}{section.F.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {F.3}Repository layout and run discovery}{93}{section.F.3}\protected@file@percent }
-\newlabel{app:f-layout}{{F.3}{93}{Repository layout and run discovery}{section.F.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {F.3.1}Canonical on-disk layout}{93}{subsection.F.3.1}\protected@file@percent }
-\newlabel{app:f-layout-canonical}{{F.3.1}{93}{Canonical on-disk layout}{subsection.F.3.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {F.3.2}Robust run discovery (layout-tolerant)}{93}{subsection.F.3.2}\protected@file@percent }
-\newlabel{app:f-layout-robust}{{F.3.2}{93}{Robust run discovery (layout-tolerant)}{subsection.F.3.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {F.3.3}Configuration via environment files}{94}{subsection.F.3.3}\protected@file@percent }
-\newlabel{app:f-env}{{F.3.3}{94}{Configuration via environment files}{subsection.F.3.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {F.4}Script inventory and I/O contract}{94}{section.F.4}\protected@file@percent }
-\newlabel{app:f-script-inventory}{{F.4}{94}{Script inventory and I/O contract}{section.F.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {F.5}Per-run raw artifact schema}{94}{section.F.5}\protected@file@percent }
-\newlabel{app:f-run-schema}{{F.5}{94}{Per-run raw artifact schema}{section.F.5}{}}
-\@writefile{toc}{\contentsline {paragraph}{Stability (T8) raw schema.}{94}{section*.86}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {F.1}{\ignorespaces Reproducibility toolkit: scripts, role, and I/O contract (Single-AP workflow).}}{95}{table.F.1}\protected@file@percent }
-\newlabel{tab:appendixF-scripts}{{F.1}{95}{Reproducibility toolkit: scripts, role, and I/O contract (Single-AP workflow)}{table.F.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {F.6}Quality control (QC): rules and selection}{96}{section.F.6}\protected@file@percent }
-\newlabel{app:f-qc}{{F.6}{96}{Quality control (QC): rules and selection}{section.F.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {F.6.1}QC statuses}{96}{subsection.F.6.1}\protected@file@percent }
-\newlabel{app:f-qc-status}{{F.6.1}{96}{QC statuses}{subsection.F.6.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {F.6.2}Deterministic inclusion policy}{96}{subsection.F.6.2}\protected@file@percent }
-\newlabel{app:f-qc-selection}{{F.6.2}{96}{Deterministic inclusion policy}{subsection.F.6.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {F.7}Metric definitions and column contracts}{96}{section.F.7}\protected@file@percent }
-\newlabel{app:f-metrics-contract}{{F.7}{96}{Metric definitions and column contracts}{section.F.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {F.7.1}TCP throughput definition}{96}{subsection.F.7.1}\protected@file@percent }
-\newlabel{app:f-goodput}{{F.7.1}{96}{TCP throughput definition}{subsection.F.7.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {F.7.2}Latency definition}{96}{subsection.F.7.2}\protected@file@percent }
-\newlabel{app:f-latency}{{F.7.2}{96}{Latency definition}{subsection.F.7.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {F.7.3}Stability (T8) definition}{97}{subsection.F.7.3}\protected@file@percent }
-\newlabel{app:f-stability}{{F.7.3}{97}{Stability (T8) definition}{subsection.F.7.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {F.8}Canonical command lines (example campaign)}{97}{section.F.8}\protected@file@percent }
-\newlabel{app:f-canonical-commands}{{F.8}{97}{Canonical command lines (example campaign)}{section.F.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {F.8.1}Stage 1: acquisition}{97}{subsection.F.8.1}\protected@file@percent }
-\newlabel{app:f-stage1}{{F.8.1}{97}{Stage 1: acquisition}{subsection.F.8.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {F.8.2}Stage 2: QC audit (read-only)}{97}{subsection.F.8.2}\protected@file@percent }
-\newlabel{app:f-stage2}{{F.8.2}{97}{Stage 2: QC audit (read-only)}{subsection.F.8.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {F.8.3}Stage 3: extraction (derived tables)}{97}{subsection.F.8.3}\protected@file@percent }
-\newlabel{app:f-stage3}{{F.8.3}{97}{Stage 3: extraction (derived tables)}{subsection.F.8.3}{}}
-\@writefile{toc}{\contentsline {paragraph}{Expected outcome.}{97}{section*.87}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {F.8.4}Stage 4: thesis suite (figures, tables, and tests)}{97}{subsection.F.8.4}\protected@file@percent }
-\newlabel{app:f-stage4}{{F.8.4}{97}{Stage 4: thesis suite (figures, tables, and tests)}{subsection.F.8.4}{}}
-\@writefile{toc}{\contentsline {paragraph}{Expected outcome.}{97}{section*.88}\protected@file@percent }
+\newlabel{app:artifacts}{{F}{111}{Experimental Artifacts and Reproducibility Pipeline}{appendix.F}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {F.1}Purpose and Scope}{111}{section.F.1}\protected@file@percent }
+\newlabel{app:artifacts:F1}{{F.1}{111}{Purpose and Scope}{section.F.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {F.2}Pipeline Overview and Artifact Map}{111}{section.F.2}\protected@file@percent }
+\newlabel{app:artifacts:F2}{{F.2}{111}{Pipeline Overview and Artifact Map}{section.F.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {F.3}Prerequisites and Configuration}{112}{section.F.3}\protected@file@percent }
+\newlabel{app:artifacts:F3}{{F.3}{112}{Prerequisites and Configuration}{section.F.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.3.1}Required Tools and Runtime Environment}{112}{subsection.F.3.1}\protected@file@percent }
+\newlabel{app:artifacts:F3-tools}{{F.3.1}{112}{Required Tools and Runtime Environment}{subsection.F.3.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.3.2}Project Directory Layout (Conventions)}{113}{subsection.F.3.2}\protected@file@percent }
+\newlabel{app:artifacts:F3-layout}{{F.3.2}{113}{Project Directory Layout (Conventions)}{subsection.F.3.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.3.3}Configuration Files and User-Editable Parameters}{114}{subsection.F.3.3}\protected@file@percent }
+\newlabel{app:artifacts:F3-config}{{F.3.3}{114}{Configuration Files and User-Editable Parameters}{subsection.F.3.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {F.4}Script-by-Script Documentation (Execution Contracts)}{114}{section.F.4}\protected@file@percent }
+\newlabel{app:artifacts:F4}{{F.4}{114}{Script-by-Script Documentation (Execution Contracts)}{section.F.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.4.1}\texttt  {env\_probe.sh} --- Environment Capture / Per-band \texttt  {.env} Generation}{114}{subsection.F.4.1}\protected@file@percent }
+\newlabel{app:artifacts:F4-envprobe}{{F.4.1}{114}{\texttt {env\_probe.sh} --- Environment Capture / Per-band \texttt {.env} Generation}{subsection.F.4.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Purpose.}{114}{section*.88}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Inputs.}{115}{section*.89}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Outputs.}{115}{section*.90}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{How to run.}{115}{section*.91}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Key options.}{115}{section*.92}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Failure modes / QC semantics.}{115}{section*.93}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Notes for reproducibility.}{115}{section*.94}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.4.2}\texttt  {run\_single\_ap.sh} --- Single-AP Raw Acquisition (Tests T1--T5)}{115}{subsection.F.4.2}\protected@file@percent }
+\newlabel{app:artifacts:F4-runsingle}{{F.4.2}{115}{\texttt {run\_single\_ap.sh} --- Single-AP Raw Acquisition (Tests T1--T5)}{subsection.F.4.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Purpose.}{115}{section*.95}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Inputs.}{115}{section*.96}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Outputs.}{116}{section*.97}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{How to run.}{116}{section*.98}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Key options.}{116}{section*.99}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Failure modes / QC semantics.}{116}{section*.100}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Notes for reproducibility.}{116}{section*.101}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.4.3}\texttt  {stability\_runner.sh} --- Long-run Stability Raw Acquisition (Test T8)}{116}{subsection.F.4.3}\protected@file@percent }
+\newlabel{app:artifacts:F4-stability}{{F.4.3}{116}{\texttt {stability\_runner.sh} --- Long-run Stability Raw Acquisition (Test T8)}{subsection.F.4.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Purpose.}{116}{section*.102}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Inputs.}{117}{section*.103}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Outputs.}{117}{section*.104}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{How to run.}{117}{section*.105}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Key options.}{117}{section*.106}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Failure modes / QC semantics.}{117}{section*.107}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Notes for reproducibility.}{117}{section*.108}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.4.4}\texttt  {check\_runs.sh} --- Final Quality-Control Gate (Read-only)}{117}{subsection.F.4.4}\protected@file@percent }
+\newlabel{app:artifacts:F4-checkruns}{{F.4.4}{117}{\texttt {check\_runs.sh} --- Final Quality-Control Gate (Read-only)}{subsection.F.4.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Purpose.}{117}{section*.109}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Inputs.}{118}{section*.110}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Outputs.}{118}{section*.111}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{How to run.}{118}{section*.112}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Key options.}{118}{section*.113}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Failure modes / QC semantics.}{118}{section*.114}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Notes for reproducibility.}{118}{section*.115}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.4.5}\texttt  {summarize\_results.py} --- Dataset Extraction (CSV + Schema/Manifest)}{118}{subsection.F.4.5}\protected@file@percent }
+\newlabel{app:artifacts:F4-summarize}{{F.4.5}{118}{\texttt {summarize\_results.py} --- Dataset Extraction (CSV + Schema/Manifest)}{subsection.F.4.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Purpose.}{118}{section*.116}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Inputs.}{119}{section*.117}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Outputs.}{119}{section*.118}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{How to run.}{119}{section*.119}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Key options.}{119}{section*.120}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Failure modes / QC semantics.}{119}{section*.121}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Notes for reproducibility.}{119}{section*.122}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.4.6}\texttt  {generate\_plots.py} --- Thesis Figures and Tables}{119}{subsection.F.4.6}\protected@file@percent }
+\newlabel{app:artifacts:F4-plots}{{F.4.6}{119}{\texttt {generate\_plots.py} --- Thesis Figures and Tables}{subsection.F.4.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Purpose.}{119}{section*.123}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Inputs.}{119}{section*.124}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Outputs.}{119}{section*.125}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{How to run.}{120}{section*.126}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Key options.}{120}{section*.127}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Failure modes / QC semantics.}{120}{section*.128}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Notes for reproducibility.}{120}{section*.129}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {F.5}Naming Conventions and Data Organization}{120}{section.F.5}\protected@file@percent }
+\newlabel{app:artifacts:F5}{{F.5}{120}{Naming Conventions and Data Organization}{section.F.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.5.1}Run Identifiers (\texttt  {run\_id}) and Uniqueness}{120}{subsection.F.5.1}\protected@file@percent }
+\newlabel{app:artifacts:F5-runid}{{F.5.1}{120}{Run Identifiers (\texttt {run\_id}) and Uniqueness}{subsection.F.5.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.5.2}Use of UTC Timestamps}{120}{subsection.F.5.2}\protected@file@percent }
+\newlabel{app:artifacts:F5-utc}{{F.5.2}{120}{Use of UTC Timestamps}{subsection.F.5.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.5.3}Distance Points: \texttt  {near}, \texttt  {mid}, \texttt  {far}}{120}{subsection.F.5.3}\protected@file@percent }
+\newlabel{app:artifacts:F5-points}{{F.5.3}{120}{Distance Points: \texttt {near}, \texttt {mid}, \texttt {far}}{subsection.F.5.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.5.4}Raw Data Layout (Read-only Inputs)}{121}{subsection.F.5.4}\protected@file@percent }
+\newlabel{app:artifacts:F5-rawlayout}{{F.5.4}{121}{Raw Data Layout (Read-only Inputs)}{subsection.F.5.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.5.5}Derived Dataset Schema (Analysis-ready Outputs)}{121}{subsection.F.5.5}\protected@file@percent }
+\newlabel{app:artifacts:F5-schema}{{F.5.5}{121}{Derived Dataset Schema (Analysis-ready Outputs)}{subsection.F.5.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {F.6}Reproduction Recipe (End-to-End)}{121}{section.F.6}\protected@file@percent }
+\newlabel{app:artifacts:F6}{{F.6}{121}{Reproduction Recipe (End-to-End)}{section.F.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Practical note.}{122}{section*.135}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {F.7}Limitations, Practical Considerations, and Ethical Notes}{122}{section.F.7}\protected@file@percent }
+\newlabel{app:artifacts:F7}{{F.7}{122}{Limitations, Practical Considerations, and Ethical Notes}{section.F.7}{}}
 \bibstyle{plain}
 \bibdata{references}
-\@writefile{toc}{\contentsline {section}{\numberline {F.9}Traceability pointers and versioning}{98}{section.F.9}\protected@file@percent }
-\newlabel{app:f-traceability}{{F.9}{98}{Traceability pointers and versioning}{section.F.9}{}}
-\@writefile{toc}{\contentsline {paragraph}{Versioning recommendation.}{98}{section*.89}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {F.10}Privacy and redaction note}{98}{section.F.10}\protected@file@percent }
-\newlabel{app:f-privacy}{{F.10}{98}{Privacy and redaction note}{section.F.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.7.1}Sensitivity to the Radio Environment}{123}{subsection.F.7.1}\protected@file@percent }
+\newlabel{app:artifacts:F7-radio}{{F.7.1}{123}{Sensitivity to the Radio Environment}{subsection.F.7.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.7.2}Best-effort Parameters and Cross-platform Variability}{123}{subsection.F.7.2}\protected@file@percent }
+\newlabel{app:artifacts:F7-besteffort}{{F.7.2}{123}{Best-effort Parameters and Cross-platform Variability}{subsection.F.7.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F.7.3}Data and Code Availability}{123}{subsection.F.7.3}\protected@file@percent }
+\newlabel{app:artifacts:F7-availability}{{F.7.3}{123}{Data and Code Availability}{subsection.F.7.3}{}}
 \bibcite{ieee80211_2020}{1}
 \bibcite{ieee80211ax_2021}{2}
 \bibcite{etsi_en_303687_2023}{3}
@@ -762,4 +873,4 @@
 \bibcite{wfa_wifi6e_2021}{27}
 \bibcite{wfa_wificert7_2024}{28}
 \bibcite{wba_multiap_trial_2022}{29}
-\gdef \@abspage@last{119}
+\gdef \@abspage@last{145}
