@@ -16,12 +16,6 @@ Ieee standard for information technology---telecommunications and information ex
 Ieee standard for information technology---telecommunications and information exchange between systems---local and metropolitan area networks---specific requirements---part 11: Wireless lan medium access control (mac) and physical layer (phy) specifications---amendment: Enhancements for extremely high throughput (eht), 2024.
 \newblock Accessed: 2026-01-01.
 
-\bibitem{apple_iphone13mini_specs}
-{Apple Inc.}
-\newblock iphone 13 mini -- technical specifications.
-\newblock Apple Support, 2021.
-\newblock Page states: ``Year introduced: 2021''.
-
 \bibitem{rfc2544}
 S.~Bradner and J.~McQuaid.
 \newblock Rfc 2544: Benchmarking methodology for network interconnect devices.
@@ -32,12 +26,6 @@ S.~Bradner and J.~McQuaid.
 \newblock Ecc decision (20)01: Harmonised use of radio spectrum in the frequency band 5945--6425 mhz for wireless access systems including radio local area networks (was/rlan).
 \newblock ECC/DEC/(20)01, November 2024.
 \newblock Document version created Nov. 2024 (Decision number: ECC/DEC/(20)01).
-
-\bibitem{cisco_c9115_datasheet}
-{Cisco Systems, Inc.}
-\newblock Cisco catalyst 9115 series wi-fi 6 access points -- data sheet.
-\newblock Cisco Data Sheet (Document ID: C78-741988), November 2023.
-\newblock Cisco page shows: Updated November 29, 2023.
 
 \bibitem{rfc3393}
 C.~Demichelis and P.~Chimento.
@@ -65,11 +53,6 @@ Seda Dogan-Tusha, Muhammad~Iqbal Rochman, Armed Tusha, Hossein Nasiri, James Hel
 \newblock Unlicensed use of the 6 ghz band: Report and order and further notice of proposed rulemaking.
 \newblock FCC 20-51, ET Docket No. 18-295; GN Docket No. 17-183, April 2020.
 \newblock Adopted: April 23, 2020; Released: April 24, 2020.
-
-\bibitem{gettys2012bufferbloat}
-Jim Gettys and Kathleen Nichols.
-\newblock Bufferbloat: Dark buffers in the internet.
-\newblock {\em Communications of the ACM}, 55(1):57--65, 2012.
 
 \bibitem{heusse2003anomaly}
 Martin Heusse, Franck Rousseau, Gilles Berger-Sabbatel, and Andrzej Duda.
@@ -118,11 +101,6 @@ Erfan Mozaffariahrar, Fabrice Theoleyre, and Michael Menth.
 \newblock A survey of wi-fi 6: Technologies, advances, and challenges.
 \newblock {\em Future Internet}, 14(10):293, 2022.
 \newblock Accessed: 2026-01-01.
-
-\bibitem{nichols2012codel}
-Kathleen Nichols and Van Jacobson.
-\newblock Controlling queue delay.
-\newblock {\em Queue}, 10(5), 2012.
 
 \bibitem{qualcomm_fastconnect_7800_brief}
 {Qualcomm Technologies, Inc.}
