@@ -1,24 +1,21 @@
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {1.1}{\ignorespaces Three-AP corridor chain enabling multi-stage roaming under load. Actual placement and overlap regions are specified in Chapter 3.}}{6}{figure.1.1}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {3.1}{\ignorespaces Single-AP indoor layout used for baseline measurements. The AUT position is fixed (icon), and test points are defined relative to it.}}{22}{figure.3.1}%
-\contentsline {figure}{\numberline {3.2}{\ignorespaces Multi-AP corridor layout (fixed AP placements). The corridor is approximately 30\,m $\times $ 3\,m, with two adjacent rooms (8\,m depth).}}{23}{figure.3.2}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces Raspberry Pi CM4 I/O board used for the software-defined AP platform.}}{29}{figure.3.3}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Single-AP indoor layout used for baseline measurements. The AUT position is fixed (icon), and test points are defined relative to it.}}{19}{figure.3.1}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Dual-AP corridor layout (fixed AP placements). The corridor is approximately 30\,m $\times $ 3\,m, with two adjacent rooms (8\,m depth).}}{20}{figure.3.2}%
 \addvspace {10\p@ }
-\addvspace {10\p@ }
-\contentsline {figure}{\numberline {5.1}{\ignorespaces Downlink TCP receiver-side goodput across bands and distances (\texttt {T2\_tcp\_DL\_bar\_\_bands\_by\_distance}).}}{55}{figure.5.1}%
-\contentsline {figure}{\numberline {5.2}{\ignorespaces Uplink TCP receiver-side goodput across bands and distances (\texttt {T2\_tcp\_UL\_bar\_\_bands\_by\_distance}).}}{57}{figure.5.2}%
-\contentsline {figure}{\numberline {5.3}{\ignorespaces Empirical CDF of ICMP RTT at near placement, baseline vs under-load (\texttt {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_near}).}}{58}{figure.5.3}%
-\contentsline {figure}{\numberline {5.4}{\ignorespaces Empirical CDF of ICMP RTT at mid placement, baseline vs under-load (\texttt {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_mid}).}}{59}{figure.5.4}%
-\contentsline {figure}{\numberline {5.5}{\ignorespaces Empirical CDF of ICMP RTT at far placement, baseline vs under-load (\texttt {T4\_rtt\_cdf\_\_bands\_overlay\_\_distance\_far}).}}{60}{figure.5.5}%
-\contentsline {figure}{\numberline {5.6}{\ignorespaces UDP achieved throughput versus offered load at near placement (\texttt {T3\_udp\_throughput\_\_bands\_overlay\_\_distance\_near}).}}{62}{figure.5.6}%
-\contentsline {figure}{\numberline {5.7}{\ignorespaces UDP achieved throughput versus offered load at mid placement (\texttt {T3\_udp\_throughput\_\_bands\_overlay\_\_distance\_mid}).}}{62}{figure.5.7}%
-\contentsline {figure}{\numberline {5.8}{\ignorespaces UDP achieved throughput versus offered load at far placement (\texttt {T3\_udp\_throughput\_\_bands\_overlay\_\_distance\_far}).}}{63}{figure.5.8}%
-\contentsline {figure}{\numberline {5.9}{\ignorespaces UDP loss versus offered load at near placement (\texttt {T3\_udp\_loss\_\_bands\_overlay\_\_distance\_near}).}}{64}{figure.5.9}%
-\contentsline {figure}{\numberline {5.10}{\ignorespaces UDP jitter versus offered load at near placement (\texttt {T3\_udp\_jitter\_\_bands\_overlay\_\_distance\_near}).}}{65}{figure.5.10}%
-\contentsline {figure}{\numberline {5.11}{\ignorespaces Throughput stability timeseries at near placement (\texttt {T8\_tp\_timeseries\_\_bands\_overlay\_\_distance\_near}).}}{66}{figure.5.11}%
-\contentsline {figure}{\numberline {5.12}{\ignorespaces Tail latency stability timeseries (RTT p95) at near placement (\texttt {T8\_rtt\_p95\_timeseries\_\_bands\_overlay\_\_distance\_near}).}}{67}{figure.5.12}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Downlink TCP receiver-side goodput across bands and placements for AUT-A (U7 Pro).}}{43}{figure.4.1}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Uplink TCP receiver-side goodput across bands and placements for AUT-A (U7 Pro).}}{44}{figure.4.2}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Empirical CDF of ICMP RTT at near placement (client$\rightarrow $server), baseline vs.\ under load.}}{46}{figure.4.3}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Empirical CDF of ICMP RTT at mid placement (client$\rightarrow $server), baseline vs.\ under load.}}{47}{figure.4.4}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Empirical CDF of ICMP RTT at far placement (client$\rightarrow $server), baseline vs.\ under load.}}{48}{figure.4.5}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces UDP achieved throughput versus offered load at near placement for AUT-A (band overlays).}}{50}{figure.4.6}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces UDP achieved throughput versus offered load at mid placement for AUT-A (band overlays).}}{50}{figure.4.7}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces UDP achieved throughput versus offered load at far placement for AUT-A (band overlays).}}{51}{figure.4.8}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces UDP packet loss versus offered load at near placement for AUT-A (band overlays).}}{52}{figure.4.9}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces UDP delay variation (``jitter'' as reported by \texttt {iperf3}) versus offered load at near placement for AUT-A (band overlays).}}{53}{figure.4.10}%
+\contentsline {figure}{\numberline {4.11}{\ignorespaces Throughput stability time series at near placement for AUT-A (per-chunk median with interquartile envelope).}}{54}{figure.4.11}%
+\contentsline {figure}{\numberline {4.12}{\ignorespaces Tail-latency stability time series (RTT p95) at near placement for AUT-A (per-chunk median with interquartile envelope).}}{55}{figure.4.12}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
@@ -30,13 +27,10 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\addvspace {10\p@ }
-\addvspace {10\p@ }
-\addvspace {10\p@ }
-\contentsline {figure}{\numberline {E.1}{\ignorespaces Validity ratio for baseline runs across bands and distances (\texttt {Validity\_baseline\_\_bands\_by\_distance}).}}{102}{figure.E.1}%
-\contentsline {figure}{\numberline {E.2}{\ignorespaces Validity ratio for stability chunks across bands and distances (\texttt {Validity\_stability\_\_bands\_by\_distance}).}}{103}{figure.E.2}%
-\contentsline {figure}{\numberline {E.3}{\ignorespaces Distribution of PHY rate proxy across bands and distances (\texttt {T1\_phy\_rate\_box\_\_bands\_by\_distance}).}}{105}{figure.E.3}%
-\contentsline {figure}{\numberline {E.4}{\ignorespaces Downlink TCP efficiency (goodput/PHY proxy) across bands and distances (\texttt {T2\_tcp\_DL\_efficiency\_box\_\_bands\_by\_distance}).}}{106}{figure.E.4}%
-\contentsline {figure}{\numberline {E.5}{\ignorespaces Uplink TCP efficiency (goodput/PHY proxy) across bands and distances (\texttt {T2\_tcp\_UL\_efficiency\_box\_\_bands\_by\_distance}).}}{107}{figure.E.5}%
-\contentsline {figure}{\numberline {E.6}{\ignorespaces Cross-plot indicator: RTT tail (p95) versus throughput under load, with band and distance encoding (\texttt {T5\_rtt\_vs\_throughput\_\_bands\_and\_distance}).}}{108}{figure.E.6}%
+\contentsline {figure}{\numberline {B.1}{\ignorespaces Validity ratio for baseline runs across bands and distances (\texttt {Validity\_baseline\_\_bands\_by\_distance}).}}{79}{figure.B.1}%
+\contentsline {figure}{\numberline {B.2}{\ignorespaces Validity ratio for stability chunks across bands and distances (\texttt {Validity\_stability\_\_bands\_by\_distance}).}}{80}{figure.B.2}%
+\contentsline {figure}{\numberline {B.3}{\ignorespaces Distribution of PHY rate proxy across bands and distances (\texttt {T1\_phy\_rate\_box\_\_bands\_by\_distance}).}}{82}{figure.B.3}%
+\contentsline {figure}{\numberline {B.4}{\ignorespaces Downlink TCP efficiency (goodput/PHY proxy) across bands and distances (\texttt {T2\_tcp\_DL\_efficiency\_box\_\_bands\_by\_distance}).}}{83}{figure.B.4}%
+\contentsline {figure}{\numberline {B.5}{\ignorespaces Uplink TCP efficiency (goodput/PHY proxy) across bands and distances (\texttt {T2\_tcp\_UL\_efficiency\_box\_\_bands\_by\_distance}).}}{84}{figure.B.5}%
+\contentsline {figure}{\numberline {B.6}{\ignorespaces Cross-plot indicator: RTT tail (p95) versus throughput under load, with band and distance encoding (\texttt {T5\_rtt\_vs\_throughput\_\_bands\_and\_distance}).}}{85}{figure.B.6}%
 \addvspace {10\p@ }

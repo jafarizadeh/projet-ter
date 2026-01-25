@@ -1,9 +1,7 @@
-This is BibTeX, Version 0.99d
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: report.aux
-Reallocating 'name_of_file' (item size: 1) to 6 items.
 The style file: plain.bst
-Reallocating 'name_of_file' (item size: 1) to 11 items.
 Database file #1: references.bib
 Warning--entry type for "ieee80211_2020" isn't style-file defined
 --line 149 of file references.bib
@@ -17,45 +15,45 @@ Warning--to sort, need author or key in ieee80211_2020
 Warning--to sort, need author or key in ieee80211ax_2021
 Warning--to sort, need author or key in etsi_en_303687_2023
 Warning--to sort, need author or key in ieee80211be_2024
-You've used 29 entries,
+You've used 25 entries,
             2118 wiz_defined-function locations,
-            638 strings with 10248 characters,
-and the built_in function-call counts, 7463 in all, are:
-= -- 733
-> -- 300
+            618 strings with 9747 characters,
+and the built_in function-call counts, 6463 in all, are:
+= -- 632
+> -- 260
 < -- 4
-+ -- 126
-- -- 94
-* -- 387
-:= -- 1215
-add.period$ -- 94
-call.type$ -- 29
-change.case$ -- 135
++ -- 110
+- -- 82
+* -- 333
+:= -- 1042
+add.period$ -- 80
+call.type$ -- 25
+change.case$ -- 117
 chr.to.int$ -- 0
-cite$ -- 33
-duplicate$ -- 265
-empty$ -- 680
-format.name$ -- 94
-if$ -- 1619
+cite$ -- 29
+duplicate$ -- 230
+empty$ -- 593
+format.name$ -- 82
+if$ -- 1409
 int.to.chr$ -- 0
-int.to.str$ -- 29
-missing$ -- 7
-newline$ -- 155
-num.names$ -- 50
-pop$ -- 219
+int.to.str$ -- 25
+missing$ -- 5
+newline$ -- 133
+num.names$ -- 42
+pop$ -- 197
 preamble$ -- 1
-purify$ -- 105
+purify$ -- 91
 quote$ -- 0
-skip$ -- 223
+skip$ -- 194
 stack$ -- 0
-substring$ -- 278
-swap$ -- 52
+substring$ -- 239
+swap$ -- 48
 text.length$ -- 4
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 116
+type$ -- 100
 warning$ -- 4
-while$ -- 64
-width$ -- 31
-write$ -- 317
+while$ -- 54
+width$ -- 27
+write$ -- 271
 (There were 8 warnings)
