@@ -389,33 +389,33 @@
 \contentsline {paragraph}{Optional diagnostic: DL efficiency.}{110}{section*.99}%
 \contentsline {paragraph}{Optional diagnostic: cross-destination $\Delta $RTT.}{110}{section*.100}%
 \contentsline {section}{\numberline {E.5}Supplementary tables and analysis manifests}{110}{section.E.5}%
-\contentsline {chapter}{\numberline {F}Reproducibility Toolkit: Scripts, Contracts, and Workflow}{113}{appendix.F}%
-\contentsline {section}{\numberline {F.1}Design principles and reproducibility guarantees}{113}{section.F.1}%
-\contentsline {section}{\numberline {F.2}Pipeline overview (Single-AP campaigns)}{114}{section.F.2}%
-\contentsline {section}{\numberline {F.3}Repository layout and run naming convention}{114}{section.F.3}%
-\contentsline {subsection}{\numberline {F.3.1}Canonical on-disk layout used by scripts}{114}{subsection.F.3.1}%
-\contentsline {paragraph}{Note on alternative layouts.}{114}{section*.101}%
-\contentsline {subsection}{\numberline {F.3.2}Run folder naming}{114}{subsection.F.3.2}%
-\contentsline {section}{\numberline {F.4}Script inventory and I/O contract}{115}{section.F.4}%
-\contentsline {section}{\numberline {F.5}Per-run raw artifact schema (what a run directory contains)}{115}{section.F.5}%
-\contentsline {section}{\numberline {F.6}Quality control (QC): rules, semantics, and selection}{115}{section.F.6}%
-\contentsline {subsection}{\numberline {F.6.1}QC statuses and error modes}{115}{subsection.F.6.1}%
-\contentsline {subsection}{\numberline {F.6.2}Deterministic run enumeration}{117}{subsection.F.6.2}%
-\contentsline {subsection}{\numberline {F.6.3}Metric-level validity and redo policy}{117}{subsection.F.6.3}%
-\contentsline {section}{\numberline {F.7}Metric definitions and column contracts}{117}{section.F.7}%
-\contentsline {subsection}{\numberline {F.7.1}TCP throughput / goodput definition (thesis consistency)}{117}{subsection.F.7.1}%
-\contentsline {subsection}{\numberline {F.7.2}Derived PHY/MAC stability indicators}{117}{subsection.F.7.2}%
-\contentsline {section}{\numberline {F.8}Canonical command lines (example campaign: Single-AP, one band)}{118}{section.F.8}%
-\contentsline {subsection}{\numberline {F.8.1}Stage 1: acquisition (raw artifacts)}{118}{subsection.F.8.1}%
-\contentsline {paragraph}{Expected outcome.}{118}{section*.102}%
-\contentsline {subsection}{\numberline {F.8.2}Stage 2: QC audit (read-only)}{118}{subsection.F.8.2}%
-\contentsline {paragraph}{Alternative layout support.}{118}{section*.103}%
-\contentsline {subsection}{\numberline {F.8.3}Stage 3: extraction / per-distance summary tables}{118}{subsection.F.8.3}%
-\contentsline {paragraph}{Expected outcome.}{119}{section*.104}%
-\contentsline {subsection}{\numberline {F.8.4}Stage 4: per-distance diagnostic plots}{119}{subsection.F.8.4}%
-\contentsline {paragraph}{Interpretation.}{119}{section*.105}%
-\contentsline {subsection}{\numberline {F.8.5}Stage 5: cross-distance comparative suite (thesis figures)}{119}{subsection.F.8.5}%
-\contentsline {paragraph}{Expected outcome.}{119}{section*.106}%
-\contentsline {section}{\numberline {F.9}Traceability pointers and versioning}{119}{section.F.9}%
-\contentsline {paragraph}{Versioning recommendation.}{119}{section*.107}%
-\contentsline {section}{\numberline {F.10}Privacy and redaction note}{120}{section.F.10}%
+\contentsline {chapter}{\numberline {F}Reproducibility Toolkit: Scripts, Contracts, and Workflow}{112}{appendix.F}%
+\contentsline {section}{\numberline {F.1}Design principles and reproducibility guarantees}{112}{section.F.1}%
+\contentsline {section}{\numberline {F.2}Pipeline overview (Single-AP campaigns)}{113}{section.F.2}%
+\contentsline {section}{\numberline {F.3}Repository layout and run naming convention}{113}{section.F.3}%
+\contentsline {subsection}{\numberline {F.3.1}Canonical on-disk layout used by scripts}{113}{subsection.F.3.1}%
+\contentsline {paragraph}{Note on alternative layouts.}{113}{section*.101}%
+\contentsline {subsection}{\numberline {F.3.2}Run folder naming}{113}{subsection.F.3.2}%
+\contentsline {section}{\numberline {F.4}Script inventory and I/O contract}{114}{section.F.4}%
+\contentsline {section}{\numberline {F.5}Per-run raw artifact schema (what a run directory contains)}{114}{section.F.5}%
+\contentsline {section}{\numberline {F.6}Quality control (QC): rules, semantics, and selection}{114}{section.F.6}%
+\contentsline {subsection}{\numberline {F.6.1}QC statuses and error modes}{114}{subsection.F.6.1}%
+\contentsline {subsection}{\numberline {F.6.2}Deterministic run enumeration}{116}{subsection.F.6.2}%
+\contentsline {subsection}{\numberline {F.6.3}Metric-level validity and redo policy}{116}{subsection.F.6.3}%
+\contentsline {section}{\numberline {F.7}Metric definitions and column contracts}{116}{section.F.7}%
+\contentsline {subsection}{\numberline {F.7.1}TCP throughput / goodput definition (thesis consistency)}{116}{subsection.F.7.1}%
+\contentsline {subsection}{\numberline {F.7.2}Derived PHY/MAC stability indicators}{116}{subsection.F.7.2}%
+\contentsline {section}{\numberline {F.8}Canonical command lines (example campaign: Single-AP, one band)}{117}{section.F.8}%
+\contentsline {subsection}{\numberline {F.8.1}Stage 1: acquisition (raw artifacts)}{117}{subsection.F.8.1}%
+\contentsline {paragraph}{Expected outcome.}{117}{section*.102}%
+\contentsline {subsection}{\numberline {F.8.2}Stage 2: QC audit (read-only)}{117}{subsection.F.8.2}%
+\contentsline {paragraph}{Alternative layout support.}{117}{section*.103}%
+\contentsline {subsection}{\numberline {F.8.3}Stage 3: extraction / per-distance summary tables}{117}{subsection.F.8.3}%
+\contentsline {paragraph}{Expected outcome.}{118}{section*.104}%
+\contentsline {subsection}{\numberline {F.8.4}Stage 4: per-distance diagnostic plots}{118}{subsection.F.8.4}%
+\contentsline {paragraph}{Interpretation.}{118}{section*.105}%
+\contentsline {subsection}{\numberline {F.8.5}Stage 5: cross-distance comparative suite (thesis figures)}{118}{subsection.F.8.5}%
+\contentsline {paragraph}{Expected outcome.}{118}{section*.106}%
+\contentsline {section}{\numberline {F.9}Traceability pointers and versioning}{118}{section.F.9}%
+\contentsline {paragraph}{Versioning recommendation.}{118}{section*.107}%
+\contentsline {section}{\numberline {F.10}Privacy and redaction note}{119}{section.F.10}%
