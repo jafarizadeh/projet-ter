@@ -1,0 +1,27 @@
+{
+  "generated_at_utc": "2026-01-22T17:54:23Z",
+  "defaults": {
+    "proj_root": "/home/lord/projet-ter",
+    "scenario": "single-ap"
+  },
+  "effective": {
+    "proj_root": "/home/lord/projet-ter",
+    "scenario": "single-ap",
+    "ap_name": "u7pro",
+    "out_name": "summary_20260122T175411Z"
+  },
+  "row_counts": {
+    "baseline_runs": 180,
+    "baseline_ping_samples": 59104,
+    "baseline_udp_long": 450,
+    "stability_chunks": 780,
+    "stability_run_summary": 10,
+    "stability_rtt_timeseries": 143655,
+    "warnings": 4
+  },
+  "notes": [
+    "Derived dataset for thesis; raw inputs remain unchanged.",
+    "See warnings.csv for missing/unparsed artifacts.",
+    "Stability time-axis support: chunk_index.tsv merged into idx_* columns; run-level RTT from timeseries/rtt_server_ping.txt exported."
+  ]
+}

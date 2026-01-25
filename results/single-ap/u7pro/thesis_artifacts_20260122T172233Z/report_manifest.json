@@ -1,0 +1,50 @@
+{
+  "input_dir": "/home/lord/projet-ter/results/single-ap/u7pro/summary_20260122T161121Z",
+  "output_dir": "/home/lord/projet-ter/results/single-ap/u7pro/thesis_artifacts_20260122T172233Z",
+  "seaborn_enabled": true,
+  "tables": {
+    "baseline_summary_by_band_distance": "/home/lord/projet-ter/results/single-ap/u7pro/thesis_artifacts_20260122T172233Z/tables/table_baseline_summary__by_band_distance.csv",
+    "udp_median_by_band_distance_offered": "/home/lord/projet-ter/results/single-ap/u7pro/thesis_artifacts_20260122T172233Z/tables/table_udp_median__by_band_distance_offered.csv",
+    "stability_summary_by_band_distance": "/home/lord/projet-ter/results/single-ap/u7pro/thesis_artifacts_20260122T172233Z/tables/table_stability_summary__by_band_distance.csv"
+  },
+  "plots": [
+    "T1_signal_violin__bands_by_distance.png",
+    "T1_phy_rate_box__bands_by_distance.png",
+    "T2_tcp_DL_bar__bands_by_distance.png",
+    "T2_tcp_UL_bar__bands_by_distance.png",
+    "T2_tcp_DL_efficiency_box__bands_by_distance.png",
+    "T2_tcp_UL_efficiency_box__bands_by_distance.png",
+    "T3_udp_throughput__bands_overlay__distance_far.png",
+    "T3_udp_throughput__bands_overlay__distance_mid.png",
+    "T3_udp_throughput__bands_overlay__distance_near.png",
+    "T3_udp_loss__bands_overlay__distance_far.png",
+    "T3_udp_loss__bands_overlay__distance_mid.png",
+    "T3_udp_loss__bands_overlay__distance_near.png",
+    "T3_udp_jitter__bands_overlay__distance_far.png",
+    "T3_udp_jitter__bands_overlay__distance_mid.png",
+    "T3_udp_jitter__bands_overlay__distance_near.png",
+    "T4_rtt_cdf__bands_overlay__distance_far.png",
+    "T4_rtt_cdf__bands_overlay__distance_mid.png",
+    "T4_rtt_cdf__bands_overlay__distance_near.png",
+    "T5_rtt_vs_throughput__bands_and_distance.png",
+    "T8_tp_timeseries__bands_overlay__distance_far.png",
+    "T8_tp_timeseries__bands_overlay__distance_mid.png",
+    "T8_tp_timeseries__bands_overlay__distance_near.png",
+    "T8_rtt_p95_timeseries__bands_overlay__distance_far.png",
+    "T8_rtt_p95_timeseries__bands_overlay__distance_mid.png",
+    "T8_rtt_p95_timeseries__bands_overlay__distance_near.png",
+    "Validity_baseline__bands_by_distance.png",
+    "Validity_stability__bands_by_distance.png"
+  ],
+  "row_counts": {
+    "baseline_runs": 90,
+    "baseline_ping_samples": 59104,
+    "baseline_udp_long": 450,
+    "stability_chunks": 780,
+    "warnings": 4
+  },
+  "notes": [
+    "This generator focuses on comparative multi-band plots (bands overlay).",
+    "If a plot is missing, it usually means required columns were absent or had no finite values."
+  ]
+}

@@ -1,0 +1,394 @@
+
+
+# Troubleshooting Journal — Intel BE201 (Wi-Fi 7) + UniFi U7 Pro (6 GHz) Channel/Width Issues on Linux
+
+**Author:** [Your Name]
+**Date:** [YYYY-MM-DD]
+**Location:** France (Regulatory Domain: FR)
+**System:** Linux laptop with Intel(R) Wi-Fi 7 BE201 (PCIe)
+**Kernel:** 6.14.0-1018-oem
+**Wi-Fi Driver/Firmware:** iwlwifi / iwlmvm, firmware `bz-b0-fm-c0-96.ucode` (reported version `96.44729d4e.0`)
+**Access Point:** UniFi U7 Pro (Wi-Fi 7 capable, 2.4/5/6 GHz radios)
+**Controller:** UniFi Network Application (version not recorded; assumed current as of test date)
+**Wi-Fi Interface (Linux):** `wlp0s20f3` (renamed from `wlan0`)
+**Objective:** Restore stable 6 GHz operation and ensure AP channel plan settings apply correctly, while documenting symptoms, root cause, and mitigations.
+
+---
+
+## 1. Background and Problem Statement
+
+The goal of this investigation was to enable and use 6 GHz Wi-Fi (Wi-Fi 6E/7) reliably on a Linux laptop equipped with an Intel BE201 adapter when connecting to a UniFi U7 Pro access point. During testing, the laptop did not appear to see 6 GHz networks consistently, and driver-level actions (reload modules, toggle radio) did not yield consistent results. In parallel, UniFi controller settings for the U7 Pro (channel and channel width on 6 GHz) appeared not to apply immediately, and the AP reported a channel/width configuration different from what was set manually.
+
+The user-level symptom was: **6 GHz behavior and configuration appeared inconsistent**, and changes on the AP “did not stick” or were not reflected in the controller summary, leading to uncertainty whether the issue was on the Linux side, the AP side, or both.
+
+This journal documents the evidence collected on Linux, the AP configuration actions, and the final steps that resulted in stable behavior.
+
+---
+
+## 2. Initial Observations (Linux)
+
+### 2.1. Attempted driver reload / radio toggling
+
+A set of commands was attempted to reset Wi-Fi:
+
+* `nmcli radio wifi off`
+* `modprobe -r iwlmvm iwlwifi`
+* `modprobe iwlwifi`
+* `nmcli radio wifi on`
+
+Two issues occurred during early attempts:
+
+1. **`rmmod: ERROR: missing module name.`**
+   This indicated a syntax/usage error in a command invocation (likely an empty/incorrect module name or an alias mis-typed in the terminal session).
+
+2. **`modprobe: FATAL: Error running remove command for iwlwifi`**
+   This suggests that removing `iwlwifi` was blocked because one or more dependent modules were still in use (e.g., `iwlmvm` still loaded, interface still up, or NetworkManager holding references). It can also occur when the driver is busy or when module removal requires additional steps (bringing interface down, stopping NetworkManager, unloading dependencies in correct order).
+
+Additionally, a configuration attempt was made with:
+
+* `options iwlwifi disable_11ax=0`
+
+This returned:
+
+* `zsh: command not found: options`
+
+This is expected: `options` is **not** a shell command. It is a **modprobe configuration directive** that must be placed in a file under `/etc/modprobe.d/*.conf` and applied via module reload (and often reboot). This was noted as a user-side misunderstanding rather than a driver bug.
+
+**Conclusion:** early reset attempts were not reliably executed due to module dependency constraints and configuration syntax being used in the wrong context.
+
+---
+
+## 3. Evidence Collection (Linux)
+
+To determine whether the adapter and regulatory settings supported 6 GHz, and whether the kernel/firmware loaded correctly, several diagnostic commands were run.
+
+### 3.1. Kernel and firmware confirmation
+
+* `uname -r` → `6.14.0-1018-oem`
+
+* `dmesg | grep -i "loaded firmware version"` →
+  `iwlwifi ... loaded firmware version 96.44729d4e.0 bz-b0-fm-c0-96.ucode op_mode iwlmvm`
+
+This confirmed that:
+
+* The driver recognized the device as **Intel(R) Wi-Fi 7 BE201**.
+* Firmware loaded successfully.
+* The `iwlmvm` operational mode was in use (normal for modern Intel Wi-Fi adapters).
+
+Notable dmesg lines:
+
+* Device detected: `Detected Intel(R) Wi-Fi 7 BE201 320MHz`
+* PNVM loaded: `loaded PNVM version 97f4ce1a`
+* Repeated: `RFIm is deactivated, reason = 4`
+* Also: `Unhandled alg: 0x707`
+
+**Interpretation:**
+
+* Firmware and PNVM were present and loading.
+* “RFIm is deactivated, reason = 4” is a known class of messages that may relate to radio features/firmware state; it did not directly indicate a hard failure because the interface came up and could connect on 5 GHz.
+* “Unhandled alg” may indicate a capability mismatch or a not-yet-supported algorithm in a certain pathway; it should be tracked but is not necessarily fatal.
+
+### 3.2. RFKill state
+
+* `rfkill list` showed:
+
+  * Wireless LAN: Soft blocked: **no**, Hard blocked: **no**
+  * Bluetooth: Soft blocked: **no**, Hard blocked: **no**
+
+This eliminated the possibility of a hardware toggle switch or rfkill lock preventing 6 GHz scanning.
+
+### 3.3. Regulatory domain (critical for 6 GHz)
+
+* `iw reg get` showed global:
+
+  * `country 00: DFS-UNSET`
+
+And per-phy:
+
+* `phy#0 (self-managed)`
+* `country FR: DFS-UNSET`
+* 6 GHz range displayed: `(5945 - 6425 @ 480) ... NO-OUTDOOR ... PASSIVE-SCAN`
+
+**Interpretation:**
+
+* The adapter (self-managed) reported **FR** as the regulatory domain, which is good.
+* However, the global reg domain still showed **00** (world) which can impose conservative rules.
+* 6 GHz also showed restrictions such as **PASSIVE-SCAN** and **NO-OUTDOOR**. Passive scanning is important: it means the client may not actively probe in certain cases, and discovering 6 GHz networks may depend heavily on beaconing/PSC channels and proper AP configuration.
+
+### 3.4. `iw list` band support
+
+* `iw list | grep -n "Band"` returned Band 1, Band 2, Band 4.
+* Band labeling varies by driver output, but modern adapters typically present:
+
+  * 2.4 GHz band
+  * 5 GHz band
+  * 6 GHz band
+
+Absence of “Band 3” in the device output (while “Band 4” exists) may reflect internal enumeration rather than missing support. However, earlier extraction attempts using `/Band 3/` produced no data, reinforcing that band numbering is not consistent across devices and should not be used alone to confirm support.
+
+**Conclusion:** 6 GHz should be supported, but discovery/connection might be limited by regulatory constraints, scanning behavior, and AP channel plan settings.
+
+---
+
+## 4. Wireless Scanning Results and Symptom Clarification
+
+### 4.1. Scan attempt on 6 GHz frequencies
+
+A scan was performed:
+
+* `sudo iw dev wlp0s20f3 scan freq 5975 5995 6015 6035 6055 6075 passive`
+
+Results showed multiple BSS entries (2.4 GHz and 5 GHz were clearly observed). The client was **associated to a 5 GHz network**:
+
+* Associated BSS: `U7Pro-5GHZ`
+* `freq: 5180.0`
+* Signal strong (-40 dBm)
+
+But the scan output did **not** clearly show 6 GHz BSS entries on those specified frequencies (5975–6075 MHz), even though the AP is capable of 6 GHz.
+
+### 4.2. NetworkManager visible list
+
+* `nmcli dev wifi list` showed several networks and the associated 5 GHz SSID.
+* The list did not clearly show a 6 GHz SSID as available at that time.
+
+**Working conclusion from these scans:**
+The Linux client was operational on 5 GHz and could scan in general, but 6 GHz networks were not being discovered in a way that matched expectations. Because 6 GHz operation often depends on correct channel selection, country rules, and controller behavior, attention shifted to the access point’s 6 GHz channel plan and configuration.
+
+---
+
+## 5. Hypotheses and Decision Path
+
+At this stage, there were two broad hypotheses:
+
+### Hypothesis A — Linux-side limitation or misconfiguration
+
+* Driver/firmware issues, module parameters needed (e.g., disabling certain Wi-Fi 7/ax features), or regulatory mismatch.
+* Passive scanning restrictions could reduce discoverability if the AP was not using favorable PSC channels.
+
+### Hypothesis B — AP-side configuration not applying or being overridden
+
+* UniFi controller might be overriding manual channel settings (Auto-Optimize / Auto-Channel).
+* The AP might have accepted UI changes but not yet provisioned/restarted.
+* The AP might be selecting a channel width (e.g., 160 MHz) that is suboptimal or not fully compatible with client expectations in the local regulatory context or with current driver behavior.
+
+Given that the client worked on 5 GHz, and the UniFi UI itself showed inconsistency between configured values and “summary/active” values, the investigation prioritized **AP-side enforcement and provisioning**.
+
+---
+
+## 6. Access Point Configuration Review (UniFi U7 Pro)
+
+### 6.1. Observed mismatch between configured and active channel plan
+
+In the UniFi device panel:
+
+* Under the AP “summary” line, the system displayed 6 GHz operating on something like:
+
+  * **Channel 85**
+  * **160 MHz width**
+  * (Values shown in the UI summary)
+
+At the same time, the manual settings in the device’s Radio configuration were changed to:
+
+* **6 GHz**
+
+  * Channel Width: **80 MHz**
+  * Channel: **37**
+
+This created a clear contradiction:
+
+* The “configured” fields indicated 80 MHz / channel 37,
+* while the “active/summary” indicated 160 MHz / channel 85.
+
+**Interpretation:**
+
+* The change was saved in the UI but **not yet applied (provisioned)**, or
+* The controller’s automation (Auto settings) was overriding the manual selection.
+
+### 6.2. Channel and width selection rationale (why 80 MHz / channel 37)
+
+Channel width selection tradeoffs:
+
+* **80 MHz** provides high throughput but is more tolerant in real-world RF conditions than **160 MHz**, especially in dense environments or where DFS/regulatory constraints complicate the channel plan.
+* **160 MHz** can deliver higher peak speeds but is more sensitive to interference, and sometimes triggers behavior differences on clients (especially with newer Wi-Fi 7 drivers).
+* **Channel 37** is within the 6 GHz range and often aligns with stable operation, depending on local regulatory rules and AP/channel plan constraints.
+
+At minimum, switching away from 160 MHz to 80 MHz was used as a pragmatic troubleshooting step to:
+
+* Reduce complexity,
+* Improve compatibility,
+* Make it easier to validate that the client can discover/join 6 GHz.
+
+---
+
+## 7. Corrective Actions and Fix Implementation
+
+### 7.1. Disable UniFi automation that may override manual settings
+
+The following controller features are known to override or “optimize” channels and widths:
+
+* Auto Optimize Network
+* Auto Channel / RF optimization features
+* Wi-Fi “High Performance” or similar profiles that may set wide channels by default
+
+Action taken:
+
+* Disabled any global or Wi-Fi-level optimization that could force the AP back to 160 MHz.
+
+(Exact navigation depends on controller version; typically found under System settings or Wi-Fi settings.)
+
+### 7.2. Re-apply and enforce manual radio settings
+
+Manual configuration was set:
+
+* **6 GHz**
+
+  * Channel Width: **80**
+  * Channel: **37**
+  * TX power left at a reasonable manual/default value (e.g., 16 dBm as shown)
+
+### 7.3. Provision / Restart AP
+
+Key action:
+
+* Performed an explicit **Restart** (or **Provision**) on the U7 Pro.
+
+Rationale:
+
+* In UniFi, saving a setting does not always immediately reconfigure the radio if:
+
+  * the AP is busy,
+  * the controller is applying staged changes,
+  * the AP requires a reprovision,
+  * or the AP is being overridden by an automation loop.
+
+Restarting forces the AP to:
+
+* Apply the pending configuration,
+* Reinitialize radios,
+* Re-advertise beacons with the new channel plan.
+
+---
+
+## 8. Verification and Outcome
+
+### 8.1. UniFi-side confirmation
+
+After the restart/provision:
+
+* The AP’s summary (active settings) aligned with the configured values.
+* The earlier mismatch (160 MHz / channel 85 vs 80 MHz / channel 37) was resolved.
+
+The user confirmed: **“Apparently it is fixed now.”**
+
+### 8.2. Linux-side confirmation (expected checks)
+
+Post-fix validation steps recommended/used:
+
+* Confirm the interface and scan results:
+
+  * `nmcli dev wifi list`
+  * `sudo iw dev wlp0s20f3 scan passive`
+
+Expected improvements:
+
+* 6 GHz SSID becomes visible and stable in `nmcli` lists (depending on whether the SSID is separate for 6 GHz or unified across bands).
+* The client can associate on 6 GHz under stable settings.
+
+Even if Linux still shows passive scan constraints, a properly configured AP on a favorable channel plan significantly increases the chance of client discovery and association.
+
+**Outcome:**
+The root cause was primarily **AP-side channel plan enforcement**, where manual settings were not being applied until automation was disabled and/or the AP was restarted/reprovisioned. Once properly applied, the environment stabilized.
+
+---
+
+## 9. Root Cause Summary
+
+**Primary root cause:**
+**UniFi controller/AP configuration was not effectively applied (or was overridden), resulting in the AP operating on a different 6 GHz channel width/channel than intended.**
+
+Contributing factors:
+
+* UniFi automation features can override manual radio settings.
+* Changes may remain pending without a device reprovision/restart.
+* 6 GHz client discovery can be more sensitive to channel plan than 2.4/5 GHz due to regulatory constraints and passive scanning behavior.
+
+Linux-side notes:
+
+* Early driver reset attempts were inconclusive due to module removal failures and incorrect usage of modprobe option syntax.
+* The Intel BE201 driver/firmware loaded correctly and the system functioned on 5 GHz, reducing likelihood of a hard Linux driver failure.
+
+---
+
+## 10. Lessons Learned / Recommendations
+
+1. **Treat 6 GHz as “configuration-sensitive.”**
+   Regulatory rules and passive scan behavior can amplify small AP misconfigurations.
+
+2. **On UniFi, always confirm “active” vs “configured” settings.**
+   If the AP summary does not match what is selected in the radio settings, assume the AP has not been reprovisioned or automation is overriding.
+
+3. **Disable optimization features during troubleshooting.**
+   When diagnosing, use deterministic settings:
+
+   * Fixed channel
+   * Fixed channel width (start with 80 MHz)
+   * Moderate TX power
+
+4. **Restart/Provision after major RF changes.**
+   It eliminates ambiguity and ensures the radio plan is actually applied.
+
+5. **Linux modprobe options must be configured properly.**
+   Use `/etc/modprobe.d/*.conf` entries (e.g., `options iwlwifi ...`) and reboot or reload modules cleanly. Don’t attempt `options ...` directly in the shell.
+
+6. **Prefer 80 MHz over 160 MHz for stability-first testing.**
+   Once 6 GHz connectivity is proven stable, consider testing 160 MHz again in low-interference environments.
+
+---
+
+## 11. Appendix — Key Commands and Outputs (Selected)
+
+### A) Driver / Firmware
+
+* `uname -r` → `6.14.0-1018-oem`
+* `dmesg | grep -i "loaded firmware version"` →
+  `loaded firmware version 96.44729d4e.0 ...`
+
+### B) Regulatory domain
+
+* `iw reg get`:
+
+  * global `country 00`
+  * phy#0 `country FR`
+
+### C) Interface
+
+* `iwlwifi ... wlp0s20f3: renamed from wlan0`
+
+### D) rfkill
+
+* Wireless LAN: not blocked
+
+### E) Scanning
+
+* `sudo iw dev wlp0s20f3 scan freq ... passive`
+* `nmcli dev wifi list`
+
+---
+
+## 12. Final Status
+
+**Resolved.**
+After disabling UniFi auto-override behavior and forcing the AP to apply the manual channel plan (via provision/restart), the configuration discrepancy disappeared and 6 GHz behavior became consistent.
+
+**Next follow-ups (optional):**
+
+* Re-test 6 GHz at 160 MHz once baseline stability is confirmed.
+* If Linux still intermittently fails to discover 6 GHz, capture:
+
+  * `sudo dmesg -w` during scans
+  * `iw dev wlp0s20f3 link`
+  * `journalctl -u NetworkManager --since "..."`
+
+---
+
+
