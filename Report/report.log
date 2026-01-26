@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.1.10)  26 JAN 2026 00:52
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.1.10)  26 JAN 2026 22:48
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -673,6 +673,15 @@ Package: varwidth 2009/03/30 ver 0.92;  Variable-width minipages
 \sift@deathcycles=\count347
 \@vwid@loff=\dimen317
 \@vwid@roff=\dimen318
+)) (/usr/share/texlive/texmf-dist/tex/latex/psnfss/pifont.sty
+Package: pifont 2020/03/25 PSNFSS-v9.3 Pi font support (SPQR) 
+LaTeX Font Info:    Trying to load font information for U+pzd on input line 63.
+ (/usr/share/texlive/texmf-dist/tex/latex/psnfss/upzd.fd
+File: upzd.fd 2001/06/04 font definitions for U/pzd.
+)
+LaTeX Font Info:    Trying to load font information for U+psy on input line 64.
+ (/usr/share/texlive/texmf-dist/tex/latex/psnfss/upsy.fd
+File: upsy.fd 2001/06/04 font definitions for U/psy.
 )) (/usr/share/texlive/texmf-dist/tex/latex/pgfplots/pgfplotstable.sty (/usr/share/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.revision.tex)
 Package: pgfplotstable 2021/05/15 v1.18.1 Table typesetting and Pretty-printing (1.18.1)
  (/usr/share/texlive/texmf-dist/tex/latex/pgfplots/pgfplots.sty (/usr/share/texlive/texmf-dist/tex/generic/pgfplots/pgfplots.revision.tex)
@@ -729,35 +738,39 @@ Package siunitx Info: Option "detect-all" has been deprecated in this release.
 (siunitx)             text-family-to-math = true, text-series-to-math = true"
 (siunitx)             as a replacement.
 
-Package translations Info: No language package found. I am going to use `english' as default language. on input line 56.
-LaTeX Font Info:    Trying to load font information for T1+lmr on input line 56.
+Package translations Info: No language package found. I am going to use `english' as default language. on input line 62.
+LaTeX Font Info:    Trying to load font information for T1+lmr on input line 62.
  (/usr/share/texmf/tex/latex/lm/t1lmr.fd
 File: t1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 ) (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count355
 \l__pdf_internal_box=\box87
-) (./report.aux)
+) (./report.aux
+
+LaTeX Warning: Label `sec:80211_overview' multiply defined.
+
+)
 \openout1 = `report.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 56.
-LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 62.
+LaTeX Font Info:    ... okay on input line 62.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 62.
+LaTeX Font Info:    ... okay on input line 62.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 62.
+LaTeX Font Info:    ... okay on input line 62.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 62.
+LaTeX Font Info:    ... okay on input line 62.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 62.
+LaTeX Font Info:    ... okay on input line 62.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 62.
+LaTeX Font Info:    ... okay on input line 62.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 62.
+LaTeX Font Info:    ... okay on input line 62.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 62.
+LaTeX Font Info:    ... okay on input line 62.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 62.
+LaTeX Font Info:    ... okay on input line 62.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -812,7 +825,7 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 48
  (/usr/share/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Live
 ))
-Package hyperref Info: Link coloring ON on input line 56.
+Package hyperref Info: Link coloring ON on input line 62.
  (./report.out) (./report.out)
 \@outlinefile=\write4
 \openout4 = `report.out'.
@@ -820,40 +833,40 @@ Package hyperref Info: Link coloring ON on input line 56.
  (/usr/share/texlive/texmf-dist/tex/latex/translations/translations-basic-dictionary-english.trsl
 File: translations-basic-dictionary-english.trsl (english translation file `translations-basic-dictionary')
 )
-Package translations Info: loading dictionary `translations-basic-dictionary' for `english'. on input line 56.
+Package translations Info: loading dictionary `translations-basic-dictionary' for `english'. on input line 62.
 \c@lstlisting=\count362
 
 
 Package pgfplots Warning: running in backwards compatibility mode (unsuitable tick labels; missing features). Consider writing \pgfplotsset{compat=1.18} into your preamble.
- on input line 56.
+ on input line 62.
 
-LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 59.
+LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 65.
 (/usr/share/texmf/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OML+lmm on input line 59.
+LaTeX Font Info:    Trying to load font information for OML+lmm on input line 65.
  (/usr/share/texmf/tex/latex/lm/omllmm.fd
 File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 59.
+LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 65.
  (/usr/share/texmf/tex/latex/lm/omslmsy.fd
 File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 59.
+LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 65.
  (/usr/share/texmf/tex/latex/lm/omxlmex.fd
 File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <14.4> on input line 59.
+(Font)              <14.4> on input line 65.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 59.
+(Font)              <10> on input line 65.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 59.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 59.
+(Font)              <7> on input line 65.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 65.
  (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 59.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 65.
  (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) [1
@@ -876,16 +889,16 @@ Overfull \hbox (1.80159pt too wide) in paragraph at lines 31--31
 pdfTeX warning (ext4): destination with the same identifier (name{page.i}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.41 ...BSS Transition (FT)}{13}{subsection.2.4.4}
+l.45 ...BSS Transition (FT)}{14}{subsection.2.4.4}
                                                   % [1
 
 ] [2] [3] [4]
-Overfull \hbox (16.14442pt too wide) in paragraph at lines 192--192
+Overfull \hbox (16.14442pt too wide) in paragraph at lines 200--200
 [][][]\T1/lmr/bx/n/14.4 I Multi-AP Eval-u-a-tion (In-ter-fer-ence, Load Dis-tri-bu-tion, Roam- 
  []
 
 [5] [6]
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 293.
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 301.
  (/usr/share/texmf/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 ) [7])
@@ -893,29 +906,29 @@ File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 \openout5 = `report.toc'.
 
  [8] (./report.lof
-Overfull \hbox (1.88074pt too wide) in paragraph at lines 7--7
+Overfull \hbox (1.88074pt too wide) in paragraph at lines 10--10
  [][] [][][]\T1/lmr/m/n/12 Downlink TCP receiver-side good-put across bands and place-ments for AUT- 
- []
-
-
-Overfull \hbox (133.58572pt too wide) in paragraph at lines 30--30
- [][] [][][]\T1/lmr/m/n/12 Validity ra-tio for base-line runs across bands and dis-tances (\T1/lmtt/m/n/12 Validity_baseline__bands_by_distance\T1/lmr/m/n/12 ).[][] [][]  
- []
-
-
-Overfull \hbox (153.79588pt too wide) in paragraph at lines 31--31
- [][] [][][]\T1/lmr/m/n/12 Validity ra-tio for sta-bil-ity chunks across bands and dis-tances (\T1/lmtt/m/n/12 Validity_stability__bands_by_distance\T1/lmr/m/n/12 ).[][] [][]  
  []
 
 [9
 
 {/usr/share/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}]
-Overfull \hbox (126.70932pt too wide) in paragraph at lines 32--32
+Overfull \hbox (133.58572pt too wide) in paragraph at lines 33--33
+ [][] [][][]\T1/lmr/m/n/12 Validity ra-tio for base-line runs across bands and dis-tances (\T1/lmtt/m/n/12 Validity_baseline__bands_by_distance\T1/lmr/m/n/12 ).[][] [][]  
+ []
+
+
+Overfull \hbox (153.79588pt too wide) in paragraph at lines 34--34
+ [][] [][][]\T1/lmr/m/n/12 Validity ra-tio for sta-bil-ity chunks across bands and dis-tances (\T1/lmtt/m/n/12 Validity_stability__bands_by_distance\T1/lmr/m/n/12 ).[][] [][]  
+ []
+
+
+Overfull \hbox (126.70932pt too wide) in paragraph at lines 35--35
  [][] [][][]\T1/lmr/m/n/12 Distribution of PHY rate proxy across bands and dis-tances (\T1/lmtt/m/n/12 T1_phy_rate_box__bands_by_distance\T1/lmr/m/n/12 ).[][] [][]  
  []
 
 
-Overfull \hbox (9.06569pt too wide) in paragraph at lines 35--35
+Overfull \hbox (9.06569pt too wide) in paragraph at lines 38--38
  \T1/lmr/m/n/12 band and dis-tance en-cod-ing (\T1/lmtt/m/n/12 T5_rtt_vs_throughput__bands_and_distance\T1/lmr/m/n/12 ).[][] [][]  
  []
 
@@ -939,11 +952,11 @@ Chapter 1.
 
 
 ]
-LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 197.
+LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 203.
  (/usr/share/texmf/tex/latex/lm/ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-Overfull \hbox (15.89984pt too wide) in paragraph at lines 198--199
+Overfull \hbox (15.89984pt too wide) in paragraph at lines 204--205
 []\T1/lmr/m/n/12 O2: Quan-tify Single-AP per-for-mance for each access-point plat-form across 2.4/5/6,GHz
  []
 
@@ -951,43 +964,48 @@ Overfull \hbox (15.89984pt too wide) in paragraph at lines 198--199
 Chapter 2.
 [6
 
-] [7] [8]
-Underfull \hbox (badness 10000) in paragraph at lines 359--359
+] [7]
+Overfull \hbox (1.15887pt too wide) in paragraph at lines 330--335
+ []\T1/lmr/bx/n/12 Measurement fo-cus and ob-serv-abil-ity.[] \T1/lmr/m/n/12 Many 802.11ax mech-a-nisms are im-ple-mented
+ []
+
+[8]
+Underfull \hbox (badness 10000) in paragraph at lines 366--366
 []|\T1/lmr/bx/n/12 Expected ef-fect (con-cep-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 361--361
+Underfull \hbox (badness 10000) in paragraph at lines 368--368
 []|\T1/lmr/m/n/12 OFDMA
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 363--363
+Underfull \hbox (badness 10000) in paragraph at lines 370--370
 []|\T1/lmr/m/n/12 MU-MIMO
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 365--365
+Underfull \hbox (badness 10000) in paragraph at lines 372--372
 []|\T1/lmr/m/n/12 BSS Col-or-ing
  []
 
 
-Underfull \hbox (badness 5908) in paragraph at lines 365--365
+Underfull \hbox (badness 5908) in paragraph at lines 372--372
 \T1/lmr/m/n/12 / Spa-tial reuse
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 367--367
+Underfull \hbox (badness 10000) in paragraph at lines 374--374
 []|\T1/lmr/m/n/12 Channel width
  []
 
 
-Underfull \hbox (badness 2119) in paragraph at lines 367--367
+Underfull \hbox (badness 2119) in paragraph at lines 374--374
 []|\T1/lmr/m/n/12 Higher peak rates but fewer
  []
 
 
-Overfull \hbox (16.29214pt too wide) in paragraph at lines 376--376
+Overfull \hbox (16.29214pt too wide) in paragraph at lines 383--383
 []\T1/lmr/bx/n/17.28 6 GHz Reg-u-la-tory Con-text (EU-/ETSI vs US/FCC) 
  []
 
@@ -995,39 +1013,39 @@ Overfull \hbox (16.29214pt too wide) in paragraph at lines 376--376
 pdfTeX warning (ext4): destination with the same identifier (name{table.2.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.384 
+l.391 
       ] [10]
-Underfull \hbox (badness 2409) in paragraph at lines 425--425
+Underfull \hbox (badness 2409) in paragraph at lines 432--432
 []|\T1/lmr/m/n/12 5945--6425 MHz har-monised for
  []
 
 
-Overfull \hbox (10.75752pt too wide) in paragraph at lines 426--426
+Overfull \hbox (10.75752pt too wide) in paragraph at lines 433--433
 []|\T1/lmr/m/n/12 Conformity/testing| 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 427--427
+Underfull \hbox (badness 10000) in paragraph at lines 434--434
 []|\T1/lmr/m/n/12 Region-specific classes; of-ten
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 427--428
+Underfull \hbox (badness 10000) in paragraph at lines 434--435
 \T1/lmr/m/n/12 power in-door; stan-dard
  []
 
 
-Underfull \hbox (badness 1881) in paragraph at lines 428--429
+Underfull \hbox (badness 1881) in paragraph at lines 435--436
 []|\T1/lmr/m/n/12 May dif-fer due to wider
  []
 
 
-Underfull \hbox (badness 1168) in paragraph at lines 428--429
+Underfull \hbox (badness 1168) in paragraph at lines 435--436
 \T1/lmr/m/n/12 band and dif-fer-ent power
  []
 
 
-Overfull \hbox (6.01414pt too wide) in paragraph at lines 434--434
+Overfull \hbox (6.01414pt too wide) in paragraph at lines 441--441
 []\T1/lmr/bx/n/17.28 Roaming and Mo-bil-ity Mech-a-nisms (802.11k/v/r) 
  []
 
@@ -1035,719 +1053,732 @@ Overfull \hbox (6.01414pt too wide) in paragraph at lines 434--434
 pdfTeX warning (ext4): destination with the same identifier (name{table.2.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.442 
+l.448 
       ]
-Overfull \hbox (29.67798pt too wide) in paragraph at lines 443--446
+Overfull \hbox (29.67798pt too wide) in paragraph at lines 454--457
 []\T1/lmr/m/n/12 This dis-ser-ta-tion stud-ies roam-ing un-der load in a \T1/lmr/m/it/12 dual-AP cor-ri-dor de-ploy-ment \T1/lmr/m/n/12 (AP1$\OMS/lmsy/m/n/12 !$\T1/lmr/m/n/12 AP2),
  []
 
-[12]
-Overfull \hbox (23.57816pt too wide) in paragraph at lines 481--482
+[12] [13]
+Overfull \hbox (23.57816pt too wide) in paragraph at lines 515--517
 []\T1/lmr/bx/n/12 Cumulative im-pact across re-peated hand-offs: \T1/lmr/m/n/12 statis-tics across re-peated AP1$\OMS/lmsy/m/n/12 !$\T1/lmr/m/n/12 AP2
  []
 
 
-Overfull \hbox (4.36682pt too wide) in paragraph at lines 486--486
+Overfull \hbox (4.36682pt too wide) in paragraph at lines 521--521
 []\T1/lmr/bx/n/17.28 Performance Met-rics and Bench-mark-ing Method-
  []
 
-[13]
-Underfull \hbox (badness 1968) in paragraph at lines 516--517
+[14]
+Underfull \hbox (badness 1968) in paragraph at lines 550--551
 []|\T1/lmr/m/n/12 Median, p95, p99; CDF and
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 517--517
+Underfull \hbox (badness 10000) in paragraph at lines 551--551
 []|\T1/lmr/m/n/12 Delay vari-a-tion
  []
 
 
-Underfull \hbox (badness 2173) in paragraph at lines 517--518
+Underfull \hbox (badness 2173) in paragraph at lines 551--552
 []|\T1/lmr/m/n/12 Distribution/quantiles; per-flow
  []
 
 
-Underfull \hbox (badness 6842) in paragraph at lines 518--518
+Underfull \hbox (badness 6842) in paragraph at lines 552--552
 []|\T1/lmr/m/n/12 UDP loss frac-tion (when
  []
 
-[14
-pdfTeX warning (ext4): destination with the same identifier (name{table.2.3}) has been already used, duplicate ignored
-<argument> ...shipout:D \box_use:N \l_shipout_box 
-                                                  \__shipout_drop_firstpage_...
-l.525 \subsection
-                 {Benchmarking Principles for Reproducible WLAN Measurement}] [15] [16] [17]
-Chapter 3.
-
-Overfull \hbox (0.1671pt too wide) in paragraph at lines 632--634
-[]\T1/lmr/bx/n/12 Cross-platform com-pa-ra-bil-ity: \T1/lmr/m/n/12 ex-e-cute all cam-paigns un-der an ex-plicit \T1/lmr/m/it/12 common-
- []
-
-[18
-
-]
-<figures/single-topo.jpg, id=1663, 342.078pt x 205.9695pt>
-File: figures/single-topo.jpg Graphic file (type jpg)
-<use figures/single-topo.jpg>
-Package pdftex.def Info: figures/single-topo.jpg  used on input line 661.
-(pdftex.def)             Requested size: 341.43307pt x 205.58868pt.
- [19
-pdfTeX warning (ext4): destination with the same identifier (name{figure.3.1}) has been already used, duplicate ignored
-<argument> ...shipout:D \box_use:N \l_shipout_box 
-                                                  \__shipout_drop_firstpage_...
-l.673 
-       <./figures/single-topo.jpg>]
-<figures/multi-topo.jpg, id=1671, 770.88pt x 443.256pt>
-File: figures/multi-topo.jpg Graphic file (type jpg)
-<use figures/multi-topo.jpg>
-Package pdftex.def Info: figures/multi-topo.jpg  used on input line 676.
-(pdftex.def)             Requested size: 455.24411pt x 261.76225pt.
- [20
-pdfTeX warning (ext4): destination with the same identifier (name{figure.3.2}) has been already used, duplicate ignored
-<argument> ...shipout:D \box_use:N \l_shipout_box 
-                                                  \__shipout_drop_firstpage_...
-l.694   \item \textbf
-                     {System sanity:} confirm stable power state (no aggress... <./figures/multi-topo.jpg>]
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10.95> on input line 715.
- [21
-pdfTeX warning (ext4): destination with the same identifier (name{table.3.1}) has been already used, duplicate ignored
-<argument> ...shipout:D \box_use:N \l_shipout_box 
-                                                  \__shipout_drop_firstpage_...
-l.759 
-      ] [22]
-Overfull \hbox (12.4518pt too wide) in paragraph at lines 800--801
-[]\T1/lmtt/m/n/12 check_runs.sh\T1/lmr/m/n/12 : per-forms in-tegrity checks over raw ar-ti-facts (pres-ence, ba-sic parseabil-
- []
-
-[23]
-Overfull \hbox (5.96805pt too wide) in paragraph at lines 847--847
-[]\T1/lmr/bx/n/17.28 Measurement In-stru-men-ta-tion, Log-ging, and Pro-
- []
-
-[24]
-Underfull \hbox (badness 10000) in paragraph at lines 897--897
-[]|\T1/lmr/m/n/10.95 TCP through-put
- []
-
-
-Underfull \hbox (badness 1057) in paragraph at lines 898--900
-\T1/lmr/m/n/10.95 for DL); stderr cap-tured in com-pan-ion
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 904--906
-[]|\T1/lmr/m/n/10.95 When en-abled, UDP offered-load
- []
-
-
-Underfull \hbox (badness 1668) in paragraph at lines 904--906
-\T1/lmtt/m/n/10.95 -J -u -b <rate> -t 30\T1/lmr/m/n/10.95 , with di-rec-tion
- []
-
-
-Underfull \hbox (badness 1117) in paragraph at lines 910--912
-\T1/lmr/m/n/10.95 forces a min-i-mum in-ter-val clamp (e.g.,
- []
-
-
-Underfull \hbox (badness 1137) in paragraph at lines 922--923
-\T1/lmr/m/n/10.95 point iden-ti-fier-s/-co-or-di-nates, dwell time
- []
-
-
-LaTeX Warning: Float too large for page by 102.06714pt on input line 936.
+[15]
+<figures/related_work_concept_map.png, id=1645, 488.42474pt x 259.56975pt>
+File: figures/related_work_concept_map.png Graphic file (type png)
+<use figures/related_work_concept_map.png>
+Package pdftex.def Info: figures/related_work_concept_map.png  used on input line 581.
+(pdftex.def)             Requested size: 432.48051pt x 229.84396pt.
 
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-[25]
-Overfull \hbox (73.57918pt too wide) in paragraph at lines 964--967
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <5> on input line 625.
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 667--667
+[]|\T1/lmr/bx/n/10 RTT tail
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 667--667
+[]|\T1/lmr/bx/n/10 Roaming
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 667--667
+\T1/lmr/bx/n/10 out-age /
+ []
+
+[16
+pdfTeX warning (ext4): destination with the same identifier (name{table.2.3}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.676 \end{figure}
+                  ]
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+
+Package hyperref Warning: Ignoring empty anchor on input line 678.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\leavevmode@ifvmode' on input line 681.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                \kern 1.95871pt
+(hyperref)                removed on input line 681.
+
+[17
+pdfTeX warning (ext4): destination with the same identifier (name{figure.2.1}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.693 
+      
+pdfTeX warning (ext4): destination with the same identifier (name{table.2.4}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.693 
+       <./figures/related_work_concept_map.png>]
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+[18
+pdfTeX warning (ext4): destination with the same identifier (name{figure.2.2}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.744 
+      ] [19
+pdfTeX warning (ext4): destination with the same identifier (name{figure.2.3}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.763 
+      ] [20]
+Chapter 3.
+
+Overfull \hbox (0.1671pt too wide) in paragraph at lines 802--804
+[]\T1/lmr/bx/n/12 Cross-platform com-pa-ra-bil-ity: \T1/lmr/m/n/12 ex-e-cute all cam-paigns un-der an ex-plicit \T1/lmr/m/it/12 common-
+ []
+
+[21
+
+]
+<figures/single-topo.jpg, id=1726, 342.078pt x 205.9695pt>
+File: figures/single-topo.jpg Graphic file (type jpg)
+<use figures/single-topo.jpg>
+Package pdftex.def Info: figures/single-topo.jpg  used on input line 831.
+(pdftex.def)             Requested size: 341.43307pt x 205.58868pt.
+ [22
+pdfTeX warning (ext4): destination with the same identifier (name{figure.3.1}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.843 
+       <./figures/single-topo.jpg>]
+<figures/multi-topo.jpg, id=1734, 770.88pt x 443.256pt>
+File: figures/multi-topo.jpg Graphic file (type jpg)
+<use figures/multi-topo.jpg>
+Package pdftex.def Info: figures/multi-topo.jpg  used on input line 846.
+(pdftex.def)             Requested size: 455.24411pt x 261.76225pt.
+ [23
+pdfTeX warning (ext4): destination with the same identifier (name{figure.3.2}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.864   \item \textbf
+                     {System sanity:} confirm stable power state (no aggress... <./figures/multi-topo.jpg>]
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10.95> on input line 885.
+ [24
+pdfTeX warning (ext4): destination with the same identifier (name{table.3.1}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.929 
+      ] [25]
+Overfull \hbox (12.4518pt too wide) in paragraph at lines 970--971
+[]\T1/lmtt/m/n/12 check_runs.sh\T1/lmr/m/n/12 : per-forms in-tegrity checks over raw ar-ti-facts (pres-ence, ba-sic parseabil-
+ []
+
+[26]
+Overfull \hbox (5.96805pt too wide) in paragraph at lines 1017--1017
+[]\T1/lmr/bx/n/17.28 Measurement In-stru-men-ta-tion, Log-ging, and Pro-
+ []
+
+[27]
+Underfull \hbox (badness 10000) in paragraph at lines 1067--1067
+[]|\T1/lmr/m/n/10.95 TCP through-put
+ []
+
+
+Underfull \hbox (badness 1057) in paragraph at lines 1068--1070
+\T1/lmr/m/n/10.95 for DL); stderr cap-tured in com-pan-ion
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1074--1076
+[]|\T1/lmr/m/n/10.95 When en-abled, UDP offered-load
+ []
+
+
+Underfull \hbox (badness 1668) in paragraph at lines 1074--1076
+\T1/lmtt/m/n/10.95 -J -u -b <rate> -t 30\T1/lmr/m/n/10.95 , with di-rec-tion
+ []
+
+
+Underfull \hbox (badness 1117) in paragraph at lines 1080--1082
+\T1/lmr/m/n/10.95 forces a min-i-mum in-ter-val clamp (e.g.,
+ []
+
+
+Underfull \hbox (badness 1137) in paragraph at lines 1092--1093
+\T1/lmr/m/n/10.95 point iden-ti-fier-s/-co-or-di-nates, dwell time
+ []
+
+
+LaTeX Warning: Float too large for page by 102.06714pt on input line 1106.
+
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+[28]
+Overfull \hbox (73.57918pt too wide) in paragraph at lines 1134--1137
 \T1/lmr/m/n/12 raw runs are stored un-der \T1/lmtt/m/n/12 data/raw/<scenario>/baseline/<platform>/<band>/<point>/<run_id>/\T1/lmr/m/n/12 ,
  []
 
 
-Overfull \hbox (38.10995pt too wide) in paragraph at lines 964--967
+Overfull \hbox (38.10995pt too wide) in paragraph at lines 1134--1137
 \T1/lmr/m/n/12 and sta-bil-ity runs un-der \T1/lmtt/m/n/12 data/raw/<scenario>/stability/<platform>/<stability_run_id>/
  []
 
 
-Overfull \hbox (28.41566pt too wide) in paragraph at lines 968--976
+Overfull \hbox (28.41566pt too wide) in paragraph at lines 1138--1146
 []\T1/lmr/m/n/12 A base-line run di-rec-tory con-tains: (i) prove-nance and toolchain snap-shots (\T1/lmtt/m/n/12 00_console.log\T1/lmr/m/n/12 ,
  []
 
 
-Overfull \hbox (89.11784pt too wide) in paragraph at lines 968--976
+Overfull \hbox (89.11784pt too wide) in paragraph at lines 1138--1146
 \T1/lmr/m/n/12 so-ci-a-tion and sta-tion snap-shots (\T1/lmtt/m/n/12 03_link_before.txt\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 04_link_identity.txt\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 04_station_before.txt\T1/lmr/m/n/12 ,
  []
 
 
-Overfull \hbox (53.88062pt too wide) in paragraph at lines 968--976
+Overfull \hbox (53.88062pt too wide) in paragraph at lines 1138--1146
 \T1/lmtt/m/n/12 10_link_after.txt\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 11_station_after.txt\T1/lmr/m/n/12 ), (iv) RTT logs (\T1/lmtt/m/n/12 05_ping_baseline_to_server.txt\T1/lmr/m/n/12 ,
  []
 
 
-Overfull \hbox (18.36214pt too wide) in paragraph at lines 977--983
+Overfull \hbox (18.36214pt too wide) in paragraph at lines 1147--1153
 \T1/lmr/m/n/12 sum-mary out-puts un-der \T1/lmtt/m/n/12 results/\T1/lmr/m/n/12 , in-clud-ing pro-cessed KPI ta-bles (e.g., \T1/lmtt/m/n/12 baseline_runs.csv\T1/lmr/m/n/12 ,
  []
 
 
-Overfull \hbox (102.1194pt too wide) in paragraph at lines 977--983
+Overfull \hbox (102.1194pt too wide) in paragraph at lines 1147--1153
 \T1/lmtt/m/n/12 baseline_ping_samples.csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 baseline_udp_long.csv\T1/lmr/m/n/12 ), sta-bil-ity sum-maries (e.g., \T1/lmtt/m/n/12 stability_chunks.csv\T1/lmr/m/n/12 ,
  []
 
 
-Overfull \hbox (10.35606pt too wide) in paragraph at lines 977--983
+Overfull \hbox (10.35606pt too wide) in paragraph at lines 1147--1153
 \T1/lmtt/m/n/12 stability_rtt_timeseries.csv\T1/lmr/m/n/12 ), and au-dit com-pan-ions (\T1/lmtt/m/n/12 warnings.csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 manifest.json\T1/lmr/m/n/12 ,
  []
 
-[26] [27] [28] [29] [30] [31
+[29] [30] [31] [32] [33] [34
 pdfTeX warning (ext4): destination with the same identifier (name{table.3.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1111 \chapter
+l.1281 \chapter
                {Single-AP: Ubiquiti UniFi U7 Pro (AUT-A)}]
 Chapter 4.
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <12> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 1137.
-[32
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 1307.
+[35
 
 ]
-Overfull \hbox (16.38692pt too wide) in paragraph at lines 1145--1146
+Overfull \hbox (16.38692pt too wide) in paragraph at lines 1315--1316
 \T1/lmr/m/n/12 The ac-cess point re-ports the fol-low-ing plat-form iden-ti-fiers, which are stored as reproducibility-
  []
 
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-[33] [34
+[36] [37
 pdfTeX warning (ext4): destination with the same identifier (name{table.4.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1231   \item \textbf
+l.1401   \item \textbf
                       {Group rekey interval}: Off (\texttt{wpa\_group\_rekey...
 pdfTeX warning (ext4): destination with the same identifier (name{table.4.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1231   \item \textbf
-                      {Group rekey interval}: Off (\texttt{wpa\_group\_rekey...] [35]
-Overfull \hbox (65.4431pt too wide) in paragraph at lines 1298--1305
+l.1401   \item \textbf
+                      {Group rekey interval}: Off (\texttt{wpa\_group\_rekey...] [38]
+Overfull \hbox (65.4431pt too wide) in paragraph at lines 1468--1475
 \T1/lmtt/m/n/12 03_link_start.txt\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 04_station_start.txt\T1/lmr/m/n/12 , and sum-ma-ry/event ma-te-rial (e.g., \T1/lmtt/m/n/12 90_event_log.txt\T1/lmr/m/n/12 ,
  []
 
-[36]
-Overfull \hbox (3.46793pt too wide) in paragraph at lines 1312--1318
+[39]
+Overfull \hbox (3.46793pt too wide) in paragraph at lines 1482--1488
 \T1/lmr/bx/n/12 form\T1/lmr/m/n/12 , some in-ter-nal PHY/-MAC mech-a-nisms that are ob-serv-able in an open Lin-ux/hostapd
  []
 
 
-Overfull \hbox (117.45067pt too wide) in paragraph at lines 1331--1335
+Overfull \hbox (117.45067pt too wide) in paragraph at lines 1501--1505
 \T1/lmr/m/n/12 they are stored in the cor-re-spond-ing in-ter-val di-rec-tory (e.g., \T1/lmtt/m/n/12 timeseries/chunks/chunk_XXXX/link_before.txt
  []
 
-[37] [38] [39] [40] [41]
-<figures/U7pro/T2_tcp_DL_bar__bands_by_distance.png, id=1845, 758.835pt x 397.485pt>
+[40] [41] [42] [43] [44]
+<figures/U7pro/T2_tcp_DL_bar__bands_by_distance.png, id=1906, 758.835pt x 397.485pt>
 File: figures/U7pro/T2_tcp_DL_bar__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/T2_tcp_DL_bar__bands_by_distance.png>
-Package pdftex.def Info: figures/U7pro/T2_tcp_DL_bar__bands_by_distance.png  used on input line 1516.
+Package pdftex.def Info: figures/U7pro/T2_tcp_DL_bar__bands_by_distance.png  used on input line 1686.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
- [42]
-<figures/U7pro/T2_tcp_UL_bar__bands_by_distance.png, id=1854, 758.835pt x 397.485pt>
+ [45]
+<figures/U7pro/T2_tcp_UL_bar__bands_by_distance.png, id=1915, 758.835pt x 397.485pt>
 File: figures/U7pro/T2_tcp_UL_bar__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/T2_tcp_UL_bar__bands_by_distance.png>
-Package pdftex.def Info: figures/U7pro/T2_tcp_UL_bar__bands_by_distance.png  used on input line 1539.
+Package pdftex.def Info: figures/U7pro/T2_tcp_UL_bar__bands_by_distance.png  used on input line 1709.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
- [43
+ [46
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1558 
-        <./figures/U7pro/T2_tcp_DL_bar__bands_by_distance.png>] [44
+l.1728 
+        <./figures/U7pro/T2_tcp_DL_bar__bands_by_distance.png>] [47
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1571   \item \textbf
+l.1741   \item \textbf
                       {Uplink differs materially from downlink at far:} at f... <./figures/U7pro/T2_tcp_UL_bar__bands_by_distance.png>]
-Overfull \hbox (0.81953pt too wide) in paragraph at lines 1571--1573
+Overfull \hbox (0.81953pt too wide) in paragraph at lines 1741--1743
 []\T1/lmr/bx/n/12 Uplink dif-fers ma-te-ri-ally from down-link at far: \T1/lmr/m/n/12 at far, UL good-put is \T1/lmr/bx/n/12 91Mb/s
  []
 
-[45
+[48
 pdfTeX warning (ext4): destination with the same identifier (name{table.4.3}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1635 \paragraph
+l.1805 \paragraph
                  {Reporting convention and uncertainty.}]
-<figures/U7pro/T4_rtt_cdf__bands_overlay__distance_near.png, id=1884, 686.565pt x 419.166pt>
+<figures/U7pro/T4_rtt_cdf__bands_overlay__distance_near.png, id=1943, 686.565pt x 419.166pt>
 File: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_near.png Graphic file (type png)
 <use figures/U7pro/T4_rtt_cdf__bands_overlay__distance_near.png>
-Package pdftex.def Info: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_near.png  used on input line 1650.
+Package pdftex.def Info: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_near.png  used on input line 1820.
 (pdftex.def)             Requested size: 455.24411pt x 277.936pt.
- [46
+ [49
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.3}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1658 U
+l.1828 U
         nder load, all bands exhibit a clear rightward shift, consistent wit... <./figures/U7pro/T4_rtt_cdf__bands_overlay__distance_near.png>]
-<figures/U7pro/T4_rtt_cdf__bands_overlay__distance_mid.png, id=1892, 686.565pt x 419.166pt>
+<figures/U7pro/T4_rtt_cdf__bands_overlay__distance_mid.png, id=1951, 686.565pt x 419.166pt>
 File: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_mid.png Graphic file (type png)
 <use figures/U7pro/T4_rtt_cdf__bands_overlay__distance_mid.png>
-Package pdftex.def Info: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_mid.png  used on input line 1671.
+Package pdftex.def Info: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_mid.png  used on input line 1841.
 (pdftex.def)             Requested size: 455.24411pt x 277.936pt.
- [47
+ [50
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.4}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1685 
+l.1855 
         <./figures/U7pro/T4_rtt_cdf__bands_overlay__distance_mid.png>]
-<figures/U7pro/T4_rtt_cdf__bands_overlay__distance_far.png, id=1899, 686.565pt x 419.166pt>
+<figures/U7pro/T4_rtt_cdf__bands_overlay__distance_far.png, id=1959, 686.565pt x 419.166pt>
 File: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_far.png Graphic file (type png)
 <use figures/U7pro/T4_rtt_cdf__bands_overlay__distance_far.png>
-Package pdftex.def Info: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_far.png  used on input line 1692.
+Package pdftex.def Info: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_far.png  used on input line 1862.
 (pdftex.def)             Requested size: 455.24411pt x 277.936pt.
 
-Overfull \hbox (3.85722pt too wide) in paragraph at lines 1697--1700
+Overfull \hbox (3.85722pt too wide) in paragraph at lines 1867--1870
 \T1/lmr/m/n/12 prob-a-bil-ity of queue buildup, retransmission-driven ser-vice time ex-pan-sion, and contention-
  []
 
-[48
+[51
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.5}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1706 
+l.1876 
         <./figures/U7pro/T4_rtt_cdf__bands_overlay__distance_far.png>]
-<figures/U7pro/T3_udp_throughput__bands_overlay__distance_near.png, id=1910, 686.565pt x 397.485pt>
+<figures/U7pro/T3_udp_throughput__bands_overlay__distance_near.png, id=1970, 686.565pt x 397.485pt>
 File: figures/U7pro/T3_udp_throughput__bands_overlay__distance_near.png Graphic file (type png)
 <use figures/U7pro/T3_udp_throughput__bands_overlay__distance_near.png>
-Package pdftex.def Info: figures/U7pro/T3_udp_throughput__bands_overlay__distance_near.png  used on input line 1739.
+Package pdftex.def Info: figures/U7pro/T3_udp_throughput__bands_overlay__distance_near.png  used on input line 1909.
 (pdftex.def)             Requested size: 455.24411pt x 263.56pt.
-<figures/U7pro/T3_udp_throughput__bands_overlay__distance_mid.png, id=1911, 686.565pt x 397.485pt>
+<figures/U7pro/T3_udp_throughput__bands_overlay__distance_mid.png, id=1971, 686.565pt x 397.485pt>
 File: figures/U7pro/T3_udp_throughput__bands_overlay__distance_mid.png Graphic file (type png)
 <use figures/U7pro/T3_udp_throughput__bands_overlay__distance_mid.png>
-Package pdftex.def Info: figures/U7pro/T3_udp_throughput__bands_overlay__distance_mid.png  used on input line 1746.
+Package pdftex.def Info: figures/U7pro/T3_udp_throughput__bands_overlay__distance_mid.png  used on input line 1916.
 (pdftex.def)             Requested size: 455.24411pt x 263.56pt.
-<figures/U7pro/T3_udp_throughput__bands_overlay__distance_far.png, id=1912, 686.565pt x 397.485pt>
+<figures/U7pro/T3_udp_throughput__bands_overlay__distance_far.png, id=1972, 686.565pt x 397.485pt>
 File: figures/U7pro/T3_udp_throughput__bands_overlay__distance_far.png Graphic file (type png)
 <use figures/U7pro/T3_udp_throughput__bands_overlay__distance_far.png>
-Package pdftex.def Info: figures/U7pro/T3_udp_throughput__bands_overlay__distance_far.png  used on input line 1753.
+Package pdftex.def Info: figures/U7pro/T3_udp_throughput__bands_overlay__distance_far.png  used on input line 1923.
 (pdftex.def)             Requested size: 455.24411pt x 263.56pt.
- [49] [50
+ [52] [53
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.6}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1763 
+l.1933 
        
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.7}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1763 
+l.1933 
         <./figures/U7pro/T3_udp_throughput__bands_overlay__distance_near.png> <./figures/U7pro/T3_udp_throughput__bands_overlay__distance_mid.png>]
-Overfull \hbox (14.62163pt too wide) in paragraph at lines 1770--1776
+Overfull \hbox (14.62163pt too wide) in paragraph at lines 1940--1946
 \T1/lmr/bx/n/12 5GHz \T1/lmr/m/n/12 pro-vides the high-est us-able UDP en-ve-lope (me-dian achieved $\OMS/lmsy/m/n/12 ^^X$\T1/lmr/bx/n/12 99Mb/s \T1/lmr/m/n/12 at \T1/lmr/bx/n/12 100Mb/s
  []
 
-[51
+[54
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.8}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1776 
+l.1946 
         <./figures/U7pro/T3_udp_throughput__bands_overlay__distance_far.png>]
-<figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png, id=1934, 686.565pt x 397.485pt>
+<figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png, id=1994, 686.565pt x 397.485pt>
 File: figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png Graphic file (type png)
 <use figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png>
-Package pdftex.def Info: figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png  used on input line 1782.
+Package pdftex.def Info: figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png  used on input line 1952.
 (pdftex.def)             Requested size: 455.24411pt x 263.56pt.
-<figures/U7pro/T3_udp_jitter__bands_overlay__distance_near.png, id=1936, 686.565pt x 397.485pt>
+<figures/U7pro/T3_udp_jitter__bands_overlay__distance_near.png, id=1996, 686.565pt x 397.485pt>
 File: figures/U7pro/T3_udp_jitter__bands_overlay__distance_near.png Graphic file (type png)
 <use figures/U7pro/T3_udp_jitter__bands_overlay__distance_near.png>
-Package pdftex.def Info: figures/U7pro/T3_udp_jitter__bands_overlay__distance_near.png  used on input line 1797.
+Package pdftex.def Info: figures/U7pro/T3_udp_jitter__bands_overlay__distance_near.png  used on input line 1967.
 (pdftex.def)             Requested size: 455.24411pt x 263.56pt.
- [52
+ [55
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.9}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1807 
-        <./figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png>] [53
+l.1977 
+        <./figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png>] [56
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.10}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1827 
+l.1997 
         <./figures/U7pro/T3_udp_jitter__bands_overlay__distance_near.png>]
-<figures/U7pro/T8_tp_timeseries__bands_overlay__distance_near.png, id=1953, 758.835pt x 397.485pt>
+<figures/U7pro/T8_tp_timeseries__bands_overlay__distance_near.png, id=2014, 758.835pt x 397.485pt>
 File: figures/U7pro/T8_tp_timeseries__bands_overlay__distance_near.png Graphic file (type png)
 <use figures/U7pro/T8_tp_timeseries__bands_overlay__distance_near.png>
-Package pdftex.def Info: figures/U7pro/T8_tp_timeseries__bands_overlay__distance_near.png  used on input line 1833.
+Package pdftex.def Info: figures/U7pro/T8_tp_timeseries__bands_overlay__distance_near.png  used on input line 2003.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
- [54
+ [57
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.11}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1851 
+l.2021 
         <./figures/U7pro/T8_tp_timeseries__bands_overlay__distance_near.png>]
-<figures/U7pro/T8_rtt_p95_timeseries__bands_overlay__distance_near.png, id=1960, 758.835pt x 397.485pt>
+<figures/U7pro/T8_rtt_p95_timeseries__bands_overlay__distance_near.png, id=2021, 758.835pt x 397.485pt>
 File: figures/U7pro/T8_rtt_p95_timeseries__bands_overlay__distance_near.png Graphic file (type png)
 <use figures/U7pro/T8_rtt_p95_timeseries__bands_overlay__distance_near.png>
-Package pdftex.def Info: figures/U7pro/T8_rtt_p95_timeseries__bands_overlay__distance_near.png  used on input line 1860.
+Package pdftex.def Info: figures/U7pro/T8_rtt_p95_timeseries__bands_overlay__distance_near.png  used on input line 2030.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
- [55
+ [58
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.12}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.1876 
-        <./figures/U7pro/T8_rtt_p95_timeseries__bands_overlay__distance_near.png>] [56] [57] [58]
+l.2046 
+        <./figures/U7pro/T8_rtt_p95_timeseries__bands_overlay__distance_near.png>] [59] [60] [61]
 Chapter 5.
-[59
+[62
 
-] [60]
+] [63]
 Chapter 6.
-[61
+[64
 
-] [62
+] [65
 
 ]
 Chapter 7.
 
-Overfull \hbox (16.89407pt too wide) in paragraph at lines 2013--2013
+Overfull \hbox (16.89407pt too wide) in paragraph at lines 2183--2183
 []\T1/lmr/bx/n/17.28 Multi-AP Ex-per-i-ment IDs (shared across all AUTs) 
- []
-
-[63
-
-]
-Overfull \vbox (161.30505pt too high) has occurred while \output is active []
-
- [64]
-Chapter 8.
-
-Overfull \hbox (5.62541pt too wide) in paragraph at lines 2032--2032
-[]\T1/lmr/bx/n/17.28 Roaming Pro-files (R0/R1/R2) fea-si-bil-ity and con-
- []
-
-[65
-
-]
-Chapter 9.
-
-Overfull \hbox (5.62541pt too wide) in paragraph at lines 2046--2046
-[]\T1/lmr/bx/n/17.28 Roaming Pro-files (R0/R1/R2) fea-si-bil-ity and con-
  []
 
 [66
 
 ]
-Chapter 10.
-[67
+Overfull \vbox (161.30505pt too high) has occurred while \output is active []
 
-]
-Chapter 11.
+ [67]
+Chapter 8.
 
-Overfull \hbox (1.58398pt too wide) in paragraph at lines 2068--2068
-[]\T1/lmr/bx/n/17.28 Operational rec-om-men-da-tions and de-sign guide-
+Overfull \hbox (5.62541pt too wide) in paragraph at lines 2202--2202
+[]\T1/lmr/bx/n/17.28 Roaming Pro-files (R0/R1/R2) fea-si-bil-ity and con-
  []
 
 [68
 
 ]
-Chapter 12.
+Chapter 9.
+
+Overfull \hbox (5.62541pt too wide) in paragraph at lines 2216--2216
+[]\T1/lmr/bx/n/17.28 Roaming Pro-files (R0/R1/R2) fea-si-bil-ity and con-
+ []
+
 [69
 
 ]
-Chapter 13.
+Chapter 10.
 [70
 
 ]
-Appendix A.
+Chapter 11.
+
+Overfull \hbox (1.58398pt too wide) in paragraph at lines 2238--2238
+[]\T1/lmr/bx/n/17.28 Operational rec-om-men-da-tions and de-sign guide-
+ []
+
 [71
 
-] [72] [73]
-Overfull \hbox (101.14166pt too wide) in paragraph at lines 2224--2225
+]
+Chapter 12.
+[72
+
+]
+Chapter 13.
+[73
+
+]
+Appendix A.
+[74
+
+] [75] [76]
+Overfull \hbox (101.14166pt too wide) in paragraph at lines 2394--2395
 []\T1/lmtt/m/n/12 12_udp_<rate>M.json \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 12_udp_<rate>M_err.txt \T1/lmr/m/n/12 for rates such as 50/100/200/300/400Mb/s. 
  []
 
 
-Overfull \hbox (36.52222pt too wide) in paragraph at lines 2229--2230
+Overfull \hbox (36.52222pt too wide) in paragraph at lines 2399--2400
 []\T1/lmtt/m/n/12 13_validity_flags.txt\T1/lmr/m/n/12 : run-level va-lid-ity sum-mary (e.g., \T1/lmtt/m/n/12 run_valid\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 created_utc\T1/lmr/m/n/12 ,
  []
 
-[74]
-Overfull \hbox (6.8988pt too wide) in paragraph at lines 2268--2269
+[77]
+Overfull \hbox (6.8988pt too wide) in paragraph at lines 2438--2439
 []\T1/lmtt/m/n/12 ping_under_load_to_AP.txt\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 ping_under_load_to_server.txt\T1/lmr/m/n/12 : chunk-local RTT
  []
 
-[75] [76]
-Overfull \hbox (110.5728pt too wide) in paragraph at lines 2315--2316
+[78] [79]
+Overfull \hbox (110.5728pt too wide) in paragraph at lines 2485--2486
 []\T1/lmr/m/n/12 and the fi-nal ex-ported ar-ti-fact in \T1/lmtt/m/n/12 thesis_artifacts/.../figures/ \T1/lmr/m/n/12 or \T1/lmtt/m/n/12 thesis_artifacts/.../tables/\T1/lmr/m/n/12 . 
  []
 
-[77]
+[80]
 Appendix B.
-<figures/U7pro/Validity_baseline__bands_by_distance.png, id=2078, 758.835pt x 397.485pt>
+<figures/U7pro/Validity_baseline__bands_by_distance.png, id=2139, 758.835pt x 397.485pt>
 File: figures/U7pro/Validity_baseline__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/Validity_baseline__bands_by_distance.png>
-Package pdftex.def Info: figures/U7pro/Validity_baseline__bands_by_distance.png  used on input line 2340.
+Package pdftex.def Info: figures/U7pro/Validity_baseline__bands_by_distance.png  used on input line 2510.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
 
-Underfull \hbox (badness 8075) in paragraph at lines 2341--2341
+Underfull \hbox (badness 8075) in paragraph at lines 2511--2511
 []\T1/lmr/m/n/12 Figure B.1: []Validity ra-tio for base-line runs across bands and dis-tances
  []
 
-[78
+[81
 
 ]
-<figures/U7pro/Validity_stability__bands_by_distance.png, id=2086, 758.835pt x 397.485pt>
+<figures/U7pro/Validity_stability__bands_by_distance.png, id=2147, 758.835pt x 397.485pt>
 File: figures/U7pro/Validity_stability__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/Validity_stability__bands_by_distance.png>
-Package pdftex.def Info: figures/U7pro/Validity_stability__bands_by_distance.png  used on input line 2352.
+Package pdftex.def Info: figures/U7pro/Validity_stability__bands_by_distance.png  used on input line 2522.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
 
-Underfull \hbox (badness 4940) in paragraph at lines 2353--2353
+Underfull \hbox (badness 4940) in paragraph at lines 2523--2523
 []\T1/lmr/m/n/12 Figure B.2: []Validity ra-tio for sta-bil-ity chunks across bands and dis-tances
  []
 
 PGFPlots: reading {tables/U7pro/table_baseline_summary__by_band_distance.csv}
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'signal_dbm'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'signal_dbm'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'signal_dbm'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'signal_dbm'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'phy_rate_mbps'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'phy_rate_mbps'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'phy_rate_mbps'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'phy_rate_mbps'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_dl_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_dl_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_dl_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_dl_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_ul_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_ul_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_ul_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_ul_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'under_load_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'under_load_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'under_load_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'under_load_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 2363.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 2533.
 
 
-Overfull \hbox (33.71472pt too wide) in paragraph at lines 2384--2385
+Overfull \hbox (33.71472pt too wide) in paragraph at lines 2554--2555
 \T1/lmr/m/n/12 Table [][]B.1[][] pro-vides a com-pact con-text cross-check for the base-line cam-paign at the band$\OMS/lmsy/m/n/12 ^^B$\T1/lmr/m/n/12 distance
  []
 
-[79
+[82
 pdfTeX warning (ext4): destination with the same identifier (name{figure.B.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.2385 
+l.2555 
         <./figures/U7pro/Validity_baseline__bands_by_distance.png>]
-<figures/U7pro/T1_phy_rate_box__bands_by_distance.png, id=2099, 758.835pt x 397.485pt>
+<figures/U7pro/T1_phy_rate_box__bands_by_distance.png, id=2159, 758.835pt x 397.485pt>
 File: figures/U7pro/T1_phy_rate_box__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/T1_phy_rate_box__bands_by_distance.png>
-Package pdftex.def Info: figures/U7pro/T1_phy_rate_box__bands_by_distance.png  used on input line 2397.
+Package pdftex.def Info: figures/U7pro/T1_phy_rate_box__bands_by_distance.png  used on input line 2567.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
 
-Underfull \hbox (badness 6741) in paragraph at lines 2398--2398
+Underfull \hbox (badness 6741) in paragraph at lines 2568--2568
 []\T1/lmr/m/n/12 Figure B.3: []Distribution of PHY rate proxy across bands and dis-tances
  []
 
-[80
+[83
 pdfTeX warning (ext4): destination with the same identifier (name{figure.B.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.2405 
+l.2575 
         <./figures/U7pro/Validity_stability__bands_by_distance.png>]
-Overfull \hbox (19.28018pt too wide) in paragraph at lines 2412--2412
+Overfull \hbox (19.28018pt too wide) in paragraph at lines 2582--2582
 []\T1/lmr/bx/n/17.28 End-to-end ef-fi-ciency (TCP good-put / PHY proxy) 
  []
 
-[81
+[84
 pdfTeX warning (ext4): destination with the same identifier (name{table.B.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.2417 \paragraph
+l.2587 \paragraph
                  {Definition.}]
-<figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png, id=2113, 758.835pt x 397.485pt>
+<figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png, id=2172, 758.835pt x 397.485pt>
 File: figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png>
-Package pdftex.def Info: figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png  used on input line 2429.
+Package pdftex.def Info: figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png  used on input line 2599.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
- [82
+ [85
 pdfTeX warning (ext4): destination with the same identifier (name{figure.B.3}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.2436 \subsubsection
+l.2606 \subsubsection
                      {Uplink efficiency} <./figures/U7pro/T1_phy_rate_box__bands_by_distance.png>]
-<figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png, id=2122, 758.835pt x 397.485pt>
+<figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png, id=2181, 758.835pt x 397.485pt>
 File: figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png>
-Package pdftex.def Info: figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png  used on input line 2441.
+Package pdftex.def Info: figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png  used on input line 2611.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
- [83
+ [86
 pdfTeX warning (ext4): destination with the same identifier (name{figure.B.4}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.2458 
+l.2628 
         <./figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png>]
-<figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png, id=2133, 664.5555pt x 419.166pt>
+<figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png, id=2193, 664.5555pt x 419.166pt>
 File: figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png Graphic file (type png)
 <use figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png>
-Package pdftex.def Info: figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png  used on input line 2461.
+Package pdftex.def Info: figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png  used on input line 2631.
 (pdftex.def)             Requested size: 455.24411pt x 287.15256pt.
- [84
+ [87
 pdfTeX warning (ext4): destination with the same identifier (name{figure.B.5}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.2469 
-        <./figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png>] [85
+l.2639 
+        <./figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png>] [88
 pdfTeX warning (ext4): destination with the same identifier (name{figure.B.6}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.2477 
+l.2647 
         <./figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png>]
-Overfull \hbox (4.1912pt too wide) in paragraph at lines 2478--2478
+Overfull \hbox (4.1912pt too wide) in paragraph at lines 2648--2648
 []\T1/lmr/bx/n/17.28 UDP me-dian ta-ble (offered-load sweep sum-mary) 
  []
 
 PGFPlots: reading {tables/U7pro/table_udp_median__by_band_distance_offered.csv}
 
-LaTeX Warning: Float too large for page by 0.53035pt on input line 2504.
+LaTeX Warning: Float too large for page by 0.53035pt on input line 2674.
 
-[86] [87
+[89] [90
 pdfTeX warning (ext4): destination with the same identifier (name{table.B.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.2511 \chapter
+l.2681 \chapter
                {Experimental Artifacts and Reproducibility Pipeline}]
 Appendix C.
 
-Overfull \hbox (51.10614pt too wide) in paragraph at lines 2554--2554
+Overfull \hbox (51.10614pt too wide) in paragraph at lines 2724--2724
 []  \T1/lmtt/m/n/12 |     (creates per-band environment files for fixed parameters used by all runs)[] 
  []
 
-[88
+[91
 
 ]
-Overfull \hbox (75.80615pt too wide) in paragraph at lines 2554--2554
+Overfull \hbox (75.80615pt too wide) in paragraph at lines 2724--2724
 []  \T1/lmtt/m/n/12 |     (executes baseline Single-AP tests T1^^UT5; writes raw baseline run directories)[] 
  []
 
 
-Overfull \hbox (69.63115pt too wide) in paragraph at lines 2554--2554
+Overfull \hbox (69.63115pt too wide) in paragraph at lines 2724--2724
 []  \T1/lmtt/m/n/12 |     (executes long-duration stability test T8; writes time-chunked raw artifacts)[] 
  []
 
 
-Overfull \hbox (131.38118pt too wide) in paragraph at lines 2554--2554
+Overfull \hbox (131.38118pt too wide) in paragraph at lines 2724--2724
 []  \T1/lmtt/m/n/12 |     (validates raw artifacts, enforces integrity/consistency checks, emits approval status)[] 
  []
 
 
-Overfull \hbox (186.9562pt too wide) in paragraph at lines 2554--2554
+Overfull \hbox (186.9562pt too wide) in paragraph at lines 2724--2724
 []  \T1/lmtt/m/n/12 |     (parses raw artifacts, propagates validity flags, exports structured datasets + schema/manifest)[] 
  []
 
 
-Overfull \hbox (100.50616pt too wide) in paragraph at lines 2554--2554
+Overfull \hbox (100.50616pt too wide) in paragraph at lines 2724--2724
 []        \T1/lmtt/m/n/12 (builds comparative multi-band plots and summary tables; writes a report manifest)[] 
- []
-
-
-Overfull \hbox (11.82922pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 89
- []
-
-[89]
-Overfull \hbox (7.17313pt too wide) in paragraph at lines 2596--2598
-\T1/lmr/m/n/12 Contains \T1/lmr/bx/n/12 ag-gre-gated QC out-puts \T1/lmr/m/n/12 pro-duced by \T1/lmtt/m/n/12 check_runs.sh \T1/lmr/m/n/12 (e.g., \T1/lmtt/m/n/12 qc_runs.tsv\T1/lmr/m/n/12 ,
- []
-
-
-Overfull \hbox (27.02397pt too wide) in paragraph at lines 2599--2601
-\T1/lmr/m/n/12 Contains \T1/lmr/bx/n/12 ex-tracted datasets \T1/lmr/m/n/12 (CSV) cre-ated by \T1/lmtt/m/n/12 summarize_results.py \T1/lmr/m/n/12 from \T1/lmtt/m/n/12 data/raw\T1/lmr/m/n/12 . 
- []
-
-
-Overfull \hbox (42.8839pt too wide) in paragraph at lines 2602--2604
-[]\T1/lmtt/m/n/12 results/<scenario>/<ap>/thesis_artifacts_<timestamp>/figures/ \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 .../tables/ 
- []
-
-
-Overfull \hbox (11.82922pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 90
- []
-
-[90]
-Overfull \hbox (5.90616pt too wide) in paragraph at lines 2630--2630
-[]\T1/lmr/bx/n/17.28 Script-by-Script Doc-u-men-ta-tion (Ex-e-cu-tion Con-
- []
-
-LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <14.4> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 2635.
-
-Overfull \hbox (11.82922pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 91
- []
-
-[91]
-Overfull \hbox (5.6126pt too wide) in paragraph at lines 2672--2673
- []\T1/lmr/bx/n/12 Purpose.[] \T1/lmr/m/n/12 Ex-e-cutes one com-plete base-line run bun-dle (T1--T5) for a given AP/band/mea-
- []
-
-
-Overfull \hbox (1.49675pt too wide) in paragraph at lines 2677--2678
-[]\T1/lmtt/m/n/12 env/generated/<ap>_<band>.env \T1/lmr/m/n/12 via \T1/lmtt/m/n/12 --env-file \T1/lmr/m/n/12 (rec-om-mend-ed/re-quired by work-
- []
-
-
-Overfull \hbox (1.27696pt too wide) in paragraph at lines 2685--2686
-[]\T1/lmr/m/n/12 Typical ar-ti-facts: \T1/lmtt/m/n/12 00_meta.txt\T1/lmr/m/n/12 , link/s-ta-tion snap-shots (be-fore/after), \T1/lmtt/m/n/12 iperf3 \T1/lmr/m/n/12 JSON
- []
-
-
-Overfull \hbox (10.09099pt too wide) in paragraph at lines 2685--2686
-\T1/lmr/m/n/12 out-puts (and stderr), base-line and under-load ping logs, and \T1/lmtt/m/n/12 13_validity_flags.txt\T1/lmr/m/n/12 . 
  []
 
 
@@ -1756,18 +1787,18 @@ Overfull \hbox (11.82922pt too wide) has occurred while \output is active
  []
 
 [92]
-Overfull \hbox (44.24898pt too wide) in paragraph at lines 2698--2699
-[]\T1/lmr/m/n/12 Latency knobs: \T1/lmtt/m/n/12 --ping-baseline-count\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --ping-baseline-interval\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --ping-echo-timeout 
+Overfull \hbox (7.17313pt too wide) in paragraph at lines 2766--2768
+\T1/lmr/m/n/12 Contains \T1/lmr/bx/n/12 ag-gre-gated QC out-puts \T1/lmr/m/n/12 pro-duced by \T1/lmtt/m/n/12 check_runs.sh \T1/lmr/m/n/12 (e.g., \T1/lmtt/m/n/12 qc_runs.tsv\T1/lmr/m/n/12 ,
  []
 
 
-Overfull \hbox (66.53976pt too wide) in paragraph at lines 2699--2700
-[]\T1/lmr/m/n/12 Under-load knobs: \T1/lmtt/m/n/12 --ping-load-seconds\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --ping-load-interval\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --load-mode\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --load-udp-rate 
+Overfull \hbox (27.02397pt too wide) in paragraph at lines 2769--2771
+\T1/lmr/m/n/12 Contains \T1/lmr/bx/n/12 ex-tracted datasets \T1/lmr/m/n/12 (CSV) cre-ated by \T1/lmtt/m/n/12 summarize_results.py \T1/lmr/m/n/12 from \T1/lmtt/m/n/12 data/raw\T1/lmr/m/n/12 . 
  []
 
 
-Overfull \hbox (5.88126pt too wide) in paragraph at lines 2700--2701
-[]\T1/lmr/m/n/12 Optional UDP sweep: \T1/lmtt/m/n/12 --enable-udp-sweep\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --udp-rates-csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --udp-sweep-seconds\T1/lmr/m/n/12 ,
+Overfull \hbox (42.8839pt too wide) in paragraph at lines 2772--2774
+[]\T1/lmtt/m/n/12 results/<scenario>/<ap>/thesis_artifacts_<timestamp>/figures/ \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 .../tables/ 
  []
 
 
@@ -1776,28 +1807,35 @@ Overfull \hbox (11.82922pt too wide) has occurred while \output is active
  []
 
 [93]
-Overfull \hbox (2.50272pt too wide) in paragraph at lines 2725--2727
-[]\T1/lmr/m/n/12 Key ar-ti-facts: \T1/lmtt/m/n/12 timeseries/rtt_server_ping.txt\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 timeseries/chunk_index.tsv\T1/lmr/m/n/12 , 
+Overfull \hbox (5.90616pt too wide) in paragraph at lines 2800--2800
+[]\T1/lmr/bx/n/17.28 Script-by-Script Doc-u-men-ta-tion (Ex-e-cu-tion Con-
  []
 
+LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <14.4> not available
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 2805.
 
 Overfull \hbox (11.82922pt too wide) has occurred while \output is active
 \T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 94
  []
 
 [94]
-Overfull \hbox (28.75203pt too wide) in paragraph at lines 2779--2780
-[]\T1/lmr/m/n/12 Behavior: \T1/lmtt/m/n/12 --allow-warn <0|1>\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --strict-tag-match <0|1>\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --max-runs <N>\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --auto-env
+Overfull \hbox (5.6126pt too wide) in paragraph at lines 2842--2843
+ []\T1/lmr/bx/n/12 Purpose.[] \T1/lmr/m/n/12 Ex-e-cutes one com-plete base-line run bun-dle (T1--T5) for a given AP/band/mea-
  []
 
 
-Overfull \hbox (13.76265pt too wide) in paragraph at lines 2784--2785
- []\T1/lmr/bx/n/12 Failure modes / QC se-man-tics.[] \T1/lmr/m/n/12 QC emits \T1/lmtt/m/n/12 FINAL_APPROVED=0|1\T1/lmr/m/n/12 ; if \T1/lmtt/m/n/12 FINAL_APPROVED=0\T1/lmr/m/n/12 ,
+Overfull \hbox (1.49675pt too wide) in paragraph at lines 2847--2848
+[]\T1/lmtt/m/n/12 env/generated/<ap>_<band>.env \T1/lmr/m/n/12 via \T1/lmtt/m/n/12 --env-file \T1/lmr/m/n/12 (rec-om-mend-ed/re-quired by work-
  []
 
 
-Overfull \hbox (35.32648pt too wide) in paragraph at lines 2789--2789
-[]\T1/lmtt/b/n/14.4 summarize_results.py \T1/lmr/bx/n/14.4 --- Dataset Ex-trac-tion (CSV + Schema/-
+Overfull \hbox (1.27696pt too wide) in paragraph at lines 2855--2856
+[]\T1/lmr/m/n/12 Typical ar-ti-facts: \T1/lmtt/m/n/12 00_meta.txt\T1/lmr/m/n/12 , link/s-ta-tion snap-shots (be-fore/after), \T1/lmtt/m/n/12 iperf3 \T1/lmr/m/n/12 JSON
+ []
+
+
+Overfull \hbox (10.09099pt too wide) in paragraph at lines 2855--2856
+\T1/lmr/m/n/12 out-puts (and stderr), base-line and under-load ping logs, and \T1/lmtt/m/n/12 13_validity_flags.txt\T1/lmr/m/n/12 . 
  []
 
 
@@ -1806,18 +1844,18 @@ Overfull \hbox (11.82922pt too wide) has occurred while \output is active
  []
 
 [95]
-Overfull \hbox (54.80579pt too wide) in paragraph at lines 2805--2806
-[]\T1/lmtt/m/n/12 baseline_runs.csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 baseline_ping_samples.csv \T1/lmr/m/n/12 (op-tional), \T1/lmtt/m/n/12 baseline_udp_long.csv 
+Overfull \hbox (44.24898pt too wide) in paragraph at lines 2868--2869
+[]\T1/lmr/m/n/12 Latency knobs: \T1/lmtt/m/n/12 --ping-baseline-count\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --ping-baseline-interval\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --ping-echo-timeout 
  []
 
 
-Overfull \hbox (63.02783pt too wide) in paragraph at lines 2806--2807
-[]\T1/lmtt/m/n/12 stability_chunks.csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 stability_run_summary.csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 stability_rtt_timeseries.csv 
+Overfull \hbox (66.53976pt too wide) in paragraph at lines 2869--2870
+[]\T1/lmr/m/n/12 Under-load knobs: \T1/lmtt/m/n/12 --ping-load-seconds\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --ping-load-interval\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --load-mode\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --load-udp-rate 
  []
 
 
-Overfull \hbox (45.12488pt too wide) in paragraph at lines 2822--2823
- []\T1/lmr/bx/n/12 Failure modes / QC se-man-tics.[] \T1/lmr/m/n/12 Miss-ing/un-parseable ar-ti-facts are sur-faced via \T1/lmtt/m/n/12 warnings.csv\T1/lmr/m/n/12 ;
+Overfull \hbox (5.88126pt too wide) in paragraph at lines 2870--2871
+[]\T1/lmr/m/n/12 Optional UDP sweep: \T1/lmtt/m/n/12 --enable-udp-sweep\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --udp-rates-csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --udp-sweep-seconds\T1/lmr/m/n/12 ,
  []
 
 
@@ -1826,8 +1864,8 @@ Overfull \hbox (11.82922pt too wide) has occurred while \output is active
  []
 
 [96]
-Overfull \hbox (20.04517pt too wide) in paragraph at lines 2876--2877
-\T1/lmr/m/n/12 Identifiers are parsed where pos-si-ble to re-cover fields such as \T1/lmtt/m/n/12 band\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 point\T1/lmr/m/n/12 , and \T1/lmtt/m/n/12 timestamp_utc\T1/lmr/m/n/12 .
+Overfull \hbox (2.50272pt too wide) in paragraph at lines 2895--2897
+[]\T1/lmr/m/n/12 Key ar-ti-facts: \T1/lmtt/m/n/12 timeseries/rtt_server_ping.txt\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 timeseries/chunk_index.tsv\T1/lmr/m/n/12 , 
  []
 
 
@@ -1836,8 +1874,18 @@ Overfull \hbox (11.82922pt too wide) has occurred while \output is active
  []
 
 [97]
-Overfull \hbox (1.33672pt too wide) in paragraph at lines 2894--2897
-\T1/lmr/m/n/12 with chun-ked ar-ti-facts un-der \T1/lmtt/m/n/12 timeseries/ \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 timeseries/chunks/chunk__####/\T1/lmr/m/n/12 . 
+Overfull \hbox (28.75203pt too wide) in paragraph at lines 2949--2950
+[]\T1/lmr/m/n/12 Behavior: \T1/lmtt/m/n/12 --allow-warn <0|1>\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --strict-tag-match <0|1>\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --max-runs <N>\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --auto-env
+ []
+
+
+Overfull \hbox (13.76265pt too wide) in paragraph at lines 2954--2955
+ []\T1/lmr/bx/n/12 Failure modes / QC se-man-tics.[] \T1/lmr/m/n/12 QC emits \T1/lmtt/m/n/12 FINAL_APPROVED=0|1\T1/lmr/m/n/12 ; if \T1/lmtt/m/n/12 FINAL_APPROVED=0\T1/lmr/m/n/12 ,
+ []
+
+
+Overfull \hbox (35.32648pt too wide) in paragraph at lines 2959--2959
+[]\T1/lmtt/b/n/14.4 summarize_results.py \T1/lmr/bx/n/14.4 --- Dataset Ex-trac-tion (CSV + Schema/-
  []
 
 
@@ -1846,8 +1894,18 @@ Overfull \hbox (11.82922pt too wide) has occurred while \output is active
  []
 
 [98]
-Overfull \hbox (44.8592pt too wide) in paragraph at lines 2970--2971
-\T1/lmr/m/n/12 channel con-tention, DFS-induced chan-nel moves (no-tably in 5 GHz), and spa-tial multipath/human-
+Overfull \hbox (54.80579pt too wide) in paragraph at lines 2975--2976
+[]\T1/lmtt/m/n/12 baseline_runs.csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 baseline_ping_samples.csv \T1/lmr/m/n/12 (op-tional), \T1/lmtt/m/n/12 baseline_udp_long.csv 
+ []
+
+
+Overfull \hbox (63.02783pt too wide) in paragraph at lines 2976--2977
+[]\T1/lmtt/m/n/12 stability_chunks.csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 stability_run_summary.csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 stability_rtt_timeseries.csv 
+ []
+
+
+Overfull \hbox (45.12488pt too wide) in paragraph at lines 2992--2993
+ []\T1/lmr/bx/n/12 Failure modes / QC se-man-tics.[] \T1/lmr/m/n/12 Miss-ing/un-parseable ar-ti-facts are sur-faced via \T1/lmtt/m/n/12 warnings.csv\T1/lmr/m/n/12 ;
  []
 
 
@@ -1855,49 +1913,88 @@ Overfull \hbox (11.82922pt too wide) has occurred while \output is active
 \T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 99
  []
 
-[99] (./report.bbl
+[99]
+Overfull \hbox (20.04517pt too wide) in paragraph at lines 3046--3047
+\T1/lmr/m/n/12 Identifiers are parsed where pos-si-ble to re-cover fields such as \T1/lmtt/m/n/12 band\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 point\T1/lmr/m/n/12 , and \T1/lmtt/m/n/12 timestamp_utc\T1/lmr/m/n/12 .
+ []
+
+
 Overfull \hbox (17.70421pt too wide) has occurred while \output is active
 \T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 100
  []
 
 [100]
+Overfull \hbox (1.33672pt too wide) in paragraph at lines 3064--3067
+\T1/lmr/m/n/12 with chun-ked ar-ti-facts un-der \T1/lmtt/m/n/12 timeseries/ \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 timeseries/chunks/chunk__####/\T1/lmr/m/n/12 . 
+ []
+
+
+Overfull \hbox (17.70421pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 101
+ []
+
+[101]
+Overfull \hbox (44.8592pt too wide) in paragraph at lines 3140--3141
+\T1/lmr/m/n/12 channel con-tention, DFS-induced chan-nel moves (no-tably in 5 GHz), and spa-tial multipath/human-
+ []
+
+
+Overfull \hbox (17.70421pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 102
+ []
+
+[102] (./report.bbl
+Overfull \hbox (17.70421pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 103
+ []
+
+[103]
 Underfull \hbox (badness 3646) in paragraph at lines 4--6
 []\T1/lmr/m/n/12 Ieee stan-dard for in-for-ma-tion technology---telecommunications and in-for-ma-
  []
 
 
-Underfull \hbox (badness 3646) in paragraph at lines 8--10
+Underfull \hbox (badness 3646) in paragraph at lines 8--9
 []\T1/lmr/m/n/12 Ieee stan-dard for in-for-ma-tion technology---telecommunications and in-for-ma-
  []
 
 
-Underfull \hbox (badness 3646) in paragraph at lines 16--18
+Underfull \hbox (badness 3646) in paragraph at lines 15--17
 []\T1/lmr/m/n/12 Ieee stan-dard for in-for-ma-tion technology---telecommunications and in-for-ma-
  []
 
-[101
 
-] [102]) [103] (./report.aux)
+Underfull \hbox (badness 3646) in paragraph at lines 19--21
+[]\T1/lmr/m/n/12 Ieee stan-dard for in-for-ma-tion technology---telecommunications and in-for-ma-
+ []
+
+[104
+
+] [105]) [106] (./report.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
+
+
+LaTeX Warning: There were multiply-defined labels.
+
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: 9553A543A211288A18C249692A6D1770;66951.
+(rerunfilecheck)             Checksum: B60E909F4B76E8B92643073D6CA91557;66627.
  ) 
 Here is how much of TeX's memory you used:
- 40899 strings out of 476071
- 976014 string characters out of 5792444
- 1954975 words of memory out of 5000000
- 61718 multiletter control sequences out of 15000+600000
- 651438 words of font info for 99 fonts, out of 8000000 for 9000
+ 41130 strings out of 476071
+ 980255 string characters out of 5792444
+ 1953975 words of memory out of 5000000
+ 61912 multiletter control sequences out of 15000+600000
+ 678548 words of font info for 114 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 102i,11n,107p,1293b,1103s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbxi10.pfb></usr/share/texmf/fonts/type1/public/lm/lmex10.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi12.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi8.pfb></usr/share/texmf/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr12.pfb></usr/share/texmf/fonts/type1/public/lm/lmr17.pfb></usr/share/texmf/fonts/type1/public/lm/lmr8.pfb></usr/share/texmf/fonts/type1/public/lm/lmri12.pfb></usr/share/texmf/fonts/type1/public/lm/lmro12.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtk10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt12.pfb>
-Output written on report.pdf (120 pages, 3138224 bytes).
+ 102i,13n,107p,1293b,1104s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbxi10.pfb></usr/share/texmf/fonts/type1/public/lm/lmex10.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi12.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi8.pfb></usr/share/texmf/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr12.pfb></usr/share/texmf/fonts/type1/public/lm/lmr17.pfb></usr/share/texmf/fonts/type1/public/lm/lmr7.pfb></usr/share/texmf/fonts/type1/public/lm/lmr8.pfb></usr/share/texmf/fonts/type1/public/lm/lmri10.pfb></usr/share/texmf/fonts/type1/public/lm/lmri12.pfb></usr/share/texmf/fonts/type1/public/lm/lmro12.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtk10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/zapfding/uzdr.pfb>
+Output written on report.pdf (123 pages, 3232306 bytes).
 PDF statistics:
- 2481 PDF objects out of 2487 (max. 8388607)
- 2263 compressed objects within 23 object streams
- 562 named destinations out of 1000 (max. 500000)
- 2105 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 2562 PDF objects out of 2984 (max. 8388607)
+ 2327 compressed objects within 24 object streams
+ 578 named destinations out of 1000 (max. 500000)
+ 2110 words of extra memory for PDF output out of 10000 (max. 10000000)
 

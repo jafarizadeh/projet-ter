@@ -26,6 +26,12 @@
 \usepackage{listings}
 \usepackage{ragged2e}
 \usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+\usepackage{pifont}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\pmark}{\textit{p}} 
 
 \usepackage{pgfplotstable}
 \sisetup{
@@ -180,7 +186,7 @@ If a feature/band is unsupported, execute the same steps and record outputs as \
 \section{Context and Motivation}
 Wireless Local Area Networks (WLANs) constitute a ubiquitous access technology in campus and enterprise environments, where user experience depends not only on mean throughput but also on stability, delay, and service continuity under variable interference and mobility conditions. Modern usage patterns increasingly include interactive and real-time applications, heterogeneous devices, and dense user populations. This motivates experimental studies that capture not only central tendencies but also variability and tail behavior (e.g., high-percentile latency) in realistic settings.
 
-A key practical dimension of contemporary WLAN design is the availability of multiple unlicensed bands with distinct propagation and contention characteristics, namely 2.4\,GHz, 5\,GHz, and 6\,GHz. This dissertation investigates performance across these three bands, under the working assumption that 6\,GHz operation is permitted and available in the experimental environment. In the European regulatory context, the 5945--6425\,MHz band has been harmonized for wireless access systems including radio local area networks (WAS/RLANs), and harmonised standards specify technical characteristics and methods of measurement for equipment operating in this band \cite{eu_2021_1067,etsi_en_303687}. These regulatory and technical constraints reinforce the need for a transparent, reproducible methodology when evaluating 6\,GHz performance alongside 2.4/5\,GHz.
+A key practical dimension of contemporary WLAN design is the availability of multiple unlicensed bands with distinct propagation and contention characteristics, namely 2.4\,GHz, 5\,GHz, and 6\,GHz. This dissertation investigates performance across these three bands, under the working assumption that 6\,GHz operation is permitted and available in the experimental environment. In the European regulatory context, the 5945--6425\,MHz band has been harmonized for wireless access systems including radio local area networks (WAS/RLANs), and harmonised standards specify technical characteristics and methods of measurement for equipment operating in this band \cite{eu_decision_2021_1067,etsi_en_303687_2023}. These regulatory and technical constraints reinforce the need for a transparent, reproducible methodology when evaluating 6\,GHz performance alongside 2.4/5\,GHz.
 
 Another fundamental dimension is deployment architecture. Single-AP scenarios provide baseline insights on link capacity, coverage evolution with distance, and protocol behavior. However, real campus networks typically operate with multiple access points, where co-channel/adjacent-channel interference, load distribution, and roaming under load become first-order effects. Consequently, this dissertation is structured around two major experimental parts: \emph{Single-AP evaluation} and \emph{Dual-AP evaluation}. The Single-AP part is used as a baseline reference for interpreting Dual-AP effects (overlap/interference and roaming dynamics), under the same measurement suite and comparable conditions.
 
@@ -216,7 +222,7 @@ The dual-AP part establishes a controlled corridor deployment using two access p
 
 \subsection{Hypotheses}
 \begin{itemize}
-  \item H1: When permitted and supported, 6\,GHz operation is expected to reduce external contention compared to 2.4/5\,GHz, improving latency stability in controlled settings, while coverage limitations may appear sooner along the corridor \cite{eu_2021_1067,etsi_en_303687}.
+  \item H1: When permitted and supported, 6\,GHz operation is expected to reduce external contention compared to 2.4/5\,GHz, improving latency stability in controlled settings, while coverage limitations may appear sooner along the corridor \cite{eu_decision_2021_1067,etsi_en_303687_2023}.
   \item H2: Increasing the number of concurrent clients degrades tail latency more strongly than mean throughput, due to queueing and contention effects.
   \item H3: In a dual-AP deployment, roaming under load introduces transient goodput drops and RTT spikes; the severity depends on band choice, overlap conditions, and platform-specific behaviors.
 \end{itemize}
@@ -282,49 +288,50 @@ consistently (e.g., by reporting ``N/A'' with justification when a band or featu
 \label{sec:80211_overview}
 
 \subsection{From Legacy WLANs to High Efficiency and EHT}
+\label{sec:80211_overview}
+
 IEEE~802.11 defines the MAC and PHY layers for wireless local area networks, including channel access, framing, security hooks, and modulation/coding families
-\cite{ieee80211_2020}. Wi-Fi~6 corresponds to the High Efficiency (HE) amendment 802.11ax \cite{ieee80211ax_2021}. Wi-Fi~6E is \emph{not} a new MAC/PHY
+\cite{ieee80211_2024}. Wi-Fi~6 corresponds to the High Efficiency (HE) amendment 802.11ax \cite{ieee80211ax_2021}. Wi-Fi~6E is \emph{not} a new MAC/PHY
 amendment; rather, it denotes deployment of 802.11ax in the 6~GHz unlicensed band subject to regional regulations and harmonized technical requirements
-\cite{wfa_wifi6e_2021,eu_2021_1067,etsi_en_303687}. Wi-Fi~7 corresponds to the Extremely High Throughput (EHT) amendment 802.11be
+\cite{wfa_wifi6e_2021,eu_decision_2021_1067,etsi_en_303687_2023}. Wi-Fi~7 corresponds to the Extremely High Throughput (EHT) amendment 802.11be
 \cite{ieee80211be_2024,wfa_wificert7_2024}.
+
 
 While peak PHY rates increase across generations, the primary research focus of this thesis is the application-level performance observed in realistic indoor
 deployments (TCP goodput, RTT latency including tail behavior, and—when UDP probing is enabled—UDP loss/jitter), and how these outcomes depend on band choice,
 AP platform behavior, and single- vs.\ dual-AP architecture. Consequently, later chapters emphasize end-to-end KPIs rather than PHY-rate claims, and report both
 central and tail metrics to capture stability under load.
-
 \subsection{Key Wi-Fi 6 (802.11ax) Mechanisms and Performance Implications}
 \label{subsec:wifi6_mechanisms}
 Wi-Fi~6 (802.11ax) introduced PHY/MAC mechanisms aimed at improving efficiency in dense networks, increasing multi-user capacity, and reducing contention overhead
-\cite{ieee80211ax_2021,mozaffariahrar2022wifi6survey}. The mechanisms most relevant to the experiments in this thesis are summarized below.
+\cite{ieee80211ax_2021,mozaffariahrar2022wifi6survey}. This section highlights the mechanisms most relevant to the empirical KPIs studied in this thesis.
 
 \paragraph{OFDMA (Downlink and Uplink).}
-Orthogonal Frequency Division Multiple Access (OFDMA) subdivides a channel into resource units (RUs) to schedule multiple stations within the same transmission
-opportunity. In principle, OFDMA can reduce contention overhead and improve multi-user efficiency, which may improve fairness and tail latency under load
-\cite{ieee80211ax_2021,mozaffariahrar2022wifi6survey}. In practice, scheduling is AP-controlled and depends on vendor implementation and station support; thus this
-thesis focuses on \emph{observable effects} through multi-user performance distributions rather than attributing gains to an internal scheduler.
+OFDMA subdivides a channel into resource units (RUs), enabling multi-user scheduling within a single transmission opportunity. Conceptually, it reduces contention
+overhead and can improve efficiency and latency under load in dense deployments \cite{ieee80211ax_2021,mozaffariahrar2022wifi6survey}. In the experiments of
+this thesis, its impact is assessed through end-to-end goodput, latency distributions, and fairness under multi-client load.
 
 \paragraph{MU-MIMO.}
-Multi-User MIMO supports simultaneous transmissions to multiple stations using spatial streams. Under favorable channel conditions and capable clients, MU-MIMO can
-increase aggregate throughput and improve capacity scaling with the number of clients \cite{ieee80211ax_2021,mozaffariahrar2022wifi6survey}. Practical outcomes
-depend on channel correlation, client capabilities, and implementation details.
+Multi-User MIMO supports simultaneous transmissions to multiple stations using spatial streams. When supported by clients and under favorable channel conditions,
+MU-MIMO can increase aggregate throughput and improve capacity scaling with the number of active stations \cite{ieee80211ax_2021,mozaffariahrar2022wifi6survey}.
+Its realized benefit depends on client capabilities and propagation conditions, and is therefore evaluated empirically via throughput and latency statistics.
 
 \paragraph{BSS Coloring and Spatial Reuse.}
-BSS Coloring enables spatial reuse in dense deployments by distinguishing overlapping BSSs and allowing more aggressive reuse when interference is tolerable. It is
-intended to mitigate the impact of co-channel interference and improve throughput in multi-AP environments \cite{ieee80211ax_2021,mozaffariahrar2022wifi6survey}.
-This is directly relevant to the dual-AP corridor deployment studied later, where two BSSs are deliberately configured with controlled overlap.
+BSS Coloring enables spatial reuse by distinguishing overlapping BSSs and permitting more aggressive reuse when interference is tolerable. It targets improved
+throughput in dense or overlapping multi-AP environments \cite{ieee80211ax_2021,mozaffariahrar2022wifi6survey}. This is directly relevant to the dual-AP
+corridor deployment used later, where controlled overlap is part of the experimental design.
 
 \paragraph{Higher-order Modulation and Channel Width.}
-802.11ax supports higher modulation orders (e.g., 1024-QAM) and commonly uses 80/160~MHz channel widths (subject to band and regulatory constraints)
-\cite{ieee80211ax_2021}. Wider channels can increase peak rates but may increase sensitivity to interference and reduce the number of non-overlapping channels,
-especially in 5~GHz where DFS constraints may apply. Therefore, channel width is treated as an experimental factor rather than an unconditional ``upgrade.''
+802.11ax supports higher modulation orders (e.g., 1024-QAM) and commonly operates with 80/160~MHz channel widths depending on band and regulatory constraints
+\cite{ieee80211ax_2021}. Wider channels can increase peak rates but also reduce the number of non-overlapping channels and may increase sensitivity to interference
+(e.g., due to DFS constraints in parts of 5~GHz). Consequently, channel width is treated as an experimental factor rather than an unconditional improvement.
 
-\paragraph{Practical observability in this thesis.}
-Many 802.11ax mechanisms operate inside AP/driver stacks and are not directly observable via user-space tools. Accordingly, this dissertation emphasizes:
-(i) application-layer KPIs (TCP goodput, RTT latency distributions and tail metrics; UDP loss/jitter when UDP probing is enabled),
-(ii) link indicators that can be captured (RSSI, PHY rate, retries; and MCS/NSS when accessible), and
-(iii) controlled experimental factors (band, channel width, AP topology, load, mobility path).
-Where internal indicators are not uniformly accessible across clients or operating systems, this limitation is documented and handled consistently in the analysis.
+\paragraph{Measurement focus and observability.}
+Many 802.11ax mechanisms are implemented inside AP and driver stacks and are not directly inspectable with uniform visibility across platforms. Accordingly, this
+dissertation emphasizes (i) application-layer KPIs (TCP goodput, RTT distributions and tail metrics; optionally UDP loss/jitter), (ii) link indicators available to
+user-space tools (e.g., RSSI, PHY rate, retries, and MCS/NSS when exposed), and (iii) controlled factors (band, channel width, AP topology, load, and mobility
+path). When an indicator is not available consistently across clients or operating systems, this limitation is explicitly documented and handled consistently in
+the analysis.
 
 \subsection{Wi-Fi 7 (802.11be EHT) Concepts Relevant to Client Diversity}
 \label{subsec:wifi7_mechanisms}
@@ -384,9 +391,9 @@ records relevant configuration metadata with each experimental run.
 
 \subsection{European Framework (France): EU Decisions and ETSI Harmonised Standards}
 In the European Union, the harmonised use of the 5945--6425~MHz band for WAS/RLAN is defined by the European Commission implementing decision
-\cite{eu_2021_1067} and corresponding CEPT/ECC decisions \cite{ecc_dec_20_01_2024}. Technical requirements and test methods are specified in ETSI harmonised
-standards, including ETSI EN~303~687 \cite{etsi_en_303687}. From an experimental perspective, these documents constrain permissible channels, transmit power
-classes, and (typically) indoor usage conditions, which directly affect coverage range and interference behavior in indoor environments.
+\cite{eu_decision_2021_1067} and corresponding CEPT/ECC decisions \cite{ecc_dec_20_01_2024}. Technical requirements and test methods are specified in ETSI
+harmonised standards, including ETSI EN~303~687 \cite{etsi_en_303687_2023}. For experiments, these documents constrain permissible channels, transmit-power
+classes, and (typically) indoor usage conditions, which in turn affect coverage and interference in dense indoor deployments.
 
 \subsection{5~GHz Considerations in Europe: DFS and Channel Availability}
 \label{subsec:eu_5ghz_dfs}
@@ -422,9 +429,9 @@ A compact qualitative comparison is provided in Table~\ref{tab:eu_vs_us_6ghz}. N
 \toprule
 \textbf{Aspect} & \textbf{EU/ETSI (France)} & \textbf{US/FCC} \\
 \midrule
-Band range (typical) & 5945--6425~MHz harmonised for WAS/RLAN \cite{eu_2021_1067,ecc_dec_20_01_2024} & 5925--7125~MHz opened for unlicensed \cite{fcc_20_51_2020} \\
-Conformity/testing & ETSI EN harmonised requirements \cite{etsi_en_303687} & FCC device rules and procedures \cite{fcc_20_51_2020} \\
-Power regimes & Region-specific classes; often indoor-oriented constraints \cite{etsi_en_303687} & Multiple classes incl.\ low-power indoor; standard power with AFC \cite{fcc_20_51_2020} \\
+Band range (typical) & 5945--6425~MHz harmonised for WAS/RLAN \cite{eu_decision_2021_1067,ecc_dec_20_01_2024} & 5925--7125~MHz opened for unlicensed \cite{fcc_20_51_2020} \\
+Conformity/testing & ETSI EN harmonised requirements \cite{etsi_en_303687_2023} & FCC device rules and procedures \cite{fcc_20_51_2020} \\
+Power regimes & Region-specific classes; often indoor-oriented constraints \cite{etsi_en_303687_2023} & Multiple classes incl.\ low-power indoor; standard power with AFC \cite{fcc_20_51_2020} \\
 Generalization & Results reproducible under documented constraints & May differ due to wider band and different power regimes \\
 \bottomrule
 \end{tabular}
@@ -435,52 +442,80 @@ Generalization & Results reproducible under documented constraints & May differ 
 \label{sec:roaming}
 
 \subsection{Roaming as a Performance-Critical Process}
-In a multi-AP WLAN, \emph{roaming} refers to a station transitioning its association from one AP (BSS) to another while maintaining service continuity. Roaming
-impacts user experience through transient interruptions, throughput dips, and latency spikes. Total roaming disruption time can be decomposed into scanning,
-authentication/association, security handshakes, and (depending on network design) IP-layer effects. A foundational empirical study of 802.11 handoff latency
-components is provided by Mishra \emph{et al.} \cite{mishra2003handoff}, which motivates measurement of both interruption time and post-handoff recovery.
+In a multi-AP WLAN, \emph{roaming} is the client-driven transition of a station (STA) from one AP (BSS) to another while attempting to preserve application-level
+continuity. Even when the radio link remains usable, roaming can manifest as transient interruptions, throughput dips, and latency spikes that directly impact
+interactive applications.
 
-This dissertation studies roaming under load in a \emph{dual-AP corridor deployment} (AP1$\rightarrow$AP2), which enables repeated roaming within a controlled
-physical path. The corridor design is suitable for assessing the role of overlap regions, performance under continuous traffic, and recovery dynamics after
+For measurement and interpretation, the total roaming disruption can be decomposed into (i) \emph{candidate discovery / scanning}, (ii) \emph{authentication and
+(re)association}, (iii) \emph{security/keying procedures}, and (depending on network design) (iv) \emph{IP-layer effects} such as address/route changes or
+momentary connectivity loss. A foundational empirical analysis of MAC-layer handoff components is provided by Mishra \emph{et al.} \cite{mishra2003handoff},
+which motivates measuring both interruption time and post-handoff recovery under realistic traffic.
+
+This dissertation studies roaming under load in a \emph{dual-AP corridor deployment} (AP1$\rightarrow$AP2), enabling repeated, comparable transitions along a
+controlled physical path. This design supports systematic evaluation of overlap regions, performance under continuous traffic, and recovery dynamics after the
 handoff.
 
 \paragraph{Client-driven roaming decisions.}
-While infrastructure may provide assistance (e.g., neighbor information or transition suggestions), the roaming decision is typically made by the client station
-and depends on vendor-specific policies, measured RSSI/SNR dynamics, traffic state, and roaming aggressiveness. Consequently, the same dual-AP environment can
-yield different roaming behaviors across clients. This dissertation reports roaming KPIs per client type and documents client-side drivers/OS and relevant
+While the infrastructure may provide assistance (e.g., neighbor information or transition suggestions), the roaming decision is typically made by the client STA
+based on vendor-specific policies, observed RSSI/SNR dynamics, traffic state, and roaming aggressiveness thresholds. Consequently, the same dual-AP environment can
+yield different roaming behaviors across clients. Later chapters therefore report roaming KPIs per client type and document client-side drivers/OS and relevant
 roaming-related settings when accessible.
 
 \paragraph{Security configuration and fast transition.}
-Roaming performance is affected by security mode and key management. 802.11r Fast BSS Transition can reduce disruption, but applicability depends on security
-configuration and AP/client compatibility. Therefore, roaming experiments report the security mode and whether 802.11r is enabled, and interpret results in that
-context \cite{ieee80211r_2008}.
+Roaming performance depends strongly on the security mode and key management. 802.11r Fast BSS Transition can reduce disruption by shortening security-related
+procedures, but applicability depends on the security configuration and AP/client compatibility. Accordingly, experiments explicitly report the security mode and
+whether 802.11r is enabled, and interpret results in that context \cite{ieee80211r_2008}.
 
 \subsection{802.11k: Radio Resource Measurement and Neighbor Information}
-IEEE~802.11k provides radio resource measurement mechanisms, including information elements that can assist stations in discovering and selecting candidate APs
-(neighbor reports) \cite{ieee80211k_2008}. In practice, 802.11k may reduce scanning time by guiding the station toward known neighbors. However, client behavior
-and vendor policies remain important, and enabling 802.11k does not guarantee seamless roaming for all clients.
+\paragraph{Normative reference and scope.}
+In this thesis, the normative reference for the IEEE~802.11 family is the consolidated \emph{IEEE Std 802.11-2024} (the roll-up edition used throughout
+Chapter~2). The mechanisms commonly referred to as ``802.11k'' originate from the \emph{IEEE Std 802.11k-2008} amendment on Radio Resource Measurement (RRM) and
+are incorporated into later consolidated revisions; thus, the concepts described here follow the standardized RRM framework while recognizing that commercial
+products may implement only a subset of optional capabilities and expose them in vendor-specific ways \cite{ieee80211_2024,ieee80211k_2008}.
+
+\paragraph{Procedure (step-by-step) and expected performance impact.}
+From a roaming perspective, the most practically relevant 802.11k mechanism is the \emph{Neighbor Report} exchange, which supports assisted roaming by reducing
+the station's need for exhaustive scanning across all channels. A typical sequence is as follows: (1) the STA detects a potential need to roam (e.g., degrading
+link quality or rising latency) while still associated with the serving AP; (2) the STA requests neighbor information from the serving AP; (3) the AP replies with
+a list of candidate neighboring APs (e.g., identifiers and channel-related information); (4) the STA prioritizes probing/scanning on the advertised candidates
+(\emph{directed or reduced scanning}) rather than performing a full scan; and (5) the STA initiates the actual transition, which still relies on standard
+authentication/(re)association, or on fast transition mechanisms such as 802.11r when available. In practice, 802.11k is therefore expected to primarily reduce
+\emph{scan-related} components of disruption and recovery, while client behavior and vendor/controller policies remain decisive and may limit the benefit for some
+devices \cite{cisco_80211rkv_fast_roams_9800}.
 
 \subsection{802.11v: Network Management and BSS Transition Assistance}
-IEEE~802.11v includes WLAN management features such as BSS Transition Management, enabling the network to suggest candidate transitions or steer stations toward
-preferred APs \cite{ieee80211v_2011}. In enterprise systems, 802.11v may interact with vendor-specific steering and load-balancing strategies. In this thesis,
-802.11v is treated as an experimental configuration factor where available, and its impact is evaluated empirically via roaming interruption and throughput/latency
-traces.
+\paragraph{Role in roaming.}
+IEEE~802.11v provides WLAN management capabilities, including \emph{BSS Transition Management} (BTM), which allows the network to suggest candidate transitions and
+provide steering information to stations \cite{ieee80211v_2011}. Conceptually, 802.11v complements 802.11k: rather than optimizing candidate discovery, it aims to
+influence \emph{which} candidate is chosen and \emph{when} a transition should occur.
+
+\paragraph{Operational interpretation in this dissertation.}
+In enterprise systems, 802.11v may interact with vendor-specific steering and load-balancing policies. Therefore, in this thesis 802.11v is treated as an
+experimental configuration factor where available. Its impact is evaluated empirically through (i) interruption and recovery metrics during handoff and (ii)
+statistics across repeated transitions (e.g., reduced ping-pong behavior or improved stability under load) derived from throughput/latency traces.
 
 \subsection{802.11r: Fast BSS Transition (FT)}
-IEEE~802.11r defines fast transition procedures intended to reduce the latency of security negotiation during roaming \cite{ieee80211r_2008}. FT may
-significantly reduce disruption for compatible security configurations, but realized benefit depends on AP support, controller coordination, and station
-implementation. Therefore, the dissertation records whether 802.11r is enabled and interprets results under clearly documented security settings.
+\paragraph{Role in roaming.}
+IEEE~802.11r defines fast transition procedures intended to reduce roaming latency by shortening the security/key negotiation during a BSS transition
+\cite{ieee80211r_2008}. In the disruption decomposition, 802.11r primarily targets the \emph{security handshake} component (rather than scanning).
+
+\paragraph{Operational interpretation in this dissertation.}
+While FT can significantly reduce disruption for compatible security configurations, realized benefit depends on AP support, controller coordination, and station
+implementation. Accordingly, the dissertation records whether 802.11r is enabled and interprets results under clearly documented security settings, separating
+security-driven effects from scan-driven effects (802.11k) and steering effects (802.11v).
 
 \subsection{Operational Definition of Roaming KPIs in This Dissertation}
-To connect standards to measurable outcomes, the following operational KPIs are used in later chapters:
+To connect standards to measurable outcomes, later chapters use the following operational KPIs:
 \begin{itemize}
-  \item \textbf{Handoff detection time:} timestamp of BSSID change (from client-side snapshots/logs).
-  \item \textbf{Interruption (outage) time:} interval from the last successful RTT reply before transition to the first successful RTT reply after transition,
-        using continuous RTT probing. The effective probing cadence is recorded per run and specified in Chapter~\ref{chap:methodology}.
-  \item \textbf{Recovery time:} time from BSSID change to returning to a stable throughput/latency regime, defined relative to a pre-handoff baseline.
-  \item \textbf{Cumulative impact across repeated handoffs:} statistics across repeated AP1$\rightarrow$AP2 transitions under comparable conditions.
+  \item \textbf{Handoff detection time:} timestamp of BSSID change (from client-side snapshots/logs), used as an operational marker for the transition event.
+        Since this is a practical proxy, timing is interpreted together with active probing to capture service disruption.
+  \item \textbf{Interruption (outage) time:} interval from the last successful RTT reply before the transition to the first successful RTT reply after the transition,
+        using continuous RTT probing. The probing cadence and timeouts are recorded per run and specified in Chapter~\ref{chap:methodology}.
+  \item \textbf{Recovery time:} time from the BSSID change marker to returning to a stable throughput/latency regime, defined relative to a pre-handoff baseline.
+  \item \textbf{Cumulative impact across repeated handoffs:} statistics across repeated AP1$\rightarrow$AP2 transitions under comparable conditions (e.g., distributions
+        of outage/recovery and tail latency).
 \end{itemize}
-The precise instrumentation (probe cadence, timeouts, traffic regimes) is specified in Chapter~\ref{chap:methodology}.
+The precise instrumentation (probe cadence, timeouts, and traffic regimes) is specified in Chapter~\ref{chap:methodology}.
 
 % ----------------------------------------------------------
 \section{Performance Metrics and Benchmarking Methodology}
@@ -493,18 +528,17 @@ principles from IETF RFCs: RFC~2544 for benchmarking methodology \cite{rfc2544},
 delay variation (jitter) \cite{rfc3393}.
 
 \subsection{Operationalization of Metrics in This Dissertation}
-To map definitions unambiguously to measured data, metrics are operationalized using a fixed toolchain.
-TCP goodput is measured using \texttt{iperf3} and parsed from JSON outputs.
-When UDP probing is enabled for a campaign, \texttt{iperf3} UDP mode provides loss fraction and jitter estimates, which are reported alongside TCP results.
-End-to-end latency is measured as RTT using ICMP echo (\texttt{ping}) time series; tail behavior is reported using percentiles (e.g., p95/p99) and CDFs.
-Effective parameters (duration, parallelism, probe cadence, and timeouts) are recorded per run and specified in Chapter~\ref{chap:methodology}.
+To map metric definitions to measured data, this dissertation uses a fixed instrumentation workflow.
+TCP goodput is measured with \texttt{iperf3} (JSON outputs), and optional UDP probing reports loss and jitter via \texttt{iperf3} UDP mode.
+End-to-end latency is measured as ICMP RTT (\texttt{ping}) time series; tail behavior is reported using percentiles (e.g., p95/p99) and, when used, CDF/ECDF views.
+All effective parameters (test duration, parallelism, probe cadence, timeouts) are recorded per run; implementation details are specified in Chapter~\ref{chap:methodology}.
 
 \subsection{Summary Table: Metrics, Tools, and Aggregation}
 \label{subsec:metrics_table}
 Table~\ref{tab:metrics_tools} summarizes the core metrics and how they are reported. Tool choices and exact parameters are specified in
 Chapter~\ref{chap:methodology}.
 
-\begin{table}[h]
+\begin{table}[t]
 \centering
 \caption{Core metrics and aggregation strategy used in this dissertation (overview).}
 \label{tab:metrics_tools}
@@ -538,63 +572,199 @@ The following principles guide the experimental methodology in Chapter~\ref{chap
 \section{Related Work}
 \label{sec:related_work}
 
-\subsection{Surveys and Overviews of Wi-Fi 6/6E/7}
-A suitable starting point for Wi-Fi~6 background is the survey by Mozaffariahrar \emph{et al.} \cite{mozaffariahrar2022wifi6survey}, which reviews key
-802.11ax mechanisms (OFDMA, MU-MIMO, spatial reuse) and discusses challenges in dense deployments. For Wi-Fi~6E and Wi-Fi~7, standard and certification
-documents provide authoritative baselines \cite{wfa_wifi6e_2021,wfa_wificert7_2024,ieee80211be_2024}, while this dissertation focuses on empirical
-characterization rather than theoretical peak-rate claims.
+% ------------------------------------------------------------------
+% Figure placeholder 1: Concept map / positioning (synthesizes 2.6)
+% ------------------------------------------------------------------
 
-\subsection{6~GHz Measurements and Dense Indoor Behavior}
-The 6~GHz band offers increased spectrum availability and the potential for reduced legacy interference, but indoor deployments can still exhibit contention and
-dense-network effects. Dogan-Tusha \emph{et al.} report a measurement campaign evaluating interference potential in a dense indoor Wi-Fi~6E environment
-\cite{dogan_tusha_2023_6ghz_interference}. Such work motivates careful experimental controls and reporting of variability and tail metrics in addition to averages.
-The present dissertation extends this perspective by adding controlled mobility and roaming under sustained traffic load in a corridor deployment, enabling analysis
-of both steady-state performance and transition dynamics \cite{dogan_tusha_2023_6ghz_interference}.
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/related_work_concept_map.png}
+  \caption{Conceptual map of the related-work dimensions and the positioning of this dissertation (6\,GHz measurements, multi-AP trials, roaming decomposition,
+  802.11k/v/r assistance, fairness, and reproducibility).}
+  \label{fig:rw_concept_map}
+\end{figure}
 
-\subsection{Multi-AP Systems, Coordination, and Practical Trials}
-Multi-AP behavior is influenced by channel planning, overlap tuning, steering policies, and client roaming behavior. Industry-led trial reports can complement
-academic literature by documenting deployment practices and evaluation dimensions. The Wireless Broadband Alliance (WBA) Multi-AP solutions trial report provides a
-structured view of multi-AP performance considerations and observed behaviors \cite{wba_multiap_trial_2022}. While the WBA report is not a normative standard, it
-informs selection of practical KPIs for multi-AP evaluation, including coverage/overlap and service continuity.
+\subsection{Scope and synthesis goal}
+Prior work on modern Wi-Fi spans standard mechanisms, measurement campaigns, roaming process studies, and operational multi-AP evaluations. In line with the
+dissertation's empirical focus, this section emphasizes evidence that informs \emph{measurable user-facing KPIs} (throughput, latency tails, service disruption and
+recovery) under realistic indoor conditions. The key idea is that existing work typically covers \emph{individual} dimensions well, while a reproducible,
+cross-platform evaluation that jointly covers multi-band behavior, multi-AP coordination, and roaming under sustained load remains limited.
 
-\subsection{Enterprise Multi-AP and Roaming Under Load: Need for Reproducible, Cross-Platform Evidence}
-Recent enterprise WLAN deployments increasingly rely on multi-AP coordination, band steering, and roaming assistance mechanisms to improve user experience under
-mobility and load. However, published results often differ in test environments, traffic models, and reproducibility practices, making cross-study comparisons
-difficult. This motivates this dissertation's emphasis on (i) scripted execution, (ii) explicit metadata capture, (iii) a consistent test suite applied across AP
-platforms and bands, and (iv) distributional reporting including tail latency. Industry trial reports, such as the WBA Multi-AP trial report, provide practical
-KPIs and deployment considerations that complement academic work and help bridge the gap between controlled measurements and real-world behavior
-\cite{wba_multiap_trial_2022}.
+% ------------------------------------------------------------------
+% Matrix 1: Work × dimension coverage (synthesizes literature)
+% ------------------------------------------------------------------
+\begin{table}[h]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \caption{Coverage matrix of representative related work versus the main evaluation dimensions of this dissertation.}
+  \resizebox{\linewidth}{!}{%
+  \label{tab:rw_matrix}
+  \begin{tabular}{lcccccccc}
+    \hline
+    \textbf{Work} &
+    \textbf{6\,GHz} &
+    \textbf{Dense indoor} &
+    \textbf{Multi-AP} &
+    \textbf{Roaming} &
+    \textbf{Under-load} &
+    \textbf{Fairness} &
+    \textbf{Reproducible artifacts} &
+    \textbf{Tail metrics} \\
+    \hline
+    Wi-Fi 6 survey \cite{mozaffariahrar2022wifi6survey}          & -- & \checkmark & -- & -- & -- & -- & -- & -- \\
+    6\,GHz indoor measurements \cite{dogan_tusha_2023_6ghz_interference} & \checkmark & \checkmark & -- & -- & \checkmark & -- & -- & \checkmark \\
+    WBA Multi-AP trials \cite{wba_multiap_trial_2022}            & (--) & \checkmark & \checkmark & (--) & \checkmark & -- & \checkmark & (--) \\
+    Roaming decomposition \cite{mishra2003handoff}               & -- & -- & -- & \checkmark & -- & -- & -- & (--) \\
+    Channel assignment (802.11s) \cite{oliveira2012channelassign_80211s} & -- & -- & \checkmark & -- & -- & -- & -- & -- \\
+    Fairness index / anomaly \cite{jain1984fairness,heusse2003anomaly}   & -- & -- & -- & -- & \checkmark & \checkmark & -- & -- \\
+    \hline
+    \textbf{This dissertation}                                  & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+    \hline
+  \end{tabular}
+  }
+  \vspace{0.5em}
+  \parbox{0.95\linewidth}{\footnotesize
+  \textit{Legend:} \checkmark = explicitly addressed; (--) = partially/implicitly; -- = not a focus.}
+\end{table}
 
-\subsection{Roaming Latency and Handoff Process Decomposition}
-Roaming has long been studied as a key performance bottleneck for mobility. Mishra \emph{et al.} provide a foundational empirical decomposition of MAC-layer
-handoff processes, highlighting scanning and authentication/association phases as major contributors to disruption time \cite{mishra2003handoff}. This thesis
-extends that line of investigation by evaluating roaming under sustained traffic load in a controlled two-AP corridor deployment, and reports both interruption and
-recovery dynamics.
+\subsection{Surveys and standards baselines (Wi-Fi 6/6E/7)}
+A suitable starting point for Wi-Fi~6 is the survey by Mozaffariahrar \emph{et al.}, which reviews core 802.11ax mechanisms (e.g., OFDMA, MU-MIMO, spatial
+reuse) and highlights challenges in dense deployments \cite{mozaffariahrar2022wifi6survey}. For Wi-Fi~6E and Wi-Fi~7, certification announcements and the EHT
+amendment provide practical and normative baselines \cite{wfa_wifi6e_2021,wfa_wificert7_2024,ieee80211be_2024}; however, the emphasis of this dissertation is
+empirical end-to-end characterization in indoor environments rather than peak PHY-rate claims.
 
-\subsection{Channel Assignment and Capacity Optimization in Multi-Channel Systems}
-Although this dissertation targets infrastructure WLANs rather than mesh routing, ideas from multi-channel capacity optimization are relevant when designing
-corridor channel plans. Oliveira \emph{et al.} propose channel assignment strategies for IEEE~802.11s mesh networks to optimize capacity
-\cite{oliveira2012channelassign_80211s}. Such work motivates systematic exploration of channel assignment and interference in corridor topologies, particularly when
-comparing AP platforms under the same geometry.
 
-\subsection{Fairness and Multi-Rate Anomalies}
-Fairness is a central concern under heterogeneous client conditions. Jain's index provides a widely used scalar measure \cite{jain1984fairness}. In multi-rate
-WLANs, low-rate stations can disproportionately consume airtime and degrade system throughput, a phenomenon documented as the 802.11 performance anomaly
-\cite{heusse2003anomaly}. This motivates reporting both aggregate performance and fairness, especially in scenarios with mixed client capabilities and varying
-distance along the corridor.
 
-\subsection{Positioning of This Dissertation and Identified Gap}
-Prior work provides valuable insights on individual dimensions such as 802.11ax mechanisms, 6~GHz indoor behavior, roaming latency, and multi-channel
-optimization. However, there remains a need for a \emph{reproducible, fair and controlled} evaluation that jointly addresses:
-\begin{itemize}
-  \item three bands (2.4/5 and 6\,GHz) under explicit regulatory constraints \cite{eu_2021_1067,etsi_en_303687,fcc_20_51_2020,ecc_dec_20_01_2024},
-  \item two deployment architectures (Single-AP baseline and a controlled dual-AP corridor deployment),
-  \item heterogeneous AP platforms compared under an identical test suite,
-  \item multi-user load (up to five clients) and fairness, and
-  \item roaming under load (AP1$\rightarrow$AP2) with interruption and recovery analysis.
-\end{itemize}
-This dissertation fills this gap by providing a scripted and traceable experimental framework, producing processed datasets and figures suitable for
-dissemination, and offering explanatory analyses linking link indicators and load conditions to application-level KPIs.
+\begin{figure}[h]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{0.95\linewidth}{lXXX}
+    \toprule
+    \textbf{Generation / Feature} &
+    \textbf{Goodput} &
+    \textbf{RTT tail (p95/p99)} &
+    \textbf{Roaming outage / recovery} \\
+    \midrule
+
+    \textbf{Wi-Fi 6 (802.11ax)} & & & \\
+    \quad OFDMA & \cmark & \cmark & \pmark \\
+    \quad MU-MIMO (DL/UL) & \cmark & \pmark & -- \\
+    \quad Spatial reuse (BSS coloring) & \cmark & \cmark & -- \\
+    \midrule
+
+    \textbf{Wi-Fi 6E (6 GHz)} & & & \\
+    \quad Additional spectrum / less legacy interference & \cmark & \cmark & \pmark \\
+    \quad Regulatory constraints (LPI/PSC/AFC context) & \pmark & \pmark & -- \\
+    \midrule
+
+    \textbf{Wi-Fi 7 (802.11be / EHT)} & & & \\
+    \quad Multi-Link Operation (MLO) & \cmark & \cmark & \cmark \\
+    \quad Wider channels (e.g., 320 MHz) & \cmark & \pmark & -- \\
+    \quad Reliability features (e.g., puncturing)\footnotemark & \pmark & \cmark & \pmark \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.4em}
+  \parbox{0.95\linewidth}{\footnotesize
+  \textit{Legend:} \cmark = primary expected impact; \pmark = secondary/indirect impact; -- = not a main driver in this dissertation’s KPI framing.}
+
+  \caption{Feature-to-KPI mapping across Wi-Fi generations, used to connect standards baselines to the empirical metrics reported in later chapters
+  \cite{mozaffariahrar2022wifi6survey,wfa_wifi6e_2021,wfa_wificert7_2024,ieee80211be_2024}.}
+  \label{fig:rw_timeline_kpi}
+\end{figure}
+
+\footnotetext{The listed Wi-Fi~7 examples are indicative; the dissertation focuses on end-to-end KPI effects rather than exhaustive PHY/MAC coverage.}
+
+
+\subsection{6\,GHz measurements and dense indoor behavior}
+While 6\,GHz increases spectrum availability and can reduce legacy interference, dense indoor deployments may still exhibit contention, interference coupling, and
+high variability. Dogan-Tusha \emph{et al.} report an extensive 6\,GHz measurement campaign in a dense indoor Wi-Fi~6E network and analyze interference potential
+\cite{dogan_tusha_2023_6ghz_interference}. This motivates (i) careful experimental controls and (ii) reporting distributional behavior (including tails) rather
+than averages alone. The present dissertation extends this measurement perspective by adding controlled mobility and roaming under sustained traffic load in a
+corridor deployment, enabling joint analysis of steady-state performance and transition dynamics.
+
+\subsection{Multi-AP systems and operational evaluation dimensions}
+Multi-AP behavior is shaped by channel planning, overlap tuning, steering policies, and client roaming behavior. Industry-led trials complement academic studies by
+documenting deployment practices and evaluation dimensions that matter operationally. The WBA Multi-AP trial report provides a structured view of multi-AP
+considerations and observed behaviors \cite{wba_multiap_trial_2022}. While not a normative standard, it motivates practical KPIs used in this dissertation (e.g.,
+coverage/overlap and service continuity), and supports the need for cross-platform evaluations under comparable conditions.
+
+\subsection{Roaming latency and handoff process decomposition}
+Roaming remains a key mobility bottleneck, and its disruption can be decomposed into scanning, authentication/(re)association, and subsequent recovery effects.
+Mishra \emph{et al.} provide a foundational empirical decomposition of MAC-layer handoff latency, highlighting scanning and authentication/association as dominant
+contributors \cite{mishra2003handoff}. This dissertation extends that viewpoint by evaluating roaming under sustained traffic load in a controlled two-AP corridor
+deployment, and by reporting both interruption (outage) and post-handoff recovery dynamics.
+
+% ------------------------------------------------------------------
+% Figure placeholder 3: Handoff phases diagram (scan → assoc → security → recovery)
+% ------------------------------------------------------------------
+
+
+\begin{figure}[h]
+\centering
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw, rounded corners, minimum width=3.6cm, minimum height=1.4cm, align=center},
+  topbox/.style={draw, minimum width=1.4cm, minimum height=0.7cm, align=center},
+  arr/.style={-{Stealth[length=3mm]}, thick}
+]
+\node[box] (A) {Scan\\ \footnotesize 11k $\downarrow$ scan};
+\node[box, right=1.6cm of A] (B) {Assoc\\ \footnotesize reassoc};
+\node[box, right=1.6cm of B] (C) {Security\\ \footnotesize 11r FT $\downarrow$};
+\node[box, right=1.6cm of C] (D) {Recovery\\ \footnotesize IP/TCP};
+
+\draw[arr] (A) -- (B);
+\draw[arr] (B) -- (C);
+\draw[arr] (C) -- (D);
+
+\node[topbox, above=1.2cm of A] (E) {11k};
+\node[topbox, above=1.2cm of B] (F) {MAC};
+\node[topbox, above=1.2cm of C] (G) {11r};
+\node[topbox, above=1.2cm of D] (H) {IP};
+
+\draw[arr] (E) -- (A);
+\draw[arr] (F) -- (B);
+\draw[arr] (G) -- (C);
+\draw[arr] (H) -- (D);
+\end{tikzpicture}%
+}
+\caption{Handoff phases (A--D) and the main mechanisms influencing each phase (E--H).}
+\label{fig:rw_handoff_phases}
+\end{figure}
+
+
+\subsection{Channel planning intuition from multi-channel optimization}
+Although this dissertation targets infrastructure WLANs rather than mesh routing, multi-channel optimization work motivates systematic exploration of channel plans
+and interference under a fixed geometry. Oliveira \emph{et al.} propose channel assignment strategies for IEEE~802.11s mesh networks to optimize capacity
+\cite{oliveira2012channelassign_80211s}. Here, the relevance is conceptual: it supports structured channel/overlap exploration when comparing AP platforms under
+identical corridor conditions.
+
+\subsection{Fairness and multi-rate anomalies under heterogeneous clients}
+Fairness is central under heterogeneous client conditions. Jain's index provides a widely used scalar measure \cite{jain1984fairness}. In multi-rate WLANs,
+low-rate stations can disproportionately consume airtime and degrade aggregate throughput (the 802.11 performance anomaly) \cite{heusse2003anomaly}. This
+motivates reporting both aggregate performance and fairness under multi-user load, especially when client capabilities differ and the corridor distance changes.
+
+\subsection{Positioning and identified gap}
+Prior work provides strong insights on individual dimensions (6\,GHz indoor behavior, roaming decomposition, and multi-channel optimization). However, a gap remains
+for a \emph{reproducible, fair, and controlled} evaluation that jointly addresses:
+(i) three bands (2.4/5/6\,GHz) under explicit regulatory constraints \cite{eu_decision_2021_1067,etsi_en_303687_2023,fcc_20_51_2020,ecc_dec_20_01_2024},
+(ii) single-AP baseline \emph{and} controlled dual-AP corridor architecture,
+(iii) heterogeneous AP platforms compared under an identical test suite,
+(iv) multi-user load and fairness, and
+(v) roaming under load (AP1$\rightarrow$AP2) with interruption and recovery analysis.
+
+\paragraph{Reproducibility emphasis (raw data and traceability).}
+To address cross-study comparability, this dissertation emphasizes scripted execution and explicit metadata capture, and it is designed to make \emph{raw artifacts}
+(e.g., logs and traces) available in addition to derived summaries. This choice directly supports external audit and reuse, complementing the KPI-oriented view
+motivated by measurement campaigns and operational trial reports \cite{dogan_tusha_2023_6ghz_interference,wba_multiap_trial_2022}.
+
+% Optional: keep this as a forward-looking pointer, without overloading the chapter.
+\paragraph{Simulation cross-check (optional extension).}
+As an optional extension, simulation-based cross-checking (e.g., ns-3) can help validate qualitative trends observed experimentally; this dissertation prioritizes
+the controlled empirical evidence and leaves systematic simulation matching as future work.
 
 \section{Conclusion}
 This chapter summarized IEEE~802.11 mechanisms most relevant to Wi-Fi~6/6E/7 performance, clarified the EU/ETSI and US/FCC regulatory context for 6~GHz

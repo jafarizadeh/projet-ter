@@ -7,8 +7,6 @@ Outputs (under results/<scenario>/<ap>/<out_name>/):
 - baseline_runs.csv
 - baseline_ping_samples.csv
 - baseline_udp_long.csv
-- heatmap_runs.csv
-- heatmap_udp_long.csv
 - stability_chunks.csv
 - stability_run_summary.csv
 - stability_rtt_timeseries.csv
@@ -594,23 +592,6 @@ BASELINE_FILES = {
     "validity": ["13_validity_flags.txt", "qc_flags.txt", "validity_flags.txt"],
 }
 
-HEATMAP_FILES = {
-    "meta": ["00_meta.txt"],
-    "versions": ["01_versions.txt"],
-    "link_before": ["02_iw_link_before.txt", "02_link_before.txt", "iw_link_before.txt"],
-    "station_before": ["03_station_before.txt", "03_iw_station_before.txt", "station_before.txt"],
-    "dev_info": ["04_dev_info.txt", "dev_info.txt"],
-    "reg": ["05_iw_reg_get.txt", "02_iw_reg_get.txt", "iw_reg_get.txt"],
-    "link_identity": ["06_link_identity.txt", "04_link_identity.txt", "link_identity.txt"],
-    "ping_baseline_server": ["07_ping_baseline_to_server.txt", "05_ping_baseline_to_server.txt", "ping_baseline_to_server.txt"],
-    "udp_dl_json": ["08_iperf3_udp_DL.json", "iperf3_udp_DL.json"],
-    "udp_ul_json": ["09_iperf3_udp_UL.json", "iperf3_udp_UL.json"],
-    "link_after": ["12_iw_link_after.txt", "10_link_after.txt", "link_after.txt"],
-    "station_after": ["13_station_after.txt", "11_station_after.txt", "station_after.txt"],
-    "validity": ["14_validity_flags.txt", "13_validity_flags.txt", "qc_flags.txt", "validity_flags.txt"],
-}
-
-
 UDP_RATE_FILES = [
     ("udp_50M", "12_udp_50M.json", 50),
     ("udp_100M", "12_udp_100M.json", 100),
@@ -632,7 +613,7 @@ def collect_baseline(
         warnings.append({"scope": "baseline", "path": str(base_dir), "warning": "missing_baseline_dir"})
         return pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
     
-    # progress (count total runs first)
+        # progress (count total runs first)
     run_total = 0
     for band_dir in sorted([p for p in base_dir.iterdir() if p.is_dir()]):
         for point_dir in sorted([p for p in band_dir.iterdir() if p.is_dir()]):
@@ -659,100 +640,107 @@ def collect_baseline(
                         "run_path": str(run_dir),
                     }
 
-
-                    # choose paths with fallback
-                    p_meta = first_existing(run_dir, BASELINE_FILES["meta"])
-                    p_ver = first_existing(run_dir, BASELINE_FILES["versions"])
-                    p_link_b = first_existing(run_dir, BASELINE_FILES["link_before"])
-                    p_sta_b = first_existing(run_dir, BASELINE_FILES["station_before"])
-                    p_ping_base = first_existing(run_dir, BASELINE_FILES["ping_baseline_server"])
-                    p_tcp_dl = first_existing(run_dir, BASELINE_FILES["tcp_dl_json"])
-                    p_tcp_ul = first_existing(run_dir, BASELINE_FILES["tcp_ul_json"])
-                    p_under = first_existing(run_dir, BASELINE_FILES["under_load_json"])
-                    p_ping_ul_ap = first_existing(run_dir, BASELINE_FILES["ping_ul_ap"])
-                    p_ping_ul_srv = first_existing(run_dir, BASELINE_FILES["ping_ul_server"])
-                    p_link_a = first_existing(run_dir, BASELINE_FILES["link_after"])
-                    p_sta_a = first_existing(run_dir, BASELINE_FILES["station_after"])
-                    p_valid = first_existing(run_dir, BASELINE_FILES["validity"])
-
-                    # metadata
-                    row.update(prefix_keys(parse_kv_file(p_meta), "meta_"))
-                    row.update(prefix_keys(parse_kv_file(p_ver), "ver_"))
-
-                    # unified naming convention: link_before_*, link_after_*, sta_before_*, sta_after_*
-                    row.update(prefix_keys(parse_iw_link(p_link_b), "link_before_"))
-                    row.update(prefix_keys(parse_iw_link(p_link_a), "link_after_"))
-                    row.update(prefix_keys(parse_iw_station(p_sta_b), "sta_before_"))
-                    row.update(prefix_keys(parse_iw_station(p_sta_a), "sta_after_"))
-
-                    # validity
-                    row.update(parse_flags_file(p_valid))
-
-                    # iperf (TCP DL/UL, under-load)
-                    tcp_dl = add_iperf_artifacts(row, warnings, "baseline", p_tcp_dl, "tcp_dl", ctx)
-                    tcp_ul = add_iperf_artifacts(row, warnings, "baseline", p_tcp_ul, "tcp_ul", ctx)
-                    under_load = add_iperf_artifacts(row, warnings, "baseline", p_under, "under_load", ctx)
-
-                    for k, v in tcp_dl.items():
-                        row[f"tcp_dl_{k}"] = v
-                    for k, v in tcp_ul.items():
-                        row[f"tcp_ul_{k}"] = v
-                    for k, v in under_load.items():
-                        row[f"under_load_{k}"] = v
-
-                    # UDP (wide + long)
-                    for udp_key, json_name, offered_mbps in UDP_RATE_FILES:
-                        p_udp = run_dir / json_name
-                        udp = add_iperf_artifacts(row, warnings, "baseline", p_udp, udp_key, ctx)
-                        row[f"{udp_key}_offered_mbps"] = offered_mbps
-                        for k, v in udp.items():
-                            row[f"{udp_key}_{k}"] = v
-
-                        measured_bps = udp.get("recv_bps") if udp.get("recv_bps") is not None else udp.get("sent_bps")
-                        udp_long_rows.append(
-                            {
-                                **ctx,
-                                "metric": "udp",
-                                "udp_profile": udp_key,
-                                "offered_mbps": offered_mbps,
-                                "measured_mbps": (float(measured_bps) / 1e6) if measured_bps is not None else None,
-                                "lost_percent": udp.get("udp_lost_percent"),
-                                "jitter_ms": udp.get("udp_jitter_ms"),
-                                "iperf_seconds": udp.get("seconds"),
-                                "ok": bool(row.get(f"{udp_key}_ok")),
-                                "parse_error": row.get(f"{udp_key}_parse_error"),
-                                "file": str(p_udp),
-                            }
-                        )
-
-                    # ping summaries
-                    ping_base = parse_ping_file(p_ping_base)
-                    ping_ul_srv = parse_ping_file(p_ping_ul_srv)
-                    ping_ul_ap = parse_ping_file(p_ping_ul_ap)
-                    row.update(prefix_keys(ping_base, "ping_base_"))
-                    row.update(prefix_keys(ping_ul_srv, "ping_ul_srv_"))
-                    row.update(prefix_keys(ping_ul_ap, "ping_ul_ap_"))
-
-                    # ping samples
-                    def add_samples(phase: str, path: Path):
-                        vals = extract_ping_samples(path)
-                        if not path.exists():
-                            warnings.append({**ctx, "scope": "baseline", "warning": "missing_ping_file", "file": str(path), "phase": phase})
-                        for i, rtt in enumerate(vals):
-                            ping_samples_rows.append({**ctx, "phase": phase, "seq": i, "rtt_ms": rtt})
-
-                    add_samples("baseline_to_server", p_ping_base)
-                    add_samples("under_load_to_server", p_ping_ul_srv)
-                    add_samples("under_load_to_ap", p_ping_ul_ap)
-
                     rows.append(row)
                     prog.step(f"{band}/{point}/{run_id}", "OK")
- 
+
+
+
                 except Exception as e:
                     warnings.append({**ctx, "scope": "baseline", "warning": "exception", "detail": f"{type(e).__name__}: {e}"})
                     prog.step(f"{band}/{point}/{run_id}", "FAIL")
                     continue
 
+
+                ctx = {"scenario": scenario, "ap_name": ap, "band": band, "point": point, "run_id": run_id}
+
+                # choose paths with fallback
+                p_meta = first_existing(run_dir, BASELINE_FILES["meta"])
+                p_ver = first_existing(run_dir, BASELINE_FILES["versions"])
+                p_link_b = first_existing(run_dir, BASELINE_FILES["link_before"])
+                p_sta_b = first_existing(run_dir, BASELINE_FILES["station_before"])
+                p_ping_base = first_existing(run_dir, BASELINE_FILES["ping_baseline_server"])
+                p_tcp_dl = first_existing(run_dir, BASELINE_FILES["tcp_dl_json"])
+                p_tcp_ul = first_existing(run_dir, BASELINE_FILES["tcp_ul_json"])
+                p_under = first_existing(run_dir, BASELINE_FILES["under_load_json"])
+                p_ping_ul_ap = first_existing(run_dir, BASELINE_FILES["ping_ul_ap"])
+                p_ping_ul_srv = first_existing(run_dir, BASELINE_FILES["ping_ul_server"])
+                p_link_a = first_existing(run_dir, BASELINE_FILES["link_after"])
+                p_sta_a = first_existing(run_dir, BASELINE_FILES["station_after"])
+                p_valid = first_existing(run_dir, BASELINE_FILES["validity"])
+
+                # metadata
+                row.update(prefix_keys(parse_kv_file(p_meta), "meta_"))
+                row.update(prefix_keys(parse_kv_file(p_ver), "ver_"))
+
+                # unified naming convention: link_before_*, link_after_*, sta_before_*, sta_after_*
+                row.update(prefix_keys(parse_iw_link(p_link_b), "link_before_"))
+                row.update(prefix_keys(parse_iw_link(p_link_a), "link_after_"))
+                row.update(prefix_keys(parse_iw_station(p_sta_b), "sta_before_"))
+                row.update(prefix_keys(parse_iw_station(p_sta_a), "sta_after_"))
+
+                # validity
+                row.update(parse_flags_file(p_valid))
+
+                # iperf (TCP DL/UL, under-load)
+                tcp_dl = add_iperf_artifacts(row, warnings, "baseline", p_tcp_dl, "tcp_dl", ctx)
+                tcp_ul = add_iperf_artifacts(row, warnings, "baseline", p_tcp_ul, "tcp_ul", ctx)
+                under_load = add_iperf_artifacts(row, warnings, "baseline", p_under, "under_load", ctx)
+
+                for k, v in tcp_dl.items():
+                    row[f"tcp_dl_{k}"] = v
+                for k, v in tcp_ul.items():
+                    row[f"tcp_ul_{k}"] = v
+                for k, v in under_load.items():
+                    row[f"under_load_{k}"] = v
+
+                # UDP (wide + long)
+                for udp_key, json_name, offered_mbps in UDP_RATE_FILES:
+                    p_udp = run_dir / json_name
+                    udp = add_iperf_artifacts(row, warnings, "baseline", p_udp, udp_key, ctx)
+                    row[f"{udp_key}_offered_mbps"] = offered_mbps
+                    for k, v in udp.items():
+                        row[f"{udp_key}_{k}"] = v
+
+                    # long row for easier plotting
+                    measured_bps = udp.get("recv_bps") if udp.get("recv_bps") is not None else udp.get("sent_bps")
+                    udp_long_rows.append(
+                        {
+                            **ctx,
+                            "metric": "udp",
+                            "udp_profile": udp_key,
+                            "offered_mbps": offered_mbps,
+                            "measured_mbps": (float(measured_bps) / 1e6) if measured_bps is not None else None,
+                            "lost_percent": udp.get("udp_lost_percent"),
+                            "jitter_ms": udp.get("udp_jitter_ms"),
+                            "iperf_seconds": udp.get("seconds"),
+                            "ok": bool(row.get(f"{udp_key}_ok")),
+                            "parse_error": row.get(f"{udp_key}_parse_error"),
+                            "file": str(p_udp),
+                        }
+                    )
+
+                # ping summaries
+                ping_base = parse_ping_file(p_ping_base)
+                ping_ul_srv = parse_ping_file(p_ping_ul_srv)
+                ping_ul_ap = parse_ping_file(p_ping_ul_ap)
+
+                row.update(prefix_keys(ping_base, "ping_base_"))
+                row.update(prefix_keys(ping_ul_srv, "ping_ul_srv_"))
+                row.update(prefix_keys(ping_ul_ap, "ping_ul_ap_"))
+
+                # ping samples (thesis-grade tail analysis)
+                def add_samples(phase: str, path: Path):
+                    vals = extract_ping_samples(path)
+                    if not path.exists():
+                        warnings.append({**ctx, "scope": "baseline", "warning": "missing_ping_file", "file": str(path), "phase": phase})
+                    for i, rtt in enumerate(vals):
+                        ping_samples_rows.append({**ctx, "phase": phase, "seq": i, "rtt_ms": rtt})
+
+                add_samples("baseline_to_server", p_ping_base)
+                add_samples("under_load_to_server", p_ping_ul_srv)
+                add_samples("under_load_to_ap", p_ping_ul_ap)
+
+                rows.append(row)
 
     return pd.DataFrame(rows), pd.DataFrame(ping_samples_rows), pd.DataFrame(udp_long_rows)
 
@@ -851,118 +839,6 @@ def build_chunk_index_map(chunk_index: pd.DataFrame) -> Dict[str, Dict[str, Any]
             mp[f"{n:04d}"] = rd
 
     return mp
-
-def collect_heatmap(
-    proj_root: Path, scenario: str, ap: str, warnings: List[Dict[str, Any]]
-) -> Tuple[pd.DataFrame, pd.DataFrame]:
-    """
-    Collect heatmap runs:
-      <proj_root>/data/raw/<scenario>/heatmap/<ap>/<band>/<distance>/<run_id>/
-    Returns:
-      - heatmap_runs_df
-      - heatmap_udp_long_df  (2 rows per run: dl/ul)
-    """
-    heat_root = proj_root / "data" / "raw" / scenario / "heatmap" / ap
-    if not heat_root.exists():
-        warnings.append({"scope": "heatmap", "path": str(heat_root), "warning": "missing_heatmap_dir"})
-        return pd.DataFrame(), pd.DataFrame()
-
-    rows: List[Dict[str, Any]] = []
-    udp_long_rows: List[Dict[str, Any]] = []
-
-    # traverse: <band>/<distance>/<run_id>
-    band_dirs = sorted([p for p in heat_root.iterdir() if p.is_dir()])
-    total_runs = 0
-    for bdir in band_dirs:
-        for ddir in sorted([x for x in bdir.iterdir() if x.is_dir()]):
-            total_runs += len([r for r in ddir.iterdir() if r.is_dir()])
-
-    run_prog = Progress(total=total_runs, label="HEATMAP")
-
-    for bdir in band_dirs:
-        band = normalize_band_token(bdir.name)
-        for ddir in sorted([x for x in bdir.iterdir() if x.is_dir()]):
-            distance = ddir.name
-            for run_dir in sorted([r for r in ddir.iterdir() if r.is_dir()]):
-                run_id = run_dir.name
-
-                ctx = {"scenario": scenario, "ap_name": ap, "band": band, "distance": distance, "heatmap_run_id": run_id}
-                try:
-                    row: Dict[str, Any] = {**ctx, "run_path": str(run_dir)}
-
-
-                    # choose paths with fallback (same style as baseline)
-                    p_meta = first_existing(run_dir, HEATMAP_FILES["meta"])
-                    p_ver = first_existing(run_dir, HEATMAP_FILES["versions"])
-                    p_link_b = first_existing(run_dir, HEATMAP_FILES["link_before"])
-                    p_sta_b = first_existing(run_dir, HEATMAP_FILES["station_before"])
-                    p_dev = first_existing(run_dir, HEATMAP_FILES["dev_info"])
-                    p_reg = first_existing(run_dir, HEATMAP_FILES["reg"])
-                    p_ident = first_existing(run_dir, HEATMAP_FILES["link_identity"])
-                    p_ping = first_existing(run_dir, HEATMAP_FILES["ping_baseline_server"])
-                    p_udp_dl = first_existing(run_dir, HEATMAP_FILES["udp_dl_json"])
-                    p_udp_ul = first_existing(run_dir, HEATMAP_FILES["udp_ul_json"])
-                    p_link_a = first_existing(run_dir, HEATMAP_FILES["link_after"])
-                    p_sta_a = first_existing(run_dir, HEATMAP_FILES["station_after"])
-                    p_valid = first_existing(run_dir, HEATMAP_FILES["validity"])
-
-                    # metadata + versions
-                    row.update(prefix_keys(parse_kv_file(p_meta), "meta_"))
-                    row.update(prefix_keys(parse_kv_file(p_ver), "ver_"))
-
-                    row.update(prefix_keys(parse_iw_link(p_link_b), "link_before_"))
-                    row.update(prefix_keys(parse_iw_link(p_link_a), "link_after_"))
-                    row.update(prefix_keys(parse_iw_station(p_sta_b), "sta_before_"))
-                    row.update(prefix_keys(parse_iw_station(p_sta_a), "sta_after_"))
-
-                    row.update(prefix_keys(parse_kv_file(p_dev), "dev_"))
-                    row.update(prefix_keys(parse_kv_file(p_reg), "reg_"))
-                    row.update(prefix_keys(parse_kv_file(p_ident), "ident_"))
-
-                    row.update(parse_flags_file(p_valid))
-
-                    ping_stats = parse_ping_file(p_ping)
-                    row.update(prefix_keys(ping_stats, "ping_base_"))
-
-                    udp_dl = add_iperf_artifacts(row, warnings, "heatmap", p_udp_dl, "udp_dl", ctx)
-                    udp_ul = add_iperf_artifacts(row, warnings, "heatmap", p_udp_ul, "udp_ul", ctx)
-                    for k, v in udp_dl.items():
-                        row[f"udp_dl_{k}"] = v
-                    for k, v in udp_ul.items():
-                        row[f"udp_ul_{k}"] = v
-
-                    def add_udp_long(direction: str, udp: Dict[str, Any], fpath: Path):
-                        measured_bps = udp.get("recv_bps") if udp.get("recv_bps") is not None else udp.get("sent_bps")
-                        ok_key = "udp_dl_ok" if direction == "dl" else "udp_ul_ok"
-                        err_key = "udp_dl_parse_error" if direction == "dl" else "udp_ul_parse_error"
-                        udp_long_rows.append(
-                            {
-                                **ctx,
-                                "metric": "udp",
-                                "direction": direction,
-                                "measured_mbps": (float(measured_bps) / 1e6) if measured_bps is not None else None,
-                                "lost_percent": udp.get("udp_lost_percent"),
-                                "jitter_ms": udp.get("udp_jitter_ms"),
-                                "iperf_seconds": udp.get("seconds"),
-                                "ok": bool(row.get(ok_key)),
-                                "parse_error": row.get(err_key),
-                                "file": str(fpath),
-                            }
-                        )
-
-                    add_udp_long("dl", udp_dl, p_udp_dl)
-                    add_udp_long("ul", udp_ul, p_udp_ul)
-
-                    rows.append(row)
-                    run_prog.step(run_id, "OK")
-
-                except Exception as e:
-                    warnings.append({**ctx, "scope": "heatmap", "warning": "exception", "detail": f"{type(e).__name__}: {e}"})
-                    run_prog.step(run_id, "FAIL")
-                    continue
-
-    return pd.DataFrame(rows), pd.DataFrame(udp_long_rows)
-
 
 
 def collect_stability(
@@ -1155,19 +1031,14 @@ def build_schema(
     df_baseline: pd.DataFrame,
     df_ping_samples: pd.DataFrame,
     df_udp_long: pd.DataFrame,
-    df_heatmap: pd.DataFrame,
-    df_heatmap_udp_long: pd.DataFrame,
     df_stab_chunks: pd.DataFrame,
     df_stab_runs: pd.DataFrame,
     df_stab_rtt_ts: pd.DataFrame,
 ) -> Dict[str, Any]:
-
     def cols(df: pd.DataFrame) -> List[str]:
         return list(df.columns) if df is not None and not df.empty else []
 
     return {
-        "heatmap_runs_csv": {"file": "heatmap_runs.csv", "columns": cols(df_heatmap)},
-        "heatmap_udp_long_csv": {"file": "heatmap_udp_long.csv", "columns": cols(df_heatmap_udp_long)},
         "baseline_runs_csv": {"file": "baseline_runs.csv", "columns": cols(df_baseline)},
         "baseline_ping_samples_csv": {"file": "baseline_ping_samples.csv", "columns": cols(df_ping_samples)},
         "baseline_udp_long_csv": {"file": "baseline_udp_long.csv", "columns": cols(df_udp_long)},
@@ -1221,7 +1092,6 @@ def main():
     warnings: List[Dict[str, Any]] = []
 
     df_baseline, df_ping_samples, df_udp_long = collect_baseline(proj_root, scenario, ap_name, warnings)
-    df_heatmap, df_heatmap_udp_long = collect_heatmap(proj_root, scenario, ap_name, warnings)
     df_stab_chunks, df_stab_runs, df_stab_rtt_ts = collect_stability(proj_root, scenario, ap_name, warnings)
 
     df_to_csv(df_baseline, out_dir / "baseline_runs.csv")
@@ -1231,15 +1101,14 @@ def main():
         df_ping_samples = pd.DataFrame()
     else:
         df_to_csv(df_ping_samples, out_dir / "baseline_ping_samples.csv")
-    df_to_csv(df_heatmap, out_dir / "heatmap_runs.csv")
-    df_to_csv(df_heatmap_udp_long, out_dir / "heatmap_udp_long.csv")
+
     df_to_csv(df_udp_long, out_dir / "baseline_udp_long.csv")
     df_to_csv(df_stab_chunks, out_dir / "stability_chunks.csv")
     df_to_csv(df_stab_runs, out_dir / "stability_run_summary.csv")
     df_to_csv(df_stab_rtt_ts, out_dir / "stability_rtt_timeseries.csv")
     df_to_csv(pd.DataFrame(warnings), out_dir / "warnings.csv")
 
-    write_json(out_dir / "schema.json", build_schema(df_baseline, df_ping_samples, df_udp_long, df_heatmap, df_heatmap_udp_long, df_stab_chunks, df_stab_runs, df_stab_rtt_ts))
+    write_json(out_dir / "schema.json", build_schema(df_baseline, df_ping_samples, df_udp_long, df_stab_chunks, df_stab_runs, df_stab_rtt_ts))
     write_json(
         out_dir / "manifest.json",
         {
@@ -1247,8 +1116,6 @@ def main():
             "defaults": {"proj_root": DEFAULT_PROJ_ROOT, "scenario": DEFAULT_SCENARIO},
             "effective": {"proj_root": str(proj_root), "scenario": scenario, "ap_name": ap_name, "out_name": out_name},
             "row_counts": {
-                "heatmap_runs": int(len(df_heatmap)),
-                "heatmap_udp_long": int(len(df_heatmap_udp_long)),
                 "baseline_runs": int(len(df_baseline)),
                 "baseline_ping_samples": int(len(df_ping_samples)) if not args.no_ping_samples else 0,
                 "baseline_udp_long": int(len(df_udp_long)),
@@ -1263,7 +1130,6 @@ def main():
                 "Stability time-axis support: chunk_index.tsv merged into idx_* columns; run-level RTT from timeseries/rtt_server_ping.txt exported.",
             ],
         },
-        
     )
 
     print(f"OK: results written to: {out_dir}")

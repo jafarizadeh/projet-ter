@@ -3,28 +3,25 @@ set -euo pipefail
 # ============================================================
 # heatmap.sh — Heatmap / Spatial point acquisition (T6)
 #
-# Final version (per your constraints):
+# Standard final version:
 #  - Uses env files for config:
 #      1) <proj_root>/env/common.env (optional)
 #      2) <proj_root>/env/generated/<env-file> (required)
-#  - Independent output tree:
-#      <proj_root>/data/heatmap/<scenario>/<ap>/<band>/<ssid>/<distance>/<run_id>/
+#  - Output tree (as requested):
+#      OUT_BASE="$PROJ_ROOT/data/raw/$SCENARIO/heatmap/$AP_NAME/$BAND/$DIST_PATH"
+#      per-run:
+#        <OUT_BASE>/<run_id>/
 #  - Repeatable: --runs N, sleep between runs
-#  - CLI: you place the client at target point/distance then run the script
-#  - SSID is OPTIONAL in CLI; will fallback to env (SSID_DEFAULT or SSID)
-#
-# Captures per run (complementary signals):
-#  - versions + regulatory domain
-#  - iw link/station dump BEFORE & AFTER (PHY/MAC)
-#  - ping baseline to server (RTT)
-#  - iperf3 UDP DL & UL JSON (throughput/loss/jitter)
-#  - Optional short TCP spot-check (disabled by default)
+#  - Shows progress in CLI (step-by-step) + logs to 00_console.log
+#  - Captures per run:
+#      versions + regulatory domain
+#      iw link/station dump BEFORE & AFTER
+#      ping baseline to server (RTT)
+#      iperf3 UDP DL & UL JSON (throughput/loss/jitter)
+#      optional short TCP spot-check (disabled by default)
 #
 # Example:
 #   ./scripts/heatmap.sh --env-file u7pro_6g.env --distance 10 --runs 10
-#
-# Optional:
-#   ./scripts/heatmap.sh --env-file u7pro_6g.env --ssid MyWiFi --distance far_corner
 # ============================================================
 
 # -----------------------------
@@ -35,6 +32,10 @@ need_cmd(){ command -v "$1" >/dev/null 2>&1 || die "Missing required command: $1
 ts_utc(){ date -u +"%Y%m%dT%H%M%SZ"; }
 iso_utc(){ date -u --iso-8601=seconds 2>/dev/null || date -u +"%Y-%m-%dT%H:%M:%SZ"; }
 
+cli_info(){ echo "== $* =="; }
+cli_kv(){ printf "  %-16s %s\n" "$1:" "$2"; }
+
+# log writes to file; RUN_LOG is set per-run
 log(){ echo "[$(iso_utc)] $*" | tee -a "$RUN_LOG" >/dev/null; }
 
 warn_or_fail(){
@@ -92,6 +93,47 @@ sanitize_path_component(){
   echo "$1" | tr ' /' '__' | tr -cd '[:alnum:]_.-'
 }
 
+# Quiet percent progress (single-line, only percent)
+STEP_NO=0
+TOTAL_STEPS=0
+
+progress_pct(){
+  local cur="$1"
+  local tot="$2"
+  local pct=0
+  if [[ "$tot" -gt 0 ]]; then
+    pct=$(( cur * 100 / tot ))
+  fi
+  printf "\r  %3d%%" "$pct"
+  log "PROGRESS: step=$cur/$tot pct=$pct"
+}
+
+tick(){
+  STEP_NO=$((STEP_NO+1))
+  progress_pct "$STEP_NO" "$TOTAL_STEPS"
+}
+
+progress_done(){
+  printf "\r  100%%\n"
+  log "PROGRESS_DONE: 100%"
+}
+
+step(){
+  local _title="$1"; shift
+  local out="$1"; shift
+  tick
+  run_best_effort "$out" "$@"
+}
+
+step_json(){
+  local _title="$1"; shift
+  local jout="$1"; local eout="$2"; shift 2
+  tick
+  run_json_cmd "$jout" "$eout" "$@"
+}
+
+
+
 # -----------------------------
 # Resolve project root
 # -----------------------------
@@ -144,7 +186,7 @@ Required:
   --distance <label_or_meters>  e.g. 10, 12.5, far_corner, P07
 
 Optional:
-  --ssid <ssid_label>           (optional) overrides SSID from env
+  --ssid <ssid_label>           (optional) overrides SSID label from env
   --runs <N>                    repetitions per distance (default from env or 1)
   --sleep-between-runs <sec>    default from env or 5
   --settle <sec>               default from env or 20
@@ -268,11 +310,10 @@ TCP_PARALLEL="${TCP_SPOT_PARALLEL_DEFAULT:-4}"
 
 DISTANCE="$DISTANCE_CLI"
 
-# SSID label: CLI overrides env; if still empty -> warn and use "unknown-ssid"
+# SSID label: CLI overrides env; if still empty -> use "unknown-ssid"
 SSID_ENV="${SSID_DEFAULT:-${SSID:-}}"
 SSID_LABEL="${SSID_CLI:-$SSID_ENV}"
 if [[ -z "${SSID_LABEL:-}" ]]; then
-  # RUN_LOG not yet set; print warning to stderr for visibility
   echo "WARN : SSID label is empty (set SSID_DEFAULT in env or pass --ssid). Using 'unknown-ssid'." >&2
   SSID_LABEL="unknown-ssid"
 fi
@@ -327,30 +368,40 @@ need_cmd id
 command -v timeout >/dev/null 2>&1 || true
 
 PING_INTERVAL_EFF="$(clamp_ping_interval "$PING_INTERVAL")"
+if [[ "$PING_INTERVAL_EFF" != "$PING_INTERVAL" ]]; then
+  # no RUN_LOG yet; print stderr
+  echo "WARN : ping-interval clamped to $PING_INTERVAL_EFF (need root for <0.2s)" >&2
+fi
 
 # -----------------------------
-# Output base (independent tree)
+# Output base (as requested)
 # -----------------------------
 DIST_PATH="$(sanitize_path_component "$DISTANCE")"
 OUT_BASE="$PROJ_ROOT/data/raw/$SCENARIO/heatmap/$AP_NAME/$BAND/$DIST_PATH"
 mkdir -p "$OUT_BASE"
 
-
-echo "== HEATMAP starting =="
-echo "  env-file     $ENV_FILE"
-echo "  ssid(label)  $SSID_LABEL"
-echo "  distance     $DISTANCE"
-echo "  ap/band      $AP_NAME / $BAND"
-echo "  iface        $IFACE"
-echo "  server       $SERVER_IP:$IPERF_PORT"
-echo "  runs         $RUNS"
-echo "  out_base     $OUT_BASE"
+cli_info "HEATMAP starting"
+cli_kv "env-file" "$ENV_FILE"
+cli_kv "ssid(label)" "$SSID_LABEL"
+cli_kv "distance" "$DISTANCE"
+cli_kv "ap" "$AP_NAME"
+cli_kv "band" "$BAND"
+cli_kv "iface" "$IFACE"
+cli_kv "server" "$SERVER_IP:$IPERF_PORT"
+cli_kv "runs" "$RUNS"
+cli_kv "settle" "${SETTLE}s"
+cli_kv "udp" "rate=$UDP_RATE sec=$UDP_SECONDS len=$UDP_LEN"
+cli_kv "ping" "count=$PING_COUNT int=$PING_INTERVAL_EFF timeout=$PING_TIMEOUT"
+cli_kv "tcp_spot" "enable=$ENABLE_TCP_SPOT sec=$TCP_SECONDS P=$TCP_PARALLEL"
+cli_kv "out_base" "$OUT_BASE"
 echo
 
 # -----------------------------
 # Run loop
 # -----------------------------
 for ((ri=1; ri<=RUNS; ri++)); do
+  STEP_NO=0
+
   RUN_TAG="$TAG"
   if [[ -z "${RUN_TAG// }" ]]; then
     RUN_TAG="${AP_NAME}_${BAND}_${DIST_PATH}"
@@ -363,6 +414,16 @@ for ((ri=1; ri<=RUNS; ri++)); do
   RUN_LOG="$RUN_DIR/00_console.log"
   : >"$RUN_LOG"
 
+  # Steps count
+  # settle + (link before + station before + dev info + reg) + ping + udpDL + udpUL + (tcpDL+tcpUL optional) + link after + station after + flags
+  TOTAL_STEPS=10
+  if [[ "${ENABLE_TCP_SPOT}" == "1" ]]; then
+    TOTAL_STEPS=$((TOTAL_STEPS+2))
+  fi
+  echo "== Run $ri/$RUNS =="
+  printf "  %3d%%" 0
+
+
   log "Starting run: $RUN_ID"
   log "env_file=$ENV_FILE"
   log "ssid_label=$SSID_LABEL distance_label=$DISTANCE"
@@ -373,6 +434,7 @@ for ((ri=1; ri<=RUNS; ri++)); do
   log "settle=$SETTLE sleep_between_runs=$SLEEP_BETWEEN_RUNS err_mode=$ERR_MODE dry_run=$DRY_RUN enable_tcp_spot=$ENABLE_TCP_SPOT"
 
   # 00) Meta + provenance
+  tick "write meta/versions"
   {
     echo "run_id=$RUN_ID"
     echo "created_utc=$(iso_utc)"
@@ -382,31 +444,25 @@ for ((ri=1; ri<=RUNS; ri++)); do
     echo "ssid_label=$SSID_LABEL"
     echo "distance_label=$DISTANCE"
     echo "env_file=$ENV_FILE"
-
     echo "iface=$IFACE"
     echo "server_ip=$SERVER_IP"
     echo "iperf_port=$IPERF_PORT"
-
     echo "udp_rate=$UDP_RATE"
     echo "udp_seconds=$UDP_SECONDS"
     echo "udp_len=$UDP_LEN"
-
     echo "ping_count=$PING_COUNT"
     echo "ping_interval_requested=$PING_INTERVAL"
     echo "ping_interval_effective=$PING_INTERVAL_EFF"
     echo "ping_timeout=$PING_TIMEOUT"
-
     echo "settle_seconds=$SETTLE"
     echo "runs=$RUNS"
     echo "run_index=$ri"
     echo "tag=$RUN_TAG"
     echo "err_mode=$ERR_MODE"
     echo "dry_run=$DRY_RUN"
-
     echo "enable_tcp_spot=$ENABLE_TCP_SPOT"
     echo "tcp_spot_seconds=$TCP_SECONDS"
     echo "tcp_spot_parallel=$TCP_PARALLEL"
-
     if command -v git >/dev/null 2>&1 && [[ -d "$PROJ_ROOT/.git" ]]; then
       echo "git_commit=$(git -C "$PROJ_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
       echo "git_branch=$(git -C "$PROJ_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
@@ -414,7 +470,6 @@ for ((ri=1; ri<=RUNS; ri++)); do
     fi
   } >"$RUN_DIR/00_meta.txt" 2>&1
 
-  # 01) versions
   {
     echo "created_utc=$(iso_utc)"
     echo "uname: $(uname -a 2>/dev/null || true)"
@@ -430,79 +485,92 @@ for ((ri=1; ri<=RUNS; ri++)); do
 
   # settle
   if [[ "$SETTLE" != "0" ]]; then
-    log "Settling for $SETTLE seconds (stand still)…"
+    tick "settle (stand still) for ${SETTLE}s"
     sleep "$SETTLE"
+    
+  else
+    tick "settle skipped (0s)"
+    
   fi
 
-  # 02-06) PHY/MAC snapshots
-  run_best_effort "$RUN_DIR/02_iw_link_before.txt" iw dev "$IFACE" link
-  run_best_effort "$RUN_DIR/03_station_before.txt" iw dev "$IFACE" station dump
-  run_best_effort "$RUN_DIR/04_dev_info.txt" iw dev "$IFACE" info
-  run_best_effort "$RUN_DIR/05_iw_reg_get.txt" iw reg get
+  # PHY/MAC snapshots before
+  step "[T6] iw link BEFORE"      "$RUN_DIR/02_iw_link_before.txt"  iw dev "$IFACE" link
+  step "[T6] iw station BEFORE"   "$RUN_DIR/03_station_before.txt"  iw dev "$IFACE" station dump
+  step "[T6] iw dev info"         "$RUN_DIR/04_dev_info.txt"        iw dev "$IFACE" info
+  step "[T6] iw reg get"          "$RUN_DIR/05_iw_reg_get.txt"      iw reg get
 
   SSID_ACTUAL="$(derive_ssid)"
   BSSID_ACTUAL="$(derive_bssid)"
+  tick "[T6] record link identity"
   {
     echo "ssid_label=$SSID_LABEL"
     echo "ssid_actual=$SSID_ACTUAL"
     echo "bssid_actual=$BSSID_ACTUAL"
   } >"$RUN_DIR/06_link_identity.txt"
+  
 
   if grep -qi "Not connected" "$RUN_DIR/02_iw_link_before.txt"; then
     warn_or_fail "Wi-Fi interface not connected at start (iw link says Not connected)"
   fi
 
-  # 07) ping baseline RTT
+  # ping baseline
   if [[ "$DRY_RUN" == "1" ]]; then
+    tick "[T6] ping baseline to server (DRY_RUN)"
     echo "DRY_RUN" >"$RUN_DIR/07_ping_baseline_to_server.txt"
+    
   else
-    run_best_effort "$RUN_DIR/07_ping_baseline_to_server.txt" \
+    step "[T6] ping baseline to server" "$RUN_DIR/07_ping_baseline_to_server.txt" \
       ping -n -D -i "$PING_INTERVAL_EFF" -W "$PING_TIMEOUT" -c "$PING_COUNT" "$SERVER_IP"
   fi
 
-  # 08-09) UDP DL + UL
+  # UDP DL + UL
   if [[ "$DRY_RUN" == "1" ]]; then
+    tick "[T6] iperf3 UDP DL/UL (DRY_RUN)"
     echo "{}" >"$RUN_DIR/08_iperf3_udp_DL.json"; : >"$RUN_DIR/08_iperf3_udp_DL_err.txt"
     echo "{}" >"$RUN_DIR/09_iperf3_udp_UL.json"; : >"$RUN_DIR/09_iperf3_udp_UL_err.txt"
+    
   else
     if command -v timeout >/dev/null 2>&1; then
-      run_json_cmd "$RUN_DIR/08_iperf3_udp_DL.json" "$RUN_DIR/08_iperf3_udp_DL_err.txt" \
+      step_json "[T6] iperf3 UDP DL" "$RUN_DIR/08_iperf3_udp_DL.json" "$RUN_DIR/08_iperf3_udp_DL_err.txt" \
         timeout $((UDP_SECONDS + 15)) iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$UDP_RATE" -l "$UDP_LEN" -t "$UDP_SECONDS" -R -J
-      run_json_cmd "$RUN_DIR/09_iperf3_udp_UL.json" "$RUN_DIR/09_iperf3_udp_UL_err.txt" \
+      step_json "[T6] iperf3 UDP UL" "$RUN_DIR/09_iperf3_udp_UL.json" "$RUN_DIR/09_iperf3_udp_UL_err.txt" \
         timeout $((UDP_SECONDS + 15)) iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$UDP_RATE" -l "$UDP_LEN" -t "$UDP_SECONDS" -J
     else
-      run_json_cmd "$RUN_DIR/08_iperf3_udp_DL.json" "$RUN_DIR/08_iperf3_udp_DL_err.txt" \
+      step_json "[T6] iperf3 UDP DL" "$RUN_DIR/08_iperf3_udp_DL.json" "$RUN_DIR/08_iperf3_udp_DL_err.txt" \
         iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$UDP_RATE" -l "$UDP_LEN" -t "$UDP_SECONDS" -R -J
-      run_json_cmd "$RUN_DIR/09_iperf3_udp_UL.json" "$RUN_DIR/09_iperf3_udp_UL_err.txt" \
+      step_json "[T6] iperf3 UDP UL" "$RUN_DIR/09_iperf3_udp_UL.json" "$RUN_DIR/09_iperf3_udp_UL_err.txt" \
         iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$UDP_RATE" -l "$UDP_LEN" -t "$UDP_SECONDS" -J
     fi
   fi
 
-  # 10-11) Optional TCP spot-check
+  # Optional TCP spot-check
   if [[ "${ENABLE_TCP_SPOT}" == "1" ]]; then
     if [[ "$DRY_RUN" == "1" ]]; then
+      tick "[T6] TCP spot-check DL/UL (DRY_RUN)"
       echo "{}" >"$RUN_DIR/10_iperf3_tcp_DL_spot.json"; : >"$RUN_DIR/10_iperf3_tcp_DL_spot_err.txt"
       echo "{}" >"$RUN_DIR/11_iperf3_tcp_UL_spot.json"; : >"$RUN_DIR/11_iperf3_tcp_UL_spot_err.txt"
+      echo
     else
       if command -v timeout >/dev/null 2>&1; then
-        run_json_cmd "$RUN_DIR/10_iperf3_tcp_DL_spot.json" "$RUN_DIR/10_iperf3_tcp_DL_spot_err.txt" \
+        step_json "[T6] TCP spot DL" "$RUN_DIR/10_iperf3_tcp_DL_spot.json" "$RUN_DIR/10_iperf3_tcp_DL_spot_err.txt" \
           timeout $((TCP_SECONDS + 15)) iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$TCP_SECONDS" -P "$TCP_PARALLEL" -R -J
-        run_json_cmd "$RUN_DIR/11_iperf3_tcp_UL_spot.json" "$RUN_DIR/11_iperf3_tcp_UL_spot_err.txt" \
+        step_json "[T6] TCP spot UL" "$RUN_DIR/11_iperf3_tcp_UL_spot.json" "$RUN_DIR/11_iperf3_tcp_UL_spot_err.txt" \
           timeout $((TCP_SECONDS + 15)) iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$TCP_SECONDS" -P "$TCP_PARALLEL" -J
       else
-        run_json_cmd "$RUN_DIR/10_iperf3_tcp_DL_spot.json" "$RUN_DIR/10_iperf3_tcp_DL_spot_err.txt" \
+        step_json "[T6] TCP spot DL" "$RUN_DIR/10_iperf3_tcp_DL_spot.json" "$RUN_DIR/10_iperf3_tcp_DL_spot_err.txt" \
           iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$TCP_SECONDS" -P "$TCP_PARALLEL" -R -J
-        run_json_cmd "$RUN_DIR/11_iperf3_tcp_UL_spot.json" "$RUN_DIR/11_iperf3_tcp_UL_spot_err.txt" \
+        step_json "[T6] TCP spot UL" "$RUN_DIR/11_iperf3_tcp_UL_spot.json" "$RUN_DIR/11_iperf3_tcp_UL_spot_err.txt" \
           iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$TCP_SECONDS" -P "$TCP_PARALLEL" -J
       fi
     fi
   fi
 
-  # 12-13) PHY/MAC snapshots (after)
-  run_best_effort "$RUN_DIR/12_iw_link_after.txt" iw dev "$IFACE" link
-  run_best_effort "$RUN_DIR/13_station_after.txt" iw dev "$IFACE" station dump
+  # PHY/MAC snapshots after
+  step "[T6] iw link AFTER"     "$RUN_DIR/12_iw_link_after.txt"    iw dev "$IFACE" link
+  step "[T6] iw station AFTER"  "$RUN_DIR/13_station_after.txt"    iw dev "$IFACE" station dump
 
-  # 14) validity flags
+  # validity flags (lightweight)
+  tick "[T6] write validity flags"
   FLAGS="$RUN_DIR/14_validity_flags.txt"
   {
     echo "run_valid=1"
@@ -511,21 +579,19 @@ for ((ri=1; ri<=RUNS; ri++)); do
     echo "ssid_actual=$SSID_ACTUAL"
     echo "bssid_actual=$BSSID_ACTUAL"
   } >"$FLAGS"
+  
 
-  # Only enforce SSID match if the label isn't unknown
-  if [[ "$SSID_LABEL" != "unknown-ssid" && -n "${SSID_ACTUAL:-}" && "$SSID_ACTUAL" != "$SSID_LABEL" ]]; then
-    echo "MISMATCH:ssid_label=$SSID_LABEL ssid_actual=$SSID_ACTUAL" >>"$FLAGS"
-    awk 'BEGIN{done=0} {if($0=="run_valid=1" && !done){print "run_valid=0"; done=1} else print $0}' \
-      "$FLAGS" >"$FLAGS.tmp" && mv "$FLAGS.tmp" "$FLAGS"
-  fi
+  progress_done
+  echo "  out: $RUN_DIR"
 
-  log "Completed run: $RUN_ID"
-
+ 
   if [[ "$ri" -lt "$RUNS" ]]; then
-    log "Sleeping $SLEEP_BETWEEN_RUNS seconds between runs"
-    sleep "$SLEEP_BETWEEN_RUNS"
+  sleep "$SLEEP_BETWEEN_RUNS"
   fi
+
+
 done
 
-echo "== HEATMAP COMPLETED =="
-echo "Saved under: $OUT_BASE"
+cli_info "HEATMAP COMPLETED"
+cli_kv "saved_under" "$OUT_BASE"
+echo

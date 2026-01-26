@@ -2,19 +2,22 @@
 
 \bibitem{ieee80211_2020}
 Ieee standard for information technology---telecommunications and information exchange between systems---local and metropolitan area networks---specific requirements---part 11: Wireless lan medium access control (mac) and physical layer (phy) specifications, 2020.
-\newblock Accessed: 2026-01-01.
+\newblock Legacy consolidated edition (kept for historical references).
 
 \bibitem{ieee80211ax_2021}
 Ieee standard for information technology---telecommunications and information exchange between systems---local and metropolitan area networks---specific requirements---part 11: Wireless lan medium access control (mac) and physical layer (phy) specifications---amendment 1: Enhancements for high efficiency wlan, 2021.
-\newblock Accessed: 2026-01-01.
 
 \bibitem{etsi_en_303687_2023}
 6 ghz was/rlan; harmonised standard for access to radio spectrum, June 2023.
-\newblock Accessed: 2026-01-01.
+\newblock Version cited: V1.1.1 (2023-06).
+
+\bibitem{ieee80211_2024}
+Ieee standard for information technology---telecommunications and information exchange between systems---local and metropolitan area networks---specific requirements---part 11: Wireless lan medium access control (mac) and physical layer (phy) specifications, April 2025.
+\newblock Published: 28 April 2025. Use this as the main normative roll-up reference.
 
 \bibitem{ieee80211be_2024}
-Ieee standard for information technology---telecommunications and information exchange between systems---local and metropolitan area networks---specific requirements---part 11: Wireless lan medium access control (mac) and physical layer (phy) specifications---amendment: Enhancements for extremely high throughput (eht), 2024.
-\newblock Accessed: 2026-01-01.
+Ieee standard for information technology---telecommunications and information exchange between systems---local and metropolitan area networks---specific requirements---part 11: Wireless lan medium access control (mac) and physical layer (phy) specifications---amendment: Enhancements for extremely high throughput (eht), July 2025.
+\newblock Standard designation: 802.11be-2024; Published: 22 July 2025.
 
 \bibitem{rfc2544}
 S.~Bradner and J.~McQuaid.
@@ -27,6 +30,12 @@ S.~Bradner and J.~McQuaid.
 \newblock ECC/DEC/(20)01, November 2024.
 \newblock Document version created Nov. 2024 (Decision number: ECC/DEC/(20)01).
 
+\bibitem{cisco_80211rkv_fast_roams_9800}
+{Cisco Systems, Inc.}
+\newblock Understand 802.11r/11k/11v fast roams on 9800 wlcs.
+\newblock Cisco Support Documentation, 2024.
+\newblock Used as an implementation-oriented reference (neighbor report / scan reduction / assisted roaming).
+
 \bibitem{rfc3393}
 C.~Demichelis and P.~Chimento.
 \newblock Rfc 3393: Ip packet delay variation metric for ip performance metrics (ippm).
@@ -37,12 +46,7 @@ Seda Dogan-Tusha, Muhammad~Iqbal Rochman, Armed Tusha, Hossein Nasiri, James Hel
 \newblock Evaluating the interference potential in 6 ghz: An extensive measurement campaign of a dense indoor wi-fi 6e network.
 \newblock In {\em Proceedings of the 17th ACM Workshop on Wireless Network Testbeds, Experimental Evaluation \& Characterization (WiNTECH '23)}, pages 56--63, Madrid, Spain, October 2023.
 
-\bibitem{etsi_en_303687}
-{ETSI}.
-\newblock 6 ghz was/rlan; harmonised standard for access to radio spectrum.
-\newblock ETSI EN 303 687 V1.1.1 (2023-06), June 2023.
-
-\bibitem{eu_2021_1067}
+\bibitem{eu_decision_2021_1067}
 {European Commission}.
 \newblock Commission implementing decision (eu) 2021/1067 of 17 june 2021 on the harmonised use of radio spectrum in the 5945--6425 mhz frequency band for the implementation of wireless access systems including radio local area networks (was/rlans).
 \newblock Official Journal of the European Union, June 2021.
@@ -52,7 +56,7 @@ Seda Dogan-Tusha, Muhammad~Iqbal Rochman, Armed Tusha, Hossein Nasiri, James Hel
 {Federal Communications Commission}.
 \newblock Unlicensed use of the 6 ghz band: Report and order and further notice of proposed rulemaking.
 \newblock FCC 20-51, ET Docket No. 18-295; GN Docket No. 17-183, April 2020.
-\newblock Adopted: April 23, 2020; Released: April 24, 2020.
+\newblock Adopted: 2020-04-23; Released: 2020-04-24.
 
 \bibitem{heusse2003anomaly}
 Martin Heusse, Franck Rousseau, Gilles Berger-Sabbatel, and Andrzej Duda.
@@ -63,6 +67,7 @@ Martin Heusse, Franck Rousseau, Gilles Berger-Sabbatel, and Andrzej Duda.
 {IEEE}.
 \newblock Ieee standard for information technology---telecommunications and information exchange between systems---local and metropolitan area networks---specific requirements---part 11: Wireless lan medium access control (mac) and physical layer (phy) specifications --- amendment 1: Radio resource measurement of wireless lans.
 \newblock IEEE Std 802.11k-2008, 2008.
+\newblock Historical amendment introducing RRM; cite alongside the latest consolidated IEEE 802.11 edition when needed.
 
 \bibitem{ieee80211r_2008}
 {IEEE}.
@@ -100,7 +105,6 @@ Arunesh Mishra, Minho Shin, and William~A. Arbaugh.
 Erfan Mozaffariahrar, Fabrice Theoleyre, and Michael Menth.
 \newblock A survey of wi-fi 6: Technologies, advances, and challenges.
 \newblock {\em Future Internet}, 14(10):293, 2022.
-\newblock Accessed: 2026-01-01.
 
 \bibitem{qualcomm_fastconnect_7800_brief}
 {Qualcomm Technologies, Inc.}
@@ -117,13 +121,11 @@ Carina Teixeira~de Oliveira, Fabrice Theoleyre, and Andrzej Duda.
 {Wi-Fi Alliance}.
 \newblock Wi-fi alliance delivers wi-fi 6e certification program.
 \newblock Press release, January 2021.
-\newblock Accessed: 2026-01-01.
 
 \bibitem{wfa_wificert7_2024}
 {Wi-Fi Alliance}.
 \newblock Wi-fi alliance introduces wi-fi certified 7.
 \newblock Press release, January 2024.
-\newblock Accessed: 2026-01-01.
 
 \bibitem{wba_multiap_trial_2022}
 {Wireless Broadband Alliance (WBA)}.

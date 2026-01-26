@@ -3,57 +3,60 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: report.aux
 The style file: plain.bst
 Database file #1: references.bib
-Warning--entry type for "ieee80211_2020" isn't style-file defined
---line 149 of file references.bib
-Warning--entry type for "ieee80211ax_2021" isn't style-file defined
---line 167 of file references.bib
-Warning--entry type for "ieee80211be_2024" isn't style-file defined
---line 185 of file references.bib
 Warning--entry type for "etsi_en_303687_2023" isn't style-file defined
---line 243 of file references.bib
+--line 31 of file references.bib
+Warning--entry type for "ieee80211_2024" isn't style-file defined
+--line 255 of file references.bib
+Warning--entry type for "ieee80211_2020" isn't style-file defined
+--line 277 of file references.bib
+Warning--entry type for "ieee80211ax_2021" isn't style-file defined
+--line 297 of file references.bib
+Warning--entry type for "ieee80211be_2024" isn't style-file defined
+--line 315 of file references.bib
+Warning--to sort, need author or key in ieee80211be_2024
+Warning--to sort, need author or key in etsi_en_303687_2023
 Warning--to sort, need author or key in ieee80211_2020
 Warning--to sort, need author or key in ieee80211ax_2021
-Warning--to sort, need author or key in etsi_en_303687_2023
-Warning--to sort, need author or key in ieee80211be_2024
-You've used 25 entries,
+Warning--to sort, need author or key in ieee80211_2024
+You've used 26 entries,
             2118 wiz_defined-function locations,
-            618 strings with 9747 characters,
-and the built_in function-call counts, 6463 in all, are:
-= -- 632
-> -- 260
+            627 strings with 10283 characters,
+and the built_in function-call counts, 6608 in all, are:
+= -- 643
+> -- 261
 < -- 4
-+ -- 110
++ -- 111
 - -- 82
-* -- 333
-:= -- 1042
+* -- 341
+:= -- 1055
 add.period$ -- 80
-call.type$ -- 25
-change.case$ -- 117
+call.type$ -- 26
+change.case$ -- 120
 chr.to.int$ -- 0
-cite$ -- 29
-duplicate$ -- 230
-empty$ -- 593
+cite$ -- 31
+duplicate$ -- 237
+empty$ -- 616
 format.name$ -- 82
-if$ -- 1409
+if$ -- 1445
 int.to.chr$ -- 0
-int.to.str$ -- 25
+int.to.str$ -- 26
 missing$ -- 5
-newline$ -- 133
+newline$ -- 135
 num.names$ -- 42
-pop$ -- 197
+pop$ -- 207
 preamble$ -- 1
-purify$ -- 91
+purify$ -- 93
 quote$ -- 0
-skip$ -- 194
+skip$ -- 202
 stack$ -- 0
-substring$ -- 239
-swap$ -- 48
+substring$ -- 244
+swap$ -- 49
 text.length$ -- 4
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 100
-warning$ -- 4
+type$ -- 104
+warning$ -- 5
 while$ -- 54
-width$ -- 27
-write$ -- 271
-(There were 8 warnings)
+width$ -- 28
+write$ -- 275
+(There were 10 warnings)
