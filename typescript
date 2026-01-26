@@ -1,68 +1,0 @@
-Script started on 2026-01-10 13:59:43+01:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="80" LINES="24"]
-[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter]1;~/projet-ter]7;file://lord/home/lord/projet-ter\[0m[27m[24m[J[01;32m➜  [36mprojet-ter[00m [K[?1h=[?2004h[0m[27m[24m[J[01;32m➜  [36mprojet-ter[00m [01;34mgit:([31mjafarizadeh[34m) [33m✗[00m [Kccd scripts[1m/[0m[0m [?1l>[?2004l
-]2;cd scripts]1;cd[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts]1;..t-ter/scripts]7;file://lord/home/lord/projet-ter/scripts\[0m[27m[24m[J[01;32m➜  [36mscripts[00m [01;34mgit:([31mjafarizadeh[34m) [33m✗[00m [K[?1h=[?2004h[?1l>[?2004l
-[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts]1;..t-ter/scripts]7;file://lord/home/lord/projet-ter/scripts\[0m[27m[24m[J[01;32m➜  [36mscripts[00m [01;34mgit:([31mjafarizadeh[34m) [33m✗[00m [K[?1h=[?2004h[?1l>[?2004l
-[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts]1;..t-ter/scripts]7;file://lord/home/lord/projet-ter/scripts\[0m[27m[24m[J[01;32m➜  [36mscripts[00m [01;34mgit:([31mjafarizadeh[34m) [33m✗[00m [K[?1h=[?2004h[?1l>[?2004l
-[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts]1;..t-ter/scripts]7;file://lord/home/lord/projet-ter/scripts\[0m[27m[24m[J[01;32m➜  [36mscripts[00m [01;34mgit:([31mjafarizadeh[34m) [33m✗[00m [K[?1h=[?2004hcd scripts[10Dscript    cd projet-ter[13Dlatexmk -pdfxe "report.tex"[27Dsudo apt update            
-# حداقل[7m<0650>[27m لازم برای XeLaTeX[K
-sudo apt install texlive-xetex[K
-[K
-# پیشنهاد می[7m<200c>[27mشود برای بسته[7m<200c>[27mهای تکمیلی[7m<0650>[27m LaTeX (booktabs/float/...):[K
-sudo apt install texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended[K
-[K
-# برای xepersian و پشتیبانی فارسی/عربی:[K
-sudo apt install texlive-lang-arabic[K
-[K[11A[46C[15Dfc-list :lang=fa family | sort -u[1B[K[1B[K[1B[K[1B[K[1B[K[1B[K[1B[K[1B[K[1B[K[1B[K[1B[K[11A[64C[30Dmatch -s "Vazir"              [14D[16Dlist | grep -i vazir[23D./run_single_ap.sh --distance near --band 6g --ssid "U7Pro-6GHZ"[A[16Ccd projet-ter/scripts[K[1B[K[A[52C[21Dpython3 plot_compare_distances.py --scenario single-ap --ap u7-pro --band 2p4g[K[A[10Cmake_plots.py --ap u7-pro[3Cdistance mid --band 5[20P[52C[K[51D[A[35Crun_summary.py --ap u7-pro --distance mid --band 5g[A[16C./check_runs.sh[24P[10Ce mid --band 5g --ssid "U7Pro-5GHZ"    [A[20Cpython3 make_run_summary.py --ap u7-pro --distance mid --band 5g[A[29Cplots[6P[25Ce mid --band 5g      [A[30Cplot_compare_distances.py[3Cscenario single-ap --ap u7-pro --band 2p4g[A[2Ccd projet-ter/scripts[K[1B[K[A[52C[21D./run_single_ap.sh --distance near --band 6g --ssid "U7Pro-6GHZ"[K[1C[1C[1C" " " " " " " " " " A"P"_"5"g"" G"[A[79Cg --ssid "AP_5G" [A[63C5g --ssid "AP_5G"[A[64C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1B[1C[1C[1C[1C[1C[1C[1C[1C[1C[1CG" 6G"[?1l>[?2004l[1B]2;./run_single_ap.sh --distance near --band 5g --ssid "AP_6G"]1;./run_single_ap.shWARN : ping interval 0.05 requires privileges; clamped to 0.2
-== COLLECT ==
-Project : /home/lord/projet-ter
-Output  : /home/lord/projet-ter/data/raw/single-ap/u7-pro/5g/near
-Config  : scenario=single-ap ap=u7-pro band=5g distance=near
-SSID    : AP_6G  iface=wlp0s20f3
-AP IP   : 192.168.1.56
-Server  : 192.168.1.46:5201
-
-[*] Sanity checks...
-ERROR: Not connected to SSID=AP_6G (current: AP_5G)
-[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts]1;..t-ter/scripts]7;file://lord/home/lord/projet-ter/scripts\[0m[27m[24m[J[01;31m➜  [36mscripts[00m [01;34mgit:([31mjafarizadeh[34m) [33m✗[00m [K[?1h=[?2004h./run_single_ap.sh --distance near --band 5g --ssid "AP_6G"[KG" 5G"[?1l>[?2004l
-]2;./run_single_ap.sh --distance near --band 5g --ssid "AP_5G"]1;./run_single_ap.shWARN : ping interval 0.05 requires privileges; clamped to 0.2
-== COLLECT ==
-Project : /home/lord/projet-ter
-Output  : /home/lord/projet-ter/data/raw/single-ap/u7-pro/5g/near
-Config  : scenario=single-ap ap=u7-pro band=5g distance=near
-SSID    : AP_5G  iface=wlp0s20f3
-AP IP   : 192.168.1.56
-Server  : 192.168.1.46:5201
-
-[*] Sanity checks...
-^CWARN : AP ping failed (ICMP blocked?)
-^CWARN : Server ping failed (ICMP blocked?)
-^C^C^C
-[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts]1;..t-ter/scripts]7;file://lord/home/lord/projet-ter/scripts\[0m[27m[24m[J[01;31m➜  [36mscripts[00m [01;34mgit:([31mjafarizadeh[34m) [33m✗[00m [K[?1h=[?2004h[?2004l
-[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts]1;..t-ter/scripts]7;file://lord/home/lord/projet-ter/scripts\[0m[27m[24m[J[01;31m➜  [36mscripts[00m [01;34mgit:([31mjafarizadeh[34m) [33m✗[00m [K[?1h=[?2004h./run_single_ap.sh --distance near --band 5g --ssid "AP_5G"[K[?1l>[?2004l
-]2;./run_single_ap.sh --distance near --band 5g --ssid "AP_5G"]1;./run_single_ap.shWARN : ping interval 0.05 requires privileges; clamped to 0.2
-== COLLECT ==
-Project : /home/lord/projet-ter
-Output  : /home/lord/projet-ter/data/raw/single-ap/u7-pro/5g/near
-Config  : scenario=single-ap ap=u7-pro band=5g distance=near
-SSID    : AP_5G  iface=wlp0s20f3
-AP IP   : 192.168.1.56
-Server  : 192.168.1.46:5201
-
-[*] Sanity checks...
-WARN : AP ping failed (ICMP blocked?)
-^C^C^C
-[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts]1;..t-ter/scripts]7;file://lord/home/lord/projet-ter/scripts\[0m[27m[24m[J[01;31m➜  [36mscripts[00m [01;34mgit:([31mjafarizadeh[34m) [33m✗[00m [K[?1h=[?2004h[?2004l
-[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts]1;..t-ter/scripts]7;file://lord/home/lord/projet-ter/scripts\[0m[27m[24m[J[01;31m➜  [36mscripts[00m [01;34mgit:([31mjafarizadeh[34m) [33m✗[00m [K[?1h=[?2004h./run_single_ap.sh --distance near --band 5g --ssid "AP_5G"[K6[2C[?1l>[?2004l
-]2;./run_single_ap.sh --distance near --band 5g --ssid "AP_6G"]1;./run_single_ap.shWARN : ping interval 0.05 requires privileges; clamped to 0.2
-== COLLECT ==
-Project : /home/lord/projet-ter
-Output  : /home/lord/projet-ter/data/raw/single-ap/u7-pro/5g/near
-Config  : scenario=single-ap ap=u7-pro band=5g distance=near
-SSID    : AP_6G  iface=wlp0s20f3
-AP IP   : 192.168.1.61
-Server  : 192.168.1.46:5201
-
-[*] Sanity checks...
-ERROR: Not connected to SSID=AP_6G (current: AP_5G)
-[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts]1;..t-ter/scripts]7;file://lord/home/lord/projet-ter/scripts\[0m[27m[24m[J[01;31m➜  [36mscripts[00m [01;34mgit:([31mjafarizadeh[34m) [33m✗[00m [K[?1h=[?2004h./run_single_ap.sh --distance near --band 5g --ssid "AP_6G"[KG" 5G"[?1l>[?2004l
-]2;./run_single_ap.sh --distance near --band 5g --ssid "AP_5G"]1;./run_single_ap.shWARN : ping interval 0.05 requires priv
