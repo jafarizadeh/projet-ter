@@ -28,6 +28,7 @@
 \usepackage{adjustbox}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
+\usetikzlibrary{arrows.meta,positioning,calc}
 
 \usepackage{pifont}
 \newcommand{\cmark}{\ding{51}}
@@ -228,9 +229,25 @@ The dual-AP part establishes a controlled corridor deployment using two access p
 \end{itemize}
 
 \section{Methodological Principles}
-This dissertation emphasizes comparability and reproducibility. All experiments are executed via scripted protocols and tracked in version control to ensure traceability of configurations and processed outputs. Due to storage and privacy constraints, the version-control repository stores processed datasets and generated figures; representative samples of raw logs and protocol outputs are included in the appendices for auditability.
+This thesis emphasizes comparability and reproducibility. All experiments are executed via scripted
+protocols and tracked in version control to ensure traceability of configurations and processed outputs.
 
-Benchmarking practices and result reporting follow established guidance for repeatability and comparability \cite{rfc2544}. TCP-based throughput evaluation follows the framework of RFC~6349 to better reflect user experience under realistic transport behavior \cite{rfc6349}. Delay variation (jitter) is defined using the IP Packet Delay Variation (IPDV) metric specified in RFC~3393 \cite{rfc3393}; in this dissertation, jitter and loss are reported when UDP probing is enabled and executed as part of a campaign. End-to-end latency is primarily measured as RTT using ICMP echo probes, and tail latency is reported using high percentiles (e.g., p95/p99).
+\paragraph{Data availability and auditability.}
+To keep the repository lightweight while preserving reproducibility, the version-controlled repository
+stores (i) the automation and analysis scripts, (ii) the processed datasets used to generate the reported
+figures/tables, and (iii) the generated figures/tables. The complete raw measurement artifacts are not
+stored in the repository because they can be large and may contain operational identifiers (e.g., SSIDs,
+BSSIDs/MAC addresses, IPs/hostnames). Representative anonymized excerpts of raw logs and protocol outputs
+are included in Appendix~\ref{app:raw-samples} for auditability and to document the original formats/fields.
+
+Benchmarking practices and result reporting follow established guidance for repeatability and comparability
+\cite{rfc2544}. TCP-based throughput evaluation follows the framework of RFC~6349 to better reflect user
+experience under realistic transport behavior \cite{rfc6349}. Delay variation (jitter) is defined using the
+IP Packet Delay Variation (IPDV) metric specified in RFC~3393 \cite{rfc3393}; in this thesis, jitter and loss
+are reported when UDP probing is enabled and executed as part of a campaign. End-to-end latency is primarily
+measured as RTT using ICMP echo probes, and tail latency is reported using high percentiles (e.g., p95/p99).
+
+
 
 \paragraph{Automation pipeline and audit trail.}
 To preserve end-to-end traceability from measurements to figures without publishing all raw logs, the acquisition and analysis pipeline is deterministic and script-driven. Each run is assigned a unique \texttt{run\_id} and produces an immutable raw artifact bundle. A two-stage integrity gate is used: per-run validity flags (e.g., missing artifacts, identity mismatches, corrupted logs) and campaign-level QC summaries. Raw artifacts are parsed into structured KPI tables and all dissertation figures/tables are generated from processed outputs using version-controlled scripts. The effective measurement parameters (e.g., ping cadence after privilege-related clamping) are recorded to ensure unambiguous interpretation. Chapter~\ref{chap:methodology} specifies the exact instrumentation, profiles, and reporting rules.
@@ -467,21 +484,77 @@ procedures, but applicability depends on the security configuration and AP/clien
 whether 802.11r is enabled, and interpret results in that context \cite{ieee80211r_2008}.
 
 \subsection{802.11k: Radio Resource Measurement and Neighbor Information}
+
 \paragraph{Normative reference and scope.}
-In this thesis, the normative reference for the IEEE~802.11 family is the consolidated \emph{IEEE Std 802.11-2024} (the roll-up edition used throughout
-Chapter~2). The mechanisms commonly referred to as ``802.11k'' originate from the \emph{IEEE Std 802.11k-2008} amendment on Radio Resource Measurement (RRM) and
-are incorporated into later consolidated revisions; thus, the concepts described here follow the standardized RRM framework while recognizing that commercial
-products may implement only a subset of optional capabilities and expose them in vendor-specific ways \cite{ieee80211_2024,ieee80211k_2008}.
+In this report, the normative reference for the IEEE~802.11 family is the consolidated \emph{IEEE Std 802.11-2024} (roll-up edition used throughout Chapter~2).
+The mechanisms commonly referred to as ``802.11k'' originate from the \emph{IEEE Std 802.11k-2008} amendment on Radio Resource Measurement (RRM) and are
+incorporated into later consolidated revisions. Consequently, the concepts described here follow the standardized RRM framework while acknowledging that
+commercial products may (i) implement only a subset of optional capabilities and (ii) expose configuration/telemetry through vendor-specific interfaces
+\cite{ieee80211_2024,ieee80211k_2008}.
 
 \paragraph{Procedure (step-by-step) and expected performance impact.}
-From a roaming perspective, the most practically relevant 802.11k mechanism is the \emph{Neighbor Report} exchange, which supports assisted roaming by reducing
-the station's need for exhaustive scanning across all channels. A typical sequence is as follows: (1) the STA detects a potential need to roam (e.g., degrading
-link quality or rising latency) while still associated with the serving AP; (2) the STA requests neighbor information from the serving AP; (3) the AP replies with
-a list of candidate neighboring APs (e.g., identifiers and channel-related information); (4) the STA prioritizes probing/scanning on the advertised candidates
-(\emph{directed or reduced scanning}) rather than performing a full scan; and (5) the STA initiates the actual transition, which still relies on standard
-authentication/(re)association, or on fast transition mechanisms such as 802.11r when available. In practice, 802.11k is therefore expected to primarily reduce
-\emph{scan-related} components of disruption and recovery, while client behavior and vendor/controller policies remain decisive and may limit the benefit for some
-devices \cite{cisco_80211rkv_fast_roams_9800}.
+From a roaming perspective, the most practically relevant 802.11k mechanism is the \emph{Neighbor Report} exchange. It enables \emph{assisted roaming} by
+providing the STA with candidate AP information (e.g., identifiers and channel-related parameters), so that the STA can avoid exhaustive scans over all channels.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+    font=\small,
+    participant/.style={draw, rounded corners, minimum width=3cm, minimum height=0.8cm, align=center},
+    lifeline/.style={densely dashed},
+    msg/.style={-Latex, thick},
+    note/.style={draw, rounded corners, fill=white, align=left, inner sep=4pt, text width=0.85\linewidth}
+  ]
+
+    % Participants
+    \node[participant] (sta) {STA (client)};
+    \node[participant, right=5.8cm of sta] (ap) {Serving AP};
+
+    % Lifeline top points and bottom points
+    \coordinate (sta0) at ([yshift=-0.1cm]sta.south);
+    \coordinate (ap0)  at ([yshift=-0.1cm]ap.south);
+    \coordinate (sta1) at ($(sta0)+(0,-4.3)$);
+    \coordinate (ap1)  at ($(ap0)+(0,-4.3)$);
+
+    \draw[lifeline] (sta0) -- (sta1);
+    \draw[lifeline] (ap0)  -- (ap1);
+
+    % Messages (fixed y-levels)
+    \draw[msg] ($(sta0)+(0,-1.1)$) -- ($(ap0)+(0,-1.1)$)
+      node[midway, above, fill=white, inner sep=1pt] {Neighbor Report Request};
+
+    \draw[msg] ($(ap0)+(0,-2.0)$) -- ($(sta0)+(0,-2.0)$)
+      node[midway, above, fill=white, inner sep=1pt] {Neighbor Report Response (candidate list)};
+
+    % Note (placed well below messages)
+    \node[note, anchor=north] at ($(sta0)!0.5!(ap0) + (0,-2.7)$) {
+      \textbf{Reduced / directed scanning:}\\
+      STA prioritizes probing only the channels/APs advertised in the list
+      (instead of a full scan of all channels).
+    };
+
+  \end{tikzpicture}
+  \caption{Typical 802.11k Neighbor Report exchange used for assisted roaming and reduced scanning.}
+  \label{fig:11k-neighbor-report-seq}
+\end{figure}
+
+
+A typical sequence (illustrated in Fig.~\ref{fig:11k-neighbor-report-seq}) is:
+\begin{enumerate}
+  \item While still associated to the serving AP, the STA detects a potential need to roam (e.g., degrading RSSI/SNR, rising retransmissions/latency, or
+        application-level performance drop).
+  \item The STA sends a \emph{Neighbor Report Request} to the serving AP.
+  \item The AP replies with a \emph{Neighbor Report Response} containing a list of candidate APs and their channel-related information (enabling the STA to
+        focus subsequent measurements on relevant channels).
+  \item The STA performs \emph{directed or reduced scanning} by prioritizing probing/measurement on the advertised candidates instead of scanning the entire
+        band(s).
+  \item The STA initiates the actual transition using standard authentication/(re)association, or fast transition mechanisms such as 802.11r when available.
+\end{enumerate}
+
+In practice, 802.11k is therefore expected to primarily reduce \emph{scan-related} components of disruption (time spent probing and dwelling on irrelevant
+channels). However, the overall benefit remains highly dependent on client roaming logic and vendor/controller policies (e.g., thresholds, steering/load-balancing),
+which may limit gains for some devices \cite{cisco_80211rkv_fast_roams_9800}.
+
 
 \subsection{802.11v: Network Management and BSS Transition Assistance}
 \paragraph{Role in roaming.}
@@ -777,54 +850,47 @@ operationalize these concepts in reproducible experiments.
 % Chapter 3 — Methodology and Experimental Testbed
 %==================================================
 
-\chapter{Experimental Methodology and Testbed}
+\chapter{Scope and Design Goals}
 \label{chap:methodology}
 
-This chapter defines the experimental methodology used to evaluate WLAN performance across two access point (AP) platforms:
-(i) Ubiquiti UniFi U7 Pro,
-and (ii) Cisco Catalyst C9115.
-Experiments are conducted in two deployment modes:
-\emph{Single-AP} (baseline capacity and coverage) and \emph{Dual-AP} (contention/overlap effects and mobility/roaming).
-AP placements are fixed and documented on floor-plan maps (Section~\ref{sec:test_env_topologies}).
+This chapter describes a \emph{common experimental methodology} used to compare WLAN performance across two AP platforms (Ubiquiti UniFi U7 Pro and Cisco
+Catalyst C9115) and two deployment modes: \emph{Single-AP} (baseline capacity/coverage) and \emph{Dual-AP} (overlap/contestion effects and roaming under load).
+The goal is not to optimize each vendor stack, but to execute a consistent test suite under clearly documented constraints and to report results in a way that is
+replicable and interpretable.
+
+\paragraph{Design goals.}
+The methodology is guided by the following principles:
+\begin{itemize}
+  \item \textbf{Reproducibility and traceability:} record hardware/software baselines, regulatory domain, time base, and per-run metadata; archive raw artifacts so
+        that each plot/table can be traced back to original logs.
+  \item \textbf{Cross-platform comparability:} apply a \emph{common-denominator} configuration profile (band, channel width, traffic regime, client roles) and
+        explicitly document parameters that cannot be strictly locked across vendors (e.g., roaming-assistance settings or controller policies when present).
+  \item \textbf{Measurement validity:} ensure wired backhaul and end-host resources do not bottleneck WLAN measurements, and start each run from a known-good
+        configuration state.
+  \item \textbf{Regime separation:} distinguish baseline (Single-AP), overlap/contestion (Dual-AP stationary), and mobility (Dual-AP roaming) regimes, each with
+        appropriate KPIs.
+  \item \textbf{Distributional reporting:} because WLAN metrics can be heavy-tailed, report not only averages but also tail behavior (e.g., percentiles) and use
+        repeated runs with controlled ordering to support robust comparisons.
+\end{itemize}
 
 \paragraph{Terminology.}
-We use:
-\textbf{AUT} (AP Under Test), \textbf{CUT} (Client Under Test, primary measurement client),
-and \textbf{LST} (Load Station, auxiliary traffic generator).
+We use: \textbf{AUT} (AP Under Test), \textbf{CUT} (Client Under Test, primary measurement client), and \textbf{LST} (Load Station, auxiliary traffic generator).
 
-%--------------------------------------------------------
-\section{Chapter Scope and Design Goals}
-\label{sec:ch3_scope}
-
-The design goals are:
-\begin{enumerate}[label=\textbf{G\arabic*.}]
-  \item \textbf{Reproducibility:} record software/hardware baselines, regulatory constraints, time base, and per-run metadata.
-  \item \textbf{Cross-platform comparability:} execute all campaigns under an explicit \emph{common-denominator} profile with strictly matched parameters where possible,
-        and systematically record non-lockable vendor/client parameters needed to interpret residual differences.
-  \item \textbf{Bottleneck isolation:} ensure wired backhaul and end-host CPU do not limit measured WLAN performance (Section~\ref{subsec:backhaul}).
-  \item \textbf{Regime separation:} report stationary, contention/overlap, and roaming regimes with appropriate KPIs.
-  \item \textbf{Statistical defensibility:} use repetitions, controlled ordering, and confidence intervals suitable for heavy-tailed WLAN metrics
-        (Section~\ref{sec:stats_reporting}).
-  \item \textbf{Auditability and traceability:} ensure each published plot/table can be reproduced from archived raw artifacts,
-        with run identifiers and script versions linking results back to raw logs (Section~\ref{subsec:artifacts_repo}).
-\end{enumerate}
 
 %--------------------------------------------------------
 \section{Test Environment and Topologies}
 \label{sec:test_env_topologies}
 
-Two fixed indoor layouts are used.
+Experiments are conducted in fixed indoor environments using two layouts that are reused across campaigns. AP placements and measurement points are kept constant
+and documented on floor-plan maps. Unless stated otherwise, the CUT is placed at a consistent height (0.8--1.0\,m) and orientation to limit antenna-pattern and
+body-shadowing variability.
 
 \subsection{Single-AP Indoor Layout}
 \label{subsec:single_ap_layout}
 
-The Single-AP layout is used to evaluate baseline throughput/latency and coverage behavior under a single AP.
-The room has an L-shaped footprint with nominal dimensions indicated in Figure~\ref{fig:layout_single_ap}.
-The AUT position is fixed at the location shown in the map, and measurement points are defined relative to that position
-(e.g., near-field, mid-field, and edge-of-coverage points).
-Unless stated otherwise, device orientation is kept constant (screen facing the AP) and the CUT is placed at a fixed height
-(0.8--1.0\,m above the floor) to reduce antenna pattern variability.
-
+The Single-AP layout is used to measure baseline throughput/latency and coverage behavior under a single BSS. The room has an L-shaped footprint (Figure~\ref{fig:layout_single_ap}).
+The AUT position is fixed, and a small set of representative measurement points is defined relative to it (near-field, mid-field, and edge-of-coverage). This layout
+provides a controlled reference for comparing bands and channel-width configurations before introducing multi-AP overlap or mobility.
 
 \begin{figure}[htbp]
   \centering
@@ -836,10 +902,10 @@ Unless stated otherwise, device orientation is kept constant (screen facing the 
 \subsection{Dual-AP Corridor Layout}
 \label{subsec:dual_ap_layout}
 
-The Dual-AP layout is used to evaluate (i) aggregate capacity under contention/overlap and (ii) roaming dynamics under load.
-The main corridor is approximately 30\,m long and 3\,m wide, with two adjacent rooms (each with an 8\,m depth indicated in the map).
-Two AP placements are fixed as shown in Figure~\ref{fig:layout_dual_ap}.
-This geometry creates a controlled overlap region and a deterministic roaming segment (AP1$\rightarrow$AP2).
+The Dual-AP layout is used to evaluate (i) performance under controlled overlap/contestion and (ii) roaming dynamics under sustained traffic. The corridor is approximately
+30\,m long and 3\,m wide, with two adjacent rooms (each with an 8\,m depth indicated in the map). Two AP placements are fixed as shown in Figure~\ref{fig:layout_dual_ap}.
+This geometry creates a repeatable overlap region and a deterministic roaming segment (AP1$\rightarrow$AP2), enabling repeated measurements of interruption and recovery
+under comparable conditions.
 
 \begin{figure}[htbp]
   \centering
@@ -848,22 +914,18 @@ This geometry creates a controlled overlap region and a deterministic roaming se
   \label{fig:layout_dual_ap}
 \end{figure}
 
-\subsection{Environmental variability and pre-run checks}
+\subsection{Environmental variability and pre-run checklist}
 \label{subsec:env_variability_checks}
 
-Indoor WLAN performance can vary due to co-channel activity, DFS events (5\,GHz), client power management, and transient interference.
-To reduce uncontrolled drift, each run begins with the following checklist, and the results are stored as part of run metadata
-and/or captured as raw artifacts:
-
+Indoor WLAN performance can vary due to external activity (co-channel contention), DFS-induced channel moves (5\,GHz), client power management, and transient interference.
+To reduce uncontrolled drift and improve repeatability, each run begins with a short checklist and records the outcome as run metadata (and, when applicable, as raw snapshots):
 \begin{enumerate}[label=\textbf{C\arabic*.}]
-  \item \textbf{Time base:} verify participating nodes (CUT and active LSTs) are synchronized (Section~\ref{subsec:time_base}).
-  \item \textbf{Backhaul:} verify wired link negotiation and that wired throughput is not limiting (Section~\ref{subsec:backhaul}).
-  \item \textbf{Association sanity:} record SSID, band/channel, channel width, BSSID, and link identity on the CUT.
-  \item \textbf{Regulatory snapshot:} record \texttt{iw reg get} (client-side).
-  \item \textbf{RF snapshot:} record \texttt{iw link} and \texttt{iw station dump} (RSSI, PHY rate, retries, MCS/NSS when exposed).
-  \item \textbf{System sanity:} confirm stable power state (no aggressive power saving), acceptable CPU load,
-        and consistent thermal conditions (CUT and active LSTs).
+  \item \textbf{Time base:} ensure clocks are aligned across participating nodes used for timestamped measurements.
+  \item \textbf{Backhaul sanity:} confirm wired links negotiate correctly and are not throughput-limiting for the intended regime.
+  \item \textbf{Association and RF snapshot:} record SSID/band/channel/width, BSSID, and a link-status snapshot (RSSI/PHY rate/retries, and MCS/NSS when exposed).
+  \item \textbf{System state:} confirm stable power/thermal state and that host CPU load is not a limiting factor for the run.
 \end{enumerate}
+The exact commands and collected files are specified in Chapter~\ref{chap:methodology} supporting sections and archived as part of the reproducibility artifacts.
 
 %--------------------------------------------------------
 \section{Core Nodes and Software Baseline}
@@ -926,7 +988,6 @@ This information is stored in the per-run metadata (Section~\ref{subsec:run_meta
 To ensure the wireless link is the dominant bottleneck, the testbed uses a wired backhaul.
 Wired bottleneck checks (e.g., wired \texttt{iperf3} baselines) are recorded and reported alongside WLAN results.
 Any run where wired throughput or host CPU becomes a limiting factor is flagged as invalid (Section~\ref{subsec:outlier_policy}).
-
 %--------------------------------------------------------
 \section{Regulatory Domain and Channel Constraints}
 \label{sec:regulatory_constraints}
@@ -934,56 +995,40 @@ Any run where wired throughput or host CPU becomes a limiting factor is flagged 
 \subsection{Client-side Regulatory Snapshot (FR)}
 \label{subsec:reg_snapshot}
 
-To ensure reproducibility across regulatory jurisdictions, the client-side regulatory domain is recorded using \texttt{iw reg get}.
-The system reports a global default domain \texttt{00} (DFS-UNSET) and a self-managed PHY-specific domain \texttt{FR} (DFS-UNSET).
-This constrains allowed frequencies, DFS requirements in 5~GHz, and indoor-only restrictions in 5~GHz/6~GHz (e.g., \texttt{NO-OUTDOOR}).
-The dissertation reports per-run band/channel/width and interprets 6~GHz results under European (France) constraints.
+To support reproducibility across jurisdictions, the client-side regulatory domain is recorded at run time using \texttt{iw reg get}.
+In our environment, the client reports a global default domain (\texttt{00}) and a PHY-specific self-managed domain (\texttt{FR}).
+These settings constrain the set of permitted frequencies and channel widths, impose DFS requirements in parts of the 5~GHz band,
+and enforce indoor-only restrictions where applicable (e.g., \texttt{NO-OUTDOOR} in 5/6~GHz). Accordingly, each run logs the effective
+band/channel/width configuration, and 6~GHz results are interpreted under the European (France) regulatory context.
+
 
 %--------------------------------------------------------
 \section{Toolchain, Versioning, and Time Base}
 \label{sec:toolchain_timebase}
 
-\subsection{Toolchain and versions}
+\subsection{Toolchain and versioning}
 \label{subsec:toolchain_versions}
 
-To ensure reproducibility, we record the complete measurement toolchain and networking stack versions on (i) the CUT and
-(ii) all traffic endpoints participating in a campaign.
-Version snapshots are captured at the beginning of each campaign and archived as raw artifacts.
-Core tools include \texttt{iperf3} (TCP/UDP probing), \texttt{ping} (RTT series), and \texttt{iw} (association/RF snapshots),
-as well as \texttt{wpa\_supplicant}, \texttt{NetworkManager}, and the installed firmware bundle.
-\subsection{Automation stack and configuration environments}
+Reproducibility requires controlling and documenting both the measurement tools and the networking stack.
+For each campaign, we record version snapshots on the CUT and on all traffic endpoints participating in the tests, and archive them as raw artifacts.
+The core instrumentation relies on: \texttt{iperf3} (TCP goodput and optional UDP loss/jitter probing), \texttt{ping} (RTT time series),
+and \texttt{iw} (association and RF snapshots). In addition, the client connectivity stack (e.g., \texttt{wpa\_supplicant} and the network manager)
+and relevant firmware/software bundles are recorded to support interpretation of cross-platform differences.
+
+\subsection{Automation and experiment execution}
 \label{subsec:automation_scripts}
 
-To ensure repeatability across runs and comparability across conditions, measurements are executed via a campaign-oriented, version-controlled automation stack.
-The stack is organized as a \textbf{baseline pipeline} that implements the common end-to-end workflow (capture $\rightarrow$ execute $\rightarrow$ QC $\rightarrow$ summarize $\rightarrow$ report),
-and a set of \textbf{campaign-specific runners} that extend the same workflow for additional experiment families (e.g., multi-client load, spatial sweeps, and roaming).
-All runners write immutable raw artifacts and rely on the same naming conventions and validity/QC rules described in Section~\ref{subsec:artifacts_repo}.
+To ensure repeatability across runs and comparability across AP platforms, experiments are executed via a version-controlled automation workflow.
+At a high level, each run follows the same stages: \emph{capture context} (configuration and snapshots) $\rightarrow$ \emph{execute test}
+$\rightarrow$ \emph{quality checks} $\rightarrow$ \emph{extract KPIs} $\rightarrow$ \emph{generate analysis artifacts}.
+Campaign-specific experiments (e.g., multi-client load, spatial sweeps, and roaming) reuse the same workflow and artifact conventions.
 
-\paragraph{Baseline pipeline (common across campaigns).}
-The following scripts form the core pipeline used throughout the project:
-
-\begin{itemize}
-  \item \texttt{env\_probe.sh}: generates per-band configuration environments (\texttt{.env}) consumed by runner scripts, combining stable defaults
-        (e.g., \texttt{common.env}) with best-effort live connection facts (SSID/BSSID, interface identity, and relevant runtime parameters).
-  \item \texttt{run\_single\_ap.sh}: executes a complete Single-AP baseline bundle (T1--T5) and writes a full per-run raw artifact directory (immutable).
-  \item \texttt{stability\_runner.sh}: executes long-duration stability runs (T8) with time-series chunking (default duration 4 hours unless overridden).
-  \item \texttt{check\_runs.sh}: performs integrity checks over raw artifacts (presence, basic parseability, and sanity constraints) and emits QC summaries.
-  \item \texttt{summarize\_results.py}: deterministically extracts KPIs from raw artifacts into structured summary datasets for analysis.
-  \item \texttt{generate\_plots.py}: generates thesis-ready figures and tables from the processed summary datasets and exports a report manifest for traceability.
-\end{itemize}
-
-\paragraph{Campaign-specific runners (extensions).}
-Additional experiment families reuse the same raw/processed separation and artifact conventions, but require dedicated orchestration scripts. In this repository,
-these include (non-exhaustive): \texttt{multiclient.sh} (multi-client contention/load), \texttt{heatmap-runner.sh} (spatial sweeps for signal/loss/jitter gradients),
-and a roaming harness (one or more scripts) for handover/transition experiments. These runners call into the same baseline pipeline components for QC, summarization,
-and reporting.
-
-\paragraph{Raw vs.\ processed separation and traceability.}
-The automation enforces a strict separation between \textbf{acquisition} and \textbf{analysis}: raw run directories under \texttt{data/raw/} are treated as immutable
-artifacts and are never overwritten, while derived datasets and thesis artifacts are produced under \texttt{results/}. Consequently, every figure or table can be
-audited end-to-end from the exported artifact back to the exact run directories and original tool outputs (Section~\ref{subsec:artifacts_repo}).
-
-%------------------------------------------------------
+\paragraph{Raw vs.\ processed artifacts.}
+The workflow enforces a strict separation between \textbf{raw acquisition} and \textbf{derived analysis}.
+Raw outputs are stored as immutable run directories, while processed datasets and thesis-ready plots/tables are generated separately.
+This separation enables auditability: each reported result can be traced back to the exact run identifier, the captured configuration snapshots,
+and the original tool outputs (see Section~\ref{subsec:artifacts_repo} for repository structure and traceability rules).
+%--------------------------------------------------------
 
 \subsection{Clock synchronization and time base}
 \label{subsec:time_base}
@@ -994,285 +1039,221 @@ Before each multi-node run, the synchronization state is checked as part of the 
 Run metadata is recorded in \textbf{UTC}, and (when available) clock offsets are logged.
 Runs proceed only when the observed offsets remain within a predefined tolerance (e.g., $\leq 10$\,ms between the CUT and active LSTs);
 otherwise, the run is delayed until synchronization converges.
-
-
 %--------------------------------------------------------
 \section{Access Point Platforms and Configuration Baselines}
 \label{sec:ap_platforms_baselines}
 
-\subsection{Ubiquiti U7 Pro (Wi-Fi 7 Platform)}
-\label{subsec:ubiquiti_u7_platform}
-For the U7 Pro, the controller/device snapshot is recorded for each campaign (firmware, controller version, channel plan, widths, TX power,
-and roaming/steering settings if enabled).
-We explicitly distinguish (i) results attributable to observable KPIs (goodput/latency/roaming continuity),
-from (ii) internal PHY/MAC features that may not be verifiable across vendors (e.g., proprietary scheduling/steering).
+This dissertation compares two representative WLAN platforms under a shared methodology:
+(i) Ubiquiti UniFi U7 Pro (Wi-Fi~7-capable), and (ii) Cisco Catalyst C9115 (enterprise Wi-Fi~6 platform).
+For each campaign, we record a configuration baseline sufficient to reproduce the operating point and to interpret observed KPIs:
+firmware/software releases, band/channel/width, transmit-power settings, and (when enabled) mobility/steering features.
+We intentionally separate (a) \emph{observable outcomes} (goodput, latency distributions, interruption/recovery during roaming) from
+(b) \emph{internal vendor mechanisms} that are not directly verifiable or comparable across platforms (e.g., proprietary schedulers or steering heuristics).
 
-\subsection{Cisco Catalyst C9115 (Enterprise Platform)}
+\subsection{Ubiquiti U7 Pro baseline capture}
+\label{subsec:ubiquiti_u7_platform}
+For the U7 Pro, controller/device snapshots are recorded at campaign start and stored with the run artifacts.
+The baseline includes firmware and controller versions, RF/channel plan, channel width, transmit-power configuration, and any enabled roaming/steering options.
+These baselines are used to document the effective operating point rather than to claim attribution to internal features.
+
+\subsection{Cisco Catalyst C9115 baseline capture}
 \label{subsec:cisco_c9115_platform}
-For the C9115, controller/AP software releases and RF/mobility policy parameters are recorded (channels/widths/power, 11k/v/r, minimum RSSI,
-load balancing/steering if enabled).
-Controller exports are archived as raw artifacts for reproducibility.
+For the C9115, controller and AP software releases as well as RF/mobility policy parameters are recorded, including channels/widths/power and mobility assistance
+settings (11k/v/r, minimum RSSI thresholds, and steering/load-balancing options when enabled).
+Controller exports are archived as raw artifacts to support auditability and reproducibility.
+
 
 %--------------------------------------------------------
-\section{Measurement Instrumentation, Logging, and Profiles}
+\section{Measurement Instrumentation and Common-Denominator Profile}
 \label{sec:instrumentation_logging}
 
 \subsection{Common-denominator methodology}
 \label{subsec:profiles_methodology}
 
-To avoid ambiguous comparisons, all experiments are executed under a single explicitly defined common-denominator (CD) profile.
-CD specifies which parameters are locked to matched values and which are recorded as part of run metadata to contextualize results.
+To avoid ambiguous comparisons, all campaigns follow an explicitly defined \emph{common-denominator} (CD) profile.
+The CD profile specifies which parameters are (i) \emph{locked} to matched values across platforms, (ii) \emph{recorded} as contextual metadata when not strictly
+lockable, and (iii) treated as \emph{uncontrollable} latent behaviors.
+This approach enables fair comparisons while remaining transparent about residual degrees of freedom across vendors and clients.
 
-\subsection{Common-denominator profile: locked, recorded, uncontrollable}
+\subsection{Locked, recorded, and uncontrollable parameters}
 \label{subsec:common_denominator}
 
-The CD profile defines three parameter classes:
 \begin{itemize}
-  \item \textbf{Locked:} explicitly configured to the same value across AUTs (or across a defined subset when mandated by band rules).
-  \item \textbf{Recorded:} not necessarily lockable across vendors, but measured and reported for interpretability.
-  \item \textbf{Uncontrollable:} vendor/client internal behaviors (e.g., rate adaptation) that cannot be fixed; treated as latent variables.
+  \item \textbf{Locked:} parameters explicitly configured to the same value across platforms when feasible (e.g., band, channel width target, traffic direction/regime).
+  \item \textbf{Recorded:} parameters not guaranteed lockable but captured for interpretation (e.g., effective BSSID/SSID identity, negotiated PHY-rate indicators when exposed,
+        controller policy state).
+  \item \textbf{Uncontrollable:} internal vendor/client behaviors that cannot be fixed (e.g., rate adaptation, scheduler decisions); treated as latent variables and
+        assessed through observable KPIs.
 \end{itemize}
-
 
 \subsection{Traffic generation and measurement tools}
 \label{subsec:traffic_tools}
-Active probing is used for controlled benchmarking:
-\texttt{iperf3} for TCP/UDP throughput and loss/jitter, and \texttt{ping} for RTT time-series behavior.
-Radio and association snapshots are collected via \texttt{iw} (nl80211/cfg80211).
-All outputs are archived as raw artifacts and later parsed into KPI tables by analysis scripts.
-\subsection{Exact measurement profiles (defaults used in this dissertation)}
+
+Experiments rely on active probing to obtain controlled and repeatable measurements:
+\texttt{iperf3} is used for TCP goodput and optional UDP loss/jitter probing, and \texttt{ping} provides RTT time series for latency and tail behavior.
+Association and RF snapshots are collected through \texttt{iw} where available. Tool versions and relevant client connectivity components are recorded per campaign
+(Section~\ref{sec:toolchain_timebase}).
+All measurement outputs are archived as raw artifacts and later parsed deterministically into KPI datasets (Section~\ref{subsec:artifacts_repo}).
+
+
+%--------------------------------------------------------
+\section{Experimental Profiles, Repetitions, and Metadata}
+\label{sec:profiles_repetitions_metadata}
+
+\subsection{Experimental profiles (T1--T8)}
 \label{subsec:exact_profiles}
 
-Table~\ref{tab:profiles_exact} lists the measurement profiles used in this dissertation (T1--T8) together with the default acquisition parameters for the core Single-AP baseline.
-Campaign-specific profiles (T6--T7) may introduce additional parameters (e.g., spatial sampling plan or number of clients); in all cases, effective values are recorded in per-run metadata.
+Table~\ref{tab:profiles_exact} summarizes the experiment families used in this dissertation.
+The table lists the intent of each profile and the primary observables; detailed command-line defaults and runner-specific options are provided in the artifacts
+documentation (Appendix~\ref{app:artifacts:F7-availability}) and are recorded per run in machine-readable metadata.
 
 \begin{table}[h]
 \centering
-\caption{Measurement profiles and default parameters (effective values recorded in metadata).}
+\caption{Experimental profiles used in this dissertation (effective parameters are recorded per run).}
 \label{tab:profiles_exact}
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{p{1.0cm}p{4.0cm}p{7.2cm}}
+\begin{tabular}{p{0.9cm}p{4.0cm}p{7.4cm}}
 \toprule
-\textbf{ID} & \textbf{Profile / Raw artifacts} & \textbf{Default parameters (effective values recorded in metadata)} \\
+\textbf{ID} & \textbf{Profile (intent)} & \textbf{Primary observables / notes} \\
 \midrule
-
-T1 &
-Baseline link characterization &
-RF/association snapshots using \texttt{iw} (link and station dumps) captured before and after traffic; link identity (SSID/BSSID) recorded. \\
-
+T1 & Link characterization & Association and RF snapshots (identity + link indicators) before/after traffic. \\
 \midrule
-T2 &
-TCP throughput (DL/UL) + RFC~6349 alignment &
-Two TCP runs with \texttt{iperf3} JSON output: DL uses reverse mode (\texttt{-R}), UL uses forward mode. Default:
-\texttt{iperf3 -J -t 60 -P 4 -c <server> -p 5201} (plus \texttt{-R} for DL); stderr captured in companion \texttt{*\_err.txt} files. \\
-
+T2 & TCP goodput (DL/UL) & TCP goodput under a fixed duration and parallelism setting; methodology aligned with throughput-testing principles (e.g., \cite{rfc6349}). \\
 \midrule
-T3 &
-UDP throughput, loss, and jitter &
-When enabled, UDP offered-load sweep over a configured rate list (e.g., \texttt{50M,100M,200M,300M,400M}), using \texttt{iperf3 -J -u -b <rate> -t 30},
-with direction selectable (UL by default). \\
-
+T3 & UDP probing (optional) & When enabled, UDP probing reports loss and jitter under controlled offered load; effective settings recorded in metadata. \\
 \midrule
-T4 &
-Latency and tail latency &
-Baseline RTT probe to server using \texttt{ping} (no concurrent load), e.g.:
-\texttt{ping -n -D -c 60 -i 0.2 -W 1 <server>}. If executed without elevated privileges, the script enforces a minimum interval clamp (e.g., \texttt{0.2\,s}). \\
-
+T4 & Baseline latency & RTT time series without concurrent load; report percentiles/tail behavior. \\
 \midrule
-T5 &
-Bufferbloat / queueing under load &
-Sustained load phase (default \texttt{60\,s}) generated via \texttt{iperf3} (TCP by default; optional UDP at a fixed target rate).
-During the same load window, RTT probes are collected to the AP gateway and optionally to the server (same \texttt{ping} interval clamp behavior as T4). \\
-
+T5 & Under-load latency (queueing) & RTT time series during a sustained load phase to capture bufferbloat/queueing effects (interpretation supported by \cite{gettys2012bufferbloat,nichols2012codel}). \\
 \midrule
-T6 &
-Coverage / spatial performance (heatmaps) &
-Spatial sweep across multiple measurement points using the same KPI extraction workflow. The sampling plan (grid/trajectory, point identifiers/coordinates, dwell time per point, and per-point repetition) is defined by the heatmap runner and recorded in per-run metadata. \\
-
+T6 & Spatial coverage (optional) & Repeated measurements across defined points/trajectory; point identifiers and dwell times recorded per run. \\
 \midrule
-T7 &
-Multi-client fairness &
-Concurrent-client campaign using multiple active clients (or load stations) to assess throughput sharing and fairness under the same operating point. The number of clients, traffic direction/mix, scheduling/launch method, and per-client measurement parameters are defined by the multi-client runner and recorded in metadata. \\
-
+T7 & Multi-client fairness & Concurrent clients to assess throughput sharing and fairness; per-client parameters and launch method recorded. \\
 \midrule
-T8 &
-Stability (long-run test) &
-Long-duration run for temporal drift and stability (default 4 hours unless overridden). Raw chunks and timestamps are archived and later summarized into stability KPIs (Section~\ref{subsec:artifacts_repo}). \\
-
+T8 & Long-run stability & Long-duration runs to capture temporal drift; archived time chunks summarized into stability KPIs. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-
 \subsection{Run repetitions and campaign structure}
 \label{subsec:run_repetitions}
 
-Each experimental condition is repeated to reduce sensitivity to temporal variability and heavy-tailed outcomes typical of WLANs.
-Unless otherwise stated:
-\begin{itemize}
-  \item \textbf{Stationary conditions:} $n=10$ repetitions per condition (AUT, band, channel/width, location point, traffic profile).
-  \item \textbf{Roaming trajectories:} $n=20$ repetitions per trajectory and traffic regime to capture higher variance under mobility.
-\end{itemize}
+To mitigate temporal variability and heavy-tailed WLAN outcomes, each condition is repeated.
+Unless otherwise stated: stationary conditions use $n=10$ repetitions per operating point, while roaming trajectories use $n=20$ repetitions to capture higher variance.
+Campaigns group runs under a fixed AUT configuration and topology, and use structured ordering (e.g., round-robin/Latin-square style) across conditions to reduce
+time-of-day bias. Invalid runs are flagged and repeated under the same operating point (Section~\ref{subsec:outlier_policy}).
 
-\paragraph{Ordering and temporal control.}
-Campaigns group runs under a fixed AUT configuration, topology, and operating point.
-Run ordering is structured using a round-robin (or Latin-square style) schedule across conditions to mitigate time-of-day effects.
-If a run is invalidated, it is flagged and repeated (Section~\ref{subsec:outlier_policy}).
-
-\subsection{Run metadata: schema and required fields}
+\subsection{Run metadata: required fields}
 \label{subsec:run_metadata_schema}
-Each run is accompanied by a machine-readable metadata record that includes:
-run identifier (UTC), scenario/topology reference, AUT platform + firmware, band/channel/width, SSID/BSSID identity,
-CUT snapshot, active LST set, traffic profile identifiers, location tag, and artifact paths.
-In addition, effective probing parameters (e.g., \texttt{ping} interval after clamp) are recorded to avoid ambiguity.
 
-\subsection{Output artifacts, validity flags, and repository structure}
+Each run is accompanied by a machine-readable metadata record sufficient to reproduce and interpret the operating point, including:
+run identifier (UTC), scenario/topology reference, AUT platform and software baseline, band/channel/width, SSID/BSSID identity,
+client snapshot (CUT), active load stations (LST set), profile identifier (T1--T8), location tag, and artifact paths.
+Effective probing parameters (e.g., RTT probe cadence after any OS-level clamp) are also recorded to avoid ambiguity.
+
+
+%--------------------------------------------------------
+\section{Artifacts, Validity Checks, and Traceability}
 \label{subsec:artifacts_repo}
 
-All experiments produce immutable raw run folders. For the Single-AP baseline campaign, raw runs are stored under
-\texttt{data/raw/<scenario>/baseline/<platform>/<band>/<point>/<run\_id>/}, and stability runs under
-\texttt{data/raw/<scenario>/stability/<platform>/<stability\_run\_id>/} (with chunked time-series data in \texttt{timeseries/chunks/}).
+All experiments produce immutable raw run artifacts and separately generated processed datasets.
+Raw artifacts capture the original tool outputs, configuration snapshots, and minimal integrity signals; processed datasets contain extracted KPIs used in plots/tables.
+A lightweight validity/QC pass is applied to detect missing or inconsistent artifacts (e.g., identity mismatches), and the outcome is stored alongside the run.
 
-A baseline run directory contains:
-(i) provenance and toolchain snapshots (\texttt{00\_console.log}, \texttt{00\_meta.txt}, \texttt{01\_versions.txt}),
-(ii) regulatory snapshot (\texttt{02\_iw\_reg\_get.txt}),
-(iii) association and station snapshots (\texttt{03\_link\_before.txt}, \texttt{04\_link\_identity.txt}, \texttt{04\_station\_before.txt},
-\texttt{10\_link\_after.txt}, \texttt{11\_station\_after.txt}),
-(iv) RTT logs (\texttt{05\_ping\_baseline\_to\_server.txt}, \texttt{09\_ping\_under\_load\_to\_AP.txt}, \texttt{09b\_ping\_under\_load\_to\_server.txt}),
-(v) \texttt{iperf3} JSON outputs for TCP/UDP profiles (paired with \texttt{*\_err.txt} stderr captures), and
-(vi) a local validity file (\texttt{13\_validity\_flags.txt}) indicating \texttt{run\_valid=0|1} and identity checks (e.g., expected vs.\ observed SSID/BSSID).
-
-A second-level QC and extraction pass is performed across runs to produce auditable summary outputs under \texttt{results/}, including
-processed KPI tables (e.g., \texttt{baseline\_runs.csv}, \texttt{baseline\_ping\_samples.csv}, \texttt{baseline\_udp\_long.csv}),
-stability summaries (e.g., \texttt{stability\_chunks.csv}, \texttt{stability\_rtt\_timeseries.csv}), and audit companions
-(\texttt{warnings.csv}, \texttt{manifest.json}, \texttt{schema.json}).
-Processed KPI tables are generated by \texttt{summarize\_results.py}, and dissertation figures/tables are generated by \texttt{generate\_plots.py}.
-This design enables end-to-end traceability from each figure/table back to the exact \texttt{run\_id} (or chunk id), raw log, and script version.
-
-
+This separation enables end-to-end auditability: every thesis figure/table can be traced back to the corresponding run identifiers, captured configuration snapshots,
+and original tool outputs, with analysis scripts producing deterministic outputs from raw artifacts.
+Implementation details of the repository layout, filenames, and script-by-script documentation are provided in Appendix~\ref{app:artifacts:F7-availability}.
 %--------------------------------------------------------
 \section{Benchmarking Protocols}
 \label{sec:bench_protocols}
 
+This section summarizes the \emph{protocol-level} procedures used to generate comparable and auditable measurements in three regimes:
+(i) Single-AP baseline, (ii) Dual-AP overlap/contestion, and (iii) roaming under load. Detailed runner options and command-level defaults are documented in the
+reproducibility appendix and recorded per run in machine-readable metadata.
+
 \subsection{Single-AP protocol}
 \label{subsec:single_ap_protocol}
 
-For each AUT and operating point, the Single-AP measurement campaign follows a fixed, repeatable procedure designed to produce auditable run artifacts and comparable KPI summaries.
-Each placement condition (near/mid/far) is treated as a distinct experimental case; within each case, runs are repeated to reach the target replication count.
-
-\paragraph{Per-placement workflow (near/mid/far).}
-For a given band$\times$placement operating point, the baseline Single-AP protocol is:
-
-configure AUT $\rightarrow$ associate CUT $\rightarrow$ capture provenance and RF/association snapshots
-$\rightarrow$ execute the baseline Single-AP suite (T1--T5) $\rightarrow$ store immutable logs and metadata
-$\rightarrow$ QC/validity check $\rightarrow$ repeat until the replication target is met.
+For each AUT and operating point (band $\times$ placement), the Single-AP campaign follows a fixed workflow: configure the AUT, associate the CUT, capture a short
+context snapshot (identity + RF indicators), execute the baseline test suite, and repeat until the target replication count is reached. Each repetition produces a
+self-contained run artifact that is later summarized into KPI tables.
 
 \paragraph{Baseline suite (T1--T5).}
-The baseline Single-AP suite comprises:
-\begin{itemize}
-  \item \textbf{Baseline link characterization (T1):} link/PHY and signal indicators.
-  \item \textbf{TCP throughput (T2):} DL/UL TCP goodput (RFC~6349-aligned reporting).
-  \item \textbf{UDP behavior (T3, when enabled):} offered-load throughput, loss, and jitter.
-  \item \textbf{Latency and tail latency (T4):} baseline RTT distributions.
-  \item \textbf{Under-load interaction (T5):} sustained load with concurrent RTT probing (bufferbloat/queueing effects).
-\end{itemize}
+The baseline suite covers link context, TCP goodput (DL/UL), baseline latency, and under-load latency interaction; optional UDP probing is enabled for selected campaigns.
+These measurements provide a consistent basis for comparing bands, channel widths, and platforms under stationary conditions.
 
 \paragraph{Stability extension (T8).}
-In addition to the per-placement baseline suite, long-run stability tests (T8) are executed for selected band$\times$placement operating points (default 4~hours unless overridden).
-Stability runs produce chunk-indexed time-series artifacts suitable for time-domain analysis.
+Selected operating points are additionally evaluated with long-run stability tests to capture temporal drift and variability beyond short repetitions.
 
-\paragraph{Campaign-specific extensions (T6--T7).}
-Two additional experiment families reuse the same Single-AP operating-point conventions and artifact workflow, but require dedicated orchestration:
-\textbf{coverage/spatial performance} experiments (T6; heatmap-style spatial sweeps) and \textbf{multi-client fairness} experiments (T7; concurrent clients/flows).
-Because these campaigns introduce additional control variables (e.g., spatial sampling plans or number of clients), their effective parameters are recorded explicitly in metadata.
-
-All run outputs are written as immutable per-run directories under \texttt{data/raw/}, and are later converted into processed KPI tables under \texttt{results/} for plotting and reporting (Section~\ref{subsec:artifacts_repo}).
+\paragraph{Campaign extensions (T6--T7).}
+Spatial coverage experiments and multi-client fairness experiments reuse the same operating-point conventions and artifact workflow, while adding explicit control variables
+(e.g., sampling plan or number of concurrent clients), which are recorded in run metadata.
 
 
-\subsection{Dual-AP protocol (contention/overlap and aggregate capacity)}
+\subsection{Dual-AP protocol (overlap/contestion and aggregate capacity)}
 \label{subsec:dual_ap_protocol}
-Dual-AP runs specify the set of active LST nodes and their traffic roles.
-Metrics include aggregate throughput and per-client performance under contention in the overlap region(s),
-as well as per-client performance when stations are pinned to AP1 or AP2 where feasible.
-In addition to aggregate goodput, we report per-client distributions and fairness (e.g., Jain's index) to avoid conclusions driven purely by sums.
+
+Dual-AP campaigns evaluate performance in a controlled overlap geometry by activating a defined set of clients/load stations and traffic roles.
+Results report both aggregate performance and per-client distributions, and include fairness indicators to avoid conclusions driven solely by sums.
+
 
 \subsection{Roaming and mobility protocol}
 \label{subsec:roaming_protocol}
 
-Roaming follows fixed trajectories in the corridor layout (Figure~\ref{fig:layout_dual_ap}).
-A trajectory is defined as an ordered sequence of waypoints (e.g., every 5\,m along the corridor centerline), grouped into segments that traverse
-the overlap region between the two AP coverage cells (AP1$\rightarrow$AP2).
+Roaming experiments use fixed trajectories in the corridor layout (Figure~\ref{fig:layout_dual_ap}) to obtain repeatable transitions between two AP cells (AP1$\rightarrow$AP2).
+The CUT follows a predefined sequence of waypoints at approximately constant height and walking speed. Trajectory identifiers and effective motion parameters are recorded
+so repeated runs are comparable.
 
-\paragraph{Motion control.}
-The CUT is carried at a fixed height (0.8--1.0\,m) and a target walking speed of approximately 1\,m/s.
-At each waypoint the operator pauses briefly (e.g., 2--3\,s) to ensure comparable sampling density across repetitions.
-The waypoint sequence and segment IDs are stored in metadata.
+\paragraph{Roaming probing and KPIs.}
+During roaming, the CUT collects a continuous RTT time series and a sustained traffic load, enabling measurement of both interruption and recovery dynamics.
+Roaming KPIs include: (i) BSSID-change timing, (ii) outage duration (from last successful RTT reply before transition to first successful reply after transition),
+(iii) recovery time (return to a stable performance regime relative to the pre-handoff baseline), and (iv) cumulative impact over the full trajectory.
+Operational thresholds (probe cadence, timeouts, and outage decision rules) are fixed per campaign and recorded in metadata to ensure reproducibility.
 
-\paragraph{Probing and KPI extraction.}
-During roaming, the CUT runs (i) a continuous RTT time-series and (ii) sustained throughput probing under a defined load regime.
-Roaming KPIs include:
-\begin{itemize}
-  \item \textbf{BSSID-change timing:} time of first observed association to the new BSSID in client-side snapshots.
-  \item \textbf{Outage duration:} time interval between the last successful RTT reply before transition and the first successful reply after transition.
-  \item \textbf{Recovery time:} time from BSSID-change to restoration of steady-state performance
-        (return within a tolerance band of pre-handoff median; tolerance is recorded per campaign).
-  \item \textbf{Cumulative impact:} sum of outage and degraded-performance intervals over the full trajectory.
-\end{itemize}
-
-\paragraph{Outage threshold (operational definition).}
-A roaming outage is declared when RTT probes fail for at least $k$ consecutive samples (default $k=3$) or exceed the configured timeout.
-The effective probe spacing is the configured \texttt{ping} interval; when measurements are executed without elevated privileges,
-a minimum interval of 0.2\,s is enforced (clamp) and recorded in metadata. This definition provides a reproducible mapping
-between roaming events and application-visible disruption.
 
 %--------------------------------------------------------
 \section{Statistical Treatment and Reporting}
 \label{sec:stats_reporting}
 
-WLAN metrics often exhibit non-Gaussian variability and heavy tails; therefore, we report both central tendency and tail behavior.
+WLAN metrics can be heavy-tailed and non-Gaussian; therefore, reporting emphasizes both central tendency and tail behavior.
 
-\subsection{Point estimates and dispersion}
-For each condition we report mean and median, along with dispersion (standard deviation and IQR).
-Latency is additionally reported using percentiles (p50/p95/p99) to capture tail behavior.
+\subsection{Summary statistics}
+For each condition, we report mean/median and dispersion (e.g., IQR), and characterize latency using percentiles (p50/p95/p99) to capture tail behavior.
 
-\subsection{Confidence intervals (default)}
-Unless otherwise stated, we use non-parametric bootstrap confidence intervals (95\% CI) computed over repetitions.
-The resampling unit is the run (one statistic per repetition), unless explicitly stated otherwise.
-Bootstrap settings (e.g., number of resamples and estimator definition) are documented in the analysis scripts and archived alongside processed outputs.
+\subsection{Confidence intervals}
+Unless otherwise stated, uncertainty is reported using non-parametric bootstrap confidence intervals (95\% CI) computed over repetitions, with the run as the resampling unit.
+The estimator definition and bootstrap settings are archived alongside processed outputs for traceability.
 
-\subsection{Outlier policy and invalid runs}
+\subsection{Validity and exclusion policy}
 \label{subsec:outlier_policy}
-We do not remove outliers solely because they are extreme (tails are part of the phenomenon).
-Runs are excluded only if they violate pre-run conditions or fail instrumentation integrity checks.
-Validity is tracked at two levels:
-(i) per-run local flags (e.g., missing artifacts, SSID/BSSID mismatch, corrupted JSON) and
-(ii) campaign-level QC summaries (e.g., insufficient ping samples, incomplete chunks).
+Outliers are not removed solely for being extreme, since tails are part of the phenomenon.
+Runs are excluded only when instrumentation integrity is violated (e.g., missing/corrupted artifacts or identity mismatches) or when pre-run conditions are not met.
 All exclusions are explicitly flagged and counted in reporting tables.
 
 \subsection{Traceability}
-Every figure/table in the dissertation is generated from archived raw artifacts via version-controlled scripts,
-ensuring end-to-end traceability from plot back to run identifiers, metadata, and raw logs.
+All figures and tables are generated deterministically from archived raw artifacts using version-controlled scripts, enabling end-to-end auditing from each result back
+to run identifiers, metadata, and original tool outputs.
+
 
 %--------------------------------------------------------
 \section{Threats to Validity (Methodological)}
 \label{sec:threats_validity}
 
-Threats include uncontrolled RF interference, DFS dynamics, client-side bias (driver/firmware/roaming heuristics),
-vendor feature opacity (steering/scheduling), host-side limitations (CPU/thermal), and measurement tool perturbation.
-Additional threats specific to this testbed include potential 1~GbE backhaul clipping near saturation and band-mandated security differences
-(e.g., WPA3/PMF requirements in 6\,GHz affecting roaming behavior).
-These are mitigated through fixed CUT baselines, regulatory and RF snapshots, fixed campaign operating points with configuration snapshots,
-pre-run checks, repetitions with controlled ordering, complete artifact logging, and CI-based reporting.
+Key threats include uncontrolled RF interference, DFS dynamics (5~GHz), client-side roaming heuristics and power management, vendor feature opacity (steering/scheduling),
+host-side limitations (CPU/thermal), and measurement-tool perturbation.
+Where applicable, regulatory or band-specific constraints (e.g., security requirements in 6\,GHz) are treated as part of the experimental context.
+Threats are mitigated through fixed topologies, controlled operating points, run repetitions with structured ordering, context snapshots, and artifact-driven logging
+that supports post-hoc validation.
+
 
 %--------------------------------------------------------
 \section{Summary}
 \label{sec:ch3_summary}
-This chapter described the testbed layouts, baselines, regulatory constraints, toolchain, and an artifact-driven logging methodology that enable
-reproducible evaluation of WLAN performance in Single-AP and Dual-AP deployments across two AP platforms.
-It also formalized measurement profiles (as executed by the automation scripts), repetition and ordering policies,
-roaming trajectory definitions, and statistical reporting rules required for doctoral-level methodological defensibility.
+
+This chapter presented the testbed layouts, configuration baselines, regulatory context, and the protocol-level methodology used to evaluate WLAN performance in Single-AP
+and Dual-AP regimes across two AP platforms. It also defined the reporting and validity principles required for reproducible, comparable, and statistically defensible results.
 
 % =========================================================
 % REQUIRED: Two main parts only (Single-AP vs Dual-AP)
@@ -2254,7 +2235,12 @@ platform (AUT-A) under explicitly documented configuration (channel/width/power,
 \chapter{Data Schema and Repository Layout}
 \label{app:data_schema_layout}
 
-This appendix documents the artifact layout, naming conventions, and data schema used throughout the project to ensure full traceability from raw measurement logs to processed datasets, tables, and figures. The objective is to make all experimental results in this dissertation reproducible and auditable: every reported figure/table can be traced back to specific run directories and raw tool outputs.
+This appendix documents the artifact layout, naming conventions, and data schema used throughout the
+project to ensure traceability from raw measurement logs to processed datasets, tables, and figures.
+Due to storage and privacy constraints, the complete raw dataset is not tracked in the version-controlled
+repository; instead, this appendix documents the on-disk raw layout and provides representative anonymized
+raw excerpts to make the workflow auditable.
+
 
 %------------------------------------------------------
 \section{Repository Layout}
@@ -2263,7 +2249,10 @@ This appendix documents the artifact layout, naming conventions, and data schema
 The project repository follows a separation-of-concerns structure:
 
 \begin{itemize}
-  \item \textbf{Raw measurements} (\texttt{data/raw/}): immutable per-run logs and snapshots captured by the collection harness.
+  \item \textbf{Raw measurements} (\texttt{data/raw/}): immutable per-run logs and snapshots captured by the
+  collection harness. The full raw dataset is \emph{not tracked} in version control due to size and potential
+  identifiers; only representative anonymized excerpts are included in this document.
+
   \item \textbf{Derived results} (\texttt{results/}): analysis products generated from raw runs, including summary datasets and thesis-ready figures/tables.
   \item \textbf{Scripts} (\texttt{scripts/}): version-controlled collection and analysis tooling (collectors plus shared analysis code).
   \item \textbf{Environment} (\texttt{env/}): environment descriptors and generated \texttt{.env} files used to reproduce the toolchain configuration.
@@ -2271,6 +2260,8 @@ The project repository follows a separation-of-concerns structure:
 \end{itemize}
 
 A recommended on-disk layout (matching the current project organization) is:
+A recommended \emph{on-disk} layout (mirroring the collection output structure) is:
+
 \begin{verbatim}
 project-root/
   env/
@@ -2486,6 +2477,148 @@ Each reported figure/table can be audited end-to-end via:
 \end{enumerate}
 
 The file \texttt{report\_manifest.json} enumerates the exported plots and tables, providing a compact index for reproducibility and audit workflows.
+
+\section{Raw Data Samples (Anonymized Excerpts)}
+\label{app:raw-samples}
+
+
+
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  showstringspaces=false
+}
+
+This section provides representative excerpts of \emph{raw} artifacts produced by the collection harness.
+Operational identifiers are anonymized to avoid leaking deployment details while preserving file formats and
+field structure. In particular, SSIDs/BSSIDs/MAC addresses and IP/host identifiers are replaced with the
+following placeholders: \texttt{SSID\_REDACTED}, \texttt{BSSID\_REDACTED}, \texttt{AP\_MGMT\_IP}, \texttt{SERVER\_IP},
+\texttt{CLIENT\_IP}, and \texttt{<PROJECT\_ROOT>}. These excerpts document the original inputs consumed by the
+processing scripts that generate the processed datasets under \texttt{results/.../summary\_*} and, ultimately,
+the figures/tables reported in Chapter~4.
+
+\subsection{Baseline run excerpts (Single-AP)}
+The excerpts below come from a representative baseline run directory:
+\begin{lstlisting}
+data/raw/single-ap/baseline/u7pro/5g/mid/u7pro_5g_mid_r05_20260119T201823Z/
+\end{lstlisting}
+
+\paragraph{Sample 1: Run metadata (\texttt{00\_meta.txt}).}
+This metadata file records the run identifier, scenario parameters, and key tool settings (inputs for traceability).
+\begin{lstlisting}
+run_id=u7pro_5g_mid_r05_20260119T201823Z
+created_utc=2026-01-19T20:18:23+00:00
+scenario=single-ap
+ap=u7pro
+band=5g
+point=mid
+tag=u7pro_5g_mid
+env_file=<PROJECT_ROOT>/env/generated/u7pro_5g.env
+iface=wlp0s20f3
+ssid_expected=SSID_REDACTED
+bssid_expected=BSSID_REDACTED
+ap_ip=AP_MGMT_IP
+server_ip=SERVER_IP
+iperf_port=5201
+dur_tcp=60
+parallel=4
+ping_baseline_count=60
+ping_baseline_interval_requested=0.2
+\end{lstlisting}
+
+\paragraph{Sample 2: Link identity snapshot (\texttt{04\_link\_identity.txt}).}
+This file captures the observed SSID/BSSID at run time (used for identity/QC checks and run validity).
+\begin{lstlisting}
+ssid_actual=SSID_REDACTED
+bssid_actual=BSSID_REDACTED
+\end{lstlisting}
+
+\paragraph{Sample 3: Baseline RTT probe (\texttt{05\_ping\_baseline\_to\_server.txt}).}
+This raw output is parsed into per-sample latency datasets (e.g., \texttt{baseline\_ping\_samples.csv})
+and aggregated into run summaries used in Chapter~4.
+\begin{lstlisting}
+### UTC: 2026-01-19T20:18:23+00:00
+### CMD: ping -n -D -i 0.2 -W 1 -c 60 SERVER_IP
+PING SERVER_IP (SERVER_IP) 56(84) bytes of data.
+[1768853903.362947] 64 bytes from SERVER_IP: icmp_seq=1 ttl=128 time=9.94 ms
+[1768853903.563706] 64 bytes from SERVER_IP: icmp_seq=2 ttl=128 time=10.1 ms
+[1768853903.766560] 64 bytes from SERVER_IP: icmp_seq=3 ttl=128 time=12.3 ms
+[1768853903.965524] 64 bytes from SERVER_IP: icmp_seq=4 ttl=128 time=10.3 ms
+[1768853904.163187] 64 bytes from SERVER_IP: icmp_seq=5 ttl=128 time=8.14 ms
+[1768853904.365977] 64 bytes from SERVER_IP: icmp_seq=6 ttl=128 time=10.1 ms
+[1768853904.566870] 64 bytes from SERVER_IP: icmp_seq=7 ttl=128 time=10.3 ms
+[1768853904.767496] 64 bytes from SERVER_IP: icmp_seq=8 ttl=128 time=10.0 ms
+[1768853904.968227] 64 bytes from SERVER_IP: icmp_seq=9 ttl=128 time=10.1 ms
+[1768853905.162968] 64 bytes from SERVER_IP: icmp_seq=10 ttl=128 time=4.11 ms
+[1768853905.363605] 64 bytes from SERVER_IP: icmp_seq=11 ttl=128 time=3.99 ms
+[1768853905.565173] 64 bytes from SERVER_IP: icmp_seq=12 ttl=128 time=4.91 ms
+\end{lstlisting}
+
+\paragraph{Sample 4: TCP throughput probe (iperf3 JSON excerpt from \texttt{06\_iperf3\_tcp\_DL.json}).}
+Iperf3 produces structured JSON output. The analysis extracts throughput metrics from these raw JSON files
+into run-level summaries (e.g., \texttt{baseline\_runs.csv}) that feed the figures/tables of Chapter~4.
+\begin{lstlisting}
+{
+  "start": {
+    "timestamp": {
+      "time": "Mon, 19 Jan 2026 20:18:35 GMT",
+      "timesecs": 1768853915
+    },
+    "connecting_to": {
+      "host": "SERVER_IP",
+      "port": 5201
+    },
+    "test_start": {
+      "duration": 60,
+      "reverse": 1,
+      "num_streams": 4,
+      "blksize": 131072
+    }
+  },
+  "intervals": [
+    {
+      "sum": {
+        "start": 0,
+        "end": 1.000918,
+        "seconds": 1.0009180307388306,
+        "bytes": 47185920,
+        "bits_per_second": 377141132.847169
+      }
+    }
+  ],
+  "end": {
+    "sum_received": {
+      "seconds": 60.00092,
+      "bytes": 2615148544,
+      "bits_per_second": 348681126.0894
+    },
+    "cpu_utilization_percent": {
+      "host_total": 9.30227723980426,
+      "host_user": 0.5038204394300676,
+      "host_system": 8.79845513475847,
+      "remote_total": 0.38998222331032073,
+      "remote_user": 0.18165838607190155,
+      "remote_system": 0.20832383723841924
+    }
+  }
+}
+\end{lstlisting}
+
+\paragraph{Sample 5: Run validity flags (\texttt{13\_validity\_flags.txt}).}
+This file summarizes run-level QC checks used to include/exclude runs from analysis (see Appendix~\ref{app:redo_policy}).
+Note that the \texttt{created\_utc} field records the creation time of the QC flags file.
+\begin{lstlisting}
+run_valid=1
+created_utc=2026-01-19T20:24:05+00:00
+ssid_expected=SSID_REDACTED
+ssid_actual=SSID_REDACTED
+bssid_expected=BSSID_REDACTED
+bssid_actual=BSSID_REDACTED
+\end{lstlisting}
+
 
 
 % ========================= Appendix B =========================
@@ -2763,7 +2896,7 @@ All scripts assume a fixed separation between \emph{raw artifacts} and \emph{der
   \item \texttt{env/...} and \texttt{env/generated/...}\\
   Stores \textbf{configuration environment files} (static and generated). These files define experiment constants and expected identifiers (e.g., SSID/BSSID) and are referenced by acquisition and QC scripts.
 
-  \item \texttt{result/qc/<mode>/...}\\
+  \item \texttt{results/qc/<mode>/...}\\
   Contains \textbf{aggregated QC outputs} produced by \texttt{check\_runs.sh} (e.g., \texttt{qc\_runs.tsv}, \texttt{qc\_summary.txt}, \texttt{manifest.json}). These reports document which runs/chunks are considered acceptable for analysis.
 
   \item \texttt{results/<scenario>/<ap>/summary\_<timestamp>/...}\\
@@ -2932,9 +3065,9 @@ Performs read-only validation of baseline and stability artifacts, enforcing int
 
 \paragraph{Outputs.}
 \begin{itemize}
-  \item \texttt{result/qc/<mode>/qc\_runs.tsv}
-  \item \texttt{result/qc/<mode>/qc\_summary.txt}
-  \item \texttt{result/qc/<mode>/manifest.json}
+  \item \texttt{results/qc/<mode>/qc\_runs.tsv}
+  \item \texttt{results/qc/<mode>/qc\_summary.txt}
+  \item \texttt{results/qc/<mode>/manifest.json}
 \end{itemize}
 
 \paragraph{How to run.}
@@ -3147,10 +3280,16 @@ Some metadata are collected and parsed on a best-effort basis: variations in \te
 \subsection{Data and Code Availability}
 \label{app:artifacts:F7-availability}
 
-Raw wireless artifacts may contain operational identifiers (SSIDs, BSSIDs/MAC addresses, IPs, hostnames, topology hints). Depending on institutional policy, full public release may be restricted. When sharing is possible, identifiers should be anonymized (e.g., hashing BSSID/MAC, removing hostnames). Otherwise, controlled access (institutional repository, request-based access for reviewers, NDA, or in-lab reproduction) can be used. In all cases, raw artifacts remain unchanged, derived outputs are separated, and QC/manifests provide an auditable record of what entered analysis.
+Raw wireless artifacts may contain operational identifiers (e.g., SSIDs, BSSIDs/MAC addresses, IP
+addresses, hostnames, or topology hints). For this reason and due to storage constraints, the complete
+raw dataset is not tracked in the version-controlled repository. The repository focuses on reproducibility
+by providing the automation/analysis code and the processed datasets required to regenerate the figures
+and tables reported in this thesis.
 
-
-
+To support auditability while preserving privacy, representative anonymized excerpts of raw logs and
+protocol outputs are included in Appendix~\ref{app:raw-samples}. In all cases, raw artifacts are kept
+unchanged at source, derived outputs are clearly separated from raw inputs, and QC/manifests provide an
+auditable record of what entered the analysis.
 
 % -------------------- Bibliography --------------------
 \bibliographystyle{plain}

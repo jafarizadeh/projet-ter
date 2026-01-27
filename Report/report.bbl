@@ -58,6 +58,11 @@ Seda Dogan-Tusha, Muhammad~Iqbal Rochman, Armed Tusha, Hossein Nasiri, James Hel
 \newblock FCC 20-51, ET Docket No. 18-295; GN Docket No. 17-183, April 2020.
 \newblock Adopted: 2020-04-23; Released: 2020-04-24.
 
+\bibitem{gettys2012bufferbloat}
+Jim Gettys and Kathleen Nichols.
+\newblock Bufferbloat: Dark buffers in the internet.
+\newblock {\em Communications of the ACM}, 55(1):57--65, 2012.
+
 \bibitem{heusse2003anomaly}
 Martin Heusse, Franck Rousseau, Gilles Berger-Sabbatel, and Andrzej Duda.
 \newblock Performance anomaly of 802.11b.
@@ -105,6 +110,11 @@ Arunesh Mishra, Minho Shin, and William~A. Arbaugh.
 Erfan Mozaffariahrar, Fabrice Theoleyre, and Michael Menth.
 \newblock A survey of wi-fi 6: Technologies, advances, and challenges.
 \newblock {\em Future Internet}, 14(10):293, 2022.
+
+\bibitem{nichols2012codel}
+Kathleen Nichols and Van Jacobson.
+\newblock Controlling queue delay.
+\newblock {\em Queue}, 10(5), 2012.
 
 \bibitem{qualcomm_fastconnect_7800_brief}
 {Qualcomm Technologies, Inc.}

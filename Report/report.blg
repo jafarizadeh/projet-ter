@@ -18,45 +18,45 @@ Warning--to sort, need author or key in etsi_en_303687_2023
 Warning--to sort, need author or key in ieee80211_2020
 Warning--to sort, need author or key in ieee80211ax_2021
 Warning--to sort, need author or key in ieee80211_2024
-You've used 26 entries,
+You've used 28 entries,
             2118 wiz_defined-function locations,
-            627 strings with 10283 characters,
-and the built_in function-call counts, 6608 in all, are:
-= -- 643
-> -- 261
+            637 strings with 10466 characters,
+and the built_in function-call counts, 7172 in all, are:
+= -- 700
+> -- 287
 < -- 4
-+ -- 111
-- -- 82
-* -- 341
-:= -- 1055
-add.period$ -- 80
-call.type$ -- 26
-change.case$ -- 120
++ -- 121
+- -- 90
+* -- 381
+:= -- 1154
+add.period$ -- 86
+call.type$ -- 28
+change.case$ -- 130
 chr.to.int$ -- 0
-cite$ -- 31
-duplicate$ -- 237
-empty$ -- 616
-format.name$ -- 82
-if$ -- 1445
+cite$ -- 33
+duplicate$ -- 258
+empty$ -- 659
+format.name$ -- 90
+if$ -- 1559
 int.to.chr$ -- 0
-int.to.str$ -- 26
-missing$ -- 5
-newline$ -- 135
-num.names$ -- 42
-pop$ -- 207
+int.to.str$ -- 28
+missing$ -- 7
+newline$ -- 145
+num.names$ -- 46
+pop$ -- 213
 preamble$ -- 1
-purify$ -- 93
+purify$ -- 101
 quote$ -- 0
-skip$ -- 202
+skip$ -- 219
 stack$ -- 0
-substring$ -- 244
-swap$ -- 49
+substring$ -- 273
+swap$ -- 51
 text.length$ -- 4
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 104
+type$ -- 112
 warning$ -- 5
-while$ -- 54
-width$ -- 28
-write$ -- 275
+while$ -- 60
+width$ -- 30
+write$ -- 297
 (There were 10 warnings)

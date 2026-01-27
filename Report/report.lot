@@ -6,11 +6,11 @@
 \contentsline {table}{\numberline {2.4}{\ignorespaces Coverage matrix of representative related work versus the main evaluation dimensions of this dissertation.}}{17}{table.2.4}%
 \addvspace {10\p@ }
 \contentsline {table}{\numberline {3.1}{\ignorespaces Core nodes used in the experimental testbed (software baseline).}}{24}{table.3.1}%
-\contentsline {table}{\numberline {3.2}{\ignorespaces Measurement profiles and default parameters (effective values recorded in metadata).}}{34}{table.3.2}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Experimental profiles used in this dissertation (effective parameters are recorded per run).}}{28}{table.3.2}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces Single-band SSIDs for AUT-A (band $\leftrightarrow $ SSID mapping).}}{37}{table.4.1}%
-\contentsline {table}{\numberline {4.2}{\ignorespaces AUT-A RF operating points (band, channel, width, power).}}{37}{table.4.2}%
-\contentsline {table}{\numberline {4.3}{\ignorespaces Compact KPI summary for AUT-A (U7 Pro): TCP goodput medians with 95\% bootstrap CIs, and under-load tail latency (p95 RTT) measured during T5.}}{48}{table.4.3}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Single-band SSIDs for AUT-A (band $\leftrightarrow $ SSID mapping).}}{35}{table.4.1}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces AUT-A RF operating points (band, channel, width, power).}}{35}{table.4.2}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Compact KPI summary for AUT-A (U7 Pro): TCP goodput medians with 95\% bootstrap CIs, and under-load tail latency (p95 RTT) measured during T5.}}{46}{table.4.3}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
