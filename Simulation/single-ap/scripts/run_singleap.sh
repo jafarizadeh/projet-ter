@@ -12,14 +12,11 @@ set -o errtrace
 : "${TAIL_ON_ERROR:=80}" # print last N lines of failing log
 
 # Parallel execution knobs
-: "${CPU_TARGET_PCT:=70}" # auto target CPU usage (% of logical cores)
+: "${CPU_TARGET_PCT:=70}" # default target CPU usage (% of logical cores)
 : "${PARALLEL_JOBS:=0}"   # 0 => auto (~CPU_TARGET_PCT% of cores)
-: "${FAIL_FAST:=1}"      # 1 => stop remaining tasks if any task fails
-: "${T1_MULTIRUN:=1}"    # when TASKS only has t1, run it this many times in parallel
-
+: "${FAIL_FAST:=1}"       # 1 => stop remaining tasks if any task fails
 
 SCRIPT_NAME="run_singleap"
-
 die() { echo "[$SCRIPT_NAME] ERROR: $*" >&2; exit 2; }
 
 # Colors (TTY only)
@@ -68,25 +65,57 @@ trap on_err ERR
 
 usage() {
   cat >&2 <<EOF
-Usage: $0 <band> <place>
+Usage: $0 <band> <place> <exp|exp_list|all> [profile] [multirun] [runs_per_instance]
 
-band:  2p4g | 5g | 6g
-place: near | mid | far
+band:    2p4g | 5g | 6g
+place:   near | mid | far
+exp:     t1 | t2 | t3 | t4 | t5 | t8 | all | t1,t2,...
 
-Optional env vars:
-  VERBOSE=1              stream outputs (use PARALLEL_JOBS=1 to keep output readable)
-  KEEP_SCRATCH=1         keep scratch/single-ap after run (still refresh content each run)
-  SKIP_BUILD=1           skip ns-3 configure/build
-  NS3_ROOT=...           ns-3 root containing ./ns3
-  NS3_CONFIGURE_OPTS="..."  options passed to ./ns3 configure
-  TAIL_ON_ERROR=80       how many log lines to print on failure
+profile: (optional) cd | po (default=cd)
 
-Parallel:
-  CPU_TARGET_PCT=70       target CPU usage when PARALLEL_JOBS=0 (approx., per-core jobs)
-  PARALLEL_JOBS=6        run up to 6 experiments concurrently
-  FAIL_FAST=0            do not stop other jobs if one fails
+multirun: (optional)
+  - If ONE exp is selected and multirun is omitted, it defaults to auto jobs (≈ CPU_TARGET_PCT% cores).
+  - If provided, runs that many parallel instances.
+  - If MULTIPLE exps are selected (or exp=all), multirun is ignored and each exp runs once in parallel.
+
+runs_per_instance: (optional)
+  - Override internal RUNS for singleap-main.
+  - If omitted and ONE exp with multirun>1 => defaults RUNS=1 to avoid explosion.
+  - Otherwise no override (use configs/common.env).
+
+Env:
+  CPU_TARGET_PCT=70  PARALLEL_JOBS=0  FAIL_FAST=1  VERBOSE=0  SKIP_BUILD=0
 EOF
   exit 2
+}
+
+# -------------------------
+# Parallel execution helpers
+# -------------------------
+calc_parallel_jobs() {
+  local cores
+  cores="$(nproc 2>/dev/null || echo 1)"
+
+  if [[ "${VERBOSE}" == "1" && "${PARALLEL_JOBS}" == "0" ]]; then
+    echo 1
+    return
+  fi
+
+  if [[ "${PARALLEL_JOBS}" -gt 0 ]]; then
+    echo "${PARALLEL_JOBS}"
+    return
+  fi
+
+  local pct="${CPU_TARGET_PCT}"
+  [[ "${pct}" =~ ^[0-9]+$ ]] || pct=70
+  (( pct < 1 )) && pct=1
+  (( pct > 100 )) && pct=100
+
+  local j=$(( (cores*pct + 50) / 100 ))
+  [[ "${j}" -lt 1 ]] && j=1
+  [[ "${j}" -ge "${cores}" ]] && j=$((cores-1))   # leave 1 core free if possible
+  [[ "${j}" -lt 1 ]] && j=1
+  echo "${j}"
 }
 
 # -------------------------
@@ -94,9 +123,57 @@ EOF
 # -------------------------
 BAND="${1:-}"
 PLACE="${2:-}"
-[[ -n "${BAND}" && -n "${PLACE}" ]] || usage
+EXP_ARG="${3:-}"
+PROFILE="${4:-cd}"
+MULTIRUN="${5:-}"
+RUNS_PER_INSTANCE="${6:-}"
+
+[[ -n "${BAND}" && -n "${PLACE}" && -n "${EXP_ARG}" ]] || usage
 case "${BAND}" in 2p4g|5g|6g) ;; *) die "Invalid band: '${BAND}'";; esac
 case "${PLACE}" in near|mid|far) ;; *) die "Invalid place: '${PLACE}'";; esac
+case "${PROFILE}" in cd|po) ;; *) die "Invalid profile: '${PROFILE}' (expected cd|po)";; esac
+
+# normalize exp list
+IFS=',' read -r -a EXP_LIST <<< "${EXP_ARG}"
+if [[ "${#EXP_LIST[@]}" -eq 1 && "${EXP_LIST[0]}" == "all" ]]; then
+  EXP_LIST=(t1 t2 t3 t4 t5 t8)
+fi
+for e in "${EXP_LIST[@]}"; do
+  case "${e}" in t1|t2|t3|t4|t5|t8) ;; *) die "Invalid exp: '${e}'";; esac
+done
+
+MAX_JOBS="$(calc_parallel_jobs)"
+
+# multirun defaulting:
+# - If ONE exp and multirun omitted => auto = MAX_JOBS (≈70% cores)
+# - Else if provided => validate
+# - Else (multi exp) => ignored
+if [[ "${#EXP_LIST[@]}" -eq 1 ]]; then
+  if [[ -z "${MULTIRUN}" ]]; then
+    MULTIRUN="${MAX_JOBS}"
+  else
+    [[ "${MULTIRUN}" =~ ^[0-9]+$ ]] || die "multirun must be integer, got: '${MULTIRUN}'"
+    (( MULTIRUN >= 1 )) || die "multirun must be >= 1"
+  fi
+else
+  # multi-exp: ignore MULTIRUN
+  MULTIRUN="1"
+fi
+
+# runs_per_instance defaulting:
+# - If ONE exp and multirun>1 and runs_per_instance omitted => RUNS=1
+# - Else if provided => validate
+# - Else => no override
+if [[ -n "${RUNS_PER_INSTANCE}" ]]; then
+  [[ "${RUNS_PER_INSTANCE}" =~ ^[0-9]+$ ]] || die "runs_per_instance must be integer, got: '${RUNS_PER_INSTANCE}'"
+  (( RUNS_PER_INSTANCE >= 1 )) || die "runs_per_instance must be >= 1"
+else
+  if [[ "${#EXP_LIST[@]}" -eq 1 && "${MULTIRUN}" -gt 1 ]]; then
+    RUNS_PER_INSTANCE="1"
+  else
+    RUNS_PER_INSTANCE=""
+  fi
+fi
 
 # -------------------------
 # Paths
@@ -117,7 +194,7 @@ RESULTS_BASE_DIR="${SRC_SINGLE_AP_DIR}/results/raw"
 mkdir -p "${RESULTS_BASE_DIR}"
 
 RUN_STAMP="$(date +%Y%m%d_%H%M%S)"
-RUN_LOG_DIR="${RESULTS_BASE_DIR}/_logs/${RUN_STAMP}_${BAND}_${PLACE}"
+RUN_LOG_DIR="${RESULTS_BASE_DIR}/_logs/${RUN_STAMP}_${BAND}_${PLACE}_${EXP_ARG}_${PROFILE}"
 mkdir -p "${RUN_LOG_DIR}"
 
 # -------------------------
@@ -257,7 +334,6 @@ append_new_block() {
     echo "  SOURCE_FILES"
     echo "    single-ap/examples/singleap-main.cc"
     echo "    single-ap/helper/scenario-builder.cc"
-
     echo "    single-ap/helper/wifi_config.cc"
     echo "    single-ap/helper/metrics-collector.cc"
     echo "    single-ap/helper/traffic-factory.cc"
@@ -271,7 +347,6 @@ append_new_block() {
     echo "  HEADER_FILES"
     echo "    single-ap/helper/run_config.h"
     echo "    single-ap/helper/scenario-builder.h"
-
     echo "    single-ap/helper/wifi_config.h"
     echo "    single-ap/helper/metrics-collector.h"
     echo "    single-ap/helper/traffic-factory.h"
@@ -299,40 +374,10 @@ append_new_block() {
   } >> "${SCRATCH_CMAKE}"
 }
 
-# -------------------------
-# Parallel execution helpers
-# -------------------------
-calc_parallel_jobs() {
-  local cores
-  cores="$(nproc 2>/dev/null || echo 1)"
-
-  if [[ "${VERBOSE}" == "1" && "${PARALLEL_JOBS}" == "0" ]]; then
-    echo 1
-    return
-  fi
-
-  if [[ "${PARALLEL_JOBS}" -gt 0 ]]; then
-    echo "${PARALLEL_JOBS}"
-    return
-  fi
-
-  # Auto: approx CPU_TARGET_PCT% of cores (rounded to nearest int)
-  local pct="${CPU_TARGET_PCT}"
-  [[ "${pct}" =~ ^[0-9]+$ ]] || pct=70
-  (( pct < 1 )) && pct=1
-  (( pct > 100 )) && pct=100
-
-  local j=$(( (cores*pct + 50) / 100 ))
-  [[ "${j}" -lt 1 ]] && j=1
-# leave at least 1 core free when possible
-  [[ "${j}" -ge "${cores}" ]] && j=$((cores-1))
-  [[ "${j}" -lt 1 ]] && j=1
-  echo "${j}"
-}
-
 run_one_isolated() {
   local exp="$1"
   local profile="$2"
+  local instance="$3"
 
   (
     set -euo pipefail
@@ -347,11 +392,9 @@ run_one_isolated() {
     [[ -f "${band_env}"    ]] || exit 92
     [[ -f "${place_env}"   ]] || exit 93
 
-    # IMPORTANT:
-    # OUT_ROOT must be the base directory. singleap-main appends /<exp>/<runId>/ internally.
     local OUT_BASE="${RESULTS_BASE_DIR}/${BAND}/${PLACE}/${profile}"
-    mkdir -p "${OUT_BASE}/${exp}"
-    local run_log="${OUT_BASE}/${exp}/run.log"
+    mkdir -p "${OUT_BASE}/${exp}/logs"
+    local run_log="${OUT_BASE}/${exp}/logs/run_${instance}.log"
 
     set -a
     # shellcheck disable=SC1090
@@ -362,16 +405,26 @@ run_one_isolated() {
     source "${band_env}"
     # shellcheck disable=SC1090
     source "${place_env}"
+
     export CONFIG_SOURCES_CSV="${common_env},${profile_env},${band_env},${place_env}"
     export OUT_ROOT="${OUT_BASE}"
     export RUN_BAND="${BAND}"
     export RUN_PLACE="${PLACE}"
     export RUN_PROFILE="${profile}"
     export RUN_EXP="${exp}"
+
+    export RUN_ID="${RUN_STAMP}_${BAND}_${PLACE}_${profile}_${exp}_p${instance}"
+
+    local base_off="${RNG_RUN_OFFSET:-0}"
+    if [[ ! "${base_off}" =~ ^-?[0-9]+$ ]]; then base_off=0; fi
+    export RNG_RUN_OFFSET=$(( base_off + (instance-1)*100 ))
+
+    if [[ -n "${RUNS_PER_INSTANCE}" ]]; then
+      export RUNS="${RUNS_PER_INSTANCE}"
+    fi
     set +a
 
     cd "${NS3_ROOT}"
-
     if [[ "${VERBOSE}" == "1" ]]; then
       ./ns3 run "singleap-main --exp=${exp}" 2>&1 | tee "${run_log}"
       exit "${PIPESTATUS[0]}"
@@ -383,10 +436,8 @@ run_one_isolated() {
 
 run_tasks_parallel() {
   local -a tasks=("$@")
-  local max_jobs
-  max_jobs="$(calc_parallel_jobs)"
-
-  echo -e "[$SCRIPT_NAME] ${C_DIM}Parallel: jobs=${max_jobs} fail_fast=${FAIL_FAST}${C_RESET}"
+  local max_jobs="${MAX_JOBS}"
+  echo -e "[$SCRIPT_NAME] ${C_DIM}Parallel: jobs=${max_jobs} (CPU_TARGET_PCT=${CPU_TARGET_PCT}%) fail_fast=${FAIL_FAST}${C_RESET}"
 
   local -a pids=()
   declare -A pid2task=()
@@ -394,36 +445,29 @@ run_tasks_parallel() {
 
   start_one() {
     local t="$1"
-    local exp="${t%%:*}"
-    local profile="${t##*:}"
+    local exp profile inst
+    IFS=':' read -r exp profile inst <<< "${t}"
     local out_base="${RESULTS_BASE_DIR}/${BAND}/${PLACE}/${profile}"
-    local log="${out_base}/${exp}/run.log"
+    local log="${out_base}/${exp}/logs/run_${inst}.log"
 
-    echo "[$SCRIPT_NAME] START ${exp} (${profile})"
-    run_one_isolated "${exp}" "${profile}" &
+    echo "[$SCRIPT_NAME] START ${exp} (${profile}) instance=${inst}"
+    run_one_isolated "${exp}" "${profile}" "${inst}" &
     local pid=$!
     pids+=("${pid}")
-    pid2task["${pid}"]="${exp}:${profile}"
+    pid2task["${pid}"]="${exp}:${profile}:${inst}"
     pid2log["${pid}"]="${log}"
   }
 
-  local i=0
-  local total="${#tasks[@]}"
-  local failed=0
-
+  local i=0 total="${#tasks[@]}" failed=0
   while [[ $i -lt $total || ${#pids[@]} -gt 0 ]]; do
     while [[ $i -lt $total && ${#pids[@]} -lt $max_jobs ]]; do
       start_one "${tasks[$i]}"
       i=$((i+1))
     done
 
-    if [[ ${#pids[@]} -eq 0 ]]; then
-      break
-    fi
+    [[ ${#pids[@]} -gt 0 ]] || break
 
-    local done_pid=""
-    local rc=0
-
+    local done_pid="" rc=0
     if wait -n -p done_pid 2>/dev/null; then
       rc=$?
     else
@@ -431,12 +475,8 @@ run_tasks_parallel() {
       if wait "${done_pid}"; then rc=0; else rc=$?; fi
     fi
 
-    # Remove done_pid from pids array
     local -a new_pids=()
-    for pid in "${pids[@]}"; do
-      [[ "${pid}" == "${done_pid}" ]] && continue
-      new_pids+=("${pid}")
-    done
+    for pid in "${pids[@]}"; do [[ "${pid}" == "${done_pid}" ]] && continue; new_pids+=("${pid}"); done
     pids=("${new_pids[@]}")
 
     local task="${pid2task[$done_pid]}"
@@ -452,11 +492,9 @@ run_tasks_parallel() {
         echo -e "[$SCRIPT_NAME] ${C_YLW}Last ${TAIL_ON_ERROR} lines:${C_RESET}" >&2
         tail -n "${TAIL_ON_ERROR}" "${log}" >&2 || true
       fi
-
       LAST_FAIL_TASK="${task}"
       LAST_FAIL_LOG="${log}"
       failed=1
-
       if [[ "${FAIL_FAST}" == "1" ]]; then
         echo "[$SCRIPT_NAME] Stopping remaining jobs..." >&2
         for pid in "${pids[@]}"; do kill "${pid}" 2>/dev/null || true; done
@@ -465,14 +503,13 @@ run_tasks_parallel() {
       fi
     fi
   done
-
   return "${failed}"
 }
 
 main() {
   STEP_N=6
 
-  echo -e "[$SCRIPT_NAME] ${C_DIM}band=${BAND} place=${PLACE}${C_RESET}"
+  echo -e "[$SCRIPT_NAME] ${C_DIM}band=${BAND} place=${PLACE} exp=${EXP_ARG} profile=${PROFILE} multirun=${MULTIRUN} runs_per_instance=${RUNS_PER_INSTANCE:-<from env>} jobs=${MAX_JOBS}${C_RESET}"
   echo -e "[$SCRIPT_NAME] ${C_DIM}NS3_ROOT=${NS3_ROOT}${C_RESET}"
   echo -e "[$SCRIPT_NAME] ${C_DIM}Logs: ${RUN_LOG_DIR}${C_RESET}"
   echo -e "[$SCRIPT_NAME] ${C_DIM}Results: ${RESULTS_BASE_DIR}/${BAND}/${PLACE}/...${C_RESET}"
@@ -507,17 +544,19 @@ main() {
   step_ok
 
   step_begin "Run experiments (parallel)"
-  TASKS=("t1:cd")
-  # If only t1 is selected, optionally duplicate it to exploit parallel cores.
-  if [[ "${#TASKS[@]}" -eq 1 && "${TASKS[0]%%:*}" == "t1" && "${T1_MULTIRUN}" -gt 1 ]]; then
-    base="${TASKS[0]}"
-    TASKS=()
-    for ((k=1; k<=T1_MULTIRUN; k++)); do
-      TASKS+=("${base}")
+  TASKS=()
+
+  if [[ "${#EXP_LIST[@]}" -eq 1 ]]; then
+    e="${EXP_LIST[0]}"
+    for ((k=1; k<=MULTIRUN; k++)); do
+      TASKS+=("${e}:${PROFILE}:${k}")
+    done
+  else
+    for e in "${EXP_LIST[@]}"; do
+      TASKS+=("${e}:${PROFILE}:1")
     done
   fi
 
-  # Temporarily disable ERR trap for controlled failure handling
   OLD_TRAP="$(trap -p ERR || true)"
   trap - ERR
 
@@ -526,7 +565,6 @@ main() {
   rc=$?
   set -e
 
-  # Restore trap
   if [[ -n "${OLD_TRAP}" ]]; then
     eval "${OLD_TRAP}"
   else
