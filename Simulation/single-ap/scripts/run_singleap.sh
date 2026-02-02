@@ -413,7 +413,8 @@ run_one_isolated() {
     export RUN_PROFILE="${profile}"
     export RUN_EXP="${exp}"
 
-    export RUN_ID="${RUN_STAMP}_${BAND}_${PLACE}_${profile}_${exp}_p${instance}"
+    export AUT_ID="${RUN_STAMP}_${BAND}_${PLACE}_${profile}_${exp}_p${instance}"
+    export RUN_ID="${AUT_ID}"
 
     local base_off="${RNG_RUN_OFFSET:-0}"
     if [[ ! "${base_off}" =~ ^-?[0-9]+$ ]]; then base_off=0; fi
