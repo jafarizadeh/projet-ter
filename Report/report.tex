@@ -2788,220 +2788,206 @@ bssid_actual=BSSID_REDACTED
 % ========================= Appendix B =========================
 \chapter{Additional Figures and Tables (AUT-A)}
 \label{app:auta-supp}
+
+% ----------------------------------------------------------------
+% Purpose and interpretation boundary (applies to the whole appendix)
+% ----------------------------------------------------------------
+\noindent\textbf{Purpose.}
+This appendix provides \emph{audit-grade} supporting material for the AUT-A (Ubiquiti UniFi U7 Pro) results reported in Chapter~4: (i) data-quality/validity rates, (ii) link-layer context plots, (iii) compact efficiency indicators, and (iv) numeric lookup tables and supplementary spatial figures. The appendix is designed to make the Chapter~4 results independently auditable without overloading the main narrative.
+
+\noindent\textbf{Interpretation boundary (global).}
+Figures and tables in this appendix document \emph{observable associations} under the configured measurement procedures. They are used to support the Chapter~4 narrative and to enable precise value lookup. They are \emph{not} used to attribute causality to internal vendor-managed mechanisms (e.g., rate control, scheduling, buffering, retransmission strategy) that are not directly observable with the available instrumentation.
+
 % =========================
 % Appendix B.1 — Data validity and replication integrity
 % =========================
 \section{Data validity and replication integrity}
 \label{app:ch4_b1_validity_replication}
 
-This appendix subsection documents the \emph{data-quality controls} applied to the AUT-A (Ubiquiti UniFi U7 Pro) result set and reports the resulting validity rates. The purpose is \textbf{auditability} rather than performance interpretation: before comparing KPIs across bands and distances, we verify that (i) the dataset meets the intended replication target and (ii) reported aggregates are not driven by missing, truncated, or otherwise unusable measurement artifacts.
+This section documents the \emph{data-quality controls} applied to the AUT-A dataset and reports resulting validity rates. Before comparing KPIs across band and placement, we verify that (i) the intended replication targets are met and (ii) reported aggregates are not driven by missing, truncated, or otherwise unusable artifacts.
 
-\paragraph{Validity definition and exclusion policy.}
-A run (or stability chunk) is deemed \emph{valid} if the corresponding experiment artifact bundle passes an automated completeness check. Concretely, validity requires the presence of mandatory outputs for the subtest (e.g., non-empty throughput logs, RTT samples, and associated metadata), successful parsing into the analysis pipeline, and the absence of structural errors (e.g., truncated files or missing timestamps that prevent alignment). Invalid observations are \textbf{excluded} from KPI aggregation. When an observation is invalid, it is \textbf{re-run} to restore the replication target; importantly, redo runs are captured as \emph{additional artifacts} and do not overwrite prior outputs. As a result, \emph{no validity-induced bias is expected} because invalid runs are excluded from KPI aggregation and any redos are treated as independent replacements rather than retroactive modifications of earlier data.
+\subsection{Validity definition and exclusion policy}
+\label{app:ch4_b1_validity_definition}
 
-\subsubsection{Baseline validity across band $\times$ distance}
-\label{app:ch4_e1_validity_baseline}
+A run (or stability chunk) is deemed \emph{valid} if the corresponding artifact bundle passes automated completeness and parseability checks. Concretely, validity requires: (i) presence of mandatory outputs for the relevant subtests (e.g., non-empty throughput logs, RTT samples, and metadata), (ii) successful parsing into the analysis pipeline, and (iii) absence of structural errors that prevent alignment (e.g., truncated files, missing timestamps).
+
+Invalid observations are \textbf{excluded} from KPI aggregation. When an observation is invalid, the condition is \textbf{re-run} to recover the intended replication count. Redo runs are stored as additional artifacts and never overwrite prior outputs. While these procedures reduce the risk of missingness-driven distortions, residual bias cannot be fully excluded if invalidity correlates with underlying RF/channel conditions; therefore, validity rates are reported explicitly as part of the audit trail.
+
+\subsection{Baseline validity across band $\times$ placement}
+\label{app:ch4_b1_validity_baseline}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/U7pro/Validity_baseline__bands_by_distance}
-  \caption{Validity ratio for baseline runs across bands and distances (\texttt{Validity\_baseline\_\_bands\_by\_distance}).}
+  \caption{Validity ratio for baseline runs across bands and placements (\texttt{Validity\_baseline\_\_bands\_by\_distance}).}
   \label{fig:app_validity_baseline_bands_by_distance}
 \end{figure}
 
-Figure~\ref{fig:app_validity_baseline_bands_by_distance} reports the \emph{valid/total} ratio for baseline runs for each band and placement condition (near/mid/far). The figure shows that baseline artifacts meet the validity criteria across the measured band$\times$distance conditions, supporting the use of the baseline dataset as the reference for KPI comparisons in Chapter~4. This plot should be interpreted strictly as a quality-control gate: it confirms that baseline comparisons are not confounded by systematic missingness in any single band or placement.
+Figure~\ref{fig:app_validity_baseline_bands_by_distance} reports the valid/total ratio for baseline runs for each band and placement condition (near/mid/far). This figure is a quality-control gate: it helps verify that baseline comparisons in Chapter~4 are not confounded by systematic missingness concentrated in a single band or placement.
 
-\subsubsection{Stability validity and comparability scope}
+\subsection{Stability validity and comparability scope}
 \label{app:ch4_b1_validity_stability}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/U7pro/Validity_stability__bands_by_distance}
-  \caption{Validity ratio for stability chunks across bands and distances (\texttt{Validity\_stability\_\_bands\_by\_distance}).}
+  \caption{Validity ratio for stability chunks across bands and placements (\texttt{Validity\_stability\_\_bands\_by\_distance}).}
   \label{fig:app_validity_stability_bands_by_distance}
 \end{figure}
 
-For stability experiments, the unit of analysis is a \emph{chunk} (a fixed measurement window within a long run), and validity is computed as the fraction of chunks that produce complete and parseable throughput/RTT summaries. Figure~\ref{fig:app_validity_stability_bands_by_distance} summarizes the chunk-level validity ratio for each band and placement where a stability trace was collected. The plot indicates that the collected stability traces are internally consistent (validity close to unity within the reported conditions). At the same time, the figure also clarifies \textbf{scope}: in this campaign, stability time series were not collected uniformly for all band$\times$distance combinations. Therefore, \textbf{stability comparisons are restricted to the bands/distances for which complete stability traces exist} (e.g., the near and mid overlays for 5 and 6\,GHz, and any additional conditions present in the dataset). This restriction is methodological rather than interpretive: it prevents drawing cross-band stability conclusions for conditions where a corresponding stability trace is absent.
+For stability experiments, the unit of analysis is a \emph{chunk} (a fixed measurement window within a long run). Figure~\ref{fig:app_validity_stability_bands_by_distance} reports the fraction of chunks that produce complete and parseable summaries for each band and placement where a stability trace was collected. The same figure also clarifies \textbf{scope}: stability time series were not collected uniformly for all band$\times$placement combinations in this campaign. Therefore, stability comparisons in Chapter~4 are restricted to conditions for which complete stability traces exist, to avoid cross-band claims where a corresponding trace is absent.
 
+\subsection{Baseline replication cross-check (signal level)}
+\label{app:ch4_b1_baseline_signal_table}
 
-\subsubsection{Baseline replication cross-check (signal level) (Table~\ref{tab:B1-baseline-summary})}
-\label{app:E:baseline-crosscheck}
+\pgfplotstableread[col sep=comma]{tables/U7pro/table_baseline_summary__by_band_distance.csv}\baselineSummary
 
-\pgfplotstableread[col sep=comma]{tables/U7pro/table_baseline_summary__by_band_distance.csv}\loaded
-
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \pgfplotstabletypeset[
   string type,
   col sep=comma,
   columns={band_norm,point_norm,signal_dbm},
   columns/band_norm/.style={string type, column name=Band},
-  columns/point_norm/.style={string type, column name=Point},
+  columns/point_norm/.style={string type, column name=Placement},
   columns/signal_dbm/.style={column name=Signal (dBm)},
   every head row/.style={before row=\toprule, after row=\midrule},
   every last row/.style={after row=\bottomrule},
-]{\loaded}
-\caption{Baseline summary}
+]{\baselineSummary}
+\caption{Baseline signal-level context by band and placement (used as a link-quality context variable for Chapter~4).}
 \label{tab:B1-baseline-summary}
 \end{table}
 
-
-
-
-Table~\ref{tab:B1-baseline-summary} provides a compact context cross-check for the baseline campaign at the band$\times$distance granularity. It reports the representative received signal level used as a link-quality context variable for the baseline runs. Replication integrity (valid/total) is documented in Figure~\ref{fig:app_validity_baseline_bands_by_distance}; all KPI aggregates reported in Chapter~4 are computed only from the valid-run subset.
-
+Table~\ref{tab:B1-baseline-summary} provides a compact signal-level context cross-check at the band$\times$placement granularity. Replication integrity and validity rates are documented in Figure~\ref{fig:app_validity_baseline_bands_by_distance}; KPI aggregates in Chapter~4 are computed only from the valid-run subset.
 
 % =========================
 % Appendix B.2 — Link-layer operating context (PHY rate proxy)
 % =========================
-\section{Link-layer operating context (PHY rate proxy across bands and distances)}
+\section{Link-layer operating context: PHY rate proxy across bands and placements}
 \label{app:ch4_e2_phy_proxy_context}
 
-This appendix subsection provides \emph{link-layer operating context} for the band$\times$distance outcomes reported in Chapter~4. Specifically, it reports the distribution of a \textbf{PHY rate proxy} as an indicator of \emph{link headroom} and operating regime. The intent is not to claim a deterministic causal model---particularly on a vendor-managed platform where rate adaptation, scheduling, and retransmission policies are internal---but to supply \textbf{backing evidence} that helps interpret why end-to-end KPIs (TCP/UDP throughput and delay behavior) change with distance.
+This section reports the distribution of a \textbf{PHY rate proxy} as an indicator of operating regime and link headroom across band$\times$placement conditions. The intent is to provide supporting context for the end-to-end KPIs in Chapter~4, not to claim a deterministic PHY/MAC model.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/U7pro/T1_phy_rate_box__bands_by_distance}
-  \caption{Distribution of PHY rate proxy across bands and distances (\texttt{T1\_phy\_rate\_box\_\_bands\_by\_distance}).}
+  \caption{Distribution of PHY rate proxy across bands and placements (\texttt{T1\_phy\_rate\_box\_\_bands\_by\_distance}).}
   \label{fig:app_phy_rate_box_bands_by_distance}
 \end{figure}
 
-Figure~\ref{fig:app_phy_rate_box_bands_by_distance} summarizes the PHY rate proxy as a set of box plots (median, interquartile range, and outliers) for each band under the near/mid/far placements. This figure should be read as a \textbf{context plot}: it illustrates how the \emph{central tendency} and \emph{dispersion} of the link-rate operating point evolve as the channel becomes more challenging.
+Figure~\ref{fig:app_phy_rate_box_bands_by_distance} summarizes the PHY proxy as box plots (median, interquartile range, and outliers) for each band under near/mid/far placements. Two qualitative patterns are relevant for interpreting Chapter~4: (i) the PHY proxy typically decreases with placement distance (reduced link margin), and (ii) dispersion often increases at longer distances, indicating more frequent transitions between operating points. These context patterns are consistent with the throughput compression and increased delay/loss sensitivity observed under far or margin-limited regimes in Chapter~4.
 
-Two qualitative patterns are of primary interest for interpretation. First, the PHY proxy generally exhibits \textbf{higher typical values at shorter distances} and \textbf{lower values at longer distances}, consistent with reduced link margin and more conservative link adaptation at mid/far placements. Second, the box widths and outlier prevalence capture \textbf{rate variability}: greater dispersion indicates that the link frequently transitions between operating points, which can increase the likelihood that a fixed offered load (or a transport protocol’s control loop) encounters intermittent scarcity of airtime and bursts of retransmission activity.
-
-Because the platform is vendor-managed, the PHY rate shown here should be treated strictly as a \textbf{proxy} rather than a direct, fully specified PHY-layer measurement. In particular, the proxy aggregates multiple mechanisms (rate selection, MCS changes, spatial streams, guard interval, retransmissions, and scheduling) into a single observable indicator. Accordingly, this plot is used only to \textbf{support trend interpretation}, not to infer internal algorithm choices or to perform predictive modeling.
-
-Nevertheless, the relationship to the main chapter is informative. The \textbf{collapse and ordering changes} observed in Sections~4.4--4.6 (e.g., sharp throughput reductions at far placement and reduced separation between bands in certain conditions) \textbf{coincide with} the reduction and increased dispersion of the PHY rate proxy at longer distances in Figure~\ref{fig:app_phy_rate_box_bands_by_distance}. In other words, when the operating link rate becomes both lower and more variable, end-to-end goodput is more likely to transition from a capacity-dominant regime (near/mid) to a coverage-limited regime (far), and delay/loss indicators can become more sensitive to queueing and contention under load. This appendix figure therefore provides a compact link-layer context for the cross-metric behaviors synthesized in Section~4.8.
 % =========================
 % Appendix B.3 — End-to-end efficiency (TCP goodput / PHY proxy)
 % =========================
-\section{End-to-end efficiency (TCP goodput / PHY proxy)}
+\section{End-to-end efficiency: TCP goodput normalized by PHY proxy}
 \label{app:ch4_e3_tcp_efficiency}
 
-This subsection reports an \textbf{end-to-end efficiency} view by normalizing TCP goodput by the PHY rate proxy. While Chapter~4 focuses on absolute delivered throughput (Mbps), the efficiency view addresses a complementary question: \emph{how effectively does the system convert available link rate into application-visible payload goodput?} This adds an ``overhead/efficiency'' dimension to the analysis without requiring a detailed protocol model.
+This section provides an \textbf{efficiency lens} by normalizing TCP goodput (receiver-observed) by the PHY rate proxy. While Chapter~4 reports absolute goodput (Mbps), the efficiency ratio helps illustrate how effectively an observed link-rate operating context translates into application-visible payload throughput under each condition.
 
-\paragraph{Definition.}
+\subsection{Definition and cautions}
+\label{app:ch4_e3_eff_definition}
+
 Efficiency is computed as:
 \[
-  \eta \;=\; \frac{\text{TCP goodput}}{\text{PHY rate proxy}},
+  \eta \;=\; \frac{\text{TCP goodput}}{\text{PHY rate proxy}}.
 \]
-where TCP goodput is receiver-observed end-to-end throughput and the PHY rate proxy is the operating link-rate indicator used in Appendix~\ref{app:ch4_e2_phy_proxy_context}. Interpreting $\eta$ requires caution: it aggregates multiple effects (MAC/PHY overheads, retransmissions, contention airtime, and TCP dynamics) into a single ratio. Therefore, the results are treated as an \textbf{empirical efficiency indicator}, not as a decomposition of overhead components.
+Because the PHY quantity here is a \emph{proxy} (and may be sampled over a different window than the throughput measurement), $\eta$ should be interpreted as a heuristic indicator. Values close to or above 1 can occur due to sampling mismatch and should not be interpreted as literal PHY-to-payload efficiency. The ratio is used only to compare regimes qualitatively (e.g., relative shifts with band and placement) under a consistent pipeline.
 
-\subsubsection{Downlink efficiency}
+\subsection{Downlink efficiency}
 \label{app:ch4_e3_eff_dl}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance}
-  \caption{Downlink TCP efficiency (goodput/PHY proxy) across bands and distances (\texttt{T2\_tcp\_DL\_efficiency\_box\_\_bands\_by\_distance}).}
+  \caption{Downlink TCP efficiency (goodput/PHY proxy) across bands and placements (\texttt{T2\_tcp\_DL\_efficiency\_box\_\_bands\_by\_distance}).}
   \label{fig:app_tcp_dl_efficiency_box}
 \end{figure}
 
-Figure~\ref{fig:app_tcp_dl_efficiency_box} reports the distribution of downlink efficiency across bands and placements. The key observation is that efficiency is \textbf{not constant}: it varies with both band and distance, reflecting the combined impact of airtime overheads and control dynamics under each operating regime. In particular, the longer-distance conditions tend to exhibit either (i) \textbf{lower central efficiency} and/or (ii) \textbf{greater dispersion}, which is consistent with operation under reduced and less stable link rates where retransmissions and contention can consume a larger fraction of airtime. The figure is therefore best used to contextualize why two conditions with different PHY proxy distributions can yield different delivered goodput even when nominal channel resources appear similar.
+Figure~\ref{fig:app_tcp_dl_efficiency_box} reports the distribution of downlink efficiency across band$\times$placement. The central tendency and dispersion vary with both band and placement, consistent with the fact that contention, retransmissions, MAC/PHY overhead, and TCP dynamics jointly shape payload delivery even when the link-rate operating context appears favorable.
 
-\subsubsection{Uplink efficiency}
+\subsection{Uplink efficiency}
 \label{app:ch4_e3_eff_ul}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance}
-  \caption{Uplink TCP efficiency (goodput/PHY proxy) across bands and distances (\texttt{T2\_tcp\_UL\_efficiency\_box\_\_bands\_by\_distance}).}
+  \caption{Uplink TCP efficiency (goodput/PHY proxy) across bands and placements (\texttt{T2\_tcp\_UL\_efficiency\_box\_\_bands\_by\_distance}).}
   \label{fig:app_tcp_ul_efficiency_box}
 \end{figure}
 
-Figure~\ref{fig:app_tcp_ul_efficiency_box} presents the same efficiency ratio for uplink. As with downlink, the results show that efficiency varies across band$\times$distance. Importantly, uplink efficiency can diverge from downlink efficiency because the uplink is shaped by client transmit characteristics and uplink access dynamics (contention and scheduling), in addition to the same retransmission and TCP-control interactions present in downlink. The figure should therefore be interpreted as further evidence that \textbf{uplink is not a simple mirror of downlink} even under the same placement conditions.
-
-\paragraph{Interpretation boundaries (why this is still useful).}
-The efficiency ratios in Figures~\ref{fig:app_tcp_dl_efficiency_box}--\ref{fig:app_tcp_ul_efficiency_box} are intentionally interpreted conservatively. They support the claim that \textbf{the conversion from link-rate headroom to payload goodput changes with band and distance}, and that far-distance conditions often exhibit \textbf{either lower efficiency or higher variability}, plausibly associated with rate instability and retransmission pressure. However, the figures are not used to attribute overhead to any single internal mechanism or to infer a specific MAC/PHY design choice. Their value for the thesis is that they provide a compact, reproducible \emph{efficiency lens} that complements the absolute throughput results in Sections~4.4--4.6 and strengthens the cross-metric synthesis in Section~4.8.
+Figure~\ref{fig:app_tcp_ul_efficiency_box} reports the same efficiency indicator for uplink. Uplink efficiency can differ from downlink due to client transmit behavior and uplink access dynamics, in addition to retransmission and TCP-control interactions. The figure supports the Chapter~4 observation that uplink performance is not necessarily a mirror of downlink even under the same placement conditions.
 
 % =========================
 % Appendix B.4 — Queueing / bufferbloat indicator (RTT p95 vs throughput under load)
 % =========================
-\section{Queueing / bufferbloat indicator (RTT p95 vs throughput under load)}
+\section{Cross-metric indicator: RTT p95 versus throughput under load}
 \label{app:ch4_e4_rtt_vs_throughput_indicator}
 
-This subsection provides a compact \textbf{cross-metric indicator} of the relationship between \textbf{tail latency} and \textbf{delivered throughput} under load. The objective is to answer a targeted question that complements Sections~4.5 and~4.8: \emph{when throughput is high, what happens to RTT tail behavior?} The analysis is presented as an \textbf{indicator} rather than a proof of bufferbloat, because a definitive bufferbloat diagnosis would require additional instrumentation (e.g., queue occupancy telemetry, controlled AQM variants, or explicit bottleneck isolation).
+This section provides a compact cross-metric indicator relating \textbf{tail latency} to \textbf{delivered throughput} under load (T5). The objective is to visualize whether operating points with higher throughput coincide with lower or higher RTT tails, and whether that association shifts with band and placement. This is an indicator (not a proof) of queueing or buffer-related sensitivity; definitive diagnosis would require additional telemetry (e.g., queue occupancy or controlled AQM variants).
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/U7pro/T5_rtt_vs_throughput__bands_and_distance}
-  \caption{Cross-plot indicator: RTT tail (p95) versus throughput under load, with band and distance encoding (\texttt{T5\_rtt\_vs\_throughput\_\_bands\_and\_distance}).}
+  \caption{RTT tail (p95) versus throughput under load, with band and placement encoding (\texttt{T5\_rtt\_vs\_throughput\_\_bands\_and\_distance}).}
   \label{fig:app_rtt_vs_throughput_bands_distance}
 \end{figure}
 
-Figure~\ref{fig:app_rtt_vs_throughput_bands_distance} plots \textbf{throughput under load} on the horizontal axis and \textbf{RTT p95 under load} on the vertical axis. Each point represents a measured condition, where \textbf{color encodes the band} (2.4/5 and 6\,GHz) and \textbf{marker shape encodes distance} (near/mid/far). The plot should be read as a \textbf{regime map}: it highlights whether operating points with higher throughput tend to coincide with lower or higher tail RTT, and whether that association changes with distance.
+Figure~\ref{fig:app_rtt_vs_throughput_bands_distance} plots throughput under load (x-axis) against RTT p95 under load (y-axis). The separation of near/mid/far markers illustrates that placement changes the feasible throughput region, while the vertical spread at comparable throughput levels highlights that tail latency can vary substantially across regimes. This cross-plot connects the distributional latency view (CDFs in Chapter~4) to the capacity view (goodput/throughput), reinforcing the thesis narrative that throughput and tail latency should be evaluated jointly under load.
 
-A practical way to interpret the plot is to identify \textbf{clusters} and \textbf{trade-off regions}. For example, points that occupy the \emph{high-throughput / low-p95} region correspond to operating regimes that deliver high capacity while maintaining good tail-latency robustness. Conversely, points in the \emph{low-throughput / high-p95} region indicate conditions where the system both delivers limited throughput and exhibits heavy tail latency, consistent with operation near a constrained or unstable bottleneck (e.g., reduced link margin and higher contention/retransmission pressure at longer distance). The presence of points in a \emph{moderate-throughput / elevated-p95} region is particularly informative as an indicator of queueing sensitivity: it suggests that tail RTT can rise materially even when throughput does not collapse, which is consistent with load-induced queue buildup and contention effects.
-
-It is important to emphasize the interpretation boundary: this figure does \textbf{not} prove bufferbloat as a root cause. Rather, it provides an empirical \textbf{indicator of tail-latency inflation as a function of throughput regime}, aggregated across band and distance. On a vendor-managed WLAN stack, several mechanisms can contribute to elevated tail RTT under load (e.g., airtime contention, retransmissions, buffer sizing, scheduling decisions, and transport-control interactions), and the cross-plot intentionally avoids attributing causality to any single component.
-
-\paragraph{Bridge to Chapter~4.}
-This cross-plot supports the qualitative CDF observations in Section~4.5 by showing how tail RTT behaves across distinct throughput regimes and placements. In particular, the separation of near/mid/far markers illustrates that distance changes the feasible throughput region, and the vertical spread in p95 RTT at comparable throughput levels provides additional evidence for the multi-metric trade-offs summarized in Section~4.8. In short, Figure~\ref{fig:app_rtt_vs_throughput_bands_distance} serves as a compact, auditable visualization that connects the \emph{distributional latency view} (CDFs) to the \emph{capacity view} (goodput/throughput), reinforcing the thesis narrative that throughput and tail latency must be evaluated jointly under load.
 % =========================
-% B.5 UDP median table (offered-load sweep summary)
+% Appendix B.5 — UDP median table (offered-load sweep summary)
 % =========================
-
-\section{UDP median table (offered-load sweep summary)}
+\section{UDP median lookup table: offered-load sweep summary}
 \label{app:udp_median_table}
 
-The UDP results in Section~\ref{sec:4-6-udp_qos} are presented primarily as trend plots (throughput, loss, and jitter versus offered load) to emphasize saturation shape and band/distance ordering. For completeness and auditability, this appendix provides a compact numerical lookup table that reports the \emph{median} outcome at each offered-load step, per band and placement condition. The intent of this table is \textbf{not} to restate the main narrative, but to enable precise value retrieval (e.g., when quoting specific operating points, reproducing the plotted curves, or cross-checking calculations).
+The UDP results in Section~\ref{sec:4-6-udp_qos} are presented in Chapter~4 primarily as trend plots (throughput, loss, jitter versus offered load) to emphasize saturation shape and band/placement ordering. For auditability and precise value lookup, this section provides a compact table reporting the \emph{median} outcome at each offered-load step.
 
-Table~\ref{tab:udp_median_by_band_distance_offered} lists, for each \texttt{band\_norm} and \texttt{point\_norm} (near/mid/far) combination and each offered rate \texttt{offered\_mbps}, the corresponding median \texttt{measured\_mbps} (achieved receiver-side throughput), along with the median \texttt{loss\_percent} and \texttt{jitter\_ms}. These medians summarize the repeated-run observations under the same offered-load control used in Section~\ref{sec:4-6-udp_qos}. When reading the table, the key interpretation principle remains the same as in the figures: \textit{as the offered rate exceeds the sustainable capacity of a given band$\times$distance condition, achieved throughput saturates and reliability/timing indicators (loss and jitter) tend to worsen.} The table therefore serves as a numeric complement to the qualitative trend discussion, without expanding the appendix into a second results chapter.
+\pgfplotstableread[col sep=comma]{tables/U7pro/table_udp_median__by_band_distance_offered.csv}\udpSweepMedians
 
-\pgfplotstableread[col sep=comma]{tables/U7pro/table_udp_median__by_band_distance_offered.csv}\loaded
-
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \pgfplotstabletypeset[
   string type,
   col sep=comma,
   columns={band_norm,point_norm,offered_mbps,measured_mbps,loss_percent,jitter_ms},
   columns/band_norm/.style={string type, column name=Band},
-  columns/point_norm/.style={string type, column name=Point},
+  columns/point_norm/.style={string type, column name=Placement},
   columns/offered_mbps/.style={column name=Offered (Mbps)},
   columns/measured_mbps/.style={column name=Measured (Mbps)},
   columns/loss_percent/.style={column name=Loss (\%)},
   columns/jitter_ms/.style={column name=Jitter (ms)},
   every head row/.style={before row=\toprule, after row=\midrule},
   every last row/.style={after row=\bottomrule},
-]{\loaded}
-\caption{Median UDP sweep summary by band, distance (placement), and offered load}
+]{\udpSweepMedians}
+\caption{Median UDP sweep summary by band, placement, and offered load. As offered load exceeds sustainable capacity for a given band$\times$placement condition, measured throughput saturates and loss/jitter typically worsen.}
 \label{tab:udp_median_by_band_distance_offered}
 \end{table}
-
 
 % =========================
 % Appendix B.6 — Spatial / Coverage supplements (T6)
 % =========================
-\section{Spatial / Coverage supplements (T6)}
+\section{Spatial / coverage supplements (T6)}
 \label{app:ch4_b6_t6_spatial_supp}
 
-This appendix subsection provides \textbf{audit-grade numeric support} and \textbf{supplementary visualizations} for the spatial/coverage analysis (T6) reported in
-Section~\ref{sec:4-5-coverage-heatmaps}. The main chapter intentionally limits itself to a small set of representative figures to keep the narrative focused; the appendix
-therefore serves two complementary goals: (i) to enable \emph{precise value lookup} and reproducibility cross-checks (medians and interquartile ranges), and (ii) to provide
-additional QoS-relevant spatial views (loss and jitter) that would otherwise overburden the main text.
+This section provides (i) audit-grade numeric summaries (medians and IQRs) and (ii) supplementary visualizations for the spatial/coverage analysis (T6) reported in Section~\ref{sec:4-5-coverage-heatmaps}. All numeric summaries below are computed from the run-level dataset (\texttt{heatmap\_runs.csv}) after applying the same validity gate used in Chapter~4 (only \texttt{run\_valid}=1 observations are included).
 
 \paragraph{Aggregation conventions and completeness.}
-All T6 numeric summaries are computed from the run-level dataset (\texttt{heatmap\_runs.csv}) after applying the same validity gate used throughout Chapter~4:
-only observations with \texttt{run\_valid}=1 are included. For each \textbf{band$\times$distance} cell, we report the \textbf{median} together with the \textbf{interquartile range}
-(IQR, p25--p75) across valid runs. In a small subset of cells, some UL UDP fields are absent in the run artifacts; accordingly, the tables report both the total valid-run count
-($N_{\mathrm{valid}}$) and the UL-available count ($N_{\mathrm{UL}}$) used for UL UDP medians/IQRs. This keeps the spatial summaries auditable without silently imputing missing values.
+For each band$\times$distance cell, we report the median and interquartile range (IQR; p25--p75) across valid runs. Where some UL UDP fields are absent in a subset of run artifacts, the tables report both the total valid-run count ($N_{\mathrm{valid}}$) and the UL-available count ($N_{\mathrm{UL}}$) used for UL medians/IQRs. No missing values are imputed.
 
 % ---------------------------------------
 % B.6.1 Numeric spatial summary tables
 % ---------------------------------------
+\subsection{Numeric spatial summaries (medians and IQRs)}
+\label{app:ch4_b6_t6_numeric_tables}
 
 \pgfplotstableread[col sep=comma]{tables/U7pro/table_t6_spatial_summary__band_distance.csv}\tSixSum
 
-\subsubsection{Numeric spatial summaries (medians and IQRs)}
-\label{app:ch4_b6_t6_numeric_tables}
-
-% -------- Table 1 (SAFE): RSSI + UL throughput --------
-\begin{table}[H]
+% -------- Table B.3: RSSI + UL throughput --------
+\begin{table}[htbp]
 \centering
-\caption{T6 spatial context table: RSSI and achieved UL throughput by band and distance (medians with IQR).}
-\label{tab:app_t6_spatial_rssi_ul_safe}
+\caption{T6 spatial context: RSSI and achieved UL throughput by band and distance (medians with IQR).}
+\label{tab:app_t6_spatial_rssi_ul}
 
 \small
 \setlength{\tabcolsep}{4pt}
@@ -3014,25 +3000,25 @@ only observations with \texttt{run\_valid}=1 are included. For each \textbf{band
   columns={band_norm,distance_m,n_valid,n_ul,rssi_med,rssi_p25,rssi_p75,ul_med,ul_p25,ul_p75},
   columns/band_norm/.style={column name=Band},
   columns/distance_m/.style={column name=Dist (m)},
-  columns/n_valid/.style={column name=Nvalid},
-  columns/n_ul/.style={column name=Nul},
-  columns/rssi_med/.style={column name=RSSI med},
-  columns/rssi_p25/.style={column name=RSSI p25},
-  columns/rssi_p75/.style={column name=RSSI p75},
-  columns/ul_med/.style={column name=UL med},
-  columns/ul_p25/.style={column name=UL p25},
-  columns/ul_p75/.style={column name=UL p75},
-  every head row/.style={before row=\hline, after row=\hline},
-  every last row/.style={after row=\hline}
+  columns/n_valid/.style={column name={$N_{\mathrm{valid}}$}},
+  columns/n_ul/.style={column name={$N_{\mathrm{UL}}$}},
+  columns/rssi_med/.style={column name={RSSI med}},
+  columns/rssi_p25/.style={column name={RSSI p25}},
+  columns/rssi_p75/.style={column name={RSSI p75}},
+  columns/ul_med/.style={column name={UL med}},
+  columns/ul_p25/.style={column name={UL p25}},
+  columns/ul_p75/.style={column name={UL p75}},
+  every head row/.style={before row=\toprule, after row=\midrule},
+  every last row/.style={after row=\bottomrule}
 ]{\tSixSum}
 \end{adjustbox}
 \end{table}
 
-% -------- Table 2 (SAFE): UDP loss + jitter --------
-\begin{table}[H]
+% -------- Table B.4: UDP loss + jitter --------
+\begin{table}[htbp]
 \centering
-\caption{T6 spatial QoS table: UDP loss and jitter by band and distance (medians with IQR).}
-\label{tab:app_t6_spatial_udp_qos_safe}
+\caption{T6 spatial QoS: UDP loss and jitter by band and distance (medians with IQR).}
+\label{tab:app_t6_spatial_udp_qos}
 
 \small
 \setlength{\tabcolsep}{3pt}
@@ -3051,89 +3037,75 @@ only observations with \texttt{run\_valid}=1 are included. For each \textbf{band
   },
   columns/band_norm/.style={column name=Band},
   columns/distance_m/.style={column name=Dist (m)},
-  columns/n_valid/.style={column name=Nvalid},
-  columns/n_ul_qos/.style={column name=Nul},
-  columns/dl_loss_med/.style={column name=DL loss med},
-  columns/dl_loss_p25/.style={column name=DL loss p25},
-  columns/dl_loss_p75/.style={column name=DL loss p75},
-  columns/dl_jitter_med/.style={column name=DL jitter med},
-  columns/dl_jitter_p25/.style={column name=DL jitter p25},
-  columns/dl_jitter_p75/.style={column name=DL jitter p75},
-  columns/ul_loss_med/.style={column name=UL loss med},
-  columns/ul_loss_p25/.style={column name=UL loss p25},
-  columns/ul_loss_p75/.style={column name=UL loss p75},
-  columns/ul_jitter_med/.style={column name=UL jitter med},
-  columns/ul_jitter_p25/.style={column name=UL jitter p25},
-  columns/ul_jitter_p75/.style={column name=UL jitter p75},
-  every head row/.style={before row=\hline, after row=\hline},
-  every last row/.style={after row=\hline}
+  columns/n_valid/.style={column name={$N_{\mathrm{valid}}$}},
+  columns/n_ul_qos/.style={column name={$N_{\mathrm{UL}}$}},
+  columns/dl_loss_med/.style={column name={DL loss med}},
+  columns/dl_loss_p25/.style={column name={DL loss p25}},
+  columns/dl_loss_p75/.style={column name={DL loss p75}},
+  columns/dl_jitter_med/.style={column name={DL jitter med}},
+  columns/dl_jitter_p25/.style={column name={DL jitter p25}},
+  columns/dl_jitter_p75/.style={column name={DL jitter p75}},
+  columns/ul_loss_med/.style={column name={UL loss med}},
+  columns/ul_loss_p25/.style={column name={UL loss p25}},
+  columns/ul_loss_p75/.style={column name={UL loss p75}},
+  columns/ul_jitter_med/.style={column name={UL jitter med}},
+  columns/ul_jitter_p25/.style={column name={UL jitter p25}},
+  columns/ul_jitter_p75/.style={column name={UL jitter p75}},
+  every head row/.style={before row=\toprule, after row=\midrule},
+  every last row/.style={after row=\bottomrule}
 ]{\tSixSum}
 \end{adjustbox}
 \end{table}
 
-
-
-Tables~\ref{tab:app_t6_spatial_rssi_ul}--\ref{tab:app_t6_spatial_udp_qos} provide the numeric backing for the spatial trends described in
-Section~\ref{sec:4-5-coverage-heatmaps}. The RSSI/IQR entries confirm that the distance sweep traverses from a strong-signal regime (short range) into a weak-margin regime
-(high--70s/low--80s\,dBm at long range) in this indoor geometry, while the UL throughput and loss/jitter summaries document the corresponding compression of the delivered
-payload envelope and the rapid deterioration of reliability/timing indicators once the link becomes robustness-limited. The inclusion of IQR explicitly exposes run-to-run
-variability, which is expected in occupied indoor RF environments and is handled via replication and non-parametric summarization throughout the dissertation.
+Tables~\ref{tab:app_t6_spatial_rssi_ul}--\ref{tab:app_t6_spatial_udp_qos} provide numeric backing for the spatial trends in Section~\ref{sec:4-5-coverage-heatmaps}. RSSI/IQR confirms that the sweep traverses from a strong-signal regime (short range) into a weaker-margin regime at longer distance in this indoor geometry, while throughput and loss/jitter summaries show the corresponding compression of the payload envelope and the degradation of reliability/timing indicators as the link becomes margin-limited.
 
 % ---------------------------------------
-% B.6.2 Supplementary spatial figures (QoS + correlation views)
+% B.6.2 Supplementary spatial figures
 % ---------------------------------------
-
-\subsubsection{Supplementary spatial figures (QoS and correlation views)}
+\subsection{Supplementary spatial figures (QoS and correlation views)}
 \label{app:ch4_b6_t6_supp_figs}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/U7pro/heatmap_dl_udp_jitter_ms.png}
-  \caption{T6 supplementary heatmap: DL UDP jitter (ms) across band and distance. This visualization complements the loss-versus-distance trend by showing where timing instability grows as the spatial operating regime becomes margin-limited.}
+  \caption{T6 supplementary heatmap: DL UDP jitter (ms) across band and distance. This complements the loss-versus-distance view by showing where timing instability grows as the link becomes margin-limited.}
   \label{fig:app_t6_heatmap_dl_jitter}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/U7pro/line_dl_udp_jitter_vs_distance.png}
-  \caption{T6 supplementary trend: DL UDP jitter (ms) versus distance (band overlays). This plot provides a direct distance-domain view of timing variability, complementing the DL loss-versus-distance curve in the main chapter.}
+  \caption{T6 supplementary trend: DL UDP jitter (ms) versus distance (band overlays).}
   \label{fig:app_t6_line_dl_jitter_vs_dist}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/U7pro/line_ul_udp_loss_vs_distance.png}
-  \caption{T6 supplementary trend: UL UDP loss (\%) versus distance (band overlays). This figure complements the main-chapter DL loss trend by documenting the corresponding uplink reliability symptom under the same spatial sweep.}
+  \caption{T6 supplementary trend: UL UDP loss (\%) versus distance (band overlays).}
   \label{fig:app_t6_line_ul_loss_vs_dist}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/U7pro/line_ul_udp_jitter_vs_distance.png}
-  \caption{T6 supplementary trend: UL UDP jitter (ms) versus distance (band overlays). The UL timing-instability view is reported for completeness and to support bidirectional QoS discussion when needed.}
+  \caption{T6 supplementary trend: UL UDP jitter (ms) versus distance (band overlays).}
   \label{fig:app_t6_line_ul_jitter_vs_dist}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/U7pro/line_rssi_vs_distance.png}
-  \caption{T6 supplementary trend: RSSI (dBm) versus distance (band overlays). This figure provides a compact one-dimensional view of the same coverage proxy summarized as a heatmap in the main chapter.}
+  \caption{T6 supplementary trend: RSSI (dBm) versus distance (band overlays).}
   \label{fig:app_t6_line_rssi_vs_dist}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/U7pro/scatter_ul_vs_rssi.png}
-  \caption{T6 supplementary correlation view: achieved UL throughput versus RSSI, with band encoding. This plot supports the interpretation that RSSI alone does not fully determine delivered throughput across bands and that band-specific operating points and adaptation effects shape the throughput envelope.}
+  \caption{T6 supplementary correlation view: achieved UL throughput versus RSSI, with band encoding. This supports the Chapter~4 observation that RSSI alone does not fully determine delivered throughput across bands.}
   \label{fig:app_t6_scatter_ul_vs_rssi}
 \end{figure}
-
-\paragraph{Interpretation boundary.}
-As in the main chapter, the appendix figures are interpreted conservatively: they document \emph{observable associations} between spatial link margin (RSSI) and
-end-to-end performance indicators (throughput, loss, and jitter) under the configured probing conditions. They are not used to attribute causality to any single
-internal mechanism (rate-control policy, scheduler behavior, buffering, or retransmission strategy), which is not directly observable on a vendor-managed platform.
-Their value is that they provide complete, reproducible evidence for the spatial regime transitions referenced in Chapter~4 and enable independent audit of quoted values
-via Tables~\ref{tab:app_t6_spatial_rssi_ul}--\ref{tab:app_t6_spatial_udp_qos}.
 
 
 % =========================
