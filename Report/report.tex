@@ -1,44 +1,66 @@
 \documentclass[12pt,a4paper,oneside]{book}
 
-% -------------------- Packages --------------------
+% -------------------- Encoding / Fonts --------------------
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+
+% -------------------- Page layout / Spacing --------------------
 \usepackage{geometry}
 \geometry{margin=2.5cm}
 \usepackage{setspace}
 \onehalfspacing
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
-\usepackage{tabularx}
 
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{longtable}
-\usepackage{array}
-\usepackage{hyperref}
-\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
-\usepackage{float} 
-\usepackage{enumitem}
+% -------------------- Math / Symbols / Units --------------------
 \usepackage{amsmath}
-\usepackage{siunitx}
 \usepackage{amssymb}
-\usepackage{listings}
-\usepackage{ragged2e}
-\usepackage{adjustbox}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta}
-\usetikzlibrary{arrows.meta,positioning,calc}
-
-\usepackage{pifont}
-\newcommand{\cmark}{\ding{51}}
-\newcommand{\pmark}{\textit{p}} 
-
-\usepackage{pgfplotstable}
+\usepackage{siunitx}
 \sisetup{
   detect-all,
   per-mode=symbol
 }
+
+% -------------------- Tables / Figures --------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\pgfplotstableset{
+  search path={tables/U7pro, tables}
+}
+
+% -------------------- Lists / Text helpers --------------------
+\usepackage{enumitem}
+\usepackage{ragged2e}
+\usepackage{listings}
+
+% -------------------- TikZ (load once) --------------------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+
+% -------------------- Marks (checkmark etc.) --------------------
+\usepackage{pifont}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\pmark}{\textit{p}}
+
+% -------------------- URLs / Hyperlinks (load near the end) --------------------
+\usepackage{xurl} % better line breaking for long URLs
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+% -------------------- Bibliography (BibTeX + natbib) --------------------
+\usepackage[numbers,sort&compress]{natbib}
 
 % -------------------- Title --------------------
 \title{A Reproducible Experimental and Analytical Study of WLAN Performance\\
@@ -67,7 +89,7 @@ If a feature/band is unsupported, execute the same steps and record outputs as \
 \listoffigures
 \listoftables
 
-% -------------------- Front matter (Doctoral-grade) --------------------
+% -------------------- Front matter --------------------
 \chapter*{Abstract}
 % (Write after results)
 
@@ -1768,6 +1790,160 @@ once TCP capacity is mapped across band$\times$placement, the next question is w
 highest-throughput operating points also preserve acceptable latency distributions and tail behavior,
 especially under concurrent load.
 
+% =========================
+% 4.5 Coverage / Spatial Performance (T6)
+% =========================
+\section{Coverage and Spatial Performance}
+\label{sec:4-5-coverage-heatmaps}
+
+This section reports the \textbf{spatial (coverage-driven) behavior} of AUT-A by sampling a fixed set of indoor client placements along a distance sweep
+(\textbf{1/3/6/10/15\,m}) under the same baseline AP configuration used throughout Chapter~4.
+The objective is to connect \textbf{link margin} to \textbf{delivered capacity} and \textbf{reliability symptoms} in a way that complements the placement-based
+(TCP/RTT) analyses in Sections~\ref{sec:4-4-tcp_goodput}--\ref{sec:4-6-udp_qos}. While Sections~\ref{sec:4-4-tcp_goodput} and~\ref{sec:4-5-latency-tail}
+treat \emph{near/mid/far} as three discrete operating regimes, T6 provides a finer-grained spatial view that makes the \emph{transition} between regimes explicit.
+
+Unless stated otherwise, each band$\times$distance condition is evaluated with \textbf{$N=10$ valid runs}.
+To remain robust to run-to-run variability, \textbf{run-aggregated medians} are used as point summaries; dispersion is reported using the \textbf{interquartile range (IQR)}.
+The figures in this section are intentionally paired: an \textbf{RSSI map} (coverage proxy) is followed by a \textbf{throughput map} (user-visible capacity),
+and then by a \textbf{loss trend} (QoS-relevant reliability symptom under a fixed probing configuration).
+
+\begin{table}[htbp]
+\centering
+\caption{T6 spatial summary for AUT-A (U7 Pro): run-aggregated medians with interquartile ranges (IQR) for RSSI, achieved uplink UDP throughput, and downlink UDP loss across the distance sweep (each cell: $N=10$ valid runs).}
+\label{tab:T6_spatial_summary}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{r l c c c}
+\toprule
+\textbf{Distance} & \textbf{Band} &
+\textbf{RSSI (dBm)} &
+\textbf{UL achieved (Mb/s)} &
+\textbf{DL loss (\%)} \\
+\midrule
+\multirow{3}{*}{1\,m}
+  & 2.4\,GHz & $-38.0$ \,[--39.8, --36.0] & $157.6$ \,[152.6, 165.7] & $46.3$ \,[43.8, 52.6] \\
+  & 5\,GHz   & $-37.0$ \,[--37.0, --37.0] & $300.0$ \,[300.0, 300.0] & $17.9$ \,[13.9, 25.1] \\
+  & 6\,GHz   & $-36.0$ \,[--36.0, --36.0] & $300.0$ \,[300.0, 300.0] & $12.9$ \,[4.4, 16.4] \\
+\midrule
+\multirow{3}{*}{3\,m}
+  & 2.4\,GHz & $-45.5$ \,[--46.0, --45.0] & $130.5$ \,[124.4, 137.6] & $60.6$ \,[58.0, 64.3] \\
+  & 5\,GHz   & $-49.0$ \,[--49.0, --48.2] & $300.0$ \,[300.0, 300.0] & $11.5$ \,[7.3, 18.3] \\
+  & 6\,GHz   & $-51.0$ \,[--51.0, --51.0] & $300.0$ \,[300.0, 300.0] & $16.3$ \,[6.6, 19.6] \\
+\midrule
+\multirow{3}{*}{6\,m}
+  & 2.4\,GHz & $-58.0$ \,[--58.0, --57.0] & $87.9$ \,[83.0, 91.5] & $70.6$ \,[68.2, 75.0] \\
+  & 5\,GHz   & $-67.0$ \,[--67.0, --66.0] & $252.0$ \,[236.8, 261.8] & $12.9$ \,[8.7, 23.9] \\
+  & 6\,GHz   & $-62.0$ \,[--65.0, --62.0] & $255.9$ \,[245.2, 262.6] & $21.2$ \,[6.5, 28.1] \\
+\midrule
+\multirow{3}{*}{10\,m}
+  & 2.4\,GHz & $-74.0$ \,[--75.0, --73.0] & $36.5$ \,[31.6, 44.4] & $89.2$ \,[88.6, 89.9] \\
+  & 5\,GHz   & $-77.0$ \,[--77.0, --77.0] & $166.3$ \,[160.0, 171.4] & $40.4$ \,[38.4, 43.3] \\
+  & 6\,GHz   & $-79.0$ \,[--79.0, --78.0] & $129.7$ \,[125.4, 130.3] & $53.9$ \,[51.5, 57.6] \\
+\midrule
+\multirow{3}{*}{15\,m}
+  & 2.4\,GHz & $-78.0$ \,[--78.0, --77.0] & $28.7$ \,[28.6, 30.5] & $87.7$ \,[87.6, 87.8] \\
+  & 5\,GHz   & $-81.5$ \,[--82.0, --81.0] & $89.4$ \,[85.4, 116.1] & $73.8$ \,[71.3, 75.4] \\
+  & 6\,GHz   & $-79.0$ \,[--80.0, --79.0] & $118.2$ \,[110.2, 119.7] & $65.9$ \,[63.7, 69.4] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Coverage proxy: RSSI across distance and band}
+\label{subsec:4-5-1-rssi_heatmap}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/heatmap_signal_dbm.png}
+  \caption{T6 coverage proxy: RSSI (dBm) across distance and band (heatmap).}
+  \label{fig:T6_heatmap_rssi}
+\end{figure}
+
+Figure~\ref{fig:T6_heatmap_rssi} summarizes the expected \emph{path-loss-driven} decline in received signal strength with distance, but also makes clear that
+\textbf{``coverage'' is not one-dimensional} in a practical indoor WLAN. At 1\,m, all bands are in a strong-signal regime (approximately --36 to --38\,dBm median),
+consistent with near-field conditions. As distance increases, the RSSI decline is monotone for each band, with medians approaching the high--70s/low--80s dBm range
+by 10--15\,m. Importantly, the \emph{relative} ordering of RSSI across bands is not strictly fixed across the sweep: at 6--15\,m, the 5\,GHz median RSSI becomes
+slightly lower than the other bands in this specific geometry (Table~\ref{tab:T6_spatial_summary}), indicating that band comparisons should be interpreted as
+\textbf{band$\times$environment outcomes} rather than as a purely frequency-indexed propagation law. This motivates the remainder of T6: once RSSI enters the
+marginal regime (roughly the --70 to --80\,dBm range), the dominant question is not simply whether a signal is present, but \emph{what performance envelope is
+sustained} and \emph{how sharply reliability deteriorates} as link margin collapses.
+
+\subsection{Spatial capacity: achieved uplink throughput versus distance}
+\label{subsec:4-5-2-ul_spatial_throughput}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/U7pro/heatmap_ul_mbps.png}
+  \caption{T6 spatial capacity: achieved uplink UDP throughput across distance and band (heatmap).}
+  \label{fig:T6_heatmap_ul_tp}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/U7pro/line_ul_vs_distance.png}
+  \caption{T6 achieved uplink throughput versus distance (band overlays). Shaded envelopes denote run-to-run dispersion.}
+  \label{fig:T6_line_ul_tp_vs_dist}
+\end{figure}
+
+Figures~\ref{fig:T6_heatmap_ul_tp} and~\ref{fig:T6_line_ul_tp_vs_dist} translate the RSSI map into a \textbf{user-visible capacity map}.
+At short range (1--3\,m), both 5\,GHz and 6\,GHz reach an achieved throughput plateau near \textbf{300\,Mb/s} (Table~\ref{tab:T6_spatial_summary}),
+indicating that the probing configuration saturates at a ceiling before the wireless link becomes the bottleneck. In contrast, 2.4\,GHz is already well below
+this ceiling at 1--3\,m, with medians around \textbf{158\,Mb/s} at 1\,m and \textbf{130\,Mb/s} at 3\,m, consistent with a lower sustainable payload rate under
+the selected 2.4\,GHz operating point.
+
+As distance increases, the throughput response becomes \textbf{regime-like} rather than smoothly proportional to RSSI. The clearest transition occurs between
+3--10\,m: 5/6\,GHz move from a ceiling-limited regime into a link-limited regime, while 2.4\,GHz enters a strongly constrained regime earlier and more sharply.
+At 6\,m, 5\,GHz and 6\,GHz remain high (\textbf{$\sim$252--256\,Mb/s} median) even though the RSSI has already dropped into the --60s/--70s range,
+showing that moderate RSSI reduction does not necessarily imply a large capacity reduction when rate adaptation and retransmission remain favorable.
+At 10--15\,m, however, achieved throughput drops decisively for all bands: 5\,GHz falls from \textbf{$\sim$166\,Mb/s} at 10\,m to \textbf{$\sim$89\,Mb/s} at 15\,m,
+6\,GHz from \textbf{$\sim$130\,Mb/s} at 10\,m to \textbf{$\sim$118\,Mb/s} at 15\,m, and 2.4\,GHz to \textbf{$\sim$29--37\,Mb/s}.
+This pattern is consistent with a weak-link regime in which the airtime cost per delivered bit rises rapidly (lower PHY rates, more retransmissions, and higher protocol overhead),
+so delivered payload rate decreases superlinearly with further losses in link margin.
+
+Two thesis-relevant points follow from this spatial capacity evidence. First, \textbf{RSSI is an incomplete predictor of delivered throughput across bands}:
+similar high--70s dBm RSSI values can correspond to materially different achieved throughput (e.g., at 10\,m, 5\,GHz and 6\,GHz show comparable RSSI yet different throughput medians).
+This is expected in modern WLANs where rate adaptation, channel width, and band-specific interference/occupancy shape the service rate beyond what RSSI alone encodes.
+Second, \textbf{band ordering can be direction- and transport-dependent}: T6 reports achieved throughput for a UDP-based probing configuration, whereas
+Section~\ref{sec:4-4-tcp_goodput} reports TCP goodput under transport dynamics. Where ordering differs between these views, it should be interpreted as a reminder that
+``best band'' depends on the \emph{traffic model} (UDP vs.\ TCP), the \emph{direction} (UL vs.\ DL), and whether the system is ceiling-limited or link-limited at the sampled placement.
+
+\subsection{Spatial robustness symptom: downlink UDP loss versus distance}
+\label{subsec:4-5-3-dl_loss_vs_distance}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/line_dl_udp_loss_vs_distance.png}
+  \caption{T6 reliability symptom: downlink UDP loss versus distance (band overlays).}
+  \label{fig:T6_line_dl_loss_vs_dist}
+\end{figure}
+
+Figure~\ref{fig:T6_line_dl_loss_vs_dist} reports the \textbf{downlink UDP loss fraction} across the same distance sweep. In T6, loss is not interpreted as an intrinsic,
+application-independent property of the medium; rather, it is read as a \textbf{symptom of overload and shrinking service margin} under a fixed probing configuration.
+This distinction matters because UDP loss can remain near-zero when offered load is conservative, yet increase sharply when the offered stream approaches or exceeds the
+sustainable service rate---especially once the link enters the weak-margin regime.
+
+The loss curves reveal three qualitatively distinct behaviors. First, \textbf{2.4\,GHz exhibits substantial loss even at short range} (median $\approx$46\% at 1\,m and
+$\approx$61\% at 3\,m; Table~\ref{tab:T6_spatial_summary}), indicating that the probing configuration places 2.4\,GHz in a persistently overloaded regime throughout the sweep.
+In this sense, 2.4\,GHz behaves as a \emph{coverage-first but capacity-constrained} mode: connectivity may persist, but a high offered load can exceed the sustainable envelope
+well before the geometry becomes extreme. Second, \textbf{5\,GHz maintains low loss through 6\,m} (medians near $\sim$11--13\%), consistent with the sustained high achieved UL rates
+in Figures~\ref{fig:T6_heatmap_ul_tp}--\ref{fig:T6_line_ul_tp_vs_dist}. Loss then rises abruptly at 10\,m (median $\approx$40\%) and continues upward by 15\,m
+(median $\approx$74\%), indicating a transition into a robustness-limited regime.
+Third, \textbf{6\,GHz shows low-to-moderate loss at short-to-mid distances} (medians $\sim$13--21\% through 6\,m) but also exhibits a pronounced increase at 10--15\,m
+(medians $\sim$54--66\%). This growth aligns with the throughput inflection observed in Figure~\ref{fig:T6_line_ul_tp_vs_dist} and is consistent with the general expectation that
+once link margin approaches the boundary where rate reductions and retransmissions dominate, loss under a fixed stream can rise rapidly emphasize that the operating point is no longer
+service-stable for that offered load.
+
+Taken together, the spatial loss evidence complements the RSSI and throughput maps by making the \textbf{``edge of usable service''} explicit: the transition from low-loss operation
+to high-loss operation occurs over a relatively narrow distance range once RSSI enters the high--70s/low--80s dBm regime in this environment. This provides an empirical basis for the
+interpretation used later in the chapter: when placement becomes challenging, the system increasingly operates in a regime where \textbf{tail latency and loss are driven by scarcity of
+airtime and unstable queueing}, motivating the distributional latency analysis in Section~\ref{sec:4-5-latency-tail}.
+
+\paragraph{Connection to subsequent latency analysis.}
+T6 establishes that spatial degradation is not merely a gradual reduction in signal strength; it is a \textbf{regime shift} in which delivered throughput compresses and loss rises sharply
+once the link becomes margin-limited. In the next section, we evaluate whether these spatially induced constraints manifest as heavier \textbf{end-to-end RTT tails} under load, and whether
+the band that maximizes throughput at short range also preserves responsiveness as the link approaches its robustness boundary.
 
 % =========================
 % 4.5 Latency and Tail Behavior
@@ -2170,19 +2346,7 @@ platform (AUT-A) under explicitly documented configuration (channel/width/power,
 \subsection{\TestID{15} Long-run Multi-AP Stability (hours/days)}
 
 % ---------- Multi-AP with  as primary (or homogeneous if you have 2-3 units) ----------
-\chapter{Multi-AP: Raspberry Pi CM4 + Intel AX210 ()}
-\IdenticalProcedureNote
 
-\section{Deployment Model}
-\subsection{Homogeneous (if multiple Pi APs available)}
-\subsection{Heterogeneous (Pi participates with other APs) }
-\section{Experiments by Band}
-\subsection{2.4 GHz: \TestID{10}--\TestID{15}}
-\subsection{5 GHz: \TestID{10}--\TestID{15}}
-\subsection{6 GHz: \TestID{10}--\TestID{15}}
-\section{Roaming Profiles (R0/R1/R2) feasibility and configuration}
-\section{Results and Discussion}
-\section{Interim Conclusion for  (Multi-AP)}
 
 \chapter{Multi-AP: Ubiquiti UniFi U7 Pro (AUT-A)}
 \IdenticalProcedureNote
@@ -2805,6 +2969,171 @@ Table~\ref{tab:udp_median_by_band_distance_offered} lists, for each \texttt{band
 \caption{Median UDP sweep summary by band, distance (placement), and offered load}
 \label{tab:udp_median_by_band_distance_offered}
 \end{table}
+
+
+% =========================
+% Appendix B.6 — Spatial / Coverage supplements (T6)
+% =========================
+\section{Spatial / Coverage supplements (T6)}
+\label{app:ch4_b6_t6_spatial_supp}
+
+This appendix subsection provides \textbf{audit-grade numeric support} and \textbf{supplementary visualizations} for the spatial/coverage analysis (T6) reported in
+Section~\ref{sec:4-5-coverage-heatmaps}. The main chapter intentionally limits itself to a small set of representative figures to keep the narrative focused; the appendix
+therefore serves two complementary goals: (i) to enable \emph{precise value lookup} and reproducibility cross-checks (medians and interquartile ranges), and (ii) to provide
+additional QoS-relevant spatial views (loss and jitter) that would otherwise overburden the main text.
+
+\paragraph{Aggregation conventions and completeness.}
+All T6 numeric summaries are computed from the run-level dataset (\texttt{heatmap\_runs.csv}) after applying the same validity gate used throughout Chapter~4:
+only observations with \texttt{run\_valid}=1 are included. For each \textbf{band$\times$distance} cell, we report the \textbf{median} together with the \textbf{interquartile range}
+(IQR, p25--p75) across valid runs. In a small subset of cells, some UL UDP fields are absent in the run artifacts; accordingly, the tables report both the total valid-run count
+($N_{\mathrm{valid}}$) and the UL-available count ($N_{\mathrm{UL}}$) used for UL UDP medians/IQRs. This keeps the spatial summaries auditable without silently imputing missing values.
+
+% ---------------------------------------
+% B.6.1 Numeric spatial summary tables
+% ---------------------------------------
+
+\pgfplotstableread[col sep=comma]{tables/U7pro/table_t6_spatial_summary__band_distance.csv}\tSixSum
+
+\subsubsection{Numeric spatial summaries (medians and IQRs)}
+\label{app:ch4_b6_t6_numeric_tables}
+
+% -------- Table 1 (SAFE): RSSI + UL throughput --------
+\begin{table}[H]
+\centering
+\caption{T6 spatial context table: RSSI and achieved UL throughput by band and distance (medians with IQR).}
+\label{tab:app_t6_spatial_rssi_ul_safe}
+
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+
+\begin{adjustbox}{max width=\linewidth}
+\pgfplotstabletypeset[
+  col sep=comma,
+  string type,
+  columns={band_norm,distance_m,n_valid,n_ul,rssi_med,rssi_p25,rssi_p75,ul_med,ul_p25,ul_p75},
+  columns/band_norm/.style={column name=Band},
+  columns/distance_m/.style={column name=Dist (m)},
+  columns/n_valid/.style={column name=Nvalid},
+  columns/n_ul/.style={column name=Nul},
+  columns/rssi_med/.style={column name=RSSI med},
+  columns/rssi_p25/.style={column name=RSSI p25},
+  columns/rssi_p75/.style={column name=RSSI p75},
+  columns/ul_med/.style={column name=UL med},
+  columns/ul_p25/.style={column name=UL p25},
+  columns/ul_p75/.style={column name=UL p75},
+  every head row/.style={before row=\hline, after row=\hline},
+  every last row/.style={after row=\hline}
+]{\tSixSum}
+\end{adjustbox}
+\end{table}
+
+% -------- Table 2 (SAFE): UDP loss + jitter --------
+\begin{table}[H]
+\centering
+\caption{T6 spatial QoS table: UDP loss and jitter by band and distance (medians with IQR).}
+\label{tab:app_t6_spatial_udp_qos_safe}
+
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+
+\begin{adjustbox}{max width=\linewidth}
+\pgfplotstabletypeset[
+  col sep=comma,
+  string type,
+  columns={
+    band_norm,distance_m,n_valid,n_ul_qos,
+    dl_loss_med,dl_loss_p25,dl_loss_p75,
+    dl_jitter_med,dl_jitter_p25,dl_jitter_p75,
+    ul_loss_med,ul_loss_p25,ul_loss_p75,
+    ul_jitter_med,ul_jitter_p25,ul_jitter_p75
+  },
+  columns/band_norm/.style={column name=Band},
+  columns/distance_m/.style={column name=Dist (m)},
+  columns/n_valid/.style={column name=Nvalid},
+  columns/n_ul_qos/.style={column name=Nul},
+  columns/dl_loss_med/.style={column name=DL loss med},
+  columns/dl_loss_p25/.style={column name=DL loss p25},
+  columns/dl_loss_p75/.style={column name=DL loss p75},
+  columns/dl_jitter_med/.style={column name=DL jitter med},
+  columns/dl_jitter_p25/.style={column name=DL jitter p25},
+  columns/dl_jitter_p75/.style={column name=DL jitter p75},
+  columns/ul_loss_med/.style={column name=UL loss med},
+  columns/ul_loss_p25/.style={column name=UL loss p25},
+  columns/ul_loss_p75/.style={column name=UL loss p75},
+  columns/ul_jitter_med/.style={column name=UL jitter med},
+  columns/ul_jitter_p25/.style={column name=UL jitter p25},
+  columns/ul_jitter_p75/.style={column name=UL jitter p75},
+  every head row/.style={before row=\hline, after row=\hline},
+  every last row/.style={after row=\hline}
+]{\tSixSum}
+\end{adjustbox}
+\end{table}
+
+
+
+Tables~\ref{tab:app_t6_spatial_rssi_ul}--\ref{tab:app_t6_spatial_udp_qos} provide the numeric backing for the spatial trends described in
+Section~\ref{sec:4-5-coverage-heatmaps}. The RSSI/IQR entries confirm that the distance sweep traverses from a strong-signal regime (short range) into a weak-margin regime
+(high--70s/low--80s\,dBm at long range) in this indoor geometry, while the UL throughput and loss/jitter summaries document the corresponding compression of the delivered
+payload envelope and the rapid deterioration of reliability/timing indicators once the link becomes robustness-limited. The inclusion of IQR explicitly exposes run-to-run
+variability, which is expected in occupied indoor RF environments and is handled via replication and non-parametric summarization throughout the dissertation.
+
+% ---------------------------------------
+% B.6.2 Supplementary spatial figures (QoS + correlation views)
+% ---------------------------------------
+
+\subsubsection{Supplementary spatial figures (QoS and correlation views)}
+\label{app:ch4_b6_t6_supp_figs}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/heatmap_dl_udp_jitter_ms.png}
+  \caption{T6 supplementary heatmap: DL UDP jitter (ms) across band and distance. This visualization complements the loss-versus-distance trend by showing where timing instability grows as the spatial operating regime becomes margin-limited.}
+  \label{fig:app_t6_heatmap_dl_jitter}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/line_dl_udp_jitter_vs_distance.png}
+  \caption{T6 supplementary trend: DL UDP jitter (ms) versus distance (band overlays). This plot provides a direct distance-domain view of timing variability, complementing the DL loss-versus-distance curve in the main chapter.}
+  \label{fig:app_t6_line_dl_jitter_vs_dist}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/line_ul_udp_loss_vs_distance.png}
+  \caption{T6 supplementary trend: UL UDP loss (\%) versus distance (band overlays). This figure complements the main-chapter DL loss trend by documenting the corresponding uplink reliability symptom under the same spatial sweep.}
+  \label{fig:app_t6_line_ul_loss_vs_dist}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/line_ul_udp_jitter_vs_distance.png}
+  \caption{T6 supplementary trend: UL UDP jitter (ms) versus distance (band overlays). The UL timing-instability view is reported for completeness and to support bidirectional QoS discussion when needed.}
+  \label{fig:app_t6_line_ul_jitter_vs_dist}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/line_rssi_vs_distance.png}
+  \caption{T6 supplementary trend: RSSI (dBm) versus distance (band overlays). This figure provides a compact one-dimensional view of the same coverage proxy summarized as a heatmap in the main chapter.}
+  \label{fig:app_t6_line_rssi_vs_dist}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/U7pro/scatter_ul_vs_rssi.png}
+  \caption{T6 supplementary correlation view: achieved UL throughput versus RSSI, with band encoding. This plot supports the interpretation that RSSI alone does not fully determine delivered throughput across bands and that band-specific operating points and adaptation effects shape the throughput envelope.}
+  \label{fig:app_t6_scatter_ul_vs_rssi}
+\end{figure}
+
+\paragraph{Interpretation boundary.}
+As in the main chapter, the appendix figures are interpreted conservatively: they document \emph{observable associations} between spatial link margin (RSSI) and
+end-to-end performance indicators (throughput, loss, and jitter) under the configured probing conditions. They are not used to attribute causality to any single
+internal mechanism (rate-control policy, scheduler behavior, buffering, or retransmission strategy), which is not directly observable on a vendor-managed platform.
+Their value is that they provide complete, reproducible evidence for the spatial regime transitions referenced in Chapter~4 and enable independent audit of quoted values
+via Tables~\ref{tab:app_t6_spatial_rssi_ul}--\ref{tab:app_t6_spatial_udp_qos}.
 
 
 % =========================
