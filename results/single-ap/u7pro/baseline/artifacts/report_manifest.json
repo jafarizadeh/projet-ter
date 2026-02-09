@@ -1,0 +1,43 @@
+{
+  "mode": "baseline-only",
+  "input_dir": "/home/lord/projet-ter/results/single-ap/u7pro/baseline",
+  "output_dir": "/home/lord/projet-ter/results/single-ap/u7pro/baseline/artifacts",
+  "seaborn_enabled": true,
+  "tables": {
+    "baseline_summary_by_band_distance": "/home/lord/projet-ter/results/single-ap/u7pro/baseline/artifacts/tables/table_baseline_summary__by_band_distance.csv",
+    "udp_median_by_band_distance_offered": "/home/lord/projet-ter/results/single-ap/u7pro/baseline/artifacts/tables/table_udp_median__by_band_distance_offered.csv"
+  },
+  "plots": [
+    "T1_signal_violin__bands_by_distance.png",
+    "T1_phy_rate_box__bands_by_distance.png",
+    "T2_tcp_DL_bar__bands_by_distance.png",
+    "T2_tcp_UL_bar__bands_by_distance.png",
+    "T2_tcp_DL_efficiency_box__bands_by_distance.png",
+    "T2_tcp_UL_efficiency_box__bands_by_distance.png",
+    "T3_udp_throughput__bands_overlay__distance_near.png",
+    "T3_udp_throughput__bands_overlay__distance_mid.png",
+    "T3_udp_throughput__bands_overlay__distance_far.png",
+    "T3_udp_loss__bands_overlay__distance_near.png",
+    "T3_udp_loss__bands_overlay__distance_mid.png",
+    "T3_udp_loss__bands_overlay__distance_far.png",
+    "T3_udp_jitter__bands_overlay__distance_near.png",
+    "T3_udp_jitter__bands_overlay__distance_mid.png",
+    "T3_udp_jitter__bands_overlay__distance_far.png",
+    "T4_rtt_cdf__bands_overlay__distance_near.png",
+    "T4_rtt_cdf__bands_overlay__distance_mid.png",
+    "T4_rtt_cdf__bands_overlay__distance_far.png",
+    "T5_rtt_vs_throughput__bands_and_distance.png",
+    "Validity_baseline__bands_by_distance.png"
+  ],
+  "row_counts": {
+    "baseline_runs": 180,
+    "baseline_ping_samples": 59104,
+    "baseline_udp_long": 450,
+    "warnings": 4
+  },
+  "errors": [],
+  "notes": [
+    "This generator is baseline-only. Stability files are intentionally ignored.",
+    "If a plot is missing, required columns were absent or had no finite values."
+  ]
+}

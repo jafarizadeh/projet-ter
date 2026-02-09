@@ -1,0 +1,4 @@
+scenario,ap_name,band,point,run_id,scope,warning,file,prefix
+single-ap,AUT_B,2p4g,far,AUT_B_2p4g_far_r03_20260209T190120Z,baseline,iperf_missing_throughput_fields,/home/lord/projet-ter/data/raw/single-ap/baseline/AUT_B/2p4g/far/AUT_B_2p4g_far_r03_20260209T190120Z/07_iperf3_tcp_UL.json,tcp_ul
+single-ap,AUT_B,2p4g,near,AUT_B_2p4g_near_r03_20260209T152608Z,baseline,iperf_missing_throughput_fields,/home/lord/projet-ter/data/raw/single-ap/baseline/AUT_B/2p4g/near/AUT_B_2p4g_near_r03_20260209T152608Z/12_udp_100M.json,udp_100M
+single-ap,AUT_B,5g,near,AUT_B_5g_near_r05_20260209T170116Z,baseline,iperf_missing_throughput_fields,/home/lord/projet-ter/data/raw/single-ap/baseline/AUT_B/5g/near/AUT_B_5g_near_r05_20260209T170116Z/07_iperf3_tcp_UL.json,tcp_ul
