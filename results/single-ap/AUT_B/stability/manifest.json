@@ -1,0 +1,26 @@
+{
+  "generated_at_utc": "2026-02-09T21:12:03Z",
+  "defaults": {
+    "project_root": "/home/lord/projet-ter",
+    "scenario": "single-ap",
+    "stability_root": "/home/lord/projet-ter/data/raw/single-ap/stability",
+    "results_root": "/home/lord/projet-ter/results/single-ap"
+  },
+  "effective": {
+    "ap_name": "AUT_B",
+    "stability_root": "/home/lord/projet-ter/data/raw/single-ap/stability",
+    "results_root": "/home/lord/projet-ter/results/single-ap",
+    "output_dir": "/home/lord/projet-ter/results/single-ap/AUT_B/stability"
+  },
+  "row_counts": {
+    "stability_chunks": 468,
+    "stability_run_summary": 6,
+    "stability_rtt_timeseries": 25134,
+    "warnings": 0
+  },
+  "notes": [
+    "Raw files are never modified.",
+    "Stability-only normalized export.",
+    "Use warnings.csv for missing/invalid artifacts."
+  ]
+}

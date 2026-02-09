@@ -1,0 +1,33 @@
+{
+  "mode": "stability-only",
+  "input_dir": "/home/lord/projet-ter/results/single-ap/u7pro/stability",
+  "output_dir": "/home/lord/projet-ter/results/single-ap/u7pro/stability/artifacts",
+  "seaborn_enabled": true,
+  "tables": {
+    "stability_chunks_summary_by_band_distance": "/home/lord/projet-ter/results/single-ap/u7pro/stability/artifacts/tables/table_stability_chunks_summary__by_band_distance.csv",
+    "stability_runs_summary_by_band_distance": "/home/lord/projet-ter/results/single-ap/u7pro/stability/artifacts/tables/table_stability_runs_summary__by_band_distance.csv",
+    "stability_rtt_summary_by_band_distance": "/home/lord/projet-ter/results/single-ap/u7pro/stability/artifacts/tables/table_stability_rtt_summary__by_band_distance.csv"
+  },
+  "plots": [
+    "S1_tp_timeseries__bands_overlay__distance_near.png",
+    "S1_tp_timeseries__bands_overlay__distance_mid.png",
+    "S1_tp_timeseries__bands_overlay__distance_far.png",
+    "S3_run_throughput_bar__bands_by_distance.png",
+    "S3_run_latency_bar__bands_by_distance.png",
+    "S4_rtt_cdf__bands_overlay__distance_near.png",
+    "S4_rtt_cdf__bands_overlay__distance_mid.png",
+    "S4_rtt_cdf__bands_overlay__distance_far.png",
+    "S5_validity_stability__bands_by_distance.png"
+  ],
+  "row_counts": {
+    "stability_chunks": 780,
+    "stability_run_summary": 10,
+    "stability_rtt_timeseries": 143655,
+    "warnings": 0
+  },
+  "errors": [],
+  "notes": [
+    "This generator is stability-only. Baseline files are intentionally ignored.",
+    "If a plot is missing, required columns were absent or had no finite values."
+  ]
+}
