@@ -1,19 +1,39 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Thesis dataset extractor for Wi-Fi baseline + stability runs.
+============================================================
+Baseline Dataset Collector (Single-AP)
+============================================================
 
-Outputs (under results/<scenario>/<ap>/<out_name>/):
-- baseline_runs.csv
-- baseline_ping_samples.csv
-- baseline_udp_long.csv
-- stability_chunks.csv
-- stability_run_summary.csv
-- stability_rtt_timeseries.csv
-- warnings.csv
-- schema.json
-- manifest.json
+This script extracts and normalizes Wi-Fi baseline measurement data
+for one AP and writes analysis-ready CSV/JSON artifacts.
+
+Default input:
+  /home/lord/projet-ter/data/raw/single-ap/baseline/<ap-name>
+
+Default output:
+  /home/lord/projet-ter/results/single-ap/<ap-name>/baseline
+
+Generated files:
+  - baseline_runs.csv
+  - baseline_ping_samples.csv
+  - baseline_udp_long.csv
+  - warnings.csv
+  - schema.json
+  - manifest.json
+
+Scope:
+  - Baseline-only extraction (no stability processing in outputs).
+  - Robust parsing of iperf3, ping, iw link/station, and validity flags.
+  - Best-effort field normalization for downstream plotting/reporting.
+
+Usage:
+  python3 collect_baseline_singleap.py --ap <ap_name>
+
+Example:
+  python3 collect_baseline_singleap.py --ap AUT_B
 """
+
 
 from __future__ import annotations
 
@@ -1067,11 +1087,7 @@ def main():
     p.add_argument("--proj-root", default=str(DEFAULT_PROJ_ROOT_PATH), help=f"Project root path (default: {DEFAULT_PROJ_ROOT_PATH})")
     p.add_argument("--scenario", default=DEFAULT_SCENARIO, help=f"Scenario name (default: {DEFAULT_SCENARIO})")
     p.add_argument("--ap", "--ap-name", dest="ap", required=True, help="AP name")
-    p.add_argument(
-        "--out-name",
-        default=f"summary_{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
-        help="Output folder name under results/<SCENARIO>/<AP_NAME>/ (default: summary_<timestamp>)",
-    )
+    
     p.add_argument("--no-ping-samples", action="store_true", help="Do not export baseline_ping_samples.csv")
 
     args = p.parse_args()
@@ -1084,9 +1100,8 @@ def main():
 
     scenario = args.scenario
     ap_name = args.ap
-    out_name = args.out_name
 
-    out_dir = proj_root / "results" / scenario / ap_name / out_name
+    out_dir = proj_root / "results" / scenario / ap_name / "baseline"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     warnings: List[Dict[str, Any]] = []
@@ -1114,7 +1129,13 @@ def main():
         {
             "generated_at_utc": utc_now_iso(),
             "defaults": {"proj_root": DEFAULT_PROJ_ROOT, "scenario": DEFAULT_SCENARIO},
-            "effective": {"proj_root": str(proj_root), "scenario": scenario, "ap_name": ap_name, "out_name": out_name},
+            "effective": {
+                "proj_root": str(proj_root),
+                "scenario": scenario,
+                "ap_name": ap_name,
+                "output_dir": str(out_dir),
+            },
+
             "row_counts": {
                 "baseline_runs": int(len(df_baseline)),
                 "baseline_ping_samples": int(len(df_ping_samples)) if not args.no_ping_samples else 0,

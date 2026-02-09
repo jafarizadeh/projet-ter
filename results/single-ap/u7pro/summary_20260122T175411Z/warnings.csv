@@ -1,5 +1,0 @@
-scenario,ap_name,band,point,run_id,scope,warning,file,prefix
-single-ap,u7pro,2p4g,far,u7pro_2p4g_far_r03_20260120T145810Z,baseline,iperf_missing_throughput_fields,/home/lord/projet-ter/data/raw/single-ap/baseline/u7pro/2p4g/far/u7pro_2p4g_far_r03_20260120T145810Z/07_iperf3_tcp_UL.json,tcp_ul
-single-ap,u7pro,2p4g,far,u7pro_2p4g_far_r03_20260120T145810Z,baseline,iperf_missing_throughput_fields,/home/lord/projet-ter/data/raw/single-ap/baseline/u7pro/2p4g/far/u7pro_2p4g_far_r03_20260120T145810Z/12_udp_200M.json,udp_200M
-single-ap,u7pro,2p4g,far,u7pro_2p4g_far_r04_20260120T150231Z,baseline,iperf_missing_throughput_fields,/home/lord/projet-ter/data/raw/single-ap/baseline/u7pro/2p4g/far/u7pro_2p4g_far_r04_20260120T150231Z/12_udp_300M.json,udp_300M
-single-ap,u7pro,5g,far,u7pro_5g_far_r02_20260121T180126Z,baseline,iperf_missing_throughput_fields,/home/lord/projet-ter/data/raw/single-ap/baseline/u7pro/5g/far/u7pro_5g_far_r02_20260121T180126Z/07_iperf3_tcp_UL.json,tcp_ul

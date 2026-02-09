@@ -1,27 +1,75 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+
 """
-summarize_heatmap.py
+summarize_heatmap_singleap.py
 
-Extract only the metrics typically needed to build heatmaps/tables for Wi-Fi test reports.
+Summarize Wi-Fi heatmap run folders for a single AP and export analysis-ready CSV files.
 
-It scans one or more run folders (each run folder is expected to contain files like:
-  00_meta.txt, 02_iw_link_before.txt, 03_station_before.txt, 07_ping_baseline_to_server.txt,
-  08_iperf3_udp_DL.json, 09_iperf3_udp_UL.json, 12_iw_link_after.txt, 13_station_after.txt,
-  14_validity_flags.txt
+Purpose
+-------
+This script extracts core radio/link, throughput, latency, and validity metrics from
+raw run folders and produces:
+  1) a long-form per-run CSV (heatmap_runs.csv),
+  2) optional pivot (matrix) CSVs for heatmap/table reporting.
 
-Outputs:
-  1) A long-form CSV with one row per run (default: heatmap_runs.csv)
-  2) Optional heatmap matrix CSVs (DL/UL) pivoted by distance x frequency
-     (default: heatmap_dl_matrix.csv / heatmap_ul_matrix.csv)
-  3) If --pivot and --metric is not dl_mbps/ul_mbps, also writes a pivot for that metric
-     (default: heatmap_<metric>_matrix.csv next to --out)
+It is designed for the single-AP workflow in this project and supports both:
+  - AP-name driven execution (recommended), and
+  - explicit path inputs.
 
-Usage examples:
-  python summarize_heatmap.py /path/to/runs --out heatmap_runs.csv
-  python summarize_heatmap.py /path/to/runs --pivot --metric dl_mbps
-  python summarize_heatmap.py /path/to/runs --pivot --metric ping_rtt_avg_ms
+Input model
+-----------
+Each run folder is expected to include files such as:
+  - 00_meta.txt
+  - 02_iw_link_before.txt
+  - 03_station_before.txt
+  - 07_ping_baseline_to_server.txt
+  - 08_iperf3_udp_DL.json
+  - 09_iperf3_udp_UL.json
+  - 12_iw_link_after.txt
+  - 13_station_after.txt
+  - 14_validity_flags.txt
+
+Run discovery rules:
+  - If input is a run directory, it is used directly.
+  - If input is a root directory, run folders are discovered recursively.
+  - If input/AP token does not exist as a path and matches an AP name pattern,
+    it is mapped to:
+      /home/lord/projet-ter/data/raw/single-ap/heatmap/<ap>
+
+CLI usage
+---------
+Recommended:
+  python3 summarize_heatmap_singleap.py --ap <ap>
+
+Also supported:
+  python3 summarize_heatmap_singleap.py <ap>
+  python3 summarize_heatmap_singleap.py /path/to/runs
+  python3 summarize_heatmap_singleap.py --ap <ap> --pivot --metric ping_rtt_avg_ms
+
+Outputs
+-------
+Long-form output:
+  --out (default: heatmap_runs.csv)
+
+Pivot outputs (when --pivot is enabled):
+  --pivot-dl-out      (default: heatmap_dl_matrix.csv)
+  --pivot-ul-out      (default: heatmap_ul_matrix.csv)
+  --pivot-metric-out  (optional; defaults to heatmap_<metric>_matrix.csv
+                       when --metric is not dl_mbps/ul_mbps)
+
+Project default output placement
+--------------------------------
+When default output names are used, outputs are written under:
+  /home/lord/projet-ter/results/single-ap/<ap>/heatmap/
+
+Notes
+-----
+- By default, invalid runs (run_valid != 1) are filtered out.
+  Use --include-invalid to keep them.
+- Pivot tables are distance × frequency (GHz) matrices with mean aggregation.
 """
+
 
 from __future__ import annotations
 
@@ -595,13 +643,20 @@ def main(argv: Optional[List[str]] = None) -> int:
         action="store_true",
         help="Include runs even if run_valid != 1",
     )
+    parser.add_argument("--ap", default="", help="AP name (e.g., AUT_B)")
+
     args = parser.parse_args(argv)
+    # Allow --ap as shorthand for positional input
+    if args.ap.strip():
+        args.inputs = [args.ap.strip()]
+
 
     # -----------------------------
     # Project defaults
     # -----------------------------
     RAW_BASE = Path("/home/lord/projet-ter/data/raw/single-ap/heatmap")
-    OUT_BASE = Path("/home/lord/projet-ter/results/heatmap/single-ap")
+    OUT_BASE = Path("/home/lord/projet-ter/results/single-ap")
+
 
     # -----------------------------
     # Normalize inputs:
@@ -644,10 +699,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     # Default output directory:
     # If user didn't override output filenames, place outputs under:
     #   OUT_BASE/<ap>/
-    # This makes "python3 summarize_heatmap.py u7pro" work out-of-the-box.
+    # This makes "python3 summarize_heatmap_singleap.py u7pro" work out-of-the-box.
     # -----------------------------
     if ap_name_for_defaults:
-        default_out_dir = OUT_BASE / ap_name_for_defaults
+        default_out_dir = OUT_BASE / ap_name_for_defaults / "heatmap"
 
         if args.out == "heatmap_runs.csv":
             args.out = str(default_out_dir / "heatmap_runs.csv")

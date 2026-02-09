@@ -2,34 +2,39 @@
 set -euo pipefail
 
 # ============================================================
-# env_probe.sh
+# env_probe.sh (final: single-file, live-network mode + band guard)
 #
 # Purpose
 # -------
-# Generates per-band env files for a given Access Point name (AP_NAME),
-# by combining:
-#   1) stable defaults from: <project_root>/env/common.env
-#   2) best-effort probed live Wi-Fi connection facts (current machine)
-#
-# IMPORTANT (fix vs old version)
-# ------------------------------
-# - Per-band SSID/BSSID are taken from common.env if provided:
-#     SSID_2P4G_DEFAULT / SSID_5G_DEFAULT / SSID_6G_DEFAULT
-#     BSSID_2P4G_DEFAULT / BSSID_5G_DEFAULT / BSSID_6G_DEFAULT (optional)
-# - Live SSID/BSSID are ONLY used for the currently connected band when
-#   per-band values are missing (to avoid copying one band into all files).
+# Generate ONE env file for the currently connected Wi-Fi network.
 #
 # Input
 # -----
-#   ./scripts/env_probe.sh <ap_name>
+#   ./scripts/env_probe.sh <ap_name> [--allow-band-mismatch]
 #
-# Outputs
-# -------
-#   <project_root>/env/generated/<ap_name>_{2p4g,5g,6g}.env
+# Output
+# ------
+#   <project_root>/env/generated/<ap_name>.env
+#
+# Behavior
+# --------
+# - Reads stable defaults from: <project_root>/env/common.env
+# - Probes live Wi-Fi facts from current machine:
+#     IFACE, SSID, BSSID, FREQ, BAND, AP gateway IP
+# - Writes a single generated env that includes common.env plus
+#   live overrides at the end.
+#
+# Safety Guard (important)
+# ------------------------
+# - Tries to infer intended band from <ap_name> (2p4g / 5g / 6g).
+# - If inferred band != live detected band:
+#     * default: FAIL and DO NOT generate file
+#     * override with --allow-band-mismatch to continue
 # ============================================================
 
-die(){ echo "ERROR: $*" >&2; exit 2; }
-need_cmd(){ command -v "$1" >/dev/null 2>&1 || die "Missing required command: $1"; }
+die() { echo "ERROR: $*" >&2; exit 2; }
+warn() { echo "WARN : $*" >&2; }
+need_cmd() { command -v "$1" >/dev/null 2>&1 || die "Missing required command: $1"; }
 
 need_cmd awk
 need_cmd sed
@@ -39,27 +44,55 @@ need_cmd iw
 need_cmd date
 need_cmd mkdir
 
-usage(){
+usage() {
   cat <<EOF
 Usage:
-  $0 <ap_name>
+  $0 <ap_name> [--allow-band-mismatch]
 
-Example:
-  $0 u7pro
+Examples:
+  $0 AUT_B_5G
+  $0 AUT_B_5G --allow-band-mismatch
 
 Reads:
   <project_root>/env/common.env
 
 Writes:
-  <project_root>/env/generated/<ap_name>_{2p4g,5g,6g}.env
+  <project_root>/env/generated/<ap_name>.env
 EOF
 }
 
-[[ $# -ge 1 ]] || { usage; exit 2; }
-[[ "${1:-}" != "-h" && "${1:-}" != "--help" ]] || { usage; exit 0; }
+# -----------------------------
+# CLI
+# -----------------------------
+ALLOW_BAND_MISMATCH=0
+AP_NAME_IN=""
 
-AP_NAME_IN="${1:-}"
-[[ -n "$AP_NAME_IN" ]] || die "ap_name is required (no default). Example: $0 u7pro"
+[[ $# -ge 1 ]] || { usage; exit 2; }
+
+while [[ $# -gt 0 ]]; do
+  case "${1:-}" in
+    -h|--help)
+      usage; exit 0
+      ;;
+    --allow-band-mismatch)
+      ALLOW_BAND_MISMATCH=1
+      shift
+      ;;
+    --*)
+      die "Unknown option: $1"
+      ;;
+    *)
+      if [[ -z "${AP_NAME_IN:-}" ]]; then
+        AP_NAME_IN="$1"
+      else
+        die "Unexpected extra argument: $1"
+      fi
+      shift
+      ;;
+  esac
+done
+
+[[ -n "${AP_NAME_IN:-}" ]] || die "ap_name is required. Example: $0 AUT_B_5G"
 
 # Resolve project root from script location: <project_root>/scripts/env_probe.sh
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -70,22 +103,26 @@ COMMON_ENV="$PROJ_ROOT/env/common.env"
 
 OUT_DIR="$PROJ_ROOT/env/generated"
 mkdir -p "$OUT_DIR"
+OUT_FILE="$OUT_DIR/${AP_NAME_IN}.env"
 
 # ---------- helpers ----------
 
-env_get_from_file(){
+# Simple .env reader (first matching key wins)
+env_get_from_file() {
   local file="$1" key="$2"
   awk -F'=' -v k="$key" '
     $0 ~ /^[[:space:]]*#/ {next}
     $0 !~ /=/ {next}
     {
-      kk=$1; sub(/^[[:space:]]+|[[:space:]]+$/,"",kk)
-      if (kk==k){
-        vv=$0; sub(/^[^=]*=/,"",vv)
-        sub(/^[[:space:]]+/,"",vv)
-        sub(/[[:space:]]+$/,"",vv)
-        gsub(/^"|"$/,"",vv)
-        gsub(/^'\''|'\''$/,"",vv)
+      kk=$1
+      sub(/^[[:space:]]+|[[:space:]]+$/, "", kk)
+      if (kk==k) {
+        vv=$0
+        sub(/^[^=]*=/, "", vv)
+        sub(/^[[:space:]]+/, "", vv)
+        sub(/[[:space:]]+$/, "", vv)
+        gsub(/^"|"$/, "", vv)
+        gsub(/^'\''|'\''$/, "", vv)
         print vv
         exit
       }
@@ -93,7 +130,7 @@ env_get_from_file(){
   ' "$file" 2>/dev/null || true
 }
 
-pick_iface(){
+pick_iface() {
   local from_common="$1"
   if [[ -n "$from_common" ]]; then
     echo "$from_common"
@@ -102,12 +139,14 @@ pick_iface(){
   iw dev 2>/dev/null | awk '$1=="Interface"{print $2; exit}' || true
 }
 
-band_from_freq(){
+band_from_freq() {
   local f="$1"
-  if [[ -z "$f" ]]; then echo ""; return; fi
+  [[ -n "${f:-}" ]] || { echo ""; return; }
+
   awk -v mhz="$f" '
-    BEGIN{
-      if (mhz>=2400 && mhz<=2500) print "2p4g";
+    BEGIN {
+      mhz += 0
+      if      (mhz>=2400 && mhz<=2500) print "2p4g";
       else if (mhz>=4900 && mhz<=5900) print "5g";
       else if (mhz>=5925 && mhz<=7125) print "6g";
       else print "";
@@ -115,83 +154,74 @@ band_from_freq(){
   '
 }
 
-default_gw_ip(){
-  ip route show default 2>/dev/null | awk '($1=="default"){for(i=1;i<=NF;i++){if($i=="via"){print $(i+1); exit}}}' || true
+# infer target band from ap_name like: AUT_B_5G, foo-2.4ghz, lab6g ...
+band_hint_from_name() {
+  local n="${1,,}"     # lowercase
+  n="$(echo "$n" | tr '.' 'p')"  # 2.4 -> 2p4 for easier matching
+
+  if echo "$n" | grep -Eq '(^|[^a-z0-9])(2p4g|24g|2p4ghz|24ghz|2g4|2\.4g|2\.4ghz)([^a-z0-9]|$)'; then
+    echo "2p4g"; return
+  fi
+  if echo "$n" | grep -Eq '(^|[^a-z0-9])(5g|5ghz)([^a-z0-9]|$)'; then
+    echo "5g"; return
+  fi
+  if echo "$n" | grep -Eq '(^|[^a-z0-9])(6g|6ghz)([^a-z0-9]|$)'; then
+    echo "6g"; return
+  fi
+  echo ""
 }
 
-per_band_key(){
-  local what="$1" band="$2"   # what: SSID or BSSID
-  case "$band" in
-    2p4g) echo "${what}_2P4G_DEFAULT" ;;
-    5g)   echo "${what}_5G_DEFAULT" ;;
-    6g)   echo "${what}_6G_DEFAULT" ;;
-    *)    echo "" ;;
-  esac
+default_gw_ip() {
+  ip route show default 2>/dev/null \
+    | awk '($1=="default"){for(i=1;i<=NF;i++){if($i=="via"){print $(i+1); exit}}}' \
+    || true
 }
 
-pick_value_for_band(){
-  local what="$1" band="$2" live_band="$3" live_val="$4"
-  local key
-  key="$(per_band_key "$what" "$band")"
-  local from_common=""
-  if [[ -n "$key" ]]; then
-    from_common="$(env_get_from_file "$COMMON_ENV" "$key")"
-  fi
-
-  # Prefer per-band value from common.env
-  if [[ -n "${from_common:-}" ]]; then
-    echo "$from_common"
-    return
-  fi
-
-  # Fallback: only use live value for the currently connected band
-  if [[ -n "${live_band:-}" && "$band" == "$live_band" && -n "${live_val:-}" ]]; then
-    echo "$live_val"
-  else
-    echo ""
-  fi
-}
-
-write_env_file(){
+write_env_file() {
   local out="$1"
-  local band="$2"
+  local ap_name="$2"
   local ssid="$3"
   local iface="$4"
   local bssid="$5"
   local ap_ip="$6"
   local freq="$7"
-  local live_band="$8"
+  local band="$8"
+  local band_hint="$9"
 
   {
     echo "# Auto-generated by scripts/env_probe.sh"
     echo "# created_utc=$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
     echo "# project_root=$PROJ_ROOT"
     echo "# source_common_env=$COMMON_ENV"
-    echo "# ap_name=$AP_NAME_IN"
-    echo "# target_band=$band"
-    echo "# probe_live_freq_mhz=${freq:-}"
-    echo "# probe_live_band_detected=${live_band:-}"
+    echo "# ap_name=$ap_name"
+    echo "# band_hint_from_name=${band_hint:-}"
+    echo "# live_freq_mhz=${freq:-}"
+    echo "# live_band_detected=${band:-}"
     echo ""
     cat "$COMMON_ENV"
     echo ""
+    echo "# ---- live overrides (current connected network) ----"
     echo "PROJ_ROOT=\"$PROJ_ROOT\""
-    echo "AP_NAME_DEFAULT=\"$AP_NAME_IN\""
-    echo "BAND=\"$band\""
-    [[ -n "$ssid"  ]] && echo "SSID_DEFAULT=\"$ssid\""   || echo "SSID_DEFAULT=\"\""
-    [[ -n "$iface" ]] && echo "IFACE_DEFAULT=\"$iface\"" || echo "IFACE_DEFAULT=\"\""
-    [[ -n "$bssid" ]] && echo "BSSID_DEFAULT=\"$bssid\"" || echo "BSSID_DEFAULT=\"\""
-    [[ -n "$ap_ip" ]] && echo "AP_IP_DEFAULT=\"$ap_ip\"" || echo "AP_IP_DEFAULT=\"\""
+    echo "AP_NAME_DEFAULT=\"$ap_name\""
+    [[ -n "$band"  ]] && echo "BAND=\"$band\""                 || echo "BAND=\"\""
+    [[ -n "$ssid"  ]] && echo "SSID_DEFAULT=\"$ssid\""         || echo "SSID_DEFAULT=\"\""
+    [[ -n "$iface" ]] && echo "IFACE_DEFAULT=\"$iface\""       || echo "IFACE_DEFAULT=\"\""
+    [[ -n "$bssid" ]] && echo "BSSID_DEFAULT=\"$bssid\""       || echo "BSSID_DEFAULT=\"\""
+    [[ -n "$ap_ip" ]] && echo "AP_IP_DEFAULT=\"$ap_ip\""       || echo "AP_IP_DEFAULT=\"\""
+    [[ -n "$freq"  ]] && echo "FREQ_MHZ_DEFAULT=\"$freq\""     || echo "FREQ_MHZ_DEFAULT=\"\""
     echo ""
     echo "# End of generated file."
   } > "$out"
 }
 
-# ---------- probe live connection (best effort) ----------
+# ---------- probe live connection ----------
 IFACE_COMMON="$(env_get_from_file "$COMMON_ENV" "IFACE_DEFAULT")"
 IFACE="$(pick_iface "$IFACE_COMMON")"
 [[ -n "$IFACE" ]] || die "Could not determine Wi-Fi interface. Set IFACE_DEFAULT in env/common.env or connect Wi-Fi."
 
 LINK="$(iw dev "$IFACE" link 2>/dev/null || true)"
+[[ -n "$LINK" ]] || die "Could not read link info from interface: $IFACE"
+
 if echo "$LINK" | grep -q "Not connected"; then
   die "Interface $IFACE is not connected to Wi-Fi. Connect first, then rerun."
 fi
@@ -202,28 +232,39 @@ FREQ_LIVE="$(awk '/freq:/{print $2; exit}' <<<"$LINK" || true)"
 BAND_LIVE="$(band_from_freq "$FREQ_LIVE" || true)"
 AP_IP_LIVE="$(default_gw_ip || true)"
 
-# ---------- generate 3 band files ----------
-for band in 2p4g 5g 6g; do
-  out_file="$OUT_DIR/${AP_NAME_IN}_${band}.env"
+# Required live fields
+[[ -n "${SSID_LIVE:-}"  ]] || die "Failed to detect SSID from live connection."
+[[ -n "${BSSID_LIVE:-}" ]] || die "Failed to detect BSSID from live connection."
 
-  SSID_FOR_BAND="$(pick_value_for_band "SSID" "$band" "$BAND_LIVE" "${SSID_LIVE:-}")"
-  BSSID_FOR_BAND="$(pick_value_for_band "BSSID" "$band" "$BAND_LIVE" "${BSSID_LIVE:-}")"
+# Optional: if gateway not found, fallback to AP_IP_DEFAULT from common.env
+if [[ -z "${AP_IP_LIVE:-}" ]]; then
+  AP_IP_LIVE="$(env_get_from_file "$COMMON_ENV" "AP_IP_DEFAULT")"
+fi
 
-  write_env_file "$out_file" "$band" "$SSID_FOR_BAND" "$IFACE" "$BSSID_FOR_BAND" \
-    "${AP_IP_LIVE:-}" "${FREQ_LIVE:-}" "${BAND_LIVE:-}"
-done
+# ---------- safety guard: ap_name band hint vs live band ----------
+BAND_HINT="$(band_hint_from_name "$AP_NAME_IN")"
+
+if [[ -n "${BAND_HINT:-}" && -n "${BAND_LIVE:-}" && "$BAND_HINT" != "$BAND_LIVE" ]]; then
+  if [[ "$ALLOW_BAND_MISMATCH" == "1" ]]; then
+    warn "Band mismatch: ap_name suggests '$BAND_HINT' but live connection is '$BAND_LIVE' (SSID='$SSID_LIVE', freq='${FREQ_LIVE:-?}' MHz)."
+    warn "Continuing because --allow-band-mismatch is set. Generated env will use LIVE band."
+  else
+    die "Band mismatch: ap_name suggests '$BAND_HINT' but live connection is '$BAND_LIVE' (SSID='$SSID_LIVE', freq='${FREQ_LIVE:-?}' MHz). File was NOT generated. Connect to correct band or pass --allow-band-mismatch."
+  fi
+fi
+
+write_env_file "$OUT_FILE" "$AP_NAME_IN" "$SSID_LIVE" "$IFACE" "$BSSID_LIVE" \
+  "${AP_IP_LIVE:-}" "${FREQ_LIVE:-}" "${BAND_LIVE:-}" "${BAND_HINT:-}"
 
 echo "== ENV GENERATION DONE =="
 echo "Project root : $PROJ_ROOT"
 echo "Common env   : $COMMON_ENV"
+echo "Output file  : $OUT_FILE"
 echo "Wi-Fi iface  : $IFACE"
 echo "SSID (live)  : ${SSID_LIVE:-}"
 echo "BSSID (live) : ${BSSID_LIVE:-}"
 echo "Freq (live)  : ${FREQ_LIVE:-}"
 echo "Band (live)  : ${BAND_LIVE:-}"
+echo "Band hint    : ${BAND_HINT:-<none>}"
 echo "AP_IP (gw)   : ${AP_IP_LIVE:-}"
-echo ""
-echo "Generated files:"
-echo " - $OUT_DIR/${AP_NAME_IN}_2p4g.env"
-echo " - $OUT_DIR/${AP_NAME_IN}_5g.env"
-echo " - $OUT_DIR/${AP_NAME_IN}_6g.env"
+echo "Strict band  : $((1-ALLOW_BAND_MISMATCH))"

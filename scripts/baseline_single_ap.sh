@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # ============================================================
-# run_single_ap.sh — Single-AP raw acquisition (T1–T5) — minimal CLI
+# baseline_single_ap.sh — Single-AP raw acquisition (T1–T5) — minimal CLI
 #
 # Purpose
 #   Run one complete “single AP” raw experiment bundle (T1–T5) for a given
@@ -9,10 +9,10 @@ set -euo pipefail
 #     <project_root>/env/generated/
 #
 # Minimal run (recommended)
-#   ./scripts/run_single_ap.sh --env-file <ap>_<band>.env --point <near|mid|far>
+#   ./scripts/baseline_single_ap.sh --env-file <ap>_<band>.env --point <near|mid|far>
 #
 # Example
-#   ./scripts/run_single_ap.sh --env-file u7pro_2p4g.env --point near
+#   ./scripts/baseline_single_ap.sh --env-file AUT.env --point near
 #
 # Inputs (read)
 #   - Env files (loaded in order):
@@ -29,7 +29,7 @@ set -euo pipefail
 #
 # Outputs (write)
 #   Raw run directory (immutable; one folder per run_id):
-#     <project_root>/data/raw/<scenario>/<ap>/<band>/<point>/<run_id>/
+#     <project_root>/data/raw/<scenario>/baseline/<ap>/<band>/<point>/<run_id>/
 #
 # Produced artifacts (core)
 #   00_meta.txt                   provenance + parameters (+ env_file path)
@@ -62,18 +62,31 @@ need_cmd(){ command -v "$1" >/dev/null 2>&1 || die "Missing required command: $1
 ts_utc(){ date -u +"%Y%m%dT%H%M%SZ"; }
 iso_utc(){ date -u --iso-8601=seconds 2>/dev/null || date -u +"%Y-%m-%dT%H:%M:%SZ"; }
 
-log(){ echo "[$(iso_utc)] $*" | tee -a "$RUN_LOG" >/dev/null; }
 cli_info(){ echo "== $* =="; }
 cli_kv(){ printf "  %-12s %s\n" "$1:" "$2"; }
+
+log(){
+  local msg="[$(iso_utc)] $*"
+  if [[ -n "${RUN_LOG:-}" ]]; then
+    echo "$msg" | tee -a "$RUN_LOG" >/dev/null
+  else
+    echo "$msg" >&2
+  fi
+}
 
 warn_or_fail(){
   local msg="$1"
   if [[ "${ERR_MODE^^}" == "FAIL" ]]; then
     die "$msg"
   else
-    echo "WARN : $msg" | tee -a "$RUN_LOG" >/dev/null
+    if [[ -n "${RUN_LOG:-}" ]]; then
+      echo "WARN : $msg" | tee -a "$RUN_LOG" >/dev/null
+    else
+      echo "WARN : $msg" >&2
+    fi
   fi
 }
+
 
 clamp_ping_interval(){
   local requested="$1"
@@ -135,6 +148,30 @@ PY
 
 derive_ssid(){ iw dev "$IFACE" link 2>/dev/null | awk -F': ' '/SSID:/{print $2; exit}' || true; }
 derive_bssid(){ iw dev "$IFACE" link 2>/dev/null | awk '/Connected to/{print $3; exit}' || true; }
+derive_freq_mhz(){ iw dev "$IFACE" link 2>/dev/null | awk '/freq:/{print $2; exit}' || true; }
+
+band_from_freq(){
+  local f="${1:-}"
+  [[ -n "$f" ]] || { echo ""; return; }
+  awk -v mhz="$f" 'BEGIN{
+    mhz += 0
+    if      (mhz>=2400 && mhz<=2500) print "2p4g";
+    else if (mhz>=4900 && mhz<=5900) print "5g";
+    else if (mhz>=5925 && mhz<=7125) print "6g";
+    else print "";
+  }'
+}
+
+normalize_band(){
+  local b="${1:-}"
+  b="$(echo "$b" | tr '[:upper:]' '[:lower:]' | tr -d ' _-')"
+  case "$b" in
+    2.4g|24g|2p4g|2ghz4|2.4ghz) echo "2p4g" ;;
+    5g|5ghz)                     echo "5g"   ;;
+    6g|6ghz)                     echo "6g"   ;;
+    *)                           echo "$b"   ;;
+  esac
+}
 
 # -----------------------------
 # Resolve project root
@@ -157,6 +194,7 @@ TAG_CLI=""
 RUNS_CLI=""
 ERR_MODE_CLI=""
 DRY_RUN_CLI=""
+STRICT_LINK_GUARD="${STRICT_LINK_GUARD:-1}"  
 
 SSID_CLI=""
 IFACE_CLI=""
@@ -192,7 +230,7 @@ Usage (minimal):
   $0 --env-file <file.env> --point <near|mid|far>
 
 Example:
-  $0 --env-file u7pro_2p4g.env --point near
+  $0 --env-file AUT.env --point near
 EOF
 }
 
@@ -289,7 +327,7 @@ SERVER_IP="${SERVER_IP:-${SERVER_IP_DEFAULT:-${IPERF_SERVER_IP:-${SERVER_HOST_IP
 IPERF_PORT="${IPERF_PORT_DEFAULT:-5201}"
 
 TAG="${TAG:-}"
-RUNS="${RUNS:-1}"
+RUNS="${RUNS:-10}"
 
 DUR_TCP="${DUR_TCP:-60}"
 PARALLEL="${PARALLEL:-4}"
@@ -323,6 +361,7 @@ POINT="$POINT_CLI"  # required and should override env always
 [[ -n "$TAG_CLI" ]] && TAG="$TAG_CLI"
 [[ -n "$RUNS_CLI" ]] && RUNS="$RUNS_CLI"
 [[ -n "$ERR_MODE_CLI" ]] && ERR_MODE="$ERR_MODE_CLI"
+ERR_MODE="${ERR_MODE^^}"
 [[ -n "$DRY_RUN_CLI" ]] && DRY_RUN="$DRY_RUN_CLI"
 
 [[ -n "$SSID_CLI" ]] && SSID="$SSID_CLI"
@@ -356,8 +395,29 @@ POINT="$POINT_CLI"  # required and should override env always
 # -----------------------------
 # Validate
 # -----------------------------
+ERR_MODE="${ERR_MODE^^}"
 [[ "$ERR_MODE" == "WARN" || "$ERR_MODE" == "FAIL" ]] || die "--err-mode must be WARN or FAIL"
-[[ -n "$BAND" && -n "$POINT" ]] || die "band/point are required"
+
+[[ -n "$POINT" ]] || die "point is required"
+
+if [[ -z "${BAND// }" ]]; then
+  # optional: derive from FREQ_MHZ_DEFAULT if available
+  if [[ -n "${FREQ_MHZ_DEFAULT:-}" ]]; then
+    if awk "BEGIN{exit !(${FREQ_MHZ_DEFAULT}>=2400 && ${FREQ_MHZ_DEFAULT}<=2500)}"; then
+      BAND="2p4g"
+    elif awk "BEGIN{exit !(${FREQ_MHZ_DEFAULT}>=4900 && ${FREQ_MHZ_DEFAULT}<=5900)}"; then
+      BAND="5g"
+    elif awk "BEGIN{exit !(${FREQ_MHZ_DEFAULT}>=5925 && ${FREQ_MHZ_DEFAULT}<=7125)}"; then
+      BAND="6g"
+    fi
+  fi
+fi
+
+if [[ -z "${BAND// }" ]]; then
+  warn_or_fail "BAND is empty; output path will use 'unknown-band'"
+  BAND="unknown-band"
+fi
+
 [[ -n "$IFACE" ]] || die "iface is required"
 [[ -n "$SSID" ]] || warn_or_fail "SSID is empty (recommended to set SSID_DEFAULT in env/generated)"
 [[ -n "$AP_IP" ]] || die "AP_IP is required (set AP_IP_DEFAULT in env/generated or AP_IP in common.env)"
@@ -394,7 +454,7 @@ fi
 # -----------------------------
 OUT_BASE="$PROJ_ROOT/data/raw/$SCENARIO/baseline/$AP_NAME/$BAND/$POINT"
 mkdir -p "$OUT_BASE"
-cli_info "RUN_SINGLE_AP (T1–T5) starting"
+cli_info "baseline_single_ap (T1–T5) starting"
 cli_kv "env-file" "$ENV_FILE"
 cli_kv "scenario" "$SCENARIO"
 cli_kv "ap" "$AP_NAME"
@@ -499,6 +559,40 @@ for ((ri=1; ri<=RUNS; ri++)); do
   } >"$RUN_DIR/01_versions.txt" 2>&1 || true
 
   run_best_effort "$RUN_DIR/02_iw_reg_get.txt" iw reg get
+
+  # ---- PRE-FLIGHT LINK GUARD ----
+  if [[ "${STRICT_LINK_GUARD}" == "1" ]]; then
+    SSID_ACTUAL_PRE="$(derive_ssid)"
+    BSSID_ACTUAL_PRE="$(derive_bssid)"
+    FREQ_ACTUAL_PRE="$(derive_freq_mhz)"
+    BAND_ACTUAL_PRE="$(band_from_freq "$FREQ_ACTUAL_PRE")"
+
+    BAND_EXPECTED_NORM="$(normalize_band "$BAND")"
+    BAND_ACTUAL_NORM="$(normalize_band "$BAND_ACTUAL_PRE")"
+
+    [[ -n "$SSID_ACTUAL_PRE" ]] || die "Preflight: interface $IFACE not connected (SSID empty)."
+    [[ -n "$BAND_ACTUAL_NORM" ]] || warn_or_fail "Preflight: could not infer live band from freq=$FREQ_ACTUAL_PRE"
+
+    # mismatch band -> fail/warn
+    if [[ -n "$BAND_EXPECTED_NORM" && -n "$BAND_ACTUAL_NORM" && "$BAND_EXPECTED_NORM" != "$BAND_ACTUAL_NORM" ]]; then
+      warn_or_fail "Preflight mismatch: expected BAND=$BAND_EXPECTED_NORM but live BAND=$BAND_ACTUAL_NORM (freq=${FREQ_ACTUAL_PRE:-?}, ssid=${SSID_ACTUAL_PRE:-?})"
+      if [[ "${ERR_MODE^^}" == "WARN" ]]; then
+        # echo "SKIPPED: band mismatch" >"$RUN_DIR/13_validity_flags.txt"
+        # continue
+        :
+      fi
+    fi
+
+    # mismatch ssid (if expected is set)
+    if [[ -n "${SSID:-}" && -n "$SSID_ACTUAL_PRE" && "$SSID_ACTUAL_PRE" != "$SSID" ]]; then
+      warn_or_fail "Preflight mismatch: expected SSID='$SSID' but live SSID='$SSID_ACTUAL_PRE'"
+    fi
+
+    # mismatch bssid (if expected is set)
+    if [[ -n "${BSSID:-}" && -n "$BSSID_ACTUAL_PRE" && "${BSSID_ACTUAL_PRE,,}" != "${BSSID,,}" ]]; then
+      warn_or_fail "Preflight mismatch: expected BSSID='$BSSID' but live BSSID='$BSSID_ACTUAL_PRE'"
+    fi
+fi
 
   # [T1]
   run_best_effort "$RUN_DIR/03_link_before.txt" iw dev "$IFACE" link
