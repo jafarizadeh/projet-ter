@@ -1,0 +1,37 @@
+{
+  "script": "plots_heatmap_singleap.py",
+  "profile": "thesis",
+  "generated_at_utc": "2026-02-09T21:16:33.405614+00:00",
+  "input_csv": "/home/lord/projet-ter/results/single-ap/AUT_B/heatmap/heatmap_runs.csv",
+  "output_dir": "/home/lord/projet-ter/results/single-ap/AUT_B/heatmap/artifacts",
+  "png_only": true,
+  "seaborn_enabled": true,
+  "row_count": 100,
+  "plots": [
+    "bar_ul_by_placement.png",
+    "line_ul_vs_distance.png",
+    "heatmap_ul_mbps.png",
+    "heatmap_dl_drop_percent.png",
+    "scatter_ul_vs_rssi.png",
+    "heatmap_signal_dbm.png",
+    "line_rssi_vs_distance.png",
+    "cdf_ping_rtt_avg_ms_near.png",
+    "cdf_ping_rtt_avg_ms_mid.png",
+    "cdf_ping_rtt_avg_ms_far.png",
+    "heatmap_ping_rtt_avg_ms.png",
+    "heatmap_dl_udp_loss_percent.png",
+    "heatmap_ul_udp_loss_percent.png",
+    "heatmap_dl_udp_jitter_ms.png",
+    "heatmap_ul_udp_jitter_ms.png",
+    "line_dl_udp_loss_vs_distance.png",
+    "line_ul_udp_loss_vs_distance.png",
+    "line_dl_udp_jitter_vs_distance.png",
+    "line_ul_udp_jitter_vs_distance.png"
+  ],
+  "errors": [],
+  "notes": [
+    "If a plot is missing, required columns were absent or had no finite values.",
+    "Read path: /home/lord/projet-ter/results/single-ap/<ap>/heatmap/heatmap_runs.csv",
+    "Write path: /home/lord/projet-ter/results/single-ap/<ap>/heatmap/artifacts"
+  ]
+}
