@@ -157,7 +157,7 @@
 \contentsline {paragraph}{Target note.}{52}{section*.60}%
 \contentsline {subsection}{\numberline {4.6.1}Near: RTT distribution under baseline vs.\ under load}{52}{subsection.4.6.1}%
 \contentsline {subsection}{\numberline {4.6.2}Mid: RTT distribution under baseline vs.\ under load}{53}{subsection.4.6.2}%
-\contentsline {subsection}{\numberline {4.6.3}Far: RTT distribution under baseline vs.\ under load}{54}{subsection.4.6.3}%
+\contentsline {subsection}{\numberline {4.6.3}Far: RTT distribution under baseline vs.\ under load}{53}{subsection.4.6.3}%
 \contentsline {paragraph}{Connection to TCP goodput (Section~\ref {sec:4-4-tcp_goodput}).}{54}{section*.61}%
 \contentsline {section}{\numberline {4.7}UDP Capacity and QoS Indicators}{55}{section.4.7}%
 \contentsline {paragraph}{Reporting conventions.}{55}{section*.62}%
@@ -170,7 +170,7 @@
 \contentsline {subsection}{\numberline {4.8.2}Tail-latency stability (RTT p95) time series}{60}{subsection.4.8.2}%
 \contentsline {section}{\numberline {4.9}Synthesis and Cross-metric Discussion}{61}{section.4.9}%
 \contentsline {subsection}{\numberline {4.9.1}S1: Band trade-offs (TCP goodput vs.\ tail latency vs.\ UDP loss/delay variation)}{62}{subsection.4.9.1}%
-\contentsline {subsection}{\numberline {4.9.2}S2: Placement sensitivity (which operating point degrades fastest with placement)}{62}{subsection.4.9.2}%
+\contentsline {subsection}{\numberline {4.9.2}S2: Placement sensitivity (which operating point degrades fastest with placement)}{63}{subsection.4.9.2}%
 \contentsline {subsection}{\numberline {4.9.3}S3: Thesis-scoped empirical guidance}{63}{subsection.4.9.3}%
 \contentsline {chapter}{\numberline {5}Single-AP: Cisco Catalyst C9115 (AUT-B)}{65}{chapter.5}%
 \contentsline {section}{\numberline {5.1}Scope and Setup}{65}{section.5.1}%
@@ -309,79 +309,79 @@
 \contentsline {paragraph}{Aggregation conventions and completeness.}{113}{section*.91}%
 \contentsline {subsection}{\numberline {B.6.1}Numeric spatial summaries (medians and IQRs)}{115}{subsection.B.6.1}%
 \contentsline {subsection}{\numberline {B.6.2}Supplementary spatial figures (QoS and correlation views)}{116}{subsection.B.6.2}%
-\contentsline {chapter}{\numberline {C}Additional Figures and Tables (AUT-B)}{122}{appendix.C}%
-\contentsline {section}{\numberline {C.1}Data validity and completeness checks}{122}{section.C.1}%
-\contentsline {section}{\numberline {C.2}Baseline context table (band $\times $ distance)}{122}{section.C.2}%
-\contentsline {subsection}{\numberline {C.2.1}Link-rate context and transport efficiency indicators}{123}{subsection.C.2.1}%
-\contentsline {subsection}{\numberline {C.2.2}Bufferbloat-style cross-metric view}{124}{subsection.C.2.2}%
-\contentsline {subsection}{\numberline {C.2.3}UDP offered-load lookup table}{125}{subsection.C.2.3}%
-\contentsline {subsection}{\numberline {C.2.4}Spatial trend supplements}{125}{subsection.C.2.4}%
-\contentsline {subsection}{\numberline {C.2.5}Analytical synthesis for Chapter~5 traceability}{126}{subsection.C.2.5}%
-\contentsline {chapter}{\numberline {D}Experimental Artifacts and Reproducibility Pipeline}{132}{appendix.D}%
-\contentsline {section}{\numberline {D.1}Purpose and Scope}{132}{section.D.1}%
-\contentsline {section}{\numberline {D.2}Pipeline Overview and Artifact Map}{132}{section.D.2}%
-\contentsline {section}{\numberline {D.3}Prerequisites and Configuration}{133}{section.D.3}%
-\contentsline {subsection}{\numberline {D.3.1}Required Tools and Runtime Environment}{133}{subsection.D.3.1}%
-\contentsline {subsection}{\numberline {D.3.2}Project Directory Layout (Conventions)}{134}{subsection.D.3.2}%
-\contentsline {subsection}{\numberline {D.3.3}Configuration Files and User-Editable Parameters}{135}{subsection.D.3.3}%
-\contentsline {section}{\numberline {D.4}Script-by-Script Documentation (Execution Contracts)}{135}{section.D.4}%
-\contentsline {subsection}{\numberline {D.4.1}\texttt {env\_probe.sh} --- Environment Capture / Per-band \texttt {.env} Generation}{135}{subsection.D.4.1}%
-\contentsline {paragraph}{Purpose.}{135}{section*.92}%
-\contentsline {paragraph}{Inputs.}{136}{section*.93}%
-\contentsline {paragraph}{Outputs.}{136}{section*.94}%
-\contentsline {paragraph}{How to run.}{136}{section*.95}%
-\contentsline {paragraph}{Key options.}{136}{section*.96}%
-\contentsline {paragraph}{Failure modes / QC semantics.}{136}{section*.97}%
-\contentsline {paragraph}{Notes for reproducibility.}{136}{section*.98}%
-\contentsline {subsection}{\numberline {D.4.2}\texttt {run\_single\_ap.sh} --- Single-AP Raw Acquisition (Tests T1--T5)}{136}{subsection.D.4.2}%
-\contentsline {paragraph}{Purpose.}{136}{section*.99}%
-\contentsline {paragraph}{Inputs.}{136}{section*.100}%
-\contentsline {paragraph}{Outputs.}{137}{section*.101}%
-\contentsline {paragraph}{How to run.}{137}{section*.102}%
-\contentsline {paragraph}{Key options.}{137}{section*.103}%
-\contentsline {paragraph}{Failure modes / QC semantics.}{137}{section*.104}%
-\contentsline {paragraph}{Notes for reproducibility.}{137}{section*.105}%
-\contentsline {subsection}{\numberline {D.4.3}\texttt {stability\_runner.sh} --- Long-run Stability Raw Acquisition (Test T8)}{137}{subsection.D.4.3}%
-\contentsline {paragraph}{Purpose.}{137}{section*.106}%
-\contentsline {paragraph}{Inputs.}{138}{section*.107}%
-\contentsline {paragraph}{Outputs.}{138}{section*.108}%
-\contentsline {paragraph}{How to run.}{138}{section*.109}%
-\contentsline {paragraph}{Key options.}{138}{section*.110}%
-\contentsline {paragraph}{Failure modes / QC semantics.}{138}{section*.111}%
-\contentsline {paragraph}{Notes for reproducibility.}{138}{section*.112}%
-\contentsline {subsection}{\numberline {D.4.4}\texttt {check\_runs.sh} --- Final Quality-Control Gate (Read-only)}{138}{subsection.D.4.4}%
-\contentsline {paragraph}{Purpose.}{138}{section*.113}%
-\contentsline {paragraph}{Inputs.}{139}{section*.114}%
-\contentsline {paragraph}{Outputs.}{139}{section*.115}%
-\contentsline {paragraph}{How to run.}{139}{section*.116}%
-\contentsline {paragraph}{Key options.}{139}{section*.117}%
-\contentsline {paragraph}{Failure modes / QC semantics.}{139}{section*.118}%
-\contentsline {paragraph}{Notes for reproducibility.}{139}{section*.119}%
-\contentsline {subsection}{\numberline {D.4.5}\texttt {summarize\_results.py} --- Dataset Extraction (CSV + Schema/Manifest)}{139}{subsection.D.4.5}%
-\contentsline {paragraph}{Purpose.}{139}{section*.120}%
-\contentsline {paragraph}{Inputs.}{140}{section*.121}%
-\contentsline {paragraph}{Outputs.}{140}{section*.122}%
-\contentsline {paragraph}{How to run.}{140}{section*.123}%
-\contentsline {paragraph}{Key options.}{140}{section*.124}%
-\contentsline {paragraph}{Failure modes / QC semantics.}{140}{section*.125}%
-\contentsline {paragraph}{Notes for reproducibility.}{140}{section*.126}%
-\contentsline {subsection}{\numberline {D.4.6}\texttt {generate\_plots.py} --- Thesis Figures and Tables}{140}{subsection.D.4.6}%
-\contentsline {paragraph}{Purpose.}{140}{section*.127}%
-\contentsline {paragraph}{Inputs.}{140}{section*.128}%
-\contentsline {paragraph}{Outputs.}{140}{section*.129}%
-\contentsline {paragraph}{How to run.}{141}{section*.130}%
-\contentsline {paragraph}{Key options.}{141}{section*.131}%
-\contentsline {paragraph}{Failure modes / QC semantics.}{141}{section*.132}%
-\contentsline {paragraph}{Notes for reproducibility.}{141}{section*.133}%
-\contentsline {section}{\numberline {D.5}Naming Conventions and Data Organization}{141}{section.D.5}%
-\contentsline {subsection}{\numberline {D.5.1}Run Identifiers (\texttt {run\_id}) and Uniqueness}{141}{subsection.D.5.1}%
-\contentsline {subsection}{\numberline {D.5.2}Use of UTC Timestamps}{141}{subsection.D.5.2}%
-\contentsline {subsection}{\numberline {D.5.3}Distance Points: \texttt {near}, \texttt {mid}, \texttt {far}}{141}{subsection.D.5.3}%
-\contentsline {subsection}{\numberline {D.5.4}Raw Data Layout (Read-only Inputs)}{142}{subsection.D.5.4}%
-\contentsline {subsection}{\numberline {D.5.5}Derived Dataset Schema (Analysis-ready Outputs)}{142}{subsection.D.5.5}%
-\contentsline {section}{\numberline {D.6}Reproduction Recipe (End-to-End)}{142}{section.D.6}%
-\contentsline {paragraph}{Practical note.}{143}{section*.139}%
-\contentsline {section}{\numberline {D.7}Limitations, Practical Considerations, and Ethical Notes}{143}{section.D.7}%
-\contentsline {subsection}{\numberline {D.7.1}Sensitivity to the Radio Environment}{144}{subsection.D.7.1}%
-\contentsline {subsection}{\numberline {D.7.2}Best-effort Parameters and Cross-platform Variability}{144}{subsection.D.7.2}%
-\contentsline {subsection}{\numberline {D.7.3}Data and Code Availability}{144}{subsection.D.7.3}%
+\contentsline {chapter}{\numberline {C}Additional Figures and Tables (AUT-B)}{120}{appendix.C}%
+\contentsline {section}{\numberline {C.1}Data validity and completeness checks}{120}{section.C.1}%
+\contentsline {section}{\numberline {C.2}Baseline context table (band $\times $ distance)}{120}{section.C.2}%
+\contentsline {subsection}{\numberline {C.2.1}Link-rate context and transport efficiency indicators}{121}{subsection.C.2.1}%
+\contentsline {subsection}{\numberline {C.2.2}Bufferbloat-style cross-metric view}{122}{subsection.C.2.2}%
+\contentsline {subsection}{\numberline {C.2.3}UDP offered-load lookup table}{123}{subsection.C.2.3}%
+\contentsline {subsection}{\numberline {C.2.4}Spatial trend supplements}{123}{subsection.C.2.4}%
+\contentsline {subsection}{\numberline {C.2.5}Analytical synthesis for Chapter~5 traceability}{124}{subsection.C.2.5}%
+\contentsline {chapter}{\numberline {D}Experimental Artifacts and Reproducibility Pipeline}{130}{appendix.D}%
+\contentsline {section}{\numberline {D.1}Purpose and Scope}{130}{section.D.1}%
+\contentsline {section}{\numberline {D.2}Pipeline Overview and Artifact Map}{130}{section.D.2}%
+\contentsline {section}{\numberline {D.3}Prerequisites and Configuration}{131}{section.D.3}%
+\contentsline {subsection}{\numberline {D.3.1}Required Tools and Runtime Environment}{131}{subsection.D.3.1}%
+\contentsline {subsection}{\numberline {D.3.2}Project Directory Layout (Conventions)}{132}{subsection.D.3.2}%
+\contentsline {subsection}{\numberline {D.3.3}Configuration Files and User-Editable Parameters}{133}{subsection.D.3.3}%
+\contentsline {section}{\numberline {D.4}Script-by-Script Documentation (Execution Contracts)}{133}{section.D.4}%
+\contentsline {subsection}{\numberline {D.4.1}\texttt {env\_probe.sh} --- Environment Capture / Per-band \texttt {.env} Generation}{133}{subsection.D.4.1}%
+\contentsline {paragraph}{Purpose.}{133}{section*.92}%
+\contentsline {paragraph}{Inputs.}{134}{section*.93}%
+\contentsline {paragraph}{Outputs.}{134}{section*.94}%
+\contentsline {paragraph}{How to run.}{134}{section*.95}%
+\contentsline {paragraph}{Key options.}{134}{section*.96}%
+\contentsline {paragraph}{Failure modes / QC semantics.}{134}{section*.97}%
+\contentsline {paragraph}{Notes for reproducibility.}{134}{section*.98}%
+\contentsline {subsection}{\numberline {D.4.2}\texttt {run\_single\_ap.sh} --- Single-AP Raw Acquisition (Tests T1--T5)}{134}{subsection.D.4.2}%
+\contentsline {paragraph}{Purpose.}{134}{section*.99}%
+\contentsline {paragraph}{Inputs.}{134}{section*.100}%
+\contentsline {paragraph}{Outputs.}{135}{section*.101}%
+\contentsline {paragraph}{How to run.}{135}{section*.102}%
+\contentsline {paragraph}{Key options.}{135}{section*.103}%
+\contentsline {paragraph}{Failure modes / QC semantics.}{135}{section*.104}%
+\contentsline {paragraph}{Notes for reproducibility.}{135}{section*.105}%
+\contentsline {subsection}{\numberline {D.4.3}\texttt {stability\_runner.sh} --- Long-run Stability Raw Acquisition (Test T8)}{135}{subsection.D.4.3}%
+\contentsline {paragraph}{Purpose.}{135}{section*.106}%
+\contentsline {paragraph}{Inputs.}{136}{section*.107}%
+\contentsline {paragraph}{Outputs.}{136}{section*.108}%
+\contentsline {paragraph}{How to run.}{136}{section*.109}%
+\contentsline {paragraph}{Key options.}{136}{section*.110}%
+\contentsline {paragraph}{Failure modes / QC semantics.}{136}{section*.111}%
+\contentsline {paragraph}{Notes for reproducibility.}{136}{section*.112}%
+\contentsline {subsection}{\numberline {D.4.4}\texttt {check\_runs.sh} --- Final Quality-Control Gate (Read-only)}{136}{subsection.D.4.4}%
+\contentsline {paragraph}{Purpose.}{136}{section*.113}%
+\contentsline {paragraph}{Inputs.}{137}{section*.114}%
+\contentsline {paragraph}{Outputs.}{137}{section*.115}%
+\contentsline {paragraph}{How to run.}{137}{section*.116}%
+\contentsline {paragraph}{Key options.}{137}{section*.117}%
+\contentsline {paragraph}{Failure modes / QC semantics.}{137}{section*.118}%
+\contentsline {paragraph}{Notes for reproducibility.}{137}{section*.119}%
+\contentsline {subsection}{\numberline {D.4.5}\texttt {summarize\_results.py} --- Dataset Extraction (CSV + Schema/Manifest)}{137}{subsection.D.4.5}%
+\contentsline {paragraph}{Purpose.}{137}{section*.120}%
+\contentsline {paragraph}{Inputs.}{138}{section*.121}%
+\contentsline {paragraph}{Outputs.}{138}{section*.122}%
+\contentsline {paragraph}{How to run.}{138}{section*.123}%
+\contentsline {paragraph}{Key options.}{138}{section*.124}%
+\contentsline {paragraph}{Failure modes / QC semantics.}{138}{section*.125}%
+\contentsline {paragraph}{Notes for reproducibility.}{138}{section*.126}%
+\contentsline {subsection}{\numberline {D.4.6}\texttt {generate\_plots.py} --- Thesis Figures and Tables}{138}{subsection.D.4.6}%
+\contentsline {paragraph}{Purpose.}{138}{section*.127}%
+\contentsline {paragraph}{Inputs.}{138}{section*.128}%
+\contentsline {paragraph}{Outputs.}{138}{section*.129}%
+\contentsline {paragraph}{How to run.}{139}{section*.130}%
+\contentsline {paragraph}{Key options.}{139}{section*.131}%
+\contentsline {paragraph}{Failure modes / QC semantics.}{139}{section*.132}%
+\contentsline {paragraph}{Notes for reproducibility.}{139}{section*.133}%
+\contentsline {section}{\numberline {D.5}Naming Conventions and Data Organization}{139}{section.D.5}%
+\contentsline {subsection}{\numberline {D.5.1}Run Identifiers (\texttt {run\_id}) and Uniqueness}{139}{subsection.D.5.1}%
+\contentsline {subsection}{\numberline {D.5.2}Use of UTC Timestamps}{139}{subsection.D.5.2}%
+\contentsline {subsection}{\numberline {D.5.3}Distance Points: \texttt {near}, \texttt {mid}, \texttt {far}}{139}{subsection.D.5.3}%
+\contentsline {subsection}{\numberline {D.5.4}Raw Data Layout (Read-only Inputs)}{140}{subsection.D.5.4}%
+\contentsline {subsection}{\numberline {D.5.5}Derived Dataset Schema (Analysis-ready Outputs)}{140}{subsection.D.5.5}%
+\contentsline {section}{\numberline {D.6}Reproduction Recipe (End-to-End)}{140}{section.D.6}%
+\contentsline {paragraph}{Practical note.}{141}{section*.139}%
+\contentsline {section}{\numberline {D.7}Limitations, Practical Considerations, and Ethical Notes}{141}{section.D.7}%
+\contentsline {subsection}{\numberline {D.7.1}Sensitivity to the Radio Environment}{142}{subsection.D.7.1}%
+\contentsline {subsection}{\numberline {D.7.2}Best-effort Parameters and Cross-platform Variability}{142}{subsection.D.7.2}%
+\contentsline {subsection}{\numberline {D.7.3}Data and Code Availability}{142}{subsection.D.7.3}%

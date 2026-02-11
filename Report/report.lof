@@ -59,21 +59,21 @@
 \contentsline {figure}{\numberline {B.6}{\ignorespaces RTT tail (p95) versus throughput under load, with band and placement encoding (\texttt {T5\_rtt\_vs\_throughput\_\_bands\_and\_distance}).}}{113}{figure.B.6}%
 \contentsline {figure}{\numberline {B.7}{\ignorespaces T6 supplementary heatmap: DL UDP jitter (ms) across band and distance. This complements the loss-versus-distance view by showing where timing instability grows as the link becomes margin-limited.}}{116}{figure.B.7}%
 \contentsline {figure}{\numberline {B.8}{\ignorespaces T6 supplementary trend: DL UDP jitter (ms) versus distance (band overlays).}}{117}{figure.B.8}%
-\contentsline {figure}{\numberline {B.9}{\ignorespaces T6 supplementary trend: UL UDP loss (\%) versus distance (band overlays).}}{118}{figure.B.9}%
-\contentsline {figure}{\numberline {B.10}{\ignorespaces T6 supplementary trend: UL UDP jitter (ms) versus distance (band overlays).}}{119}{figure.B.10}%
-\contentsline {figure}{\numberline {B.11}{\ignorespaces T6 supplementary trend: RSSI (dBm) versus distance (band overlays).}}{120}{figure.B.11}%
-\contentsline {figure}{\numberline {B.12}{\ignorespaces T6 supplementary correlation view: achieved UL throughput versus RSSI, with band encoding. This supports the Chapter~4 observation that RSSI alone does not fully determine delivered throughput across bands.}}{121}{figure.B.12}%
+\contentsline {figure}{\numberline {B.9}{\ignorespaces T6 supplementary trend: UL UDP loss (\%) versus distance (band overlays).}}{117}{figure.B.9}%
+\contentsline {figure}{\numberline {B.10}{\ignorespaces T6 supplementary trend: UL UDP jitter (ms) versus distance (band overlays).}}{118}{figure.B.10}%
+\contentsline {figure}{\numberline {B.11}{\ignorespaces T6 supplementary trend: RSSI (dBm) versus distance (band overlays).}}{118}{figure.B.11}%
+\contentsline {figure}{\numberline {B.12}{\ignorespaces T6 supplementary correlation view: achieved UL throughput versus RSSI, with band encoding. This supports the Chapter~4 observation that RSSI alone does not fully determine delivered throughput across bands.}}{119}{figure.B.12}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {C.1}{\ignorespaces Validity ratio for baseline runs by distance and band.}}{123}{figure.C.1}%
-\contentsline {figure}{\numberline {C.2}{\ignorespaces Validity ratio for stability chunks by distance and band.}}{123}{figure.C.2}%
-\contentsline {figure}{\numberline {C.3}{\ignorespaces PHY-rate proxy distribution across bands and placements.}}{124}{figure.C.3}%
-\contentsline {figure}{\numberline {C.4}{\ignorespaces Downlink TCP efficiency (\(\text {goodput}/\text {PHY}\)) across bands and placements.}}{125}{figure.C.4}%
-\contentsline {figure}{\numberline {C.5}{\ignorespaces Uplink TCP efficiency (\(\text {goodput}/\text {PHY}\)) across bands and placements.}}{126}{figure.C.5}%
-\contentsline {figure}{\numberline {C.6}{\ignorespaces RTT under load (\(p95\)) versus throughput under load, colored by band and marked by placement.}}{127}{figure.C.6}%
-\contentsline {figure}{\numberline {C.7}{\ignorespaces RSSI versus distance by band.}}{127}{figure.C.7}%
-\contentsline {figure}{\numberline {C.8}{\ignorespaces Uplink throughput versus RSSI, colored by band, with linear trend overlays.}}{129}{figure.C.8}%
-\contentsline {figure}{\numberline {C.9}{\ignorespaces DL UDP jitter heatmap by distance and band.}}{129}{figure.C.9}%
-\contentsline {figure}{\numberline {C.10}{\ignorespaces DL UDP jitter versus distance by band.}}{130}{figure.C.10}%
-\contentsline {figure}{\numberline {C.11}{\ignorespaces UL UDP loss versus distance by band.}}{130}{figure.C.11}%
-\contentsline {figure}{\numberline {C.12}{\ignorespaces UL UDP jitter versus distance by band.}}{131}{figure.C.12}%
+\contentsline {figure}{\numberline {C.1}{\ignorespaces Validity ratio for baseline runs by distance and band.}}{121}{figure.C.1}%
+\contentsline {figure}{\numberline {C.2}{\ignorespaces Validity ratio for stability chunks by distance and band.}}{121}{figure.C.2}%
+\contentsline {figure}{\numberline {C.3}{\ignorespaces PHY-rate proxy distribution across bands and placements.}}{122}{figure.C.3}%
+\contentsline {figure}{\numberline {C.4}{\ignorespaces Downlink TCP efficiency (\(\text {goodput}/\text {PHY}\)) across bands and placements.}}{123}{figure.C.4}%
+\contentsline {figure}{\numberline {C.5}{\ignorespaces Uplink TCP efficiency (\(\text {goodput}/\text {PHY}\)) across bands and placements.}}{124}{figure.C.5}%
+\contentsline {figure}{\numberline {C.6}{\ignorespaces RTT under load (\(p95\)) versus throughput under load, colored by band and marked by placement.}}{125}{figure.C.6}%
+\contentsline {figure}{\numberline {C.7}{\ignorespaces RSSI versus distance by band.}}{125}{figure.C.7}%
+\contentsline {figure}{\numberline {C.8}{\ignorespaces Uplink throughput versus RSSI, colored by band, with linear trend overlays.}}{127}{figure.C.8}%
+\contentsline {figure}{\numberline {C.9}{\ignorespaces DL UDP jitter heatmap by distance and band.}}{127}{figure.C.9}%
+\contentsline {figure}{\numberline {C.10}{\ignorespaces DL UDP jitter versus distance by band.}}{128}{figure.C.10}%
+\contentsline {figure}{\numberline {C.11}{\ignorespaces UL UDP loss versus distance by band.}}{128}{figure.C.11}%
+\contentsline {figure}{\numberline {C.12}{\ignorespaces UL UDP jitter versus distance by band.}}{129}{figure.C.12}%
 \addvspace {10\p@ }
