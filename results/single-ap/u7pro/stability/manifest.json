@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-02-09T21:11:51Z",
+  "generated_at_utc": "2026-02-11T07:50:42Z",
   "defaults": {
     "project_root": "/home/lord/projet-ter",
     "scenario": "single-ap",
@@ -13,9 +13,9 @@
     "output_dir": "/home/lord/projet-ter/results/single-ap/u7pro/stability"
   },
   "row_counts": {
-    "stability_chunks": 780,
-    "stability_run_summary": 10,
-    "stability_rtt_timeseries": 143655,
+    "stability_chunks": 1092,
+    "stability_run_summary": 14,
+    "stability_rtt_timeseries": 201178,
     "warnings": 0
   },
   "notes": [

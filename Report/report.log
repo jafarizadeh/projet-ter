@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.1.10)  2 FEB 2026 22:12
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.1.10)  11 FEB 2026 17:58
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -911,12 +911,12 @@ l.46 ...BSS Transition (FT)}{14}{subsection.2.4.4}
                                                   % [1
 
 ] [2] [3] [4]
-Overfull \hbox (16.14442pt too wide) in paragraph at lines 201--201
+Overfull \hbox (16.14442pt too wide) in paragraph at lines 221--221
 [][][]\T1/lmr/bx/n/14.4 I Multi-AP Eval-u-a-tion (In-ter-fer-ence, Load Dis-tri-bu-tion, Roam- 
  []
 
 [5] [6]
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 300.
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 328.
  (/usr/share/texmf/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 ) [7{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}])
@@ -930,18 +930,18 @@ Overfull \hbox (1.88074pt too wide) in paragraph at lines 11--11
 
 [9
 
-]
-Overfull \hbox (143.63864pt too wide) in paragraph at lines 37--37
+] [10]
+Overfull \hbox (143.63864pt too wide) in paragraph at lines 54--54
  [][] [][][]\T1/lmr/m/n/12 Validity ra-tio for base-line runs across bands and place-ments (\T1/lmtt/m/n/12 Validity_baseline__bands_by_distance\T1/lmr/m/n/12 ).[][] [][]  
  []
 
 
-Overfull \hbox (163.8488pt too wide) in paragraph at lines 38--38
+Overfull \hbox (163.8488pt too wide) in paragraph at lines 55--55
  [][] [][][]\T1/lmr/m/n/12 Validity ra-tio for sta-bil-ity chunks across bands and place-ments (\T1/lmtt/m/n/12 Validity_stability__bands_by_distance\T1/lmr/m/n/12 ).[][] [][]  
  []
 
 
-Overfull \hbox (136.76224pt too wide) in paragraph at lines 39--39
+Overfull \hbox (136.76224pt too wide) in paragraph at lines 56--56
  [][] [][][]\T1/lmr/m/n/12 Distribution of PHY rate proxy across bands and place-ments (\T1/lmtt/m/n/12 T1_phy_rate_box__bands_by_distance\T1/lmr/m/n/12 ).[][] [][]  
  []
 
@@ -949,17 +949,17 @@ Overfull \hbox (136.76224pt too wide) in paragraph at lines 39--39
 \tf@lof=\write6
 \openout6 = `report.lof'.
 
- [10] (./report.lot)
+ [11{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-rm.enc}] (./report.lot [12
+
+])
 \tf@lot=\write7
 \openout7 = `report.lot'.
 
- [11
+ [13] [14
 
-{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-rm.enc}] [12
+] [15
 
-] [13
-
-] [14] [15] [16{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}]
+] [16] [17] [18{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}]
 Chapter 1.
 [1
 
@@ -1098,7 +1098,7 @@ Underfull \hbox (badness 6842) in paragraph at lines 647--647
  []
 
 [15]
-<figures/related_work_concept_map.png, id=1722, 488.42474pt x 259.56975pt>
+<figures/related_work_concept_map.png, id=1841, 488.42474pt x 259.56975pt>
 File: figures/related_work_concept_map.png Graphic file (type png)
 <use figures/related_work_concept_map.png>
 Package pdftex.def Info: figures/related_work_concept_map.png  used on input line 676.
@@ -1142,13 +1142,13 @@ Chapter 3.
 [21
 
 ]
-<figures/single-topo.jpg, id=1792, 342.078pt x 205.9695pt>
+<figures/single-topo.jpg, id=1912, 342.078pt x 205.9695pt>
 File: figures/single-topo.jpg Graphic file (type jpg)
 <use figures/single-topo.jpg>
 Package pdftex.def Info: figures/single-topo.jpg  used on input line 919.
 (pdftex.def)             Requested size: 341.43307pt x 205.58868pt.
  [22 <./figures/single-topo.jpg>]
-<figures/multi-topo.jpg, id=1799, 770.88pt x 443.256pt>
+<figures/multi-topo.jpg, id=1919, 770.88pt x 443.256pt>
 File: figures/multi-topo.jpg Graphic file (type jpg)
 <use figures/multi-topo.jpg>
 Package pdftex.def Info: figures/multi-topo.jpg  used on input line 934.
@@ -1241,13 +1241,13 @@ Overfull \hbox (117.45067pt too wide) in paragraph at lines 1504--1508
  []
 
 [37] [38] [39] [40] [41]
-<figures/U7pro/T2_tcp_DL_bar__bands_by_distance.png, id=1955, 758.835pt x 397.485pt>
+<figures/U7pro/T2_tcp_DL_bar__bands_by_distance.png, id=2075, 758.835pt x 397.485pt>
 File: figures/U7pro/T2_tcp_DL_bar__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/T2_tcp_DL_bar__bands_by_distance.png>
 Package pdftex.def Info: figures/U7pro/T2_tcp_DL_bar__bands_by_distance.png  used on input line 1689.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
  [42]
-<figures/U7pro/T2_tcp_UL_bar__bands_by_distance.png, id=1964, 758.835pt x 397.485pt>
+<figures/U7pro/T2_tcp_UL_bar__bands_by_distance.png, id=2085, 758.835pt x 397.485pt>
 File: figures/U7pro/T2_tcp_UL_bar__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/T2_tcp_UL_bar__bands_by_distance.png>
 Package pdftex.def Info: figures/U7pro/T2_tcp_UL_bar__bands_by_distance.png  used on input line 1712.
@@ -1258,42 +1258,42 @@ Overfull \hbox (0.81953pt too wide) in paragraph at lines 1744--1746
  []
 
 [44 <./figures/U7pro/T2_tcp_UL_bar__bands_by_distance.png>] [45]
-<figures/U7pro/heatmap_signal_dbm.png, id=1995, 1405.25pt x 1003.75pt>
+<figures/U7pro/heatmap_signal_dbm.png, id=2114, 1405.25pt x 1003.75pt>
 File: figures/U7pro/heatmap_signal_dbm.png Graphic file (type png)
 <use figures/U7pro/heatmap_signal_dbm.png>
 Package pdftex.def Info: figures/U7pro/heatmap_signal_dbm.png  used on input line 1859.
 (pdftex.def)             Requested size: 455.24411pt x 325.1734pt.
  [46]
-<figures/U7pro/heatmap_ul_mbps.png, id=2004, 1405.25pt x 1003.75pt>
+<figures/U7pro/heatmap_ul_mbps.png, id=2123, 1405.25pt x 1003.75pt>
 File: figures/U7pro/heatmap_ul_mbps.png Graphic file (type png)
 <use figures/U7pro/heatmap_ul_mbps.png>
 Package pdftex.def Info: figures/U7pro/heatmap_ul_mbps.png  used on input line 1878.
 (pdftex.def)             Requested size: 364.19667pt x 260.14178pt.
  [47 <./figures/U7pro/heatmap_signal_dbm.png>]
-<figures/U7pro/line_ul_vs_distance.png, id=2010, 1405.25pt x 1003.75pt>
+<figures/U7pro/line_ul_vs_distance.png, id=2129, 1405.25pt x 1003.75pt>
 File: figures/U7pro/line_ul_vs_distance.png Graphic file (type png)
 <use figures/U7pro/line_ul_vs_distance.png>
 Package pdftex.def Info: figures/U7pro/line_ul_vs_distance.png  used on input line 1885.
 (pdftex.def)             Requested size: 364.19667pt x 260.14178pt.
  [48 <./figures/U7pro/heatmap_ul_mbps.png> <./figures/U7pro/line_ul_vs_distance.png>]
-<figures/U7pro/line_dl_udp_loss_vs_distance.png, id=2021, 1405.25pt x 1003.75pt>
+<figures/U7pro/line_dl_udp_loss_vs_distance.png, id=2141, 1405.25pt x 1003.75pt>
 File: figures/U7pro/line_dl_udp_loss_vs_distance.png Graphic file (type png)
 <use figures/U7pro/line_dl_udp_loss_vs_distance.png>
 Package pdftex.def Info: figures/U7pro/line_dl_udp_loss_vs_distance.png  used on input line 1917.
 (pdftex.def)             Requested size: 455.24411pt x 325.1734pt.
  [49] [50 <./figures/U7pro/line_dl_udp_loss_vs_distance.png>] [51]
-<figures/U7pro/T4_rtt_cdf__bands_overlay__distance_near.png, id=2047, 686.565pt x 419.166pt>
+<figures/U7pro/T4_rtt_cdf__bands_overlay__distance_near.png, id=2167, 686.565pt x 419.166pt>
 File: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_near.png Graphic file (type png)
 <use figures/U7pro/T4_rtt_cdf__bands_overlay__distance_near.png>
 Package pdftex.def Info: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_near.png  used on input line 1977.
 (pdftex.def)             Requested size: 455.24411pt x 277.936pt.
  [52 <./figures/U7pro/T4_rtt_cdf__bands_overlay__distance_near.png>]
-<figures/U7pro/T4_rtt_cdf__bands_overlay__distance_mid.png, id=2054, 686.565pt x 419.166pt>
+<figures/U7pro/T4_rtt_cdf__bands_overlay__distance_mid.png, id=2174, 686.565pt x 419.166pt>
 File: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_mid.png Graphic file (type png)
 <use figures/U7pro/T4_rtt_cdf__bands_overlay__distance_mid.png>
 Package pdftex.def Info: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_mid.png  used on input line 1998.
 (pdftex.def)             Requested size: 455.24411pt x 277.936pt.
-<figures/U7pro/T4_rtt_cdf__bands_overlay__distance_far.png, id=2056, 686.565pt x 419.166pt>
+<figures/U7pro/T4_rtt_cdf__bands_overlay__distance_far.png, id=2176, 686.565pt x 419.166pt>
 File: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_far.png Graphic file (type png)
 <use figures/U7pro/T4_rtt_cdf__bands_overlay__distance_far.png>
 Package pdftex.def Info: figures/U7pro/T4_rtt_cdf__bands_overlay__distance_far.png  used on input line 2019.
@@ -1304,17 +1304,17 @@ Overfull \hbox (3.85722pt too wide) in paragraph at lines 2024--2027
  []
 
 [54 <./figures/U7pro/T4_rtt_cdf__bands_overlay__distance_far.png>]
-<figures/U7pro/T3_udp_throughput__bands_overlay__distance_near.png, id=2073, 686.565pt x 397.485pt>
+<figures/U7pro/T3_udp_throughput__bands_overlay__distance_near.png, id=2194, 686.565pt x 397.485pt>
 File: figures/U7pro/T3_udp_throughput__bands_overlay__distance_near.png Graphic file (type png)
 <use figures/U7pro/T3_udp_throughput__bands_overlay__distance_near.png>
 Package pdftex.def Info: figures/U7pro/T3_udp_throughput__bands_overlay__distance_near.png  used on input line 2066.
 (pdftex.def)             Requested size: 455.24411pt x 263.56pt.
-<figures/U7pro/T3_udp_throughput__bands_overlay__distance_mid.png, id=2074, 686.565pt x 397.485pt>
+<figures/U7pro/T3_udp_throughput__bands_overlay__distance_mid.png, id=2195, 686.565pt x 397.485pt>
 File: figures/U7pro/T3_udp_throughput__bands_overlay__distance_mid.png Graphic file (type png)
 <use figures/U7pro/T3_udp_throughput__bands_overlay__distance_mid.png>
 Package pdftex.def Info: figures/U7pro/T3_udp_throughput__bands_overlay__distance_mid.png  used on input line 2073.
 (pdftex.def)             Requested size: 455.24411pt x 263.56pt.
-<figures/U7pro/T3_udp_throughput__bands_overlay__distance_far.png, id=2075, 686.565pt x 397.485pt>
+<figures/U7pro/T3_udp_throughput__bands_overlay__distance_far.png, id=2196, 686.565pt x 397.485pt>
 File: figures/U7pro/T3_udp_throughput__bands_overlay__distance_far.png Graphic file (type png)
 <use figures/U7pro/T3_udp_throughput__bands_overlay__distance_far.png>
 Package pdftex.def Info: figures/U7pro/T3_udp_throughput__bands_overlay__distance_far.png  used on input line 2080.
@@ -1324,25 +1324,25 @@ Overfull \hbox (4.95537pt too wide) in paragraph at lines 2097--2103
 \T1/lmr/m/n/12 across higher of-fered rates), while \T1/lmr/bx/n/12 2.4GHz \T1/lmr/m/n/12 be-comes the most con-strained (me-dian achieved
  []
 
-<figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png, id=2091, 686.565pt x 397.485pt>
+<figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png, id=2211, 686.565pt x 397.485pt>
 File: figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png Graphic file (type png)
 <use figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png>
 Package pdftex.def Info: figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png  used on input line 2109.
 (pdftex.def)             Requested size: 455.24411pt x 263.56pt.
 [57 <./figures/U7pro/T3_udp_throughput__bands_overlay__distance_far.png>]
-<figures/U7pro/T3_udp_jitter__bands_overlay__distance_near.png, id=2098, 686.565pt x 397.485pt>
+<figures/U7pro/T3_udp_jitter__bands_overlay__distance_near.png, id=2218, 686.565pt x 397.485pt>
 File: figures/U7pro/T3_udp_jitter__bands_overlay__distance_near.png Graphic file (type png)
 <use figures/U7pro/T3_udp_jitter__bands_overlay__distance_near.png>
 Package pdftex.def Info: figures/U7pro/T3_udp_jitter__bands_overlay__distance_near.png  used on input line 2124.
 (pdftex.def)             Requested size: 455.24411pt x 263.56pt.
  [58 <./figures/U7pro/T3_udp_loss__bands_overlay__distance_near.png>]
-<figures/U7pro/T8_tp_timeseries__bands_overlay__distance_near.png, id=2110, 758.835pt x 397.485pt>
+<figures/U7pro/T8_tp_timeseries__bands_overlay__distance_near.png, id=2230, 758.835pt x 397.485pt>
 File: figures/U7pro/T8_tp_timeseries__bands_overlay__distance_near.png Graphic file (type png)
 <use figures/U7pro/T8_tp_timeseries__bands_overlay__distance_near.png>
 Package pdftex.def Info: figures/U7pro/T8_tp_timeseries__bands_overlay__distance_near.png  used on input line 2160.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
  [59 <./figures/U7pro/T3_udp_jitter__bands_overlay__distance_near.png>]
-<figures/U7pro/T8_rtt_p95_timeseries__bands_overlay__distance_near.png, id=2118, 758.835pt x 397.485pt>
+<figures/U7pro/T8_rtt_p95_timeseries__bands_overlay__distance_near.png, id=2237, 758.835pt x 397.485pt>
 File: figures/U7pro/T8_rtt_p95_timeseries__bands_overlay__distance_near.png Graphic file (type png)
 <use figures/U7pro/T8_rtt_p95_timeseries__bands_overlay__distance_near.png>
 Package pdftex.def Info: figures/U7pro/T8_rtt_p95_timeseries__bands_overlay__distance_near.png  used on input line 2187.
@@ -1352,479 +1352,668 @@ Chapter 5.
 [65
 
 ] [66]
-Chapter 6.
-[67
+Overfull \hbox (0.93036pt too wide) in paragraph at lines 2338--2339
+[]\T1/lmr/m/n/12 Validity rules are un-changed. A run is in-valid if manda-tory ar-ti-facts are miss-ing/empty,
+ []
 
-] [68
+
+Overfull \hbox (0.5906pt too wide) in paragraph at lines 2340--2341
+\T1/lmr/m/n/12 mech-a-nisms ex-posed in open stacks are not fully ac-ces-si-ble in man-aged en-ter-prise firmware.
+ []
+
+[67] [68] [69] [70]
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_DL_bar__bands_by_distance.png, id=2301, 758.835pt x 397.485pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_DL_bar__bands_by_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_DL_bar__bands_by_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_DL_bar__bands_by_distance.png  used on input line 2414.
+(pdftex.def)             Requested size: 418.82375pt x 219.3877pt.
+ [71 <../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_DL_bar__bands_by_distance.png>]
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_UL_bar__bands_by_distance.png, id=2308, 758.835pt x 397.485pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_UL_bar__bands_by_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_UL_bar__bands_by_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_UL_bar__bands_by_distance.png  used on input line 2423.
+(pdftex.def)             Requested size: 418.82375pt x 219.3877pt.
+ [72 <../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_UL_bar__bands_by_distance.png>]
+<../results/single-ap/AUT_B/heatmap/artifacts/heatmap_signal_dbm.png, id=2316, 635.976pt x 390.258pt>
+File: ../results/single-ap/AUT_B/heatmap/artifacts/heatmap_signal_dbm.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/heatmap/artifacts/heatmap_signal_dbm.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/heatmap/artifacts/heatmap_signal_dbm.png  used on input line 2476.
+(pdftex.def)             Requested size: 400.61703pt x 245.83406pt.
+<../results/single-ap/AUT_B/heatmap/artifacts/heatmap_ul_mbps.png, id=2318, 635.976pt x 390.258pt>
+File: ../results/single-ap/AUT_B/heatmap/artifacts/heatmap_ul_mbps.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/heatmap/artifacts/heatmap_ul_mbps.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/heatmap/artifacts/heatmap_ul_mbps.png  used on input line 2485.
+(pdftex.def)             Requested size: 400.61703pt x 245.83406pt.
+ [73]
+<../results/single-ap/AUT_B/heatmap/artifacts/line_ul_vs_distance.png, id=2324, 664.5555pt x 390.258pt>
+File: ../results/single-ap/AUT_B/heatmap/artifacts/line_ul_vs_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/heatmap/artifacts/line_ul_vs_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/heatmap/artifacts/line_ul_vs_distance.png  used on input line 2494.
+(pdftex.def)             Requested size: 409.71692pt x 240.61165pt.
+<../results/single-ap/AUT_B/heatmap/artifacts/line_dl_udp_loss_vs_distance.png, id=2326, 664.5555pt x 390.258pt>
+File: ../results/single-ap/AUT_B/heatmap/artifacts/line_dl_udp_loss_vs_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/heatmap/artifacts/line_dl_udp_loss_vs_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/heatmap/artifacts/line_dl_udp_loss_vs_distance.png  used on input line 2503.
+(pdftex.def)             Requested size: 409.71692pt x 240.61165pt.
+ [74 <../results/single-ap/AUT_B/heatmap/artifacts/heatmap_signal_dbm.png>] [75 <../results/single-ap/AUT_B/heatmap/artifacts/heatmap_ul_mbps.png>]
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_near.png, id=2338, 686.565pt x 419.166pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_near.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_near.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_near.png  used on input line 2549.
+(pdftex.def)             Requested size: 409.71692pt x 250.1392pt.
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_mid.png, id=2340, 686.565pt x 419.166pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_mid.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_mid.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_mid.png  used on input line 2561.
+(pdftex.def)             Requested size: 409.71692pt x 250.1392pt.
+ [76 <../results/single-ap/AUT_B/heatmap/artifacts/line_ul_vs_distance.png>]
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_far.png, id=2349, 686.565pt x 419.166pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_far.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_far.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_far.png  used on input line 2571.
+(pdftex.def)             Requested size: 409.71692pt x 250.1392pt.
+ [77 <../results/single-ap/AUT_B/heatmap/artifacts/line_dl_udp_loss_vs_distance.png> <../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_near.png>] [78 <../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_mid.png> <../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_far.png>]
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_near.png, id=2365, 686.565pt x 397.485pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_near.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_near.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_near.png  used on input line 2595.
+(pdftex.def)             Requested size: 409.71692pt x 237.20096pt.
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_mid.png, id=2367, 686.565pt x 397.485pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_mid.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_mid.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_mid.png  used on input line 2605.
+(pdftex.def)             Requested size: 409.71692pt x 237.20096pt.
+ [79] [80 <../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_near.png> <../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_mid.png>]
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_far.png, id=2384, 686.565pt x 397.485pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_far.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_far.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_far.png  used on input line 2615.
+(pdftex.def)             Requested size: 409.71692pt x 237.20096pt.
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_loss__bands_overlay__distance_near.png, id=2386, 686.565pt x 397.485pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_loss__bands_overlay__distance_near.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_loss__bands_overlay__distance_near.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_loss__bands_overlay__distance_near.png  used on input line 2628.
+(pdftex.def)             Requested size: 409.71692pt x 237.20096pt.
+ [81 <../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_far.png>]
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_jitter__bands_overlay__distance_near.png, id=2395, 686.565pt x 397.485pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_jitter__bands_overlay__distance_near.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_jitter__bands_overlay__distance_near.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_jitter__bands_overlay__distance_near.png  used on input line 2641.
+(pdftex.def)             Requested size: 409.71692pt x 237.20096pt.
+ [82 <../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_loss__bands_overlay__distance_near.png> <../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_jitter__bands_overlay__distance_near.png>]
+<../results/single-ap/AUT_B/stability/artifacts/figures/S1_tp_timeseries__bands_overlay__distance_near.png, id=2404, 758.835pt x 404.712pt>
+File: ../results/single-ap/AUT_B/stability/artifacts/figures/S1_tp_timeseries__bands_overlay__distance_near.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/stability/artifacts/figures/S1_tp_timeseries__bands_overlay__distance_near.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/stability/artifacts/figures/S1_tp_timeseries__bands_overlay__distance_near.png  used on input line 2672.
+(pdftex.def)             Requested size: 418.82375pt x 223.37656pt.
+ [83]
+<../results/single-ap/AUT_B/stability/artifacts/figures/S1_tp_timeseries__bands_overlay__distance_far.png, id=2411, 758.835pt x 404.712pt>
+File: ../results/single-ap/AUT_B/stability/artifacts/figures/S1_tp_timeseries__bands_overlay__distance_far.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/stability/artifacts/figures/S1_tp_timeseries__bands_overlay__distance_far.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/stability/artifacts/figures/S1_tp_timeseries__bands_overlay__distance_far.png  used on input line 2684.
+(pdftex.def)             Requested size: 418.82375pt x 223.37656pt.
+ [84 <../results/single-ap/AUT_B/stability/artifacts/figures/S1_tp_timeseries__bands_overlay__distance_near.png>]
+<../results/single-ap/AUT_B/stability/artifacts/figures/S2_rtt_p95_timeseries__bands_overlay__distance_near.png, id=2422, 758.835pt x 404.712pt>
+File: ../results/single-ap/AUT_B/stability/artifacts/figures/S2_rtt_p95_timeseries__bands_overlay__distance_near.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/stability/artifacts/figures/S2_rtt_p95_timeseries__bands_overlay__distance_near.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/stability/artifacts/figures/S2_rtt_p95_timeseries__bands_overlay__distance_near.png  used on input line 2698.
+(pdftex.def)             Requested size: 418.82375pt x 223.37656pt.
+ [85 <../results/single-ap/AUT_B/stability/artifacts/figures/S1_tp_timeseries__bands_overlay__distance_far.png> <../results/single-ap/AUT_B/stability/artifacts/figures/S2_rtt_p95_timeseries__bands_overlay__distance_near.png>]
+<../results/single-ap/AUT_B/stability/artifacts/figures/S2_rtt_p95_timeseries__bands_overlay__distance_far.png, id=2432, 758.835pt x 404.712pt>
+File: ../results/single-ap/AUT_B/stability/artifacts/figures/S2_rtt_p95_timeseries__bands_overlay__distance_far.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/stability/artifacts/figures/S2_rtt_p95_timeseries__bands_overlay__distance_far.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/stability/artifacts/figures/S2_rtt_p95_timeseries__bands_overlay__distance_far.png  used on input line 2710.
+(pdftex.def)             Requested size: 418.82375pt x 223.37656pt.
+ [86 <../results/single-ap/AUT_B/stability/artifacts/figures/S2_rtt_p95_timeseries__bands_overlay__distance_far.png>] [87] [88] [89] [90
 
 ]
-Chapter 7.
+Chapter 6.
 
-Overfull \hbox (16.89407pt too wide) in paragraph at lines 2340--2340
+Overfull \hbox (16.89407pt too wide) in paragraph at lines 2791--2791
 []\T1/lmr/bx/n/17.28 Multi-AP Ex-per-i-ment IDs (shared across all AUTs) 
  []
 
-[69
+[91
 
 ]
 Overfull \vbox (161.30505pt too high) has occurred while \output is active []
 
- [70]
-Chapter 8.
+ [92]
+Chapter 7.
 
-Overfull \hbox (5.62541pt too wide) in paragraph at lines 2361--2361
+Overfull \hbox (5.62541pt too wide) in paragraph at lines 2812--2812
 []\T1/lmr/bx/n/17.28 Roaming Pro-files (R0/R1/R2) fea-si-bil-ity and con-
  []
 
-[71
+[93
+
+]
+Chapter 8.
+
+Overfull \hbox (5.62541pt too wide) in paragraph at lines 2826--2826
+[]\T1/lmr/bx/n/17.28 Roaming Pro-files (R0/R1/R2) fea-si-bil-ity and con-
+ []
+
+[94
 
 ]
 Chapter 9.
-
-Overfull \hbox (5.62541pt too wide) in paragraph at lines 2375--2375
-[]\T1/lmr/bx/n/17.28 Roaming Pro-files (R0/R1/R2) fea-si-bil-ity and con-
- []
-
-[72
+[95
 
 ]
 Chapter 10.
-
-Overfull \hbox (1.58398pt too wide) in paragraph at lines 2383--2383
-[]\T1/lmr/bx/n/17.28 Operational rec-om-men-da-tions and de-sign guide-
- []
-
-[73
+[96
 
 ]
 Chapter 11.
-[74
-
-]
-Chapter 12.
-[75
+[97
 
 ]
 Appendix A.
-[76
+[98
 
-] [77] [78]
-Overfull \hbox (101.14166pt too wide) in paragraph at lines 2549--2550
+] [99] [100]
+Overfull \hbox (101.14166pt too wide) in paragraph at lines 3000--3001
 []\T1/lmtt/m/n/12 12_udp_<rate>M.json \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 12_udp_<rate>M_err.txt \T1/lmr/m/n/12 for rates such as 50/100/200/300/400Mb/s. 
  []
 
 
-Overfull \hbox (36.52222pt too wide) in paragraph at lines 2554--2555
+Overfull \hbox (36.52222pt too wide) in paragraph at lines 3005--3006
 []\T1/lmtt/m/n/12 13_validity_flags.txt\T1/lmr/m/n/12 : run-level va-lid-ity sum-mary (e.g., \T1/lmtt/m/n/12 run_valid\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 created_utc\T1/lmr/m/n/12 ,
  []
 
-[79]
-Overfull \hbox (6.8988pt too wide) in paragraph at lines 2593--2594
+[101]
+Overfull \hbox (6.8988pt too wide) in paragraph at lines 3044--3045
 []\T1/lmtt/m/n/12 ping_under_load_to_AP.txt\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 ping_under_load_to_server.txt\T1/lmr/m/n/12 : chunk-local RTT
  []
 
-[80] [81]
-Overfull \hbox (110.5728pt too wide) in paragraph at lines 2640--2641
+[102] [103]
+Overfull \hbox (110.5728pt too wide) in paragraph at lines 3091--3092
 []\T1/lmr/m/n/12 and the fi-nal ex-ported ar-ti-fact in \T1/lmtt/m/n/12 thesis_artifacts/.../figures/ \T1/lmr/m/n/12 or \T1/lmtt/m/n/12 thesis_artifacts/.../tables/\T1/lmr/m/n/12 . 
  []
 
-[82]
-Overfull \hbox (43.67636pt too wide) in paragraph at lines 2725--2727
+[104]
+Overfull \hbox (43.67636pt too wide) in paragraph at lines 3176--3178
  []\T1/lmr/bx/n/12 Sample 4: TCP through-put probe (iperf3 JSON ex-cerpt from \T1/lmtt/b/n/12 06_iperf3_tcp_DL.json\T1/lmr/bx/n/12 ).[]
  []
 
-[83] [84]
+[105] [106]
 Appendix B.
-[85
+[107
 
 ]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 2816.
+(hyperref)                removing `math shift' on input line 3267.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\times' on input line 2816.
+(hyperref)                removing `\times' on input line 3267.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 2816.
+(hyperref)                removing `math shift' on input line 3267.
 
-<figures/U7pro/Validity_baseline__bands_by_distance.png, id=2347, 758.835pt x 397.485pt>
+<figures/U7pro/Validity_baseline__bands_by_distance.png, id=2643, 758.835pt x 397.485pt>
 File: figures/U7pro/Validity_baseline__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/Validity_baseline__bands_by_distance.png>
-Package pdftex.def Info: figures/U7pro/Validity_baseline__bands_by_distance.png  used on input line 2821.
+Package pdftex.def Info: figures/U7pro/Validity_baseline__bands_by_distance.png  used on input line 3272.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
 
-Underfull \hbox (badness 5726) in paragraph at lines 2822--2822
+Underfull \hbox (badness 5726) in paragraph at lines 3273--3273
 []\T1/lmr/m/n/12 Figure B.1: []Validity ra-tio for base-line runs across bands and place-ments
  []
 
-<figures/U7pro/Validity_stability__bands_by_distance.png, id=2349, 758.835pt x 397.485pt>
+<figures/U7pro/Validity_stability__bands_by_distance.png, id=2645, 758.835pt x 397.485pt>
 File: figures/U7pro/Validity_stability__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/Validity_stability__bands_by_distance.png>
-Package pdftex.def Info: figures/U7pro/Validity_stability__bands_by_distance.png  used on input line 2833.
+Package pdftex.def Info: figures/U7pro/Validity_stability__bands_by_distance.png  used on input line 3284.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
 
-Underfull \hbox (badness 3291) in paragraph at lines 2834--2834
+Underfull \hbox (badness 3291) in paragraph at lines 3285--3285
 []\T1/lmr/m/n/12 Figure B.2: []Validity ra-tio for sta-bil-ity chunks across bands and place-ments
  []
 
 PGFPlots: reading {tables/U7pro/table_baseline_summary__by_band_distance.csv}
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'signal_dbm'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'signal_dbm'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'signal_dbm'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'signal_dbm'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'phy_rate_mbps'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'phy_rate_mbps'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'phy_rate_mbps'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'phy_rate_mbps'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_dl_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_dl_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_dl_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_dl_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_ul_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_ul_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_ul_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'tcp_ul_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'under_load_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'under_load_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'under_load_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'under_load_goodput_mbps'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_base_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p50_ms'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p95_ms'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 3294.
 
 
-Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 2843.
+Package pgfplots Warning: Table 'tables/U7pro/table_baseline_summary__by_band_distance.csv' has non-unique column name 'ping_ul_srv_ping_p99_ms'. Only the first occurence can be accessed via column names. on input line 3294.
 
-[86 <./figures/U7pro/Validity_baseline__bands_by_distance.png>] [87 <./figures/U7pro/Validity_stability__bands_by_distance.png>]
-<figures/U7pro/T1_phy_rate_box__bands_by_distance.png, id=2364, 758.835pt x 397.485pt>
+[108 <./figures/U7pro/Validity_baseline__bands_by_distance.png>] [109 <./figures/U7pro/Validity_stability__bands_by_distance.png>]
+<figures/U7pro/T1_phy_rate_box__bands_by_distance.png, id=2660, 758.835pt x 397.485pt>
 File: figures/U7pro/T1_phy_rate_box__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/T1_phy_rate_box__bands_by_distance.png>
-Package pdftex.def Info: figures/U7pro/T1_phy_rate_box__bands_by_distance.png  used on input line 2873.
+Package pdftex.def Info: figures/U7pro/T1_phy_rate_box__bands_by_distance.png  used on input line 3324.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
 
-Underfull \hbox (badness 4673) in paragraph at lines 2874--2874
+Underfull \hbox (badness 4673) in paragraph at lines 3325--3325
 []\T1/lmr/m/n/12 Figure B.3: []Distribution of PHY rate proxy across bands and place-ments
  []
 
-[88 <./figures/U7pro/T1_phy_rate_box__bands_by_distance.png>]
-<figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png, id=2371, 758.835pt x 397.485pt>
+[110 <./figures/U7pro/T1_phy_rate_box__bands_by_distance.png>]
+<figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png, id=2667, 758.835pt x 397.485pt>
 File: figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png>
-Package pdftex.def Info: figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png  used on input line 2902.
+Package pdftex.def Info: figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png  used on input line 3353.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
-<figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png, id=2373, 758.835pt x 397.485pt>
+<figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png, id=2669, 758.835pt x 397.485pt>
 File: figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png Graphic file (type png)
 <use figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png>
-Package pdftex.def Info: figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png  used on input line 2914.
+Package pdftex.def Info: figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png  used on input line 3365.
 (pdftex.def)             Requested size: 455.24411pt x 238.46251pt.
- [89 <./figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png>]
-Overfull \hbox (3.85777pt too wide) in paragraph at lines 2924--2924
+ [111 <./figures/U7pro/T2_tcp_DL_efficiency_box__bands_by_distance.png>]
+Overfull \hbox (3.85777pt too wide) in paragraph at lines 3375--3375
 []\T1/lmr/bx/n/17.28 Cross-metric in-di-ca-tor: RTT p95 ver-sus through-
  []
 
-<figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png, id=2380, 664.5555pt x 419.166pt>
+<figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png, id=2676, 664.5555pt x 419.166pt>
 File: figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png Graphic file (type png)
 <use figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png>
-Package pdftex.def Info: figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png  used on input line 2931.
+Package pdftex.def Info: figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png  used on input line 3382.
 (pdftex.def)             Requested size: 455.24411pt x 287.15256pt.
-[90 <./figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png>]
+[112 <./figures/U7pro/T2_tcp_UL_efficiency_box__bands_by_distance.png>]
 PGFPlots: reading {tables/U7pro/table_udp_median__by_band_distance_offered.csv}
 
 
-LaTeX Warning: Float too large for page by 28.79683pt on input line 2965.
+LaTeX Warning: Float too large for page by 28.79683pt on input line 3416.
 
 
-Overfull \hbox (6.36546pt too wide) in paragraph at lines 2973--2974
+Overfull \hbox (6.36546pt too wide) in paragraph at lines 3424--3425
 \T1/lmr/m/n/12 All nu-meric sum-maries be-low are com-puted from the run-level dataset (\T1/lmtt/m/n/12 heatmap_runs.csv\T1/lmr/m/n/12 )
  []
 
-[91 <./figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png>] [92]
+[113 <./figures/U7pro/T5_rtt_vs_throughput__bands_and_distance.png>] [114]
 PGFPlots: reading {tables/U7pro/table_t6_spatial_summary__band_distance.csv}
 
-Overfull \hbox (3.07732pt too wide) in paragraph at lines 3060--3061
+Overfull \hbox (3.07732pt too wide) in paragraph at lines 3511--3512
 []\T1/lmr/m/n/12 Tables [][]B.3[][]--[][]B.4[][] pro-vide nu-meric back-ing for the spa-tial trends in Sec-tion [][]4.5[][]. RSSI/IQR
  []
 
 
-Overfull \hbox (1.35875pt too wide) in paragraph at lines 3065--3065
+Overfull \hbox (1.35875pt too wide) in paragraph at lines 3516--3516
 []\T1/lmr/bx/n/14.4 Supplementary spa-tial fig-ures (QoS and cor-re-la-tion views) 
  []
 
-<figures/U7pro/heatmap_dl_udp_jitter_ms.png, id=2403, 1405.25pt x 1003.75pt>
+<figures/U7pro/heatmap_dl_udp_jitter_ms.png, id=2699, 1405.25pt x 1003.75pt>
 File: figures/U7pro/heatmap_dl_udp_jitter_ms.png Graphic file (type png)
 <use figures/U7pro/heatmap_dl_udp_jitter_ms.png>
-Package pdftex.def Info: figures/U7pro/heatmap_dl_udp_jitter_ms.png  used on input line 3070.
+Package pdftex.def Info: figures/U7pro/heatmap_dl_udp_jitter_ms.png  used on input line 3521.
 (pdftex.def)             Requested size: 455.24411pt x 325.1734pt.
-[93]
-<figures/U7pro/line_dl_udp_jitter_vs_distance.png, id=2408, 1405.25pt x 1003.75pt>
+[115]
+<figures/U7pro/line_dl_udp_jitter_vs_distance.png, id=2704, 1405.25pt x 1003.75pt>
 File: figures/U7pro/line_dl_udp_jitter_vs_distance.png Graphic file (type png)
 <use figures/U7pro/line_dl_udp_jitter_vs_distance.png>
-Package pdftex.def Info: figures/U7pro/line_dl_udp_jitter_vs_distance.png  used on input line 3077.
+Package pdftex.def Info: figures/U7pro/line_dl_udp_jitter_vs_distance.png  used on input line 3528.
 (pdftex.def)             Requested size: 455.24411pt x 325.1734pt.
-<figures/U7pro/line_ul_udp_loss_vs_distance.png, id=2409, 1405.25pt x 1003.75pt>
+<figures/U7pro/line_ul_udp_loss_vs_distance.png, id=2705, 1405.25pt x 1003.75pt>
 File: figures/U7pro/line_ul_udp_loss_vs_distance.png Graphic file (type png)
 <use figures/U7pro/line_ul_udp_loss_vs_distance.png>
-Package pdftex.def Info: figures/U7pro/line_ul_udp_loss_vs_distance.png  used on input line 3084.
+Package pdftex.def Info: figures/U7pro/line_ul_udp_loss_vs_distance.png  used on input line 3535.
 (pdftex.def)             Requested size: 455.24411pt x 325.1734pt.
-<figures/U7pro/line_ul_udp_jitter_vs_distance.png, id=2410, 1405.25pt x 1003.75pt>
+<figures/U7pro/line_ul_udp_jitter_vs_distance.png, id=2706, 1405.25pt x 1003.75pt>
 File: figures/U7pro/line_ul_udp_jitter_vs_distance.png Graphic file (type png)
 <use figures/U7pro/line_ul_udp_jitter_vs_distance.png>
-Package pdftex.def Info: figures/U7pro/line_ul_udp_jitter_vs_distance.png  used on input line 3091.
+Package pdftex.def Info: figures/U7pro/line_ul_udp_jitter_vs_distance.png  used on input line 3542.
 (pdftex.def)             Requested size: 455.24411pt x 325.1734pt.
-<figures/U7pro/line_rssi_vs_distance.png, id=2411, 1405.25pt x 1003.75pt>
+<figures/U7pro/line_rssi_vs_distance.png, id=2707, 1405.25pt x 1003.75pt>
 File: figures/U7pro/line_rssi_vs_distance.png Graphic file (type png)
 <use figures/U7pro/line_rssi_vs_distance.png>
-Package pdftex.def Info: figures/U7pro/line_rssi_vs_distance.png  used on input line 3098.
+Package pdftex.def Info: figures/U7pro/line_rssi_vs_distance.png  used on input line 3549.
 (pdftex.def)             Requested size: 455.24411pt x 325.1734pt.
-<figures/U7pro/scatter_ul_vs_rssi.png, id=2412, 1405.25pt x 1003.75pt>
+<figures/U7pro/scatter_ul_vs_rssi.png, id=2708, 1405.25pt x 1003.75pt>
 File: figures/U7pro/scatter_ul_vs_rssi.png Graphic file (type png)
 <use figures/U7pro/scatter_ul_vs_rssi.png>
-Package pdftex.def Info: figures/U7pro/scatter_ul_vs_rssi.png  used on input line 3105.
+Package pdftex.def Info: figures/U7pro/scatter_ul_vs_rssi.png  used on input line 3556.
 (pdftex.def)             Requested size: 455.24411pt x 325.1734pt.
- [94 <./figures/U7pro/heatmap_dl_udp_jitter_ms.png>] [95 <./figures/U7pro/line_dl_udp_jitter_vs_distance.png>] [96 <./figures/U7pro/line_ul_udp_loss_vs_distance.png>] [97 <./figures/U7pro/line_ul_udp_jitter_vs_distance.png>] [98 <./figures/U7pro/line_rssi_vs_distance.png>] [99 <./figures/U7pro/scatter_ul_vs_rssi.png>]
+ [116 <./figures/U7pro/heatmap_dl_udp_jitter_ms.png>] [117 <./figures/U7pro/line_dl_udp_jitter_vs_distance.png>] [118 <./figures/U7pro/line_ul_udp_loss_vs_distance.png>] [119 <./figures/U7pro/line_ul_udp_jitter_vs_distance.png>] [120 <./figures/U7pro/line_rssi_vs_distance.png>] [121 <./figures/U7pro/scatter_ul_vs_rssi.png>]
 Appendix C.
+<../results/single-ap/AUT_B/baseline/artifacts/figures/Validity_baseline__bands_by_distance.png, id=2742, 758.835pt x 397.485pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/Validity_baseline__bands_by_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/Validity_baseline__bands_by_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/Validity_baseline__bands_by_distance.png  used on input line 3577.
+(pdftex.def)             Requested size: 386.96027pt x 202.69647pt.
+<../results/single-ap/AUT_B/stability/artifacts/figures/S5_validity_stability__bands_by_distance.png, id=2743, 758.835pt x 397.485pt>
+File: ../results/single-ap/AUT_B/stability/artifacts/figures/S5_validity_stability__bands_by_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/stability/artifacts/figures/S5_validity_stability__bands_by_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/stability/artifacts/figures/S5_validity_stability__bands_by_distance.png  used on input line 3584.
+(pdftex.def)             Requested size: 386.96027pt x 202.69647pt.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <17.28> on input line 3589.
 
-Overfull \hbox (51.10614pt too wide) in paragraph at lines 3158--3158
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 3589.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\times' on input line 3589.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 3589.
+
+
+Overfull \hbox (339.54816pt too wide) in paragraph at lines 3598--3614
+ [][] 
+ []
+
+[122
+
+] [123 <../results/single-ap/AUT_B/baseline/artifacts/figures/Validity_baseline__bands_by_distance.png> <../results/single-ap/AUT_B/stability/artifacts/figures/S5_validity_stability__bands_by_distance.png>]
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T1_phy_rate_box__bands_by_distance.png, id=2759, 758.835pt x 397.485pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T1_phy_rate_box__bands_by_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T1_phy_rate_box__bands_by_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T1_phy_rate_box__bands_by_distance.png  used on input line 3625.
+(pdftex.def)             Requested size: 400.61703pt x 209.84724pt.
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_DL_efficiency_box__bands_by_distance.png, id=2760, 758.835pt x 397.485pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_DL_efficiency_box__bands_by_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_DL_efficiency_box__bands_by_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_DL_efficiency_box__bands_by_distance.png  used on input line 3632.
+(pdftex.def)             Requested size: 400.61703pt x 209.84724pt.
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_UL_efficiency_box__bands_by_distance.png, id=2761, 758.835pt x 397.485pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_UL_efficiency_box__bands_by_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_UL_efficiency_box__bands_by_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_UL_efficiency_box__bands_by_distance.png  used on input line 3639.
+(pdftex.def)             Requested size: 400.61703pt x 209.84724pt.
+<../results/single-ap/AUT_B/baseline/artifacts/figures/T5_rtt_vs_throughput__bands_and_distance.png, id=2763, 664.5555pt x 419.166pt>
+File: ../results/single-ap/AUT_B/baseline/artifacts/figures/T5_rtt_vs_throughput__bands_and_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/baseline/artifacts/figures/T5_rtt_vs_throughput__bands_and_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/baseline/artifacts/figures/T5_rtt_vs_throughput__bands_and_distance.png  used on input line 3651.
+(pdftex.def)             Requested size: 409.71692pt x 258.43475pt.
+ [124 <../results/single-ap/AUT_B/baseline/artifacts/figures/T1_phy_rate_box__bands_by_distance.png>]
+<../results/single-ap/AUT_B/heatmap/artifacts/line_rssi_vs_distance.png, id=2776, 664.5555pt x 390.258pt>
+File: ../results/single-ap/AUT_B/heatmap/artifacts/line_rssi_vs_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/heatmap/artifacts/line_rssi_vs_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/heatmap/artifacts/line_rssi_vs_distance.png  used on input line 3721.
+(pdftex.def)             Requested size: 386.96027pt x 227.24301pt.
+<../results/single-ap/AUT_B/heatmap/artifacts/scatter_ul_vs_rssi.png, id=2777, 650.43pt x 390.258pt>
+File: ../results/single-ap/AUT_B/heatmap/artifacts/scatter_ul_vs_rssi.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/heatmap/artifacts/scatter_ul_vs_rssi.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/heatmap/artifacts/scatter_ul_vs_rssi.png  used on input line 3728.
+(pdftex.def)             Requested size: 386.96027pt x 232.17958pt.
+<../results/single-ap/AUT_B/heatmap/artifacts/heatmap_dl_udp_jitter_ms.png, id=2778, 635.976pt x 390.258pt>
+File: ../results/single-ap/AUT_B/heatmap/artifacts/heatmap_dl_udp_jitter_ms.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/heatmap/artifacts/heatmap_dl_udp_jitter_ms.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/heatmap/artifacts/heatmap_dl_udp_jitter_ms.png  used on input line 3735.
+(pdftex.def)             Requested size: 386.96027pt x 237.44963pt.
+<../results/single-ap/AUT_B/heatmap/artifacts/line_dl_udp_jitter_vs_distance.png, id=2779, 664.5555pt x 390.258pt>
+File: ../results/single-ap/AUT_B/heatmap/artifacts/line_dl_udp_jitter_vs_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/heatmap/artifacts/line_dl_udp_jitter_vs_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/heatmap/artifacts/line_dl_udp_jitter_vs_distance.png  used on input line 3742.
+(pdftex.def)             Requested size: 386.96027pt x 227.24301pt.
+<../results/single-ap/AUT_B/heatmap/artifacts/line_ul_udp_loss_vs_distance.png, id=2780, 664.5555pt x 390.258pt>
+File: ../results/single-ap/AUT_B/heatmap/artifacts/line_ul_udp_loss_vs_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/heatmap/artifacts/line_ul_udp_loss_vs_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/heatmap/artifacts/line_ul_udp_loss_vs_distance.png  used on input line 3749.
+(pdftex.def)             Requested size: 386.96027pt x 227.24301pt.
+<../results/single-ap/AUT_B/heatmap/artifacts/line_ul_udp_jitter_vs_distance.png, id=2781, 664.5555pt x 390.258pt>
+File: ../results/single-ap/AUT_B/heatmap/artifacts/line_ul_udp_jitter_vs_distance.png Graphic file (type png)
+<use ../results/single-ap/AUT_B/heatmap/artifacts/line_ul_udp_jitter_vs_distance.png>
+Package pdftex.def Info: ../results/single-ap/AUT_B/heatmap/artifacts/line_ul_udp_jitter_vs_distance.png  used on input line 3756.
+(pdftex.def)             Requested size: 386.96027pt x 227.24301pt.
+ [125 <../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_DL_efficiency_box__bands_by_distance.png>] [126 <../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_UL_efficiency_box__bands_by_distance.png>] [127 <../results/single-ap/AUT_B/baseline/artifacts/figures/T5_rtt_vs_throughput__bands_and_distance.png> <../results/single-ap/AUT_B/heatmap/artifacts/line_rssi_vs_distance.png>] [128] [129 <../results/single-ap/AUT_B/heatmap/artifacts/scatter_ul_vs_rssi.png> <../results/single-ap/AUT_B/heatmap/artifacts/heatmap_dl_udp_jitter_ms.png>] [130 <../results/single-ap/AUT_B/heatmap/artifacts/line_dl_udp_jitter_vs_distance.png> <../results/single-ap/AUT_B/heatmap/artifacts/line_ul_udp_loss_vs_distance.png>] [131 <../results/single-ap/AUT_B/heatmap/artifacts/line_ul_udp_jitter_vs_distance.png>]
+Appendix D.
+
+Overfull \hbox (51.10614pt too wide) in paragraph at lines 3816--3816
 []  \T1/lmtt/m/n/12 |     (creates per-band environment files for fixed parameters used by all runs)[] 
  []
 
-[100
+[132
 
 ]
-Overfull \hbox (75.80615pt too wide) in paragraph at lines 3158--3158
+Overfull \hbox (75.80615pt too wide) in paragraph at lines 3816--3816
 []  \T1/lmtt/m/n/12 |     (executes baseline Single-AP tests T1^^UT5; writes raw baseline run directories)[] 
  []
 
 
-Overfull \hbox (69.63115pt too wide) in paragraph at lines 3158--3158
+Overfull \hbox (69.63115pt too wide) in paragraph at lines 3816--3816
 []  \T1/lmtt/m/n/12 |     (executes long-duration stability test T8; writes time-chunked raw artifacts)[] 
  []
 
 
-Overfull \hbox (131.38118pt too wide) in paragraph at lines 3158--3158
+Overfull \hbox (131.38118pt too wide) in paragraph at lines 3816--3816
 []  \T1/lmtt/m/n/12 |     (validates raw artifacts, enforces integrity/consistency checks, emits approval status)[] 
  []
 
 
-Overfull \hbox (186.9562pt too wide) in paragraph at lines 3158--3158
+Overfull \hbox (186.9562pt too wide) in paragraph at lines 3816--3816
 []  \T1/lmtt/m/n/12 |     (parses raw artifacts, propagates validity flags, exports structured datasets + schema/manifest)[] 
  []
 
 
-Overfull \hbox (100.50616pt too wide) in paragraph at lines 3158--3158
+Overfull \hbox (100.50616pt too wide) in paragraph at lines 3816--3816
 []        \T1/lmtt/m/n/12 (builds comparative multi-band plots and summary tables; writes a report manifest)[] 
  []
 
 
-Overfull \hbox (17.70421pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 101
+Overfull \hbox (18.19223pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX D.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 133
  []
 
-[101]
-Overfull \hbox (7.17313pt too wide) in paragraph at lines 3200--3202
+[133]
+Overfull \hbox (7.17313pt too wide) in paragraph at lines 3858--3860
 \T1/lmr/m/n/12 Contains \T1/lmr/bx/n/12 ag-gre-gated QC out-puts \T1/lmr/m/n/12 pro-duced by \T1/lmtt/m/n/12 check_runs.sh \T1/lmr/m/n/12 (e.g., \T1/lmtt/m/n/12 qc_runs.tsv\T1/lmr/m/n/12 ,
  []
 
 
-Overfull \hbox (27.02397pt too wide) in paragraph at lines 3203--3205
+Overfull \hbox (27.02397pt too wide) in paragraph at lines 3861--3863
 \T1/lmr/m/n/12 Contains \T1/lmr/bx/n/12 ex-tracted datasets \T1/lmr/m/n/12 (CSV) cre-ated by \T1/lmtt/m/n/12 summarize_results.py \T1/lmr/m/n/12 from \T1/lmtt/m/n/12 data/raw\T1/lmr/m/n/12 . 
  []
 
 
-Overfull \hbox (42.8839pt too wide) in paragraph at lines 3206--3208
+Overfull \hbox (42.8839pt too wide) in paragraph at lines 3864--3866
 []\T1/lmtt/m/n/12 results/<scenario>/<ap>/thesis_artifacts_<timestamp>/figures/ \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 .../tables/ 
  []
 
 
-Overfull \hbox (17.70421pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 102
+Overfull \hbox (18.19223pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX D.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 134
  []
 
-[102]
-Overfull \hbox (5.90616pt too wide) in paragraph at lines 3234--3234
+[134]
+Overfull \hbox (6.76584pt too wide) in paragraph at lines 3892--3892
 []\T1/lmr/bx/n/17.28 Script-by-Script Doc-u-men-ta-tion (Ex-e-cu-tion Con-
  []
 
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <14.4> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 3239.
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 3897.
 
-Overfull \hbox (17.70421pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 103
+Overfull \hbox (18.19223pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX D.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 135
  []
 
-[103]
-Overfull \hbox (5.6126pt too wide) in paragraph at lines 3276--3277
+[135]
+Overfull \hbox (5.6126pt too wide) in paragraph at lines 3934--3935
  []\T1/lmr/bx/n/12 Purpose.[] \T1/lmr/m/n/12 Ex-e-cutes one com-plete base-line run bun-dle (T1--T5) for a given AP/band/mea-
  []
 
 
-Overfull \hbox (1.49675pt too wide) in paragraph at lines 3281--3282
+Overfull \hbox (1.49675pt too wide) in paragraph at lines 3939--3940
 []\T1/lmtt/m/n/12 env/generated/<ap>_<band>.env \T1/lmr/m/n/12 via \T1/lmtt/m/n/12 --env-file \T1/lmr/m/n/12 (rec-om-mend-ed/re-quired by work-
  []
 
 
-Overfull \hbox (1.27696pt too wide) in paragraph at lines 3289--3290
+Overfull \hbox (1.27696pt too wide) in paragraph at lines 3947--3948
 []\T1/lmr/m/n/12 Typical ar-ti-facts: \T1/lmtt/m/n/12 00_meta.txt\T1/lmr/m/n/12 , link/s-ta-tion snap-shots (be-fore/after), \T1/lmtt/m/n/12 iperf3 \T1/lmr/m/n/12 JSON
  []
 
 
-Overfull \hbox (10.09099pt too wide) in paragraph at lines 3289--3290
+Overfull \hbox (10.09099pt too wide) in paragraph at lines 3947--3948
 \T1/lmr/m/n/12 out-puts (and stderr), base-line and under-load ping logs, and \T1/lmtt/m/n/12 13_validity_flags.txt\T1/lmr/m/n/12 . 
  []
 
 
-Overfull \hbox (17.70421pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 104
+Overfull \hbox (18.19223pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX D.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 136
  []
 
-[104]
-Overfull \hbox (44.24898pt too wide) in paragraph at lines 3302--3303
+[136]
+Overfull \hbox (44.24898pt too wide) in paragraph at lines 3960--3961
 []\T1/lmr/m/n/12 Latency knobs: \T1/lmtt/m/n/12 --ping-baseline-count\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --ping-baseline-interval\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --ping-echo-timeout 
  []
 
 
-Overfull \hbox (66.53976pt too wide) in paragraph at lines 3303--3304
+Overfull \hbox (66.53976pt too wide) in paragraph at lines 3961--3962
 []\T1/lmr/m/n/12 Under-load knobs: \T1/lmtt/m/n/12 --ping-load-seconds\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --ping-load-interval\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --load-mode\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --load-udp-rate 
  []
 
 
-Overfull \hbox (5.88126pt too wide) in paragraph at lines 3304--3305
+Overfull \hbox (5.88126pt too wide) in paragraph at lines 3962--3963
 []\T1/lmr/m/n/12 Optional UDP sweep: \T1/lmtt/m/n/12 --enable-udp-sweep\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --udp-rates-csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --udp-sweep-seconds\T1/lmr/m/n/12 ,
  []
 
 
-Overfull \hbox (17.70421pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 105
+Overfull \hbox (18.19223pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX D.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 137
  []
 
-[105]
-Overfull \hbox (2.50272pt too wide) in paragraph at lines 3329--3331
+[137]
+Overfull \hbox (2.50272pt too wide) in paragraph at lines 3987--3989
 []\T1/lmr/m/n/12 Key ar-ti-facts: \T1/lmtt/m/n/12 timeseries/rtt_server_ping.txt\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 timeseries/chunk_index.tsv\T1/lmr/m/n/12 , 
  []
 
 
-Overfull \hbox (17.70421pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 106
+Overfull \hbox (18.19223pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX D.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 138
  []
 
-[106]
-Overfull \hbox (28.75203pt too wide) in paragraph at lines 3383--3384
+[138]
+Overfull \hbox (28.75203pt too wide) in paragraph at lines 4041--4042
 []\T1/lmr/m/n/12 Behavior: \T1/lmtt/m/n/12 --allow-warn <0|1>\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --strict-tag-match <0|1>\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --max-runs <N>\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 --auto-env
  []
 
 
-Overfull \hbox (13.76265pt too wide) in paragraph at lines 3388--3389
+Overfull \hbox (13.76265pt too wide) in paragraph at lines 4046--4047
  []\T1/lmr/bx/n/12 Failure modes / QC se-man-tics.[] \T1/lmr/m/n/12 QC emits \T1/lmtt/m/n/12 FINAL_APPROVED=0|1\T1/lmr/m/n/12 ; if \T1/lmtt/m/n/12 FINAL_APPROVED=0\T1/lmr/m/n/12 ,
  []
 
 
-Overfull \hbox (35.32648pt too wide) in paragraph at lines 3393--3393
+Overfull \hbox (36.0429pt too wide) in paragraph at lines 4051--4051
 []\T1/lmtt/b/n/14.4 summarize_results.py \T1/lmr/bx/n/14.4 --- Dataset Ex-trac-tion (CSV + Schema/-
  []
 
 
-Overfull \hbox (17.70421pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 107
+Overfull \hbox (18.19223pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX D.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 139
  []
 
-[107]
-Overfull \hbox (54.80579pt too wide) in paragraph at lines 3409--3410
+[139]
+Overfull \hbox (54.80579pt too wide) in paragraph at lines 4067--4068
 []\T1/lmtt/m/n/12 baseline_runs.csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 baseline_ping_samples.csv \T1/lmr/m/n/12 (op-tional), \T1/lmtt/m/n/12 baseline_udp_long.csv 
  []
 
 
-Overfull \hbox (63.02783pt too wide) in paragraph at lines 3410--3411
+Overfull \hbox (63.02783pt too wide) in paragraph at lines 4068--4069
 []\T1/lmtt/m/n/12 stability_chunks.csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 stability_run_summary.csv\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 stability_rtt_timeseries.csv 
  []
 
 
-Overfull \hbox (45.12488pt too wide) in paragraph at lines 3426--3427
+Overfull \hbox (45.12488pt too wide) in paragraph at lines 4084--4085
  []\T1/lmr/bx/n/12 Failure modes / QC se-man-tics.[] \T1/lmr/m/n/12 Miss-ing/un-parseable ar-ti-facts are sur-faced via \T1/lmtt/m/n/12 warnings.csv\T1/lmr/m/n/12 ;
  []
 
 
-Overfull \hbox (17.70421pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 108
+Overfull \hbox (18.19223pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX D.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 140
  []
 
-[108]
-Overfull \hbox (20.04517pt too wide) in paragraph at lines 3480--3481
+[140]
+Overfull \hbox (20.04517pt too wide) in paragraph at lines 4138--4139
 \T1/lmr/m/n/12 Identifiers are parsed where pos-si-ble to re-cover fields such as \T1/lmtt/m/n/12 band\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 point\T1/lmr/m/n/12 , and \T1/lmtt/m/n/12 timestamp_utc\T1/lmr/m/n/12 .
  []
 
 
-Overfull \hbox (17.70421pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 109
+Overfull \hbox (18.19223pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX D.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 141
  []
 
-[109]
-Overfull \hbox (1.33672pt too wide) in paragraph at lines 3498--3501
+[141]
+Overfull \hbox (1.33672pt too wide) in paragraph at lines 4156--4159
 \T1/lmr/m/n/12 with chun-ked ar-ti-facts un-der \T1/lmtt/m/n/12 timeseries/ \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 timeseries/chunks/chunk__####/\T1/lmr/m/n/12 . 
  []
 
 
-Overfull \hbox (17.70421pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 110
+Overfull \hbox (18.19223pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX D.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 142
  []
 
-[110]
-Overfull \hbox (44.8592pt too wide) in paragraph at lines 3574--3575
+[142]
+Overfull \hbox (44.8592pt too wide) in paragraph at lines 4232--4233
 \T1/lmr/m/n/12 channel con-tention, DFS-induced chan-nel moves (no-tably in 5 GHz), and spa-tial multipath/human-
  []
 
 
-Overfull \hbox (17.70421pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 111
+Overfull \hbox (18.19223pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX D.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 143
  []
 
-[111] (./report.bbl
-Overfull \hbox (17.70421pt too wide) has occurred while \output is active
-\T1/lmr/m/sl/12 APPENDIX C.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 112
+[143] (./report.bbl
+Overfull \hbox (18.19223pt too wide) has occurred while \output is active
+\T1/lmr/m/sl/12 APPENDIX D.  EXPERIMENTAL ARTIFACTS AND REPRODUCIBILITY PIPELINE \T1/lmr/m/n/12 144
  []
 
-[112]
+[144]
 Underfull \hbox (badness 3646) in paragraph at lines 4--6
 []\T1/lmr/m/n/12 Ieee stan-dard for in-for-ma-tion technology---telecommunications and in-for-ma-
  []
@@ -1844,9 +2033,9 @@ Underfull \hbox (badness 3646) in paragraph at lines 19--21
 []\T1/lmr/m/n/12 Ieee stan-dard for in-for-ma-tion technology---telecommunications and in-for-ma-
  []
 
-[113
+[145
 
-] [114]) [115] (./report.aux)
+] [146]) [147] (./report.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -1856,21 +2045,21 @@ L3 programming layer <2024-01-22>
 LaTeX Warning: There were multiply-defined labels.
 
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: 98B9EA4B68776B0CBD51DF2A068C2BDB;67998.
+(rerunfilecheck)             Checksum: E7749645A728F0F9389E3BD14D0B3B1C;69947.
  ) 
 Here is how much of TeX's memory you used:
- 42372 strings out of 476071
- 1003435 string characters out of 5792444
- 2172975 words of memory out of 5000000
- 63020 multiletter control sequences out of 15000+600000
- 681813 words of font info for 116 fonts, out of 8000000 for 9000
+ 42747 strings out of 476071
+ 1026389 string characters out of 5792444
+ 2173975 words of memory out of 5000000
+ 63294 multiletter control sequences out of 15000+600000
+ 688791 words of font info for 122 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  114i,13n,121p,1293b,2414s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbxi10.pfb></usr/share/texmf/fonts/type1/public/lm/lmex10.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi10.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi12.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi8.pfb></usr/share/texmf/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr12.pfb></usr/share/texmf/fonts/type1/public/lm/lmr17.pfb></usr/share/texmf/fonts/type1/public/lm/lmr7.pfb></usr/share/texmf/fonts/type1/public/lm/lmr8.pfb></usr/share/texmf/fonts/type1/public/lm/lmri10.pfb></usr/share/texmf/fonts/type1/public/lm/lmri12.pfb></usr/share/texmf/fonts/type1/public/lm/lmro12.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtk10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/zapfding/uzdr.pfb>
-Output written on report.pdf (132 pages, 3960245 bytes).
+Output written on report.pdf (166 pages, 7368111 bytes).
 PDF statistics:
- 2817 PDF objects out of 2984 (max. 8388607)
- 2548 compressed objects within 26 object streams
- 691 named destinations out of 1000 (max. 500000)
- 2200 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 3213 PDF objects out of 3580 (max. 8388607)
+ 2847 compressed objects within 29 object streams
+ 791 named destinations out of 1000 (max. 500000)
+ 2398 words of extra memory for PDF output out of 10000 (max. 10000000)
 

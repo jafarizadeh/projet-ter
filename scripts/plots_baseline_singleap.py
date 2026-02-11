@@ -424,7 +424,7 @@ def plot_T1_signal_comparative(df: pd.DataFrame, out: Path) -> Optional[str]:
     ax.set_ylabel("Signal (dBm)")
     if HAVE_SEABORN:
         ax.legend(title="Band", loc="best")
-    fn = "T1_signal_violin__bands_by_distance.png"
+    fn = "B1_signal_violin__bands_by_distance.png"
     safe_save(fig, out / fn)
     return fn
 
@@ -465,7 +465,7 @@ def plot_T1_phy_rate_comparative(df: pd.DataFrame, out: Path) -> Optional[str]:
     ax.set_ylabel("PHY rate (Mbps)")
     if HAVE_SEABORN:
         ax.legend(title="Band", loc="best")
-    fn = "T1_phy_rate_box__bands_by_distance.png"
+    fn = "B1_phy_rate_box__bands_by_distance.png"
     safe_save(fig, out / fn)
     return fn
 
@@ -510,7 +510,7 @@ def plot_T2_tcp_comparative(df: pd.DataFrame, out: Path) -> List[str]:
         ax.set_xlabel("Distance")
         ax.set_ylabel("Goodput (Mbps)")
         ax.legend(title="Band", loc="best")
-        fn = f"T2_tcp_{ttl}_bar__bands_by_distance.png"
+        fn = f"B2_tcp_{ttl}_bar__bands_by_distance.png"
         safe_save(fig, out / fn)
         outs.append(fn)
 
@@ -546,7 +546,7 @@ def plot_T2_tcp_comparative(df: pd.DataFrame, out: Path) -> List[str]:
             ax.set_ylabel("Efficiency (ratio)")
             if HAVE_SEABORN:
                 ax.legend(title="Band", loc="best")
-            fn = f"T2_tcp_{ttl}_efficiency_box__bands_by_distance.png"
+            fn = f"B2_tcp_{ttl}_efficiency_box__bands_by_distance.png"
             safe_save(fig, out / fn)
             outs.append(fn)
 
@@ -569,9 +569,9 @@ def plot_T3_udp_comparative(df_udp: pd.DataFrame, out: Path) -> List[str]:
         return outs
 
     metrics = [
-        ("measured_mbps", "Measured throughput (Mbps)", "T3_udp_throughput__bands_overlay"),
-        ("loss_percent", "Loss (%)", "T3_udp_loss__bands_overlay"),
-        ("jitter_ms", "Jitter (ms)", "T3_udp_jitter__bands_overlay"),
+        ("measured_mbps", "Measured throughput (Mbps)", "B3_udp_throughput__bands_overlay"),
+        ("loss_percent", "Loss (%)", "B3_udp_loss__bands_overlay"),
+        ("jitter_ms", "Jitter (ms)", "B3_udp_jitter__bands_overlay"),
     ]
 
     for col, ylabel, basefn in metrics:
@@ -654,7 +654,7 @@ def plot_T4_latency_cdf_comparative(df_ping: pd.DataFrame, out: Path) -> List[st
         ax.set_xlabel("RTT (ms)")
         ax.set_ylabel("CDF")
         ax.legend(loc="lower right", fontsize=9)
-        fn = f"T4_rtt_cdf__bands_overlay__distance_{dist}.png"
+        fn = f"B4_rtt_cdf__bands_overlay__distance_{dist}.png"
         safe_save(fig, out / fn)
         outs.append(fn)
 
@@ -704,7 +704,7 @@ def plot_T5_bufferbloat_comparative(df: pd.DataFrame, out: Path) -> Optional[str
     ax.set_xlabel("Throughput under load (Mbps)")
     ax.set_ylabel(f"RTT under load (ms) [{rtt_col}]")
     ax.legend(loc="best", fontsize=9)
-    fn = "T5_rtt_vs_throughput__bands_and_distance.png"
+    fn = "B5_rtt_vs_throughput__bands_and_distance.png"
     safe_save(fig, out / fn)
     return fn
 
@@ -742,7 +742,7 @@ def plot_validity_baseline(df_base: pd.DataFrame, out: Path) -> Optional[str]:
     ax.set_xlabel("Distance")
     ax.set_ylabel("Valid / Total")
     ax.legend(title="Band", loc="best")
-    fn = "Validity_baseline__bands_by_distance.png"
+    fn = "B6_validity_baseline__bands_by_distance.png"
     safe_save(fig, out / fn)
     return fn
 

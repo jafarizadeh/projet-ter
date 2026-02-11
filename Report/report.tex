@@ -2283,43 +2283,494 @@ platform (AUT-A) under explicitly documented configuration (channel/width/power,
 %======================================================
 % Chapter 5 — Single-AP: Cisco Catalyst C9115 (AUT-B)
 %======================================================
+%======================================================
+% Chapter 5 — Single-AP: Cisco Catalyst C9115 (AUT-B)
+%======================================================
 
 \chapter{Single-AP: Cisco Catalyst C9115 (AUT-B)}
 \IdenticalProcedureNote
 
 \section{Scope and Setup}
+
 \subsection{AP configuration profile (baseline)}
+This section defines the Chapter 5 baseline for AUT-B (Cisco Catalyst C9115AXI-E). Consistent with Chapter 4, the baseline is fixed to preserve reproducibility and to ensure that interpretation remains focused on radio/platform behavior rather than setup drift. AUT-B operates in EWC/C9800-AP mode (IOS-XE 17.9.5.47) under the FR regulatory domain. The AP is registered and operational on 2.4~GHz and 5~GHz.
+
+During baseline preparation, a WLAN state inconsistency was observed: the WLAN profile existed but remained Disabled/DOWN until the PSK was explicitly set and the WLAN was administratively enabled. After correction and configuration save, the WLAN state became operational. Accordingly, Chapter 5 enforces the same validity discipline used in previous chapters: a run is accepted only when pre-run checks confirm correct AP/WLAN operational state, correct band association, and complete run artifacts. Invalid runs are retained for auditability and excluded from statistical aggregation.
+
+Management addressing is DHCP-based; management IP drift was observed during initial setup sessions. To preserve traceability, management endpoint information is recorded in run metadata. Any change in software train, regulatory constraints, or security profile is treated as a new baseline block and reported explicitly before comparative analysis.
+
+To isolate band-specific execution and prevent unintended cross-band association, AUT-B uses separate SSIDs per executable band, as summarized in Table~\ref{tab:autb-ssid-map}.
+
+\begin{table}[h]
+\centering
+\caption{AUT-B SSID map used in Chapter 5}
+\label{tab:autb-ssid-map}
+\begin{tabular}{lll}
+\toprule
+{Band} & {SSID} & {Notes} \\
+\midrule
+2.4~GHz & {AUT\_B\_2p4G} & Single-band \\
+5~GHz   & {AUT\_B\_5G}   & Single-band \\
+6~GHz   & \NA{}          & Not supported on C9115AXI-E \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Client configuration profile}
+The client profile in Chapter 5 remains aligned with Chapters 3 and 4 to preserve cross-AUT comparability. Traffic tools, test ordering, repetition policy, and run-validity criteria are unchanged. Before each run, the client association snapshot is verified against the intended SSID/band for the target test case; only matching runs are accepted as valid. This preserves protocol control and allows observed differences to be attributed to AUT behavior rather than procedural variation.
+
+All KPI definitions and computation rules are identical to prior chapters (receiver-side throughput, RTT distribution reporting, and UDP loss/jitter computation), and all outputs are stored under the same artifact structure to ensure reproducible aggregation.
+
 \subsection{Band matrix for this AUT}
+For AUT-B, the full Single-AP test suite is executed on 2.4~GHz and 5~GHz. The 6~GHz band is reported as \NA{} in this chapter because C9115AXI-E does not provide operational 6~GHz support in this baseline. Accordingly, 6~GHz entries are documented as \NA{} with explicit cause, while the common Chapter 3 protocol is preserved for all executable bands.
+
 \begin{itemize}
-  \item \Band{2.4 GHz}: Execute all tests
-  \item \Band{5 GHz}: Execute all tests
-  \item \Band{6 GHz}: \NA
+  \item \Band{2.4 GHz}: Execute all tests (\texttt{AUT\_B\_2p4G})
+  \item \Band{5 GHz}: Execute all tests (\texttt{AUT\_B\_5G})
+  \item \Band{6 GHz}: \NA{} (not supported on C9115AXI-E)
 \end{itemize}
 
-\section{Experiment Suite (same IDs as Chapter 4)}
+\section{Experiment Suite}
+This chapter applies the same Single-AP experiment suite, traffic profiles, execution order, and validity logic defined in Chapter 3 and instantiated in Chapter 4, ensuring methodologically fair cross-AUT comparison. The controlled differences are the AUT platform (Cisco Catalyst C9115AXI-E), the executable bands for this AUT, and the measurement point (near/mid/far) when spatial sampling is required. Each measurement point is treated as an independent experimental condition and is considered complete only after meeting the target replication count (default: \(N=10\) valid runs per condition).
+
+Runs are executed using the same automation harness as in prior chapters. For each run, the artifact set includes run metadata and tool versions, regulatory/context snapshots, pre-traffic link telemetry, baseline RTT capture, throughput outputs, and RTT-under-load evidence where applicable. Invalid runs are never overwritten; they are preserved as evidence and excluded from statistical aggregation. Redo runs are performed only to restore the required number of valid observations.
+
+Validity rules are unchanged. A run is invalid if mandatory artifacts are missing/empty, if association deviates from the intended SSID/band operating point, or if measurement tools fail (e.g., empty output, non-zero exit, reset/error condition). The same rule set is applied uniformly across all tests in this section.
+
+Observability constraints reflect AUT-B platform characteristics: internal PHY/MAC mechanisms exposed in open stacks are not fully accessible in managed enterprise firmware. Therefore, interpretation prioritizes observable metrics (TCP goodput, RTT including tail percentiles, UDP throughput/loss/jitter when enabled), while preserving controller/AP state snapshots required for reproducibility.
+
 \subsection{\TestID{1} Baseline Link Characterization (PHY/MAC)}
+This test establishes the negotiated wireless state that contextualizes all subsequent measurements. For each run, the harness captures association evidence and link-state telemetry at minimum at run start (SSID/band, channel/width, RSSI/signal where available, negotiated link rates/MCS/NSS where exposed by the client stack, and selected link counters). When interval/chunk execution is enabled, before/after snapshots may additionally be captured per interval to detect drift under sustained load.
+
+The objective is not to infer hidden vendor internals, but to verify that each run remains on the intended operating point and to support post-hoc attribution when throughput or latency behavior changes over time.
+
 \subsection{\TestID{2} TCP Throughput (Downlink/Uplink) + RFC 6349 alignment}
+This test quantifies end-to-end TCP goodput in both directions using the same profile family defined in Chapter 3 and interpreted with RFC 6349-aligned principles. Each run includes downlink (server \(\rightarrow\) client, reverse mode) and uplink (client \(\rightarrow\) server) subtests. The primary metric is receiver-observed throughput (goodput), held identical across directions and AUTs for comparability.
+
+All parsing and inclusion rules are unchanged from previous chapters. Tool failures are treated as invalid observations and retained with error evidence; they are not silently discarded. Statistical summaries are computed exclusively from valid runs.
+
 \subsection{\TestID{3} UDP Throughput, Loss, and Jitter}
+This test characterizes UDP behavior under controlled offered load, reporting achieved throughput, packet loss fraction, and jitter as provided by the measurement tooling. UDP tests complement TCP by reducing congestion-control dynamics as the dominant confounder and by enabling explicit load scheduling.
+
+For each executable band and placement, the offered-rate schedule is applied exactly as defined in the suite configuration. If any UDP condition is infeasible for a specific case, it is recorded as \NA{} with an explicit technical reason, rather than replacing it with a different profile.
+
 \subsection{\TestID{4} Latency and Tail Latency}
+This test quantifies RTT in the unloaded state and characterizes latency inflation and tail behavior under concurrent traffic. Baseline RTT is measured before throughput generation using the Chapter 3 ICMP profile. Under-load RTT is collected during active traffic intervals, and percentile statistics (p50/p95/p99) are computed offline from raw samples.
+
+The same percentile definitions and reporting conventions used in earlier chapters are retained to ensure one-to-one comparability across AUTs and bands.
+
 \subsection{\TestID{5} Bufferbloat and Queueing Effects under Load}
+This test targets bufferbloat-like behavior by measuring RTT inflation as load approaches saturation. In line with the common protocol, it emphasizes user-visible delay growth under stress and reports both central tendency shift and tail expansion relative to unloaded baseline RTT.
+
+Interpretation remains strictly observational: the system-level test identifies queueing symptoms and does not claim direct visibility into proprietary queue-management internals.
+
 \subsection{\TestID{6} Coverage/Spatial Performance (heatmaps)}
+This test evaluates spatial performance by running the standard Single-AP bundle at defined physical placements and producing spatial summaries (including heatmaps where applicable) for throughput, RSSI, and latency. Placement geometry, orientation discipline, and per-point replication follow Chapter 3 exactly.
+
+Run-start link telemetry from \TestID{1} is used to verify spatial-condition integrity and to support interpretation of spatial gradients across near/mid/far regions.
+
 \subsection{\TestID{7} Multi-client Fairness}
+This test evaluates throughput distribution under concurrent multi-client demand using the same fairness methodology as prior chapters. When sufficient eligible clients are available on the target band, concurrent sessions are orchestrated with matched parameters, and fairness metrics (e.g., Jain’s index) are computed offline from per-client results.
+
+If multi-client execution is not feasible for a given condition, the case is marked \NA{} with explicit cause; the suite definition itself is not altered.
+
 \subsection{\TestID{8} Stability: long-run test}
+This test assesses whether AUT-B sustains continuous operation over an extended duration (4-hour window) without reset events, association collapse, or systematic degradation of performance indicators. Interpretation is coupled with the fixed baseline controls in Section 5.1, since unmanaged baseline drift may confound longitudinal conclusions.
+
+During the long-run window, periodic link snapshots, throughput/latency indicators, and event/error artifacts are collected and time-aligned. Any failure mode is reported with timestamped evidence to support diagnosis and campaign-validity decisions.
+
+\vspace{0.5em}
+\noindent\textbf{Band executability note for Chapter 5.}
+For AUT-B, the experiment suite is executable on 2.4~GHz and 5~GHz. All 6~GHz cases are recorded as \NA{} with explicit reason, because C9115AXI-E does not provide operational 6~GHz support in this baseline.
 
 \section{Results by Band}
-\subsection{2.4 GHz Results}
-\subsection{5 GHz Results}
-\subsection{6 GHz Results (\NA)}
-\section{Discussion: Strengths, Limitations, and Root-Cause Analysis}
-\section{Interim Conclusion for AUT-B}
+This section organizes Chapter 5 results by operating band, following the same reading logic adopted in Chapter 4: capacity-oriented evidence first, then delay behavior (including tails), then UDP loss/jitter consequences under offered load, and finally time-domain stability where available. Reported values use the same inclusion/validity criteria and the same statistical treatment defined in Chapter 3 and applied in Chapter 4, ensuring methodological consistency across AUTs. Near/mid/far placements are treated as distinct experimental conditions; therefore, comparisons are interpreted either within a fixed placement across bands or within a fixed band across placements.
 
-\chapter{Cross-Platform Comparison (Single-AP)}
-\section{Common-denominator comparison (fair comparison)}
-\section{Best-case comparison (platform-optimized)}
-\section{Explanatory analysis: PHY/MAC indicators vs performance}
-\section{Reproducibility and sensitivity analysis}
-\section{Single-AP Summary}
+Unless explicitly stated for a specific subtest, each band--placement condition targets \(N=10\) valid runs. Redo runs are used only to replace invalid/incomplete observations. All run artifacts, including invalid runs, are retained to preserve auditability and reproducibility. As in previous chapters, throughput is reported as receiver-observed TCP goodput (DL/UL), latency is reported with distributional evidence (CDF and percentile summaries), and UDP results are interpreted jointly via achieved rate, loss, and jitter. This section therefore serves as a band-indexed entry point to the detailed analyses in the subsequent subsections. \citep{rfc6349}
+
+\subsection{2.4 GHz Results}
+This subsection reports the complete Single-AP evidence for AUT-B under the 2.4~GHz operating profile (\texttt{AUT\_B\_2p4G}). Results include \TestID{2} TCP goodput (DL/UL), \TestID{4} RTT distributions and tail percentiles, \TestID{3} UDP throughput/loss/jitter (when enabled for the condition), and \TestID{8} stability traces for long-run observations where collected. Interpretation emphasizes the expected trade-off of 2.4~GHz operation in indoor deployments: broader coverage tendency versus lower peak capacity and stronger susceptibility to shared-spectrum contention.
+
+Within each placement, the analysis first establishes attainable throughput, then examines whether delay spread and tail growth remain acceptable under load, and finally assesses temporal stability. Any condition failing validity gates (e.g., association mismatch, missing mandatory artifacts, tool failure) is excluded from statistical aggregation and replaced only via protocol-compliant redo runs.
+
+\subsection{5 GHz Results}
+This subsection reports the corresponding AUT-B evidence under \texttt{AUT\_B\_5G}, using the same test IDs, repetition policy, and reporting conventions. The primary aim is to quantify the 5~GHz operating point relative to 2.4~GHz under identical methodology and placement control, rather than attributing differences to frequency alone. Accordingly, interpretation always considers the full operating point (channel/width/power and observed link state), not the band label in isolation.
+
+As in 2.4~GHz, the reading order remains capacity \(\rightarrow\) delay distributions/tails \(\rightarrow\) UDP reliability/timing effects \(\rightarrow\) stability. This ordering ensures that tail-latency and jitter observations are interpreted in the context of achievable throughput and proximity to saturation, avoiding isolated metric conclusions.
+
+\subsection{6 GHz Results (\NA)}
+For AUT-B (Cisco Catalyst C9115AXI-E), 6~GHz is reported as \NA{} in this chapter. The reason is structural at the AUT level: this platform baseline does not provide operational 6~GHz support, so no executable 6~GHz Single-AP conditions exist for the Chapter 5 campaign. Therefore, all \TestID{1}--\TestID{8} entries requiring 6~GHz are recorded as \NA{} with explicit cause, while the common protocol remains unchanged for executable bands (2.4/5~GHz).
+
+This treatment is intentional and consistent with the comparability framework: unsupported band conditions are documented transparently rather than replaced by non-equivalent surrogate tests. As a result, Chapter 5 remains directly auditable and methodologically aligned with Chapter 4 while accurately reflecting AUT-B capability boundaries.
+
+
+\subsection{TCP Goodput across Bands and Placements}
+\label{subsec:autb_tcp_goodput}
+
+This subsection provides a fully data-driven analysis of TCP receiver-side goodput for the AUT-B platform across placement (\textit{near}, \textit{mid}, \textit{far}) and operating band. The goal is to characterize practical transport capacity under realistic protocol dynamics, rather than peak PHY capability. The available dataset contains valid TCP goodput observations for 2.4~GHz and 5~GHz (20 repetitions per condition), while 6~GHz is present in the campaign structure but has no valid TCP goodput samples in the current record; therefore, 6~GHz is reported as data-unavailable in the summary table and excluded from comparative inference.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.92\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_DL_bar__bands_by_distance.png}
+    \caption{TCP downlink receiver-side goodput across bands and placements (AUT-B).}
+    \label{fig:autb_tcp_dl}
+\end{figure}
+
+Figure~\ref{fig:autb_tcp_dl} shows that downlink capacity is consistently dominated by 5~GHz at all placements, with a strong but distance-sensitive margin over 2.4~GHz. At \textit{near}, mean DL goodput reaches 711.71~Mb/s on 5~GHz versus 89.38~Mb/s on 2.4~GHz, yielding a $7.96\times$ advantage. At \textit{mid}, the same comparison is 401.94 versus 61.81~Mb/s ($6.50\times$), and at \textit{far}, 134.03 versus 24.92~Mb/s ($5.38\times$). Two analytical implications follow. First, 5~GHz preserves clear absolute superiority throughout the tested geometry. Second, the multiplicative separation contracts with distance, indicating that weak-link effects increasingly compress inter-band gains even when ordering remains unchanged. The within-band degradation is also substantial: from \textit{near} to \textit{far}, DL goodput decreases by 81.2\% on 5~GHz and 72.1\% on 2.4~GHz. This confirms that placement is not a secondary variable but a primary determinant of delivered TCP payload rate.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.92\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_UL_bar__bands_by_distance.png}
+    \caption{TCP uplink receiver-side goodput across bands and placements (AUT-B).}
+    \label{fig:autb_tcp_ul}
+\end{figure}
+
+Figure~\ref{fig:autb_tcp_ul} reveals a directionally asymmetric but structurally consistent uplink pattern. The 5~GHz band again leads at every placement: 782.52 versus 86.35~Mb/s at \textit{near} ($9.06\times$), 643.32 versus 64.77~Mb/s at \textit{mid} ($9.93\times$), and 250.12 versus 39.82~Mb/s at \textit{far} ($6.28\times$). However, the uplink degradation with distance is milder than downlink on both bands. On 5~GHz, near-to-far loss is 68.0\% in UL compared with 81.2\% in DL; on 2.4~GHz, the corresponding values are 53.9\% (UL) versus 72.1\% (DL). This directional divergence is analytically important: if evaluation were limited to one traffic direction, the inferred deployment envelope would be biased. In this dataset, uplink retains a larger share of short-range capacity as links weaken, so planning decisions for bidirectional services should be based on explicit DL/UL separation rather than a single aggregate throughput figure.
+
+Beyond means, dispersion indicates where performance is predictable versus opportunistic. In downlink, 5~GHz exhibits high absolute variability at high-throughput points (standard deviation: 123.93~Mb/s at \textit{near}, 177.80~Mb/s at \textit{mid}), whereas 2.4~GHz shows smaller absolute spread (3.76, 14.35, 4.31~Mb/s across \textit{near}/\textit{mid}/\textit{far}) but at much lower throughput ceilings. Uplink variance is more controlled on 5~GHz relative to its throughput level (61.87, 42.95, 26.62~Mb/s), and moderate on 2.4~GHz (11.92, 11.76, 8.38~Mb/s). Therefore, the capacity advantage of 5~GHz is not a marginal effect that could be erased by noise; it is an order-level effect that remains dominant under observed run-to-run variability.
+
+From an engineering standpoint, the evidence supports a placement-aware interpretation of band benefits. At short and medium range, 5~GHz delivers a large transport-capacity surplus in both directions and should be prioritized when coverage allows. At far placement, absolute rates collapse on both bands, and although 5~GHz still leads, the gain narrows in relative terms; consequently, AP placement and cell geometry become as critical as band selection itself. Finally, because no valid 6~GHz TCP goodput samples are available in this dataset, tri-band ranking is intentionally not asserted here. This is a data-completeness boundary, not a performance verdict.
+
+\begin{table*}[t]
+\centering
+\caption{Comprehensive TCP goodput summary for AUT-B across bands and placements (20 runs per available condition).}
+\label{tab:autb_tcp_comprehensive}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrr}
+\hline
+Band & Placement &
+DL Mean &
+UL Mean &
+DL Std &
+UL Std &
+5G/2.4G Ratio (DL) &
+5G/2.4G Ratio (UL) &
+DL Drop near$\rightarrow$far &
+UL Drop near$\rightarrow$far \\
+ &  & (Mb/s) & (Mb/s) & (Mb/s) & (Mb/s) &  &  & (\%) & (\%) \\
+\hline
+2.4~GHz & near & 89.38 & 86.35 & 3.76 & 11.92 & --- & --- & \multirow{3}{*}{72.1} & \multirow{3}{*}{53.9} \\
+2.4~GHz & mid  & 61.81 & 64.77 & 14.35 & 11.76 & --- & --- &  &  \\
+2.4~GHz & far  & 24.92 & 39.82 & 4.31 & 8.38 & --- & --- &  &  \\
+\hline
+5~GHz   & near & 711.71 & 782.52 & 123.93 & 61.87 & 7.96 & 9.06 & \multirow{3}{*}{81.2} & \multirow{3}{*}{68.0} \\
+5~GHz   & mid  & 401.94 & 643.32 & 177.80 & 42.95 & 6.50 & 9.93 &  &  \\
+5~GHz   & far  & 134.03 & 250.12 & 36.80 & 26.62 & 5.38 & 6.28 &  &  \\
+\hline
+6~GHz   & near & N/A & N/A & N/A & N/A & N/A & N/A & N/A & N/A \\
+6~GHz   & mid  & N/A & N/A & N/A & N/A & N/A & N/A & N/A & N/A \\
+6~GHz   & far  & N/A & N/A & N/A & N/A & N/A & N/A & N/A & N/A \\
+\hline
+\end{tabular}%
+}
+\end{table*}
+
+
+\subsection{Spatial Behavior of Link Quality, Uplink Capacity, and Reliability}
+\label{subsec:autb_spatial_behavior}
+
+This subsection characterizes the spatial operating envelope of AUT-B by jointly analyzing link-quality evolution (RSSI), delivered uplink throughput, and downlink UDP loss as distance increases from 1~m to 15~m. The objective is not merely to report isolated metrics, but to identify performance regimes and the transitions between them under two operational bands (2.4~GHz and 5~GHz). All quantitative summaries are derived from valid runs only, with 10 repetitions per band--distance condition.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.88\linewidth]{../results/single-ap/AUT_B/heatmap/artifacts/heatmap_signal_dbm.png}
+    \caption{RSSI heatmap versus distance and band.}
+    \label{fig:autb_55_rssi_heatmap}
+\end{figure}
+
+The RSSI heatmap in Fig.~\ref{fig:autb_55_rssi_heatmap} shows the expected monotonic decay with distance on both bands, but with different attenuation profiles. At 1~m, the received signal is stronger on 5~GHz ($-38.5$~dBm) than on 2.4~GHz ($-42.0$~dBm). At 3~m, both bands converge around $-53$~dBm, after which 5~GHz degrades more sharply: at 6~m it reaches $-74.2$~dBm versus $-62.2$~dBm on 2.4~GHz, and at 15~m it declines to $-81.9$~dBm versus $-74.9$~dBm. This indicates a clear crossover behavior: 5~GHz starts with a near-field signal advantage but transitions into a weaker-link regime earlier than 2.4~GHz as distance grows. Importantly, this RSSI ordering alone does not determine service quality; capacity and reliability must be interpreted jointly.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.88\linewidth]{../results/single-ap/AUT_B/heatmap/artifacts/heatmap_ul_mbps.png}
+    \caption{Uplink throughput heatmap versus distance and band.}
+    \label{fig:autb_55_ul_heatmap}
+\end{figure}
+
+Figure~\ref{fig:autb_55_ul_heatmap} shows that uplink throughput remains consistently higher on 5~GHz across the full spatial sweep, despite its faster RSSI decay beyond mid-range distances. Quantitatively, 5~GHz uplink throughput is approximately 299.9~Mb/s at 1~m and 299.7~Mb/s at 3~m, then decreases to 263.9~Mb/s at 6~m, 170.7~Mb/s at 10~m, and 116.5~Mb/s at 15~m. In contrast, 2.4~GHz decreases from 141.5~Mb/s (1~m) and 138.0~Mb/s (3~m) to 77.0~Mb/s (6~m), 49.6~Mb/s (10~m), and 35.2~Mb/s (15~m). Therefore, even when 5~GHz operates at weaker RSSI than 2.4~GHz in the far field, it retains a strong capacity margin. This confirms that, in the present operating points, the system remains capacity-favored on 5~GHz up to late distances, while 2.4~GHz enters throughput-constrained behavior earlier.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../results/single-ap/AUT_B/heatmap/artifacts/line_ul_vs_distance.png}
+    \caption{Uplink throughput trend versus distance by band.}
+    \label{fig:autb_55_ul_line}
+\end{figure}
+
+The trend plot in Fig.~\ref{fig:autb_55_ul_line} highlights the regime transition more explicitly. For 5~GHz, the 1--3~m segment is effectively a throughput plateau near 300~Mb/s, followed by a moderate decline at 6~m and a steeper descent from 6~m to 15~m. For 2.4~GHz, the curve is lower and shows an earlier break, with substantial reduction already between 3~m and 6~m. The near-to-far reduction is about 61.1\% on 5~GHz (299.9 $\rightarrow$ 116.5~Mb/s) and 75.2\% on 2.4~GHz (141.5 $\rightarrow$ 35.2~Mb/s), indicating better relative retention on 5~GHz over the tested geometry. The inter-band capacity ratio also widens with distance: from $2.12\times$ at 1~m to $3.31\times$ at 15~m, which further supports the conclusion that 5~GHz remains the preferred uplink-capacity band throughout this campaign.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../results/single-ap/AUT_B/heatmap/artifacts/line_dl_udp_loss_vs_distance.png}
+    \caption{Downlink UDP loss trend versus distance by band.}
+    \label{fig:autb_55_dl_loss_line}
+\end{figure}
+
+The reliability trend in Fig.~\ref{fig:autb_55_dl_loss_line} reveals a complementary spatial story. Downlink UDP loss on 5~GHz is very low in the near field (4.56\% at 1~m), remains moderate at 3~m (14.61\%), then rises sharply to 39.65\% at 6~m, 67.85\% at 10~m, and 78.10\% at 15~m. On 2.4~GHz, loss is already high at short distance (52.57\% at 1~m), increases to 57.01\% at 3~m, and saturates near 81\% from 10~m onward. Thus, 5~GHz dominates reliability in the near and mid regimes but converges toward similarly poor loss behavior in the far regime. The two curves indicate a practical transition from a serviceable zone (low-to-moderate loss on 5~GHz) to a robustness-limited zone where both bands experience severe packet attrition. This transition occurs later on 5~GHz, but it is still clearly present by 10--15~m.
+
+Taken together, the four views establish a coherent spatial interpretation. First, RSSI decay alone is insufficient for deployment decisions, since throughput ordering does not mirror signal ordering at all distances. Second, for uplink capacity, 5~GHz is consistently superior and retains performance better with distance. Third, for downlink UDP reliability, 5~GHz provides a much healthier near/mid operating region, whereas both bands collapse toward high-loss behavior in the far field. Therefore, AUT-B exhibits three operational regimes: a near-field high-capacity/high-reliability regime (especially on 5~GHz), a transition zone around mid distances where degradation accelerates, and a far-field robustness-limited regime where throughput shrinks and loss becomes dominant. This regime-based reading provides the appropriate scientific basis for subsequent latency-tail and QoS-oriented analysis.
+
+\begin{table*}[t]
+\centering
+\caption{Comprehensive spatial summary for AUT-B (mean values over valid runs, $n=10$ per band--distance condition).}
+\label{tab:autb_55_spatial_summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrr}
+\hline
+Band & Distance (m) & RSSI (dBm) & UL Throughput (Mb/s) & UL Std (Mb/s) & DL UDP Loss (\%) & DL Loss Std (\%) \\
+\hline
+2.4~GHz & 1  & -42.0 & 141.54 & 6.05  & 52.57 & 5.46 \\
+2.4~GHz & 3  & -53.2 & 138.00 & 13.20 & 57.01 & 6.15 \\
+2.4~GHz & 6  & -62.2 & 76.98  & 8.70  & 75.64 & 3.41 \\
+2.4~GHz & 10 & -72.0 & 49.56  & 3.86  & 80.84 & 1.84 \\
+2.4~GHz & 15 & -74.9 & 35.16  & 4.27  & 81.04 & 1.45 \\
+\hline
+5~GHz   & 1  & -38.5 & 299.88 & 0.23  & 4.56  & 3.18 \\
+5~GHz   & 3  & -53.4 & 299.65 & 0.68  & 14.61 & 6.68 \\
+5~GHz   & 6  & -74.2 & 263.88 & 27.47 & 39.65 & 7.37 \\
+5~GHz   & 10 & -78.1 & 170.71 & 3.56  & 67.85 & 2.65 \\
+5~GHz   & 15 & -81.9 & 116.55 & 10.62 & 78.10 & 2.06 \\
+\hline
+\end{tabular}%
+}
+\end{table*}
+
+%========================================================
+% Chapter 5 — Section 5.6 (independent analytical narrative)
+%========================================================
+
+\subsection{Latency and Tail Behavior (AUT\_B: Cisco C9115AXI-E)}
+\label{sec:ch5_latency_tail}
+
+This section analyzes RTT behavior for AUT\_B using empirical CDFs of end-to-end client-to-server measurements. Two operating states are evaluated at each placement: baseline (idle WLAN) and under-load (contention present). The analysis is distributional by design: conclusions are derived from both CDF location (typical responsiveness) and right-tail geometry (risk of rare delay excursions). This is essential because latency-sensitive network quality cannot be characterized reliably by a single central statistic.
+
+\paragraph{Near placement.}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.90\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_near.png}
+    \caption{RTT CDF at near placement for AUT\_B (2.4\,GHz and 5\,GHz): baseline (solid) vs.\ under-load (dashed), end-to-end client-to-server path.}
+    \label{fig:ch5_t4_rtt_cdf_near_inline}
+\end{figure}
+
+
+
+At near distance (Figure~\ref{fig:ch5_t4_rtt_cdf_near_inline}), baseline curves for 2.4\,GHz and 5\,GHz are compact and closely aligned, indicating that both bands provide stable low-delay operation in the absence of significant contention. Under load, the distributions separate markedly: the 5\,GHz under-load curve remains left-shifted relative to 2.4\,GHz across most quantiles. This indicates that 5\,GHz preserves lower typical RTT while also reducing upper-quantile inflation. The separation is structurally broad (not confined to a narrow percentile interval), supporting interpretation as a genuine operating-point advantage rather than a local or incidental effect.
+
+\paragraph{Mid placement.}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.90\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_mid.png}
+    \caption{RTT CDF at mid placement for AUT\_B (2.4\,GHz and 5\,GHz): baseline (solid) vs.\ under-load (dashed), end-to-end client-to-server path.}
+    \label{fig:ch5_t4_rtt_cdf_mid_inline}
+\end{figure}
+
+At mid distance (Figure~\ref{fig:ch5_t4_rtt_cdf_mid_inline}), the same ordering is retained in the central region of the distribution: 5\,GHz continues to provide better typical responsiveness under load. Relative to near placement, however, the right side of both under-load curves extends further, revealing stronger stochastic variability under sustained traffic pressure. In practical terms, acceptable median performance can coexist with materially higher probability of transient delay bursts. Therefore, interpretation at mid range must remain percentile-explicit; reliance on p50 alone would underestimate operational instability.
+
+\paragraph{Far placement.}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.90\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T4_rtt_cdf__bands_overlay__distance_far.png}
+    \caption{RTT CDF at far placement for AUT\_B (2.4\,GHz and 5\,GHz): baseline (solid) vs.\ under-load (dashed), end-to-end client-to-server path.}
+    \label{fig:ch5_t4_rtt_cdf_far_inline}
+\end{figure}
+
+Far placement (Figure~\ref{fig:ch5_t4_rtt_cdf_far_inline}) exhibits the strongest tail amplification. Under-load curves for both bands show pronounced right-tail elongation into high-latency regions, consistent with weak-link dynamics where retransmission bursts and queue intermittency can trigger sporadic RTT spikes. The figure indicates that band comparison in this regime is inherently percentile-dependent: one band may remain favorable through central quantiles while extreme-tail exposure dominates risk-sensitive service objectives. Accordingly, engineering decisions at far range should be driven by explicit SLA targets (e.g., p95-constrained responsiveness versus p99-tail containment), not by a single aggregated latency metric.
+
+\paragraph{Integrated interpretation for AUT\_B.}
+Across near, mid, and far regimes, baseline behavior remains compact, while under-load behavior progressively shifts from moderate distributional displacement (near) to visible tail growth (mid) and heavy-tail dominance (far). The key result is that distance acts as a tail-risk amplifier under contention. Consequently, robust latency assessment for AUT\_B requires joint interpretation over \emph{band, placement, and percentile target}. Any superiority claim that ignores tail structure is incomplete for deployment-grade performance evaluation.
+
+%========================================================
+% Chapter 5 — Section 5.7
+%========================================================
+
+\subsection{UDP Load Response, Loss, and Jitter (AUT\_B: Cisco C9115AXI-E)}
+\label{sec:ch5_udp_qos}
+
+This section characterizes AUT\_B under controlled UDP offered load using three complementary indicators: achieved throughput, packet loss, and jitter. The objective is not only to identify the maximum deliverable rate, but also to determine where the operating regime transitions from near-linear load tracking to saturation behavior. Here, \emph{near-linear} denotes approximate proportionality between achieved throughput and offered load, while \emph{saturation} is indicated by throughput flattening and/or degradation in loss-jitter stability.
+
+\subsubsection{Achieved UDP throughput versus offered load}
+
+\paragraph{Near placement.}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.90\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_near.png}
+    \caption{Measured UDP throughput versus offered load at near placement (AUT\_B).}
+    \label{fig:ch5_t3_udp_tp_near}
+\end{figure}
+
+Figure~\ref{fig:ch5_t3_udp_tp_near} shows clear two-regime behavior. At 5\,GHz, achieved throughput tracks offered load almost linearly from 50 to 400\,Mb/s (approximately 50, 100, 200, 300, and 400\,Mb/s). This indicates that, under near conditions, the tested 5\,GHz operating point remains within its practical service envelope over the full sweep. In contrast, 2.4\,GHz increases from about 50\,Mb/s at offered 50\,Mb/s to roughly 93--95\,Mb/s by offered 100--200\,Mb/s, then flattens and slightly declines (around 89--90\,Mb/s at offered 300--400\,Mb/s). The early knee and subsequent plateau indicate capacity-limited operation on 2.4\,GHz under the same offered-load progression.
+
+\paragraph{Mid placement.}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.90\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_mid.png}
+    \caption{Measured UDP throughput versus offered load at mid placement (AUT\_B).}
+    \label{fig:ch5_t3_udp_tp_mid}
+\end{figure}
+
+At mid placement (Figure~\ref{fig:ch5_t3_udp_tp_mid}), 5\,GHz preserves near-linear scaling up to 400\,Mb/s, indicating that the tested offered-load range remains largely below the effective saturation boundary for this band-distance condition. The 2.4\,GHz curve exhibits a lower ceiling than at near: after increasing to roughly 70--73\,Mb/s around offered 100--200\,Mb/s, it declines toward about 65\,Mb/s at offered 400\,Mb/s. This pattern is consistent with stronger airtime pressure and reduced modulation robustness at mid distance, where additional offered load no longer translates into delivered user throughput.
+
+\paragraph{Far placement.}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.90\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_throughput__bands_overlay__distance_far.png}
+    \caption{Measured UDP throughput versus offered load at far placement (AUT\_B).}
+    \label{fig:ch5_t3_udp_tp_far}
+\end{figure}
+
+Figure~\ref{fig:ch5_t3_udp_tp_far} confirms the strongest distance effect. The 5\,GHz curve remains substantially higher than 2.4\,GHz across the sweep, increasing to about 200\,Mb/s at offered 200\,Mb/s, peaking near 225\,Mb/s at offered 300\,Mb/s, then slightly decreasing at 400\,Mb/s. This mild downturn suggests entry into a high-load saturation region at far distance. By comparison, 2.4\,GHz is almost fully saturated across the range, remaining around 40--43\,Mb/s with minimal gain from additional offered load.
+
+A concise load-efficiency view (\(\eta = \text{Achieved}/\text{Offered}\)) at offered 400\,Mb/s is illustrative: \(\eta\!\approx\!1.00\) (5\,GHz near), \(\eta\!\approx\!1.00\) (5\,GHz mid), \(\eta\!\approx\!0.55\) (5\,GHz far), versus \(\eta\!\approx\!0.22, 0.16, 0.11\) for 2.4\,GHz at near, mid, and far, respectively. Thus, distance-induced envelope contraction is substantial for both bands, but markedly steeper for 2.4\,GHz in this setup.
+
+\subsubsection{UDP packet loss versus offered load (near placement)}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.90\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_loss__bands_overlay__distance_near.png}
+    \caption{UDP loss versus offered load at near placement (AUT\_B).}
+    \label{fig:ch5_t3_udp_loss_near}
+\end{figure}
+
+Loss behavior at near placement (Figure~\ref{fig:ch5_t3_udp_loss_near}) differentiates band stability under increasing pressure. At offered 50\,Mb/s, both bands are comparable (about \(0.056\%\) for 5\,GHz and \(0.059\%\) for 2.4\,GHz). Beyond that point, 5\,GHz shows consistently higher loss than 2.4\,GHz in this test series: approximately \(0.265\%\), \(0.301\%\), \(0.342\%\), and \(0.267\%\) at offered 100, 200, 300, and 400\,Mb/s, versus about \(0.165\%\), \(0.210\%\), \(0.186\%\), and \(0.165\%\) for 2.4\,GHz.
+
+This result must be interpreted jointly with throughput: 5\,GHz carries substantially more traffic at the same offered rates (especially above 100\,Mb/s), so a direct ``lower-loss-is-better'' reading without delivered-rate context is incomplete. Operationally, 5\,GHz provides far higher capacity with modest sub-1\% loss, while 2.4\,GHz yields lower loss percentages within a much tighter throughput ceiling.
+
+\subsubsection{UDP jitter versus offered load (near placement)}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.90\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T3_udp_jitter__bands_overlay__distance_near.png}
+    \caption{UDP jitter versus offered load at near placement (AUT\_B).}
+    \label{fig:ch5_t3_udp_jitter_near}
+\end{figure}
+
+Jitter trends in Figure~\ref{fig:ch5_t3_udp_jitter_near} are stable and clearly band-separated. 5\,GHz remains in a low-jitter corridor across the sweep (roughly \(0.019\) to \(0.045\)\,ms), while 2.4\,GHz is consistently higher (about \(0.079\) to \(0.109\)\,ms). The relative reduction is substantial (approximately \(2\times\) to \(4\times\), depending on offered rate), indicating tighter inter-packet timing on 5\,GHz under near placement.
+
+From a QoS perspective, this is important for delay-variation-sensitive services (e.g., real-time media): even where both bands are usable, 5\,GHz provides a markedly cleaner jitter profile at the measured operating point.
+
+\subsubsection{Integrated interpretation for AUT\_B}
+
+UDP results define a consistent band-distance-load interaction for AUT\_B:
+
+\begin{itemize}
+    \item \textbf{Capacity envelope:} 5\,GHz sustains near-linear load tracking at near and mid placements up to 400\,Mb/s, whereas 2.4\,GHz saturates early and plateaus at much lower delivered rates.
+    \item \textbf{Distance sensitivity:} transition from near/mid to far reduces effective envelope size, with mild saturation onset on 5\,GHz and a strongly constrained regime on 2.4\,GHz.
+    \item \textbf{QoS indicators at near:} 5\,GHz exhibits higher delivered throughput and lower jitter, with somewhat higher loss percentages under heavy offered load; all observed loss levels remain sub-1\%.
+\end{itemize}
+
+Therefore, for AUT\_B, band selection under UDP load should be policy-driven rather than scalar: if the objective is maximizing delivered rate with low jitter, the measured 5\,GHz operating point is consistently preferable; if the objective prioritizes minimizing loss percentage at constrained rates, 2.4\,GHz may appear numerically favorable, but within a substantially narrower throughput envelope.
+
+\subsection{Stability Over Time (AUT\_B: Cisco C9115AXI-E)}
+\label{sec:ch5_stability_over_time}
+
+This section evaluates temporal stability under sustained load using chunk-wise time series of (i) throughput and (ii) RTT tail latency (\(p95\)). The analytical objective is to determine whether each band-distance operating point remains approximately stationary over the run horizon, or exhibits regime transitions, bursty excursions, and recovery asymmetry. Unlike aggregate summaries, this view preserves temporal structure and exposes instability mechanisms that are operationally relevant for long-lived sessions.
+
+\subsubsection{Throughput stability in time}
+
+\paragraph{Near placement.}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{../results/single-ap/AUT_B/stability/artifacts/figures/S1_tp_timeseries__bands_overlay__distance_near.png}
+    \caption{Chunk-wise throughput stability at near placement (AUT\_B), reported as median with IQR envelope by band.}
+    \label{fig:ch5_s1_tp_near}
+\end{figure}
+
+Figure~\ref{fig:ch5_s1_tp_near} shows two distinct throughput regimes. The 5\,GHz series occupies a high-throughput corridor for most of the run (roughly in the upper 700s Mb/s, with local peaks above 800~Mb/s), while 2.4\,GHz remains in a substantially lower and tighter corridor (roughly mid-100s Mb/s). Separation persists across chunks, indicating that near-distance capacity ordering is not a transient artifact but a stable regime property.
+
+A second-order observation is a nonstationary episode on 5\,GHz in the later middle of the run (around the low 60s chunk index), where throughput drops abruptly from its prior plateau toward a lower local state, followed by partial recovery. The system does not collapse; however, the event indicates that even in favorable near geometry, high-rate operation remains vulnerable to short-lived degradations. By contrast, 2.4\,GHz exhibits lower absolute throughput but comparatively smoother local dynamics, i.e., lower amplitude around its own baseline corridor.
+
+\paragraph{Far placement.}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{../results/single-ap/AUT_B/stability/artifacts/figures/S1_tp_timeseries__bands_overlay__distance_far.png}
+    \caption{Chunk-wise throughput stability at far placement (AUT\_B), reported as median with IQR envelope by band.}
+    \label{fig:ch5_s1_tp_far}
+\end{figure}
+
+At far distance (Figure~\ref{fig:ch5_s1_tp_far}), the 5\,GHz process shifts to a much lower operating corridor than near, with visible regime segments: an initial lower plateau, a mid-run elevated plateau (including local maxima), and a subsequent decline toward lower sustained levels. This staircase-like morphology is characteristic of distance-stressed operation where the link alternates between locally favorable and constrained states.
+
+The 2.4\,GHz series at far is again lower in absolute rate, but its temporal profile is relatively compact around a narrow corridor. Thus, far-distance throughput behavior presents a clear trade-off: 5\,GHz offers markedly higher delivered rate but with stronger temporal amplitude; 2.4\,GHz offers lower rate with less pronounced state transitions.
+
+\subsubsection{Tail-latency stability in time (\(RTT_{p95}\))}
+
+\paragraph{Near placement.}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{../results/single-ap/AUT_B/stability/artifacts/figures/S2_rtt_p95_timeseries__bands_overlay__distance_near.png}
+    \caption{Chunk-wise \(RTT_{p95}\) stability at near placement (AUT\_B), reported as median with IQR envelope by band.}
+    \label{fig:ch5_s2_rtt95_near}
+\end{figure}
+
+Figure~\ref{fig:ch5_s2_rtt95_near} indicates persistent latency ordering: 5\,GHz remains in a substantially lower \(p95\) corridor than 2.4\,GHz for nearly all chunks. This confirms that the near-distance throughput advantage of 5\,GHz is not achieved at the expense of systematically worse tail latency; rather, both capacity and tail responsiveness are jointly favorable in this operating condition.
+
+Nevertheless, 2.4\,GHz exhibits intermittent high-amplitude spikes (including isolated very large excursions), demonstrating heavy-tail susceptibility even when central trend appears moderate. These spikes are operationally significant: for delay-sensitive traffic, rare \(p95\)-elevating bursts can dominate perceived quality despite acceptable chunk-average behavior.
+
+\paragraph{Far placement.}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{../results/single-ap/AUT_B/stability/artifacts/figures/S2_rtt_p95_timeseries__bands_overlay__distance_far.png}
+    \caption{Chunk-wise \(RTT_{p95}\) stability at far placement (AUT\_B), reported as median with IQR envelope by band.}
+    \label{fig:ch5_s2_rtt95_far}
+\end{figure}
+
+At far distance (Figure~\ref{fig:ch5_s2_rtt95_far}), ordering remains clear in central tendency: 5\,GHz stays well below 2.4\,GHz for most chunks. However, far operation introduces prominent outlier risk. In particular, 5\,GHz presents an isolated extreme excursion (single-chunk spike), while 2.4\,GHz maintains a consistently higher baseline corridor with frequent medium-size fluctuations. This asymmetry is analytically important: one mode (2.4\,GHz) can be \emph{persistently worse} in baseline tail level, while the other (5\,GHz) can still produce \emph{rare extreme events}. A means-only stability assessment would mask this difference.
+
+\subsubsection{Joint interpretation: stationarity, excursions, and operational risk}
+
+Taken together, Figures~\ref{fig:ch5_s1_tp_near}--\ref{fig:ch5_s2_rtt95_far} support four conclusions for AUT\_B:
+
+First, band separation is structurally stable in both metrics: 5\,GHz dominates 2.4\,GHz in throughput level and \(RTT_{p95}\) level at both near and far placements over most of the horizon.
+
+Second, distance acts as a stability stressor. Transitioning from near to far compresses the throughput corridor and increases nonstationary behavior (state shifts and broader amplitude), especially on 5\,GHz where the process traverses multiple local regimes.
+
+Third, stability must be interpreted through a dual lens: \emph{baseline corridor} and \emph{excursion risk}. In this dataset, 2.4\,GHz is disadvantaged primarily by a chronically elevated \(RTT_{p95}\) baseline, whereas 5\,GHz combines a better baseline with occasional high-amplitude outliers.
+
+Fourth, the throughput--latency relation is not reducible to a simple monotonic trade-off. At both distances, higher-throughput 5\,GHz coexists with lower tail latency for most chunks, indicating that the superior operating point is not merely ``faster but noisier.'' The dominant risk is episodic excursions, not persistent degradation.
+
+\subsubsection{Implications for deployment and SLA-oriented selection}
+
+For deployment decisions, these results favor 5\,GHz as the primary operating band for AUT\_B under the tested conditions, because it provides superior sustained capacity and lower typical tail latency. However, SLA design should include explicit excursion handling (e.g., percentile alarms, burst-aware buffering, and temporal smoothing windows) to mitigate rare spike events observed in time-resolved \(RTT_{p95}\). Conversely, selecting 2.4\,GHz for apparent smoothness is not supported here, since its smoother throughput profile is accompanied by a systematically higher latency-tail baseline that is detrimental to interactive services.
+
+In summary, AUT\_B stability is best characterized as \emph{high performance with occasional excursions} on 5\,GHz versus \emph{lower performance with persistently heavier latency tails} on 2.4\,GHz. This distinction is central in doctoral-level evaluation because it separates chronic quality limits from transient reliability hazards within the same measurement campaign.
+
+\subsection{Synthesis and Cross-Metric Discussion (AUT\_B: Cisco C9115AXI-E)}
+\label{sec:ch5_synthesis_cross_metric}
+
+This section synthesizes empirical evidence from Chapter~5 into a unified, thesis-scoped interpretation of \emph{band \(\times\) placement} behavior for AUT\_B. The synthesis integrates four measurement dimensions established in this chapter: TCP goodput, RTT distribution/tail behavior, UDP load-response with loss and jitter, and temporal stability (throughput and \(RTT_{p95}\) time series). The objective is not to rank bands by a single KPI, but to identify dominant operating trade-offs when capacity and delay robustness are jointly evaluated under controlled load and placement conditions.
+
+\subsubsection{S1: Band trade-offs under joint capacity--latency criteria}
+
+Across Chapter~5, 5\,GHz is the dominant operating mode for AUT\_B in \emph{effective throughput} terms. In UDP offered-load sweeps, 5\,GHz tracks offered rate closely at near and mid placements and remains substantially above 2.4\,GHz at far, where 2.4\,GHz exhibits an early low ceiling and weak scaling under additional load. This indicates a wider sustainable service envelope for 5\,GHz across the tested range.
+
+Latency-oriented evidence strengthens rather than contradicts this capacity result at most operating points. RTT CDF analysis shows that, under load, 5\,GHz is generally left-shifted relative to 2.4\,GHz in the main body of the distribution (lower typical RTT and usually lower upper-middle quantiles). Time-resolved stability analysis is consistent with this ordering: in both near and far conditions, the \(RTT_{p95}\) baseline corridor of 5\,GHz is markedly lower than that of 2.4\,GHz for most chunks.
+
+However, the tail-risk structure is asymmetric and must be stated explicitly. While 5\,GHz provides better central latency performance, time series include isolated high-amplitude \(RTT_{p95}\) excursions (outlier spikes), particularly in stressed regimes. Conversely, 2.4\,GHz shows a chronically elevated tail-latency baseline with frequent medium-to-large fluctuations. AUT\_B therefore does not present a simple ``fast-but-unreliable'' versus ``slow-but-stable'' dichotomy; rather, 5\,GHz combines \emph{higher sustained throughput and lower typical tail latency} with \emph{episodic extreme events}, while 2.4\,GHz exhibits \emph{lower throughput and persistently heavier latency tails}.
+
+UDP QoS indicators add a necessary qualification. At near placement, measured loss percentage on 5\,GHz is higher than on 2.4\,GHz at several offered rates, even though 5\,GHz simultaneously delivers much higher absolute throughput and lower jitter. Hence, loss must be interpreted conditionally on delivered load: a lower loss ratio at a substantially lower carried rate does not imply superior operating quality for capacity-demanding services.
+
+\subsubsection{S2: Placement sensitivity and degradation pathways}
+
+Placement introduces strong, nonuniform degradation across metrics. The near-to-far transition compresses achievable throughput corridors and amplifies temporal nonstationarity, most visibly on 5\,GHz where the process traverses multiple local states (plateau, dip, partial recovery) in chunk-wise time series. This behavior is consistent with operation closer to link-margin limits, where identical offered load maps to greater airtime pressure and intermittent contention intensification.
+
+For 2.4\,GHz, degradation manifests differently: throughput is already ceiling-limited at near/mid relative to 5\,GHz and remains low at far; in other words, this mode is constrained more by a narrow capacity envelope than by dramatic state switching. In latency terms, 2.4\,GHz maintains a higher \(RTT_{p95}\) corridor across placements, whereas 5\,GHz preserves a lower corridor but with occasional rare spikes in stressed conditions. This yields a practical distinction between \emph{chronic performance limitation} (2.4\,GHz) and \emph{high performance with excursion risk} (5\,GHz).
+
+Cross-metric co-movement in AUT\_B supports an empirical mechanism-level interpretation: as placement becomes more challenging, identical offered load more readily drives the medium toward contention/queueing regimes, appearing as throughput compression, right-tail RTT inflation, and increased probability of transient instability episodes. This is an empirical inference from synchronized metric behavior, not a claim about internal vendor scheduler implementation.
+
+\subsubsection{S3: Thesis-scoped empirical guidance for AUT\_B}
+
+Within the scope of this dissertation (single-AP topology, fixed operating points, controlled near/far placements, and reproducible traffic generation), three platform-specific conclusions emerge for AUT\_B:
+
+\begin{enumerate}
+    \item \textbf{If the primary objective is maximizing delivered rate while preserving low typical delay, 5\,GHz is the preferred operating mode.}
+    Across Chapter~5 measurements, it provides the broadest throughput envelope and the lowest central/tail-latency corridor for most chunks and placements.
+    
+    \item \textbf{If the objective emphasizes conservative behavior under constrained-rate connectivity, 2.4\,GHz is predictable but throughput-limited.}
+    It exhibits a tighter throughput corridor and earlier saturation, with a persistently higher \(RTT_{p95}\) baseline that may penalize interactive quality despite apparent short-horizon smoothness.
+    
+    \item \textbf{For delay-sensitive operation, percentile tails and temporal excursions must be first-class decision variables.}
+    CDF and \(RTT_{p95}\)-time evidence show that episodic spikes can occur even when median throughput remains acceptable; therefore, throughput-only band selection is insufficient in SLA regimes dominated by tail delay.
+\end{enumerate}
+
+These findings are thesis-scoped empirical results for AUT\_B under the documented campaign conditions. They are not a universal prescription for all Cisco deployments, regulatory domains, client stacks, or RF environments. Their contribution is a traceable cross-metric characterization that supports defensible engineering decisions based on \emph{joint} capacity, latency-tail, and stability criteria, rather than isolated KPI optimization.
 
 % ===================== PART II =====================
 \part{Multi-AP Evaluation (Interference, Load Distribution, Roaming)}\label{part:multi}
@@ -3106,6 +3557,213 @@ Tables~\ref{tab:app_t6_spatial_rssi_ul}--\ref{tab:app_t6_spatial_udp_qos} provid
   \caption{T6 supplementary correlation view: achieved UL throughput versus RSSI, with band encoding. This supports the Chapter~4 observation that RSSI alone does not fully determine delivered throughput across bands.}
   \label{fig:app_t6_scatter_ul_vs_rssi}
 \end{figure}
+
+% =========================
+% Apendix C
+% =========================
+
+\chapter{Additional Figures and Tables (AUT-B)}
+\label{app:C}
+
+This appendix provides the audit trail for Chapter~5 and is organized as a methodological companion to the main text. The purpose is to make the inference chain reproducible by explicitly reporting data validity, context metrics, derived efficiency indicators, and spatial trend supplements under the AUT-B campaign. The appendix is intentionally evidential rather than narrative: every claim in Chapter~5 can be traced to a table or figure presented here. All statistics are computed from valid runs only; no value is imputed for missing observations, and unavailable band--distance cells are reported as \textit{N/A}.
+
+\section{Data validity and completeness checks}
+\label{appC:validity}
+
+Figure~\ref{fig:appC_validity_baseline} reports the validity ratio for baseline runs across distance classes and bands. Figure~\ref{fig:appC_validity_stability} provides the same check for stability chunks. In both views, the validity ratio is effectively 1.00 for available 2.4~GHz and 5~GHz conditions, indicating that the Chapter~5 conclusions are not artifacts of heavy exclusion or selective retention. The 6~GHz entries remain absent in the collected baseline/stability set and are therefore treated as structural missingness rather than failed quality filtering.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/Validity_baseline__bands_by_distance.png}
+    \caption{Validity ratio for baseline runs by distance and band.}
+    \label{fig:appC_validity_baseline}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{../results/single-ap/AUT_B/stability/artifacts/figures/S5_validity_stability__bands_by_distance.png}
+    \caption{Validity ratio for stability chunks by distance and band.}
+    \label{fig:appC_validity_stability}
+\end{figure}
+
+\section{Baseline context table (band $\times$ distance)}
+\label{appC:baseline_table}
+
+Table~\ref{tab:appC_baseline_context} consolidates baseline signal, PHY proxy, TCP goodput (DL/UL), under-load throughput, and latency-tail metrics. The table is designed as a compact lookup for cross-checking all core numerical anchors used in Chapter~5. Two patterns are immediately visible: (i) 5~GHz sustains substantially higher TCP and under-load throughput than 2.4~GHz across near/mid/far placements, and (ii) both bands show strong distance-driven degradation, with the far regime exhibiting lower capacity and heavier tail-latency sensitivity.
+
+\begin{table*}[t]
+\centering
+\caption{Baseline summary by band and distance (means and standard deviations over valid runs).}
+\label{tab:appC_baseline_context}
+\begin{tabular}{llrrrrrrrr}
+\hline
+Band & Point & RSSI Mean & PHY Mean & TCP DL Mean & TCP UL Mean & Under-load Mean & Base RTT p95 & UL-load RTT p95 & UL-load RTT p99 \\
+ &  & (dBm) & (Mb/s) & (Mb/s) & (Mb/s) & (Mb/s) & (ms) & (ms) & (ms) \\
+\hline
+2.4G & near & -41.2 & 144.40 & 89.38 & 86.35 & 82.10 & 34.59 & 94.48 & 163.64 \\
+2.4G & mid  & -60.7 & 140.08 & 61.81 & 64.77 & 59.73 & 34.40 & 125.35 & 270.58 \\
+2.4G & far  & -72.5 & 71.50  & 24.92 & 39.82 & 37.25 & 26.45 & 142.77 & 282.46 \\
+5G   & near & -41.8 & 1200.90 & 711.71 & 782.52 & 785.56 & 22.99 & 33.16  & 66.56 \\
+5G   & mid  & -61.0 & 974.50  & 401.94 & 643.32 & 661.05 & 17.28 & 40.76  & 310.44 \\
+5G   & far  & -76.8 & 399.87  & 134.03 & 250.12 & 248.66 & 16.93 & 99.42  & 653.43 \\
+6G   & near & N/A & N/A & N/A & N/A & N/A & N/A & N/A & N/A \\
+6G   & mid  & N/A & N/A & N/A & N/A & N/A & N/A & N/A & N/A \\
+6G   & far  & N/A & N/A & N/A & N/A & N/A & N/A & N/A & N/A \\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Link-rate context and transport efficiency indicators}
+\label{appC:efficiency}
+
+Figure~\ref{fig:appC_phy_box} provides the PHY-rate proxy distribution by band and placement. Figure~\ref{fig:appC_tcpdl_eff} and Figure~\ref{fig:appC_tcpul_eff} report transport efficiency as \(\text{TCP Goodput}/\text{PHY Proxy}\), separately for downlink and uplink. These figures are diagnostic, not causal proofs: efficiency can exceed 1.0 for specific points when the instantaneous PHY proxy and application-side accounting are not perfectly time-aligned or when proxy representation differs from effective payload opportunity over the measurement window.
+
+The dominant trend is still interpretable. In downlink, efficiency is highest at near placement and declines toward far placement for both bands, indicating stronger overhead/retransmission pressure as links weaken. In uplink, 5~GHz retains a higher central efficiency than 2.4~GHz at most placements, consistent with the higher uplink goodput observed in Chapter~5.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.88\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T1_phy_rate_box__bands_by_distance.png}
+    \caption{PHY-rate proxy distribution across bands and placements.}
+    \label{fig:appC_phy_box}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.88\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_DL_efficiency_box__bands_by_distance.png}
+    \caption{Downlink TCP efficiency (\(\text{goodput}/\text{PHY}\)) across bands and placements.}
+    \label{fig:appC_tcpdl_eff}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.88\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T2_tcp_UL_efficiency_box__bands_by_distance.png}
+    \caption{Uplink TCP efficiency (\(\text{goodput}/\text{PHY}\)) across bands and placements.}
+    \label{fig:appC_tcpul_eff}
+\end{figure}
+
+\subsection{Bufferbloat-style cross-metric view}
+\label{appC:bufferbloat}
+
+Figure~\ref{fig:appC_rtt_vs_thr} plots under-load RTT(\(p95\)) against under-load throughput, with markers encoding placement and colors encoding band. The figure exposes a clear operating-envelope split: 5~GHz points cluster at higher throughput with mostly lower RTT(\(p95\)) than 2.4~GHz for near and mid placements, while far-placement points show a wider RTT spread and heavier tails. This is consistent with queueing pressure becoming more sensitive to weak-link behavior, especially when capacity collapses or retransmission demand increases.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../results/single-ap/AUT_B/baseline/artifacts/figures/T5_rtt_vs_throughput__bands_and_distance.png}
+    \caption{RTT under load (\(p95\)) versus throughput under load, colored by band and marked by placement.}
+    \label{fig:appC_rtt_vs_thr}
+\end{figure}
+
+\subsection{UDP offered-load lookup table}
+\label{appC:udp_lookup}
+
+Table~\ref{tab:appC_udp_offered_lookup} lists median UDP outcomes by offered-load step for each band and placement. The table supports direct auditability of saturation and degradation thresholds used in Chapter~5 interpretation. For 2.4~GHz, measured throughput tends to plateau and then soften as offered load increases, especially away from near placement. For 5~GHz, delivered throughput stays substantially higher across the sweep but still shows distance-dependent erosion, indicating that increased offered load cannot fully offset weak-link constraints at far placement.
+
+\begin{table*}[t]
+\centering
+\caption{Median UDP summary by band, placement, and offered-load step.}
+\label{tab:appC_udp_offered_lookup}
+\begin{tabular}{lllrrr}
+\hline
+Band & Point & Offered (Mb/s) & Measured (Mb/s) & Loss (\%) & Jitter (ms) \\
+\hline
+2.4G & near & 50  & 49.97 & 0.058 & 0.110 \\
+2.4G & near & 100 & 91.61 & 0.164 & 0.079 \\
+2.4G & near & 200 & 93.58 & 0.210 & 0.090 \\
+2.4G & near & 300 & 87.89 & 0.185 & 0.086 \\
+2.4G & near & 400 & 87.25 & 0.164 & 0.086 \\
+\hline
+2.4G & mid  & 50  & 49.93 & 0.069 & 0.153 \\
+2.4G & mid  & 100 & 70.05 & 0.136 & 0.135 \\
+2.4G & mid  & 200 & 72.47 & 0.161 & 0.102 \\
+2.4G & mid  & 300 & 68.03 & 0.098 & 0.080 \\
+2.4G & mid  & 400 & 64.29 & 0.138 & 0.095 \\
+\hline
+2.4G & far  & 50  & 40.53 & 0.047 & 0.166 \\
+2.4G & far  & 100 & 42.32 & 0.050 & 0.154 \\
+2.4G & far  & 200 & 41.41 & 0.140 & 0.130 \\
+2.4G & far  & 300 & 37.67 & 0.248 & 0.186 \\
+2.4G & far  & 400 & 34.89 & 0.307 & 0.206 \\
+\hline
+5G   & near & 50  & 50.00 & 0.000 & 0.026 \\
+5G   & near & 100 & 100.00 & 0.000 & 0.022 \\
+5G   & near & 200 & 199.99 & 0.000 & 0.020 \\
+5G   & near & 300 & 299.98 & 0.000 & 0.021 \\
+5G   & near & 400 & 399.97 & 0.000 & 0.024 \\
+\hline
+5G   & mid  & 50  & 50.00 & 0.000 & 0.031 \\
+5G   & mid  & 100 & 99.98 & 0.000 & 0.033 \\
+5G   & mid  & 200 & 194.14 & 0.029 & 0.037 \\
+5G   & mid  & 300 & 262.02 & 0.126 & 0.041 \\
+5G   & mid  & 400 & 299.95 & 0.250 & 0.044 \\
+\hline
+5G   & far  & 50  & 49.94 & 0.001 & 0.054 \\
+5G   & far  & 100 & 95.31 & 0.048 & 0.058 \\
+5G   & far  & 200 & 145.58 & 0.154 & 0.063 \\
+5G   & far  & 300 & 175.66 & 0.253 & 0.072 \\
+5G   & far  & 400 & 196.90 & 0.344 & 0.083 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Spatial trend supplements}
+\label{appC:spatial_supplements}
+
+The following figures complement the main-text spatial analysis by exposing metric interactions across distance.
+
+Figure~\ref{fig:appC_rssi_line} confirms monotonic RSSI decay for both bands with a sharper far-field decline on 5~GHz.  
+Figure~\ref{fig:appC_ul_vs_rssi} shows the uplink throughput--RSSI relation by band; throughput decreases as signal weakens, yet 5~GHz preserves a higher throughput envelope than 2.4~GHz across most observed RSSI ranges.  
+Figure~\ref{fig:appC_dl_jitter_heatmap} and Figure~\ref{fig:appC_dl_jitter_line} summarize downlink UDP jitter: values remain low at short range, then increase with distance, with stronger growth on 2.4~GHz at far placement.  
+Figure~\ref{fig:appC_ul_loss_line} indicates opposite band behavior for uplink loss: 2.4~GHz improves with distance in this specific load profile, while 5~GHz remains in a higher and relatively flat loss band at mid/far distances.  
+Figure~\ref{fig:appC_ul_jitter_line} shows that uplink jitter remains low in absolute terms on both bands but grows more visibly on 2.4~GHz at far placement.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{../results/single-ap/AUT_B/heatmap/artifacts/line_rssi_vs_distance.png}
+    \caption{RSSI versus distance by band.}
+    \label{fig:appC_rssi_line}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{../results/single-ap/AUT_B/heatmap/artifacts/scatter_ul_vs_rssi.png}
+    \caption{Uplink throughput versus RSSI, colored by band, with linear trend overlays.}
+    \label{fig:appC_ul_vs_rssi}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{../results/single-ap/AUT_B/heatmap/artifacts/heatmap_dl_udp_jitter_ms.png}
+    \caption{DL UDP jitter heatmap by distance and band.}
+    \label{fig:appC_dl_jitter_heatmap}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{../results/single-ap/AUT_B/heatmap/artifacts/line_dl_udp_jitter_vs_distance.png}
+    \caption{DL UDP jitter versus distance by band.}
+    \label{fig:appC_dl_jitter_line}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{../results/single-ap/AUT_B/heatmap/artifacts/line_ul_udp_loss_vs_distance.png}
+    \caption{UL UDP loss versus distance by band.}
+    \label{fig:appC_ul_loss_line}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{../results/single-ap/AUT_B/heatmap/artifacts/line_ul_udp_jitter_vs_distance.png}
+    \caption{UL UDP jitter versus distance by band.}
+    \label{fig:appC_ul_jitter_line}
+\end{figure}
+
+\subsection{Analytical synthesis for Chapter~5 traceability}
+\label{appC:synthesis}
+
+From a traceability perspective, Appendix~C supports four technical conclusions that align with the chapter-level findings. First, validity ratios demonstrate that inference is based on complete and stable run sets for the available 2.4~GHz and 5~GHz conditions. Second, context tables and PHY/efficiency diagnostics jointly confirm that 5~GHz delivers the dominant throughput envelope across near/mid/far placements, even as both bands degrade with distance. Third, RTT-under-load and tail-latency indicators show that weak-link operation is not only a capacity problem; it is also a queueing and variability problem. Fourth, UDP lookup and spatial supplements reveal that reliability/jitter behavior is metric- and direction-dependent, which justifies the chapter’s use of multi-metric interpretation instead of single-KPI ranking.
+
+Accordingly, Appendix~C should be read as a reproducibility layer: it enumerates the exact numerical and graphical evidence behind Chapter~5 and defines explicit interpretation boundaries (available-band scope, valid-run-only aggregation, and no-causality overclaim) to keep the scientific argument internally consistent.
 
 
 % =========================

@@ -1,6 +1,7 @@
 {
-  "mode": "stability-only",
-  "input_dir": "/home/lord/projet-ter/results/single-ap/u7pro/stability",
+  "mode": "stability-only + baseline-compare(S6)",
+  "stability_input_dir": "/home/lord/projet-ter/results/single-ap/u7pro/stability",
+  "baseline_input_dir": "/home/lord/projet-ter/results/single-ap/u7pro/baseline",
   "output_dir": "/home/lord/projet-ter/results/single-ap/u7pro/stability/artifacts",
   "seaborn_enabled": true,
   "tables": {
@@ -12,22 +13,32 @@
     "S1_tp_timeseries__bands_overlay__distance_near.png",
     "S1_tp_timeseries__bands_overlay__distance_mid.png",
     "S1_tp_timeseries__bands_overlay__distance_far.png",
+    "S2_rtt_p95_timeseries__bands_overlay__distance_near.png",
+    "S2_rtt_p95_timeseries__bands_overlay__distance_mid.png",
+    "S2_rtt_p95_timeseries__bands_overlay__distance_far.png",
     "S3_run_throughput_bar__bands_by_distance.png",
     "S3_run_latency_bar__bands_by_distance.png",
     "S4_rtt_cdf__bands_overlay__distance_near.png",
     "S4_rtt_cdf__bands_overlay__distance_mid.png",
     "S4_rtt_cdf__bands_overlay__distance_far.png",
-    "S5_validity_stability__bands_by_distance.png"
+    "S5_validity_stability__bands_by_distance.png",
+    "S6_rtt_distribution_baseline_vs_load__distance_near.png",
+    "S6_rtt_distribution_baseline_vs_load__distance_mid.png",
+    "S6_rtt_distribution_baseline_vs_load__distance_far.png"
   ],
   "row_counts": {
-    "stability_chunks": 780,
-    "stability_run_summary": 10,
-    "stability_rtt_timeseries": 143655,
+    "stability_chunks": 1092,
+    "stability_run_summary": 14,
+    "stability_rtt_timeseries": 201178,
+    "baseline_ping_samples": 59104,
     "warnings": 0
   },
   "errors": [],
   "notes": [
-    "This generator is stability-only. Baseline files are intentionally ignored.",
-    "If a plot is missing, required columns were absent or had no finite values."
-  ]
+    "S1..S5 are stability-only.",
+    "S6 compares baseline RTT distribution vs stability under-load RTT distribution.",
+    "S6 uses baseline_ping_samples.csv (phase contains 'baseline') and stability_rtt_timeseries.csv.",
+    "Compatibility added for RTT chunk p95 column names."
+  ],
+  "generated_at_utc": "20260211T195126Z"
 }

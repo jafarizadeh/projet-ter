@@ -1,7 +1,7 @@
 Thesis artifacts generated from:
   /home/lord/projet-ter/results/single-ap/AUT_B/heatmap/heatmap_runs.csv
 
-Generated at (UTC): 2026-02-09T21:16:26.374249+00:00
+Generated at (UTC): 2026-02-11T19:48:35.962478+00:00
 Rows: 100
 Columns: run_dir, run_id, created_utc, distance_label, distance_m, band, freq_mhz, freq_ghz, channel_num, channel_freq_mhz, ssid, bssid, signal_dbm, signal_avg_dbm, expected_throughput_kbps, tx_rate_mbps, rx_rate_mbps, bw_mhz, phy, mcs, nss, he_gi, sta_rx_rate_mbps, sta_tx_rate_mbps, sta_rx_bytes, sta_tx_bytes, sta_tx_retries, sta_tx_failed, dl_mbps, dl_jitter_ms, dl_lost_percent, ul_mbps, ul_jitter_ms, ul_lost_percent, ping_rtt_avg_ms, ping_rtt_mdev_ms, ping_loss_percent, run_valid, signal_dbm_after, tx_rate_mbps_after, rx_rate_mbps_after, signal_avg_dbm_after, created_utc_dt, band_norm, freq_ghz_num, freq_label, placement
 

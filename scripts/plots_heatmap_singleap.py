@@ -721,7 +721,7 @@ def main() -> int:
         lambda: make_bar_band_by_placement(
             df, "ul_mbps",
             "UL Throughput by Placement (Band overlays)",
-            "Mbps", out_dir, "bar_ul_by_placement", use_seaborn=use_seaborn
+            "Mbps", out_dir, "H_bar_ul_by_placement", use_seaborn=use_seaborn
         )
     ))
     tasks.append((
@@ -729,7 +729,7 @@ def main() -> int:
         lambda: make_line_vs_distance_by_band(
             df, "ul_mbps",
             "UL Throughput vs Distance (by Band)",
-            "Mbps", out_dir, "line_ul_vs_distance", y_from_zero=True, use_seaborn=use_seaborn
+            "Mbps", out_dir, "H_line_ul_vs_distance", y_from_zero=True, use_seaborn=use_seaborn
         )
     ))
     tasks.append((
@@ -737,7 +737,7 @@ def main() -> int:
         lambda: make_heatmap_distance_band(
             df, "ul_mbps",
             "Heatmap: UL Throughput (mean) — distance × band",
-            "Mbps", out_dir, "heatmap_ul_mbps", use_seaborn=use_seaborn
+            "Mbps", out_dir, "H_heatmap_ul_mbps", use_seaborn=use_seaborn
         )
     ))
     tasks.append((
@@ -745,13 +745,13 @@ def main() -> int:
         lambda: make_heatmap_relative_drop(
             df, "dl_mbps",
             "Heatmap: DL Throughput Drop (%) — distance × band",
-            out_dir, "heatmap_dl_drop_percent", use_seaborn=use_seaborn
+            out_dir, "H_heatmap_dl_drop_percent", use_seaborn=use_seaborn
         )
     ))
     tasks.append((
         "scatter_ul_vs_rssi",
         lambda: make_scatter_throughput_vs_rssi(
-            df, "ul_mbps", out_dir, "scatter_ul_vs_rssi",
+            df, "ul_mbps", out_dir, "H_scatter_ul_vs_rssi",
             "UL Throughput vs RSSI (colored by band)", use_seaborn=use_seaborn
         )
     ))
@@ -762,7 +762,7 @@ def main() -> int:
         lambda: make_heatmap_distance_band(
             df, "signal_dbm",
             "Heatmap: RSSI (Signal dBm) — distance × band",
-            "dBm", out_dir, "heatmap_signal_dbm", use_seaborn=use_seaborn
+            "dBm", out_dir, "H_heatmap_signal_dbm", use_seaborn=use_seaborn
         )
     ))
     tasks.append((
@@ -770,7 +770,7 @@ def main() -> int:
         lambda: make_line_vs_distance_by_band(
             df, "signal_dbm",
             "RSSI vs Distance (by Band)",
-            "dBm", out_dir, "line_rssi_vs_distance", y_from_zero=False, use_seaborn=use_seaborn
+            "dBm", out_dir, "H_line_rssi_vs_distance", y_from_zero=False, use_seaborn=use_seaborn
         )
     ))
     tasks.append((
@@ -778,7 +778,7 @@ def main() -> int:
         lambda: make_cdf_by_placement_with_band_overlays(
             df, "ping_rtt_avg_ms",
             "CDF: Ping RTT (avg samples)",
-            "ms", out_dir, "cdf_ping_rtt_avg_ms", use_seaborn=use_seaborn
+            "ms", out_dir, "H_cdf_ping_rtt_avg_ms", use_seaborn=use_seaborn
         )
     ))
     tasks.append((
@@ -786,7 +786,7 @@ def main() -> int:
         lambda: make_heatmap_distance_band(
             df, "ping_rtt_avg_ms",
             "Heatmap: Ping RTT (mean) — distance × band",
-            "ms", out_dir, "heatmap_ping_rtt_avg_ms", use_seaborn=use_seaborn
+            "ms", out_dir, "H_heatmap_ping_rtt_avg_ms", use_seaborn=use_seaborn
         )
     ))
 
@@ -796,7 +796,7 @@ def main() -> int:
         lambda: make_heatmap_distance_band(
             df, "dl_lost_percent",
             "Heatmap: DL UDP Loss — distance × band",
-            "%", out_dir, "heatmap_dl_udp_loss_percent", use_seaborn=use_seaborn
+            "%", out_dir, "H_heatmap_dl_udp_loss_percent", use_seaborn=use_seaborn
         )
     ))
     tasks.append((
@@ -804,7 +804,7 @@ def main() -> int:
         lambda: make_heatmap_distance_band(
             df, "ul_lost_percent",
             "Heatmap: UL UDP Loss — distance × band",
-            "%", out_dir, "heatmap_ul_udp_loss_percent", use_seaborn=use_seaborn
+            "%", out_dir, "H_heatmap_ul_udp_loss_percent", use_seaborn=use_seaborn
         )
     ))
     tasks.append((
@@ -812,7 +812,7 @@ def main() -> int:
         lambda: make_heatmap_distance_band(
             df, "dl_jitter_ms",
             "Heatmap: DL UDP Jitter — distance × band",
-            "ms", out_dir, "heatmap_dl_udp_jitter_ms", use_seaborn=use_seaborn
+            "ms", out_dir, "H_heatmap_dl_udp_jitter_ms", use_seaborn=use_seaborn
         )
     ))
     tasks.append((
@@ -820,7 +820,7 @@ def main() -> int:
         lambda: make_heatmap_distance_band(
             df, "ul_jitter_ms",
             "Heatmap: UL UDP Jitter — distance × band",
-            "ms", out_dir, "heatmap_ul_udp_jitter_ms", use_seaborn=use_seaborn
+            "ms", out_dir, "H_heatmap_ul_udp_jitter_ms", use_seaborn=use_seaborn
         )
     ))
     tasks.append((
@@ -828,7 +828,7 @@ def main() -> int:
         lambda: make_line_vs_distance_by_band(
             df, "dl_lost_percent",
             "DL UDP Loss vs Distance (by Band)",
-            "%", out_dir, "line_dl_udp_loss_vs_distance", y_from_zero=True, use_seaborn=use_seaborn
+            "%", out_dir, "H_line_dl_udp_loss_vs_distance", y_from_zero=True, use_seaborn=use_seaborn
         )
     ))
     tasks.append((
@@ -836,7 +836,7 @@ def main() -> int:
         lambda: make_line_vs_distance_by_band(
             df, "ul_lost_percent",
             "UL UDP Loss vs Distance (by Band)",
-            "%", out_dir, "line_ul_udp_loss_vs_distance", y_from_zero=True, use_seaborn=use_seaborn
+            "%", out_dir, "H_line_ul_udp_loss_vs_distance", y_from_zero=True, use_seaborn=use_seaborn
         )
     ))
     tasks.append((
@@ -844,7 +844,7 @@ def main() -> int:
         lambda: make_line_vs_distance_by_band(
             df, "dl_jitter_ms",
             "DL UDP Jitter vs Distance (by Band)",
-            "ms", out_dir, "line_dl_udp_jitter_vs_distance", y_from_zero=True, use_seaborn=use_seaborn
+            "ms", out_dir, "H_line_dl_udp_jitter_vs_distance", y_from_zero=True, use_seaborn=use_seaborn
         )
     ))
     tasks.append((
@@ -852,7 +852,7 @@ def main() -> int:
         lambda: make_line_vs_distance_by_band(
             df, "ul_jitter_ms",
             "UL UDP Jitter vs Distance (by Band)",
-            "ms", out_dir, "line_ul_udp_jitter_vs_distance", y_from_zero=True, use_seaborn=use_seaborn
+            "ms", out_dir, "H_line_ul_udp_jitter_vs_distance", y_from_zero=True, use_seaborn=use_seaborn
         )
     ))
 
@@ -862,21 +862,21 @@ def main() -> int:
             "ts_ul_mbps",
             lambda: make_timeseries(
                 df, "ul_mbps", "Timeseries: UL Throughput", "Mbps",
-                out_dir, "ts_ul_mbps", use_seaborn=use_seaborn
+                out_dir, "H_ts_ul_mbps", use_seaborn=use_seaborn
             )
         ))
         tasks.append((
             "ts_dl_mbps",
             lambda: make_timeseries(
                 df, "dl_mbps", "Timeseries: DL Throughput", "Mbps",
-                out_dir, "ts_dl_mbps", use_seaborn=use_seaborn
+                out_dir, "H_ts_dl_mbps", use_seaborn=use_seaborn
             )
         ))
         tasks.append((
             "ts_ping_rtt_avg_ms",
             lambda: make_timeseries(
                 df, "ping_rtt_avg_ms", "Timeseries: Ping RTT (avg)", "ms",
-                out_dir, "ts_ping_rtt_avg_ms", use_seaborn=use_seaborn
+                out_dir, "H_ts_ping_rtt_avg_ms", use_seaborn=use_seaborn
             )
         ))
 
