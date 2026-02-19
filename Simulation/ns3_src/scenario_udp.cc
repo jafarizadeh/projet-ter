@@ -18,9 +18,9 @@ using namespace ns3;
 using namespace ter_sim;
 
 // ---------------------------
-// ENV helpers (no CLI parsing)
+// ENV helpers
 // ---------------------------
-static bool EnvBool(const char* name, bool defVal = false)
+static bool EnvBool(const char* name, bool defVal)
 {
   const char* v = std::getenv(name);
   if (!v) return defVal;
@@ -61,9 +61,7 @@ static uint16_t EnvU16(const char* name, uint16_t defVal)
 }
 
 // ============================================================
-// Lightweight RTT probe (UDP echo)
-// STA -> AP (UDP), AP echoes back, STA computes RTT and pushes to CsvLogger
-// Enabled only with TER_SIM_PROBE=1 (default OFF).
+// RTT probe (UDP echo): STA -> AP -> STA
 // ============================================================
 class RttProbe
 {
@@ -98,13 +96,11 @@ public:
     NS_ABORT_MSG_IF(m_apNode == nullptr || m_staNode == nullptr, "RttProbe: nodes are null");
     NS_ABORT_MSG_IF(m_logger == nullptr, "RttProbe: logger is null");
 
-    // AP echo server
     m_apSock = Socket::CreateSocket(m_apNode, UdpSocketFactory::GetTypeId());
     InetSocketAddress apLocal(Ipv4Address::GetAny(), m_port);
     NS_ABORT_MSG_IF(m_apSock->Bind(apLocal) != 0, "RttProbe(AP): Bind failed");
     m_apSock->SetRecvCallback(MakeCallback(&RttProbe::OnApRecv, this));
 
-    // STA client
     m_staSock = Socket::CreateSocket(m_staNode, UdpSocketFactory::GetTypeId());
     InetSocketAddress staLocal(Ipv4Address::GetAny(), 0);
     NS_ABORT_MSG_IF(m_staSock->Bind(staLocal) != 0, "RttProbe(STA): Bind failed");
@@ -114,39 +110,40 @@ public:
   }
 
 private:
-  static constexpr uint32_t kMagic = 0x52545430; // 'R''T''T''0'
+  static constexpr uint32_t kMagic = 0x52545430; // 'RTT0'
   static constexpr uint32_t kMinPayloadBytes = 16;
 
   void OnApRecv(Ptr<Socket> sock)
   {
     Address from;
-    Ptr<Packet> p = sock->RecvFrom(from);
-    while (p && p->GetSize() > 0)
+    while (true)
     {
-      sock->SendTo(p, 0, from); // echo
-      p = sock->RecvFrom(from);
+      Ptr<Packet> p = sock->RecvFrom(from);
+      if (!p || p->GetSize() == 0) break;
+      sock->SendTo(p, 0, from);
     }
   }
 
   void OnStaRecv(Ptr<Socket> /*sock*/)
   {
     Address from;
-    Ptr<Packet> p = m_staSock->RecvFrom(from);
-    while (p && p->GetSize() > 0)
+    while (true)
     {
+      Ptr<Packet> p = m_staSock->RecvFrom(from);
+      if (!p || p->GetSize() == 0) break;
+
       uint8_t buf[32] = {0};
       const uint32_t toCopy = std::min<uint32_t>(p->GetSize(), sizeof(buf));
       p->CopyData(buf, toCopy);
 
       if (toCopy >= kMinPayloadBytes)
       {
-        uint32_t magic = 0;
-        uint32_t seq = 0;
+        uint32_t magic = 0, seq = 0;
         uint64_t tSendNs = 0;
 
-        std::memcpy(&magic, buf + 0, 4);
-        std::memcpy(&seq,   buf + 4, 4);
-        std::memcpy(&tSendNs, buf + 8, 8);
+        std::memcpy(&magic,  buf + 0, 4);
+        std::memcpy(&seq,    buf + 4, 4);
+        std::memcpy(&tSendNs,buf + 8, 8);
 
         if (magic == kMagic)
         {
@@ -159,8 +156,6 @@ private:
           }
         }
       }
-
-      p = m_staSock->RecvFrom(from);
     }
   }
 
@@ -218,25 +213,19 @@ int main(int argc, char** argv)
 
   CsvLogger logger(cfg, ctx.flowMon, &ctx.flowHelper);
 
-  // ---- Stage2: bind passive RSSI traces AFTER logger construction ----
-  NS_ABORT_MSG_IF(ctx.devices.GetN() < 2, "Expected ctx.devices >= 2 (AP+STA)");
-
-  NetDeviceContainer apDev;
-  apDev.Add(ctx.devices.Get(0));   // AP
-
-  NetDeviceContainer staDev;
-  staDev.Add(ctx.devices.Get(1));  // STA
-
+  // RSSI traces
+  NetDeviceContainer apDev;  apDev.Add(ctx.devices.Get(0));
+  NetDeviceContainer staDev; staDev.Add(ctx.devices.Get(1));
   ConnectRssiTraces(apDev, staDev, &logger);
-  // -------------------------------------------------------------------
 
-  // ---- RTT probe (OFF by default; enable via ENV) ----
-  const bool probe = EnvBool("TER_SIM_PROBE", false);
+  // Probe: default ON
+  const bool probe = EnvBool("TER_SIM_PROBE", true);
   const uint16_t probePort = EnvU16("TER_SIM_PROBE_PORT", 9000);
   const uint32_t probeIntervalMs = EnvU32("TER_SIM_PROBE_INTERVAL_MS", 100);
   const uint32_t probeSize = EnvU32("TER_SIM_PROBE_SIZE_BYTES", 32);
 
   const double probeStart = std::max(cfg.warmup, cfg.appStartSec);
+  const double probeStop  = std::max(probeStart + 1e-6, cfg.simTime);
 
   RttProbe rttProbe;
   rttProbe.Configure(probe,
@@ -244,13 +233,12 @@ int main(int argc, char** argv)
                      probeSize,
                      probeIntervalMs,
                      probeStart,
-                     cfg.simTime,
-                     ctx.nodes.Get(0),         // AP
-                     ctx.nodes.Get(1),         // STA
-                     ctx.ifaces.GetAddress(0), // AP IP
+                     probeStop,
+                     ctx.nodes.Get(0),
+                     ctx.nodes.Get(1),
+                     ctx.ifaces.GetAddress(0),
                      &logger);
   rttProbe.Start();
-  // -----------------------------------------------
 
   SchedulePeriodicLogging(&logger, cfg.warmup, cfg.simTime, cfg.logStepSec);
 

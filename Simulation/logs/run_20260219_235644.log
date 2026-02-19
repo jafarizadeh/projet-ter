@@ -1,0 +1,21 @@
+[RUN] ========== TER-SIM RUN START ==========
+[RUN] PROJECT_DIR=/home/lord/projet-ter/Simulation
+[RUN] NS3_DIR=/home/lord/ns-3-dev
+[RUN] MASTER_LOG=/home/lord/projet-ter/Simulation/logs/run_20260219_235644.log
+[RUN] BUILD_LOG=/home/lord/projet-ter/Simulation/logs/build_20260219_235644.log
+[RUN] Cleaning old outputs ...
+[RUN] Clean done.
+[RUN] Syncing sources to ns-3 scratch ...
+[RUN] Sync done.
+[RUN] Building ns-3 with jobs=5 (CPU total=8) ...
+[RUN] Build OK. Log: /home/lord/projet-ter/Simulation/logs/build_20260219_235644.log
+[RUN] Starting batch (progress below) ...
+==> Batch runner start
+==> Project=/home/lord/projet-ter/Simulation
+==> NS3_DIR=/home/lord/ns-3-dev
+==> Mode=FULL
+==> CPU total=8, parallel workers=5 (~70%)
+==> SIM_TIME=60s, WARMUP=10.0s
+==> Build check OK
+==> tcp_dl: total runs = 27, workers = 5
+[------------------------] 0/27 (  0.0 %) tcp_dl[------------------------] 1/27 (  3.7 %) tcp_dl[#-----------------------] 2/27 (  7.4 %) tcp_dl[##----------------------] 3/27 ( 11.1 %) tcp_dl
