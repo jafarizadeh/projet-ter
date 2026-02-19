@@ -11,10 +11,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 # ============================================================
-# Paths
+# Paths (auto-detect project root from this script location)
+#   scripts/run_batch.py  -> project root = scripts/..
 # ============================================================
-PROJECT_DIR = Path("/home/lord/ter-sim")
-NS3_DIR = Path("/home/lord/ns-3-dev")
+SCRIPT_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = Path(os.getenv("TER_SIM_PROJECT_DIR", str(SCRIPT_DIR.parent))).resolve()
+
+# ns-3 root: env override or default
+NS3_DIR = Path(os.getenv("TER_SIM_NS3_DIR", "/home/lord/ns-3-dev")).resolve()
 
 RAW_DIR = PROJECT_DIR / "results" / "raw"
 LOG_DIR = PROJECT_DIR / "logs"
@@ -24,10 +28,10 @@ RUN_REPORT_PATH = LOG_DIR / "run_report.md"
 DETAIL_LOG_PATH = LOG_DIR / f"batch_detail_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}.log"
 
 # ============================================================
-# Time knobs (shared)
+# Time knobs (shared) - env override for convenience
 # ============================================================
-SIM_TIME = 30
-WARMUP = 2
+SIM_TIME = int(os.getenv("TER_SIM_SIM_TIME", "60"))
+WARMUP = float(os.getenv("TER_SIM_WARMUP", "10"))
 
 # ============================================================
 # Stage switches (environment variables)
@@ -43,6 +47,7 @@ if STAGE3_ONLY and STAGE4_ONLY:
 
 # ============================================================
 # Experiment matrix (selected by stage)
+# IMPORTANT: keep DISTANCE_METERS consistent with your pipeline
 # ============================================================
 if STAGE3_ONLY:
     # Stage 3: only tcp_dl, band 2.4, distance sweep, seed=1
@@ -50,14 +55,13 @@ if STAGE3_ONLY:
     DISTANCES = ["near", "mid", "far"]
     DISTANCE_METERS = {"near": 3.0, "mid": 15.0, "far": 50.0}
     SEEDS = [1]
-    UDP_LOADS = [20]  # irrelevant here, keep sane
+    UDP_LOADS = [20]  # irrelevant here
     SCENARIOS = [("tcp_dl", "scratch/ter_tcp_dl")]
 
 elif STAGE4_ONLY:
     # Stage 4: only udp, one band, fixed far, seed=1, load sweep
     BANDS = ["2.4"]
     DISTANCES = ["far"]
-    # Keep full map for robustness (even though we only use "far" here)
     DISTANCE_METERS = {"near": 3.0, "mid": 15.0, "far": 50.0}
     SEEDS = [1]
     UDP_LOADS = [10, 20, 50, 100, 150, 200, 300]
@@ -79,7 +83,7 @@ else:
 # ============================================================
 # Parallelism
 # ============================================================
-CPU_RATIO = 0.70
+CPU_RATIO = float(os.getenv("TER_SIM_CPU_RATIO", "0.70"))
 CPU_TOTAL = os.cpu_count() or 4
 WORKERS = max(1, int(CPU_TOTAL * CPU_RATIO))
 
@@ -152,8 +156,9 @@ def run_one(job: Job) -> dict:
     dist_m = DISTANCE_METERS[job.distance]
 
     run_args = (
-        f"{job.target} --band={job.band} --distance={job.distance} "
-        f"--distanceMeters={dist_m} --seed={job.seed} --simTime={SIM_TIME} --warmup={WARMUP} "
+        f"{job.target} "
+        f"--band={job.band} --distance={job.distance} --distanceMeters={dist_m} "
+        f"--seed={job.seed} --simTime={SIM_TIME} --warmup={WARMUP} "
     )
     if job.offered_load is not None:
         run_args += f"--offeredLoad={job.offered_load} "
@@ -247,6 +252,8 @@ def write_manifest(rows: list[dict]) -> None:
 def write_report(total: int, ok_count: int, fail_count: int) -> None:
     with RUN_REPORT_PATH.open("w", encoding="utf-8") as f:
         f.write("# Run report\n\n")
+        f.write(f"- Project: `{PROJECT_DIR}`\n")
+        f.write(f"- NS-3: `{NS3_DIR}`\n")
         f.write(f"- Total: {total}\n")
         f.write(f"- OK: {ok_count}\n")
         f.write(f"- FAIL: {fail_count}\n")
@@ -257,6 +264,9 @@ def write_report(total: int, ok_count: int, fail_count: int) -> None:
 def main() -> None:
     ensure_dirs()
 
+    if not NS3_DIR.exists():
+        raise SystemExit(f"NS3_DIR does not exist: {NS3_DIR} (set TER_SIM_NS3_DIR)")
+
     stage = "FULL"
     if STAGE3_ONLY:
         stage = "STAGE3"
@@ -264,8 +274,11 @@ def main() -> None:
         stage = "STAGE4"
 
     print("==> Batch runner start")
+    print(f"==> Project={PROJECT_DIR}")
+    print(f"==> NS3_DIR={NS3_DIR}")
     print(f"==> Mode={stage}")
-    print(f"==> CPU total={CPU_TOTAL}, parallel workers={WORKERS} (~70%)")
+    print(f"==> CPU total={CPU_TOTAL}, parallel workers={WORKERS} (~{int(CPU_RATIO*100)}%)")
+    print(f"==> SIM_TIME={SIM_TIME}s, WARMUP={WARMUP}s")
 
     # Build check before batch run.
     b = subprocess.run(["./ns3", "build"], cwd=NS3_DIR, text=True, capture_output=True)

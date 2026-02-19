@@ -4,27 +4,30 @@ set -euo pipefail
 # ------------------------------------------------------------
 # run_test_receive.sh (parallel + CLI summary)
 # Quick sanity test for 3 scenarios × 3 bands × 3 distances
-# - Uses ~70% CPU cores in parallel
-# - Prints a detailed table + aggregated summary (no need to open CSVs)
-# - Parses last CSV row using header-based column indices (robust)
 # ------------------------------------------------------------
 
-TER_SIM_DIR="/home/lord/ter-sim"
-NS3_DIR="/home/lord/ns-3-dev"
+# Resolve project root from this script location:
+# .../Simulation/scripts/run_test_receive.sh  -> project root = .../Simulation
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 
-# Scenario program names in ns-3 scratch (adjust if your names differ)
+# Allow override via environment if you want:
+TER_SIM_DIR="${TER_SIM_DIR:-$PROJECT_DIR}"
+NS3_DIR="${NS3_DIR:-/home/lord/ns-3-dev}"
+
+# Scenario program names in ns-3 scratch
 PROG_TCP_DL="scratch/ter_tcp_dl"
 PROG_TCP_UL="scratch/ter_tcp_ul"
 PROG_UDP="scratch/ter_udp"
 
 # Quick-run settings
-SIM_TIME="12"     # seconds
-WARMUP="2"        # seconds
-LOG_STEP="1"      # seconds
-APP_START="2"     # seconds
+SIM_TIME="12"
+WARMUP="2"
+LOG_STEP="1"
+APP_START="2"
 
-UDP_LOAD="20"     # Mbps (sanity)
-PKT_SIZE="1200"   # bytes
+UDP_LOAD="20"
+PKT_SIZE="1200"
 PORT="5001"
 
 SEED="1"
@@ -44,51 +47,44 @@ SCENS=("tcp_dl" "tcp_ul" "udp")
 OUT_DIR="${TER_SIM_DIR}/results/test_receive"
 mkdir -p "$OUT_DIR"
 
-# -----------------------------
-# Parallelism: ~70% of CPU
-# -----------------------------
 CPU_TOTAL="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"
-WORKERS="$(( (CPU_TOTAL * 70 + 99) / 100 ))"   # ceil(0.7*CPU)
+WORKERS="$(( (CPU_TOTAL * 70 + 99) / 100 ))"
 if [[ "$WORKERS" -lt 1 ]]; then WORKERS=1; fi
 
-# Basic checks
 if [[ ! -d "$NS3_DIR" ]]; then
-  echo "ERROR: NS3_DIR not found: $NS3_DIR"
+  echo "ERROR: NS3_DIR not found: $NS3_DIR" >&2
   exit 1
 fi
 
-# -----------------------------
-# Simple semaphore (no deps)
-# -----------------------------
+if [[ ! -d "$TER_SIM_DIR" ]]; then
+  echo "ERROR: TER_SIM_DIR not found: $TER_SIM_DIR" >&2
+  exit 1
+fi
+
+if [[ ! -x "$NS3_DIR/ns3" ]]; then
+  echo "ERROR: ns3 launcher not found/executable: $NS3_DIR/ns3" >&2
+  exit 1
+fi
+
 sem_init () {
   local n="$1"
-  mkfifo /tmp/ter_sem_$$
-  exec 9<>/tmp/ter_sem_$$
-  rm -f /tmp/ter_sem_$$
-  for ((i=0; i<n; i++)); do
-    printf '.' >&9
-  done
+  mkfifo "/tmp/ter_sem_$$"
+  exec 9<>"/tmp/ter_sem_$$"
+  rm -f "/tmp/ter_sem_$$"
+  for ((i=0; i<n; i++)); do printf '.' >&9; done
 }
 sem_acquire () { read -r -n1 <&9; }
 sem_release () { printf '.' >&9; }
 sem_close () { exec 9>&- 9<&- || true; }
 
-# -----------------------------
-# Robust CSV parsing by header
-# -----------------------------
-# Output fields:
-# scenario band dist dist_m tx rx rx_pct thr delay loss status out_csv err_log
 parse_last_row () {
   local csv_path="$1"
-
   awk -F',' '
     function idx(name,   i) {
       for (i=1; i<=NF; i++) if ($i==name) return i
       return 0
     }
-
     NR==1 {
-      # header indices (support both delay_ms and rtt_ms)
       i_thr   = idx("throughput_mbps")
       i_tx    = idx("tx_packets")
       i_rx    = idx("rx_packets")
@@ -97,31 +93,21 @@ parse_last_row () {
       if (i_delay==0) i_delay = idx("rtt_ms")
       next
     }
-
     NR>1 { last=$0 }
-
     END {
       if (last=="") { print "__NO_DATA__"; exit }
       split(last, a, ",")
-
       thr   = (i_thr   ? a[i_thr]   : "nan")
       tx    = (i_tx    ? a[i_tx]    : "0")
       rx    = (i_rx    ? a[i_rx]    : "0")
       loss  = (i_loss  ? a[i_loss]  : "nan")
       delay = (i_delay ? a[i_delay] : "nan")
-
-      # rx%
       if (tx+0 > 0) { rxpct = sprintf("%.2f", 100.0*(rx+0)/(tx+0)) } else { rxpct="nan" }
-
       printf("%s %s %s %s %s\n", tx, rx, rxpct, thr, delay " " loss)
     }
   ' "$csv_path"
 }
 
-# -----------------------------
-# One job: run and extract stats
-# Each job writes a single TSV line to RESULTS_TSV
-# -----------------------------
 RESULTS_TSV="$(mktemp /tmp/ter_test_receive_results_XXXXXX.tsv)"
 cleanup () {
   rm -f "$RESULTS_TSV" 2>/dev/null || true
@@ -153,7 +139,6 @@ run_one () {
 --lossExp=${LOSS_EXP} --txPowerDbm=${TX_PWR} --wifiManager=${WIFI_MGR} --port=${PORT} --outputCsv=${out_csv} \
 ${extra_args}"
 
-  # run
   if ! (cd "$NS3_DIR" && ./ns3 run --no-build "${cmd_str}" > /dev/null 2> "${err_log}"); then
     printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" \
       "$scenario" "$band" "$dist" "$dist_m" "0" "0" "0.00" "nan" "nan" "nan" \
@@ -177,37 +162,30 @@ ${extra_args}"
     return 0
   fi
 
-  # parsed: tx rx rxpct thr delay loss
   local tx rx rxpct thr delay loss
   read -r tx rx rxpct thr delay loss <<< "$parsed"
 
   local status="OK"
-  if [[ "$rx" == "0" ]]; then
-    status="FAIL_RX0"
-  fi
+  if [[ "$rx" == "0" ]]; then status="FAIL_RX0"; fi
 
   printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" \
     "$scenario" "$band" "$dist" "$dist_m" "$tx" "$rx" "$rxpct" "$thr" "$delay" "$loss" \
     "$status" "$out_csv" "$err_log" >> "$RESULTS_TSV"
 }
 
-# -----------------------------
-# Run all jobs in parallel
-# -----------------------------
 echo "== Quick Receive Test (Parallel) =="
-echo "NS3_DIR:   ${NS3_DIR}"
-echo "OUT_DIR:   ${OUT_DIR}"
-echo "CPU:       total=${CPU_TOTAL}, workers=${WORKERS} (~70%)"
-echo "Settings:  simTime=${SIM_TIME}s warmup=${WARMUP}s appStart=${APP_START}s logStep=${LOG_STEP}s seed=${SEED} udpLoad=${UDP_LOAD}Mbps"
+echo "TER_SIM_DIR: ${TER_SIM_DIR}"
+echo "NS3_DIR:     ${NS3_DIR}"
+echo "OUT_DIR:     ${OUT_DIR}"
+echo "CPU:         total=${CPU_TOTAL}, workers=${WORKERS} (~70%)"
+echo "Settings:    simTime=${SIM_TIME}s warmup=${WARMUP}s appStart=${APP_START}s logStep=${LOG_STEP}s seed=${SEED} udpLoad=${UDP_LOAD}Mbps"
 echo
 
 sem_init "$WORKERS"
 
-total_jobs=0
 for s in "${SCENS[@]}"; do
   for b in "${BANDS[@]}"; do
     for d in "${DISTS[@]}"; do
-      total_jobs=$((total_jobs+1))
       sem_acquire
       (
         run_one "$s" "$b" "$d" || true
@@ -220,40 +198,26 @@ done
 wait
 sem_close
 
-# -----------------------------
-# CLI: Detailed table (27 lines)
-# -----------------------------
 printf "%-6s  %-6s  %-14s  %-11s  %-11s  %-7s  %-10s  %-10s  %-8s  %s\n" \
   "SCEN" "BAND" "DIST" "TX_PKTS" "RX_PKTS" "RX%" "THR(Mbps)" "DELAY(ms)" "LOSS%" "STATUS"
 echo "------------------------------------------------------------------------------------------------------------------------"
 
-# sort: scenario, band, dist for stable display
 sort -t$'\t' -k1,1 -k2,2 -k3,3 "$RESULTS_TSV" | while IFS=$'\t' read -r scen band dist distm tx rx rxpct thr delay loss status outcsv errlog; do
   printf "%-6s  %-6s  %-4s(%2sm)  %-11s  %-11s  %-7s  %-10s  %-10s  %-8s  %s\n" \
     "$scen" "$band" "$dist" "$distm" "$tx" "$rx" "$rxpct" "$thr" "$delay" "$loss" "$status"
 done
 
 echo
-# -----------------------------
-# CLI: Aggregated summary
-# -----------------------------
 echo "== Summary =="
 awk -F'\t' '
   function isnum(x){ return (x ~ /^-?[0-9]+(\.[0-9]+)?$/) }
-  BEGIN{
-    ok=0; fail=0; rx0=0; runfail=0;
-    min_rxpct=101; min_thr=1e18;
-  }
+  BEGIN{ ok=0; fail=0; rx0=0; runfail=0; min_rxpct=101; min_thr=1e18; }
   {
-    scen=$1; band=$2; dist=$3;
-    rxpct=$7; thr=$8; loss=$10; status=$11;
-
+    scen=$1; band=$2; rxpct=$7; thr=$8; loss=$10; status=$11;
     key=scen "|" band;
     n[key]++;
 
-    if (status=="OK") ok++;
-    else fail++;
-
+    if (status=="OK") ok++; else fail++;
     if (status=="FAIL_RX0") rx0++;
     if (status=="RUN_FAIL") runfail++;
 
@@ -271,7 +235,7 @@ awk -F'\t' '
     print "-----------------------------------------------------------";
     for (k in n){
       split(k,a,"|"); scen=a[1]; band=a[2];
-      avg_thr = (thr_n[k]>0 ? thr_sum[k]/thr_n[k] : 0/0);
+      avg_thr  = (thr_n[k]>0  ? thr_sum[k]/thr_n[k]   : 0/0);
       avg_loss = (loss_n[k]>0 ? loss_sum[k]/loss_n[k] : 0/0);
       printf("%-8s %-6s %-14.3f %-14.3f\n", scen, band, avg_thr, avg_loss);
     }

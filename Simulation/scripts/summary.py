@@ -2,8 +2,15 @@
 import argparse
 import os
 import glob
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
+
+
+def project_root_from_this_file() -> Path:
+    # scripts/summary.py  -> project root = parent of scripts/
+    return Path(__file__).resolve().parent.parent
 
 
 def safe_read_csv(path: str) -> pd.DataFrame:
@@ -31,35 +38,54 @@ def quantiles(series: pd.Series, qs=(0.5, 0.95, 0.99)) -> dict:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Collect ter-sim raw CSVs into tidy datasets for plotting.")
-    ap.add_argument("--raw-dir", default="/home/lord/ter-sim/results/raw", help="Path to results/raw")
-    ap.add_argument("--out-dir", default="/home/lord/ter-sim/results/collected", help="Output directory")
+    root = project_root_from_this_file()
+
+    default_raw_dir = root / "results" / "raw"
+    default_out_dir = root / "results" / "collected"
+
+    ap = argparse.ArgumentParser(
+        description="Collect ter-sim raw CSVs into tidy datasets for plotting."
+    )
+    ap.add_argument("--raw-dir", default=str(default_raw_dir), help="Path to results/raw")
+    ap.add_argument("--out-dir", default=str(default_out_dir), help="Output directory")
     ap.add_argument("--pattern", default="*.csv", help="Glob pattern inside raw-dir")
     ap.add_argument("--exclude", nargs="*", default=["manifest.csv"], help="CSV filenames to exclude")
-    ap.add_argument("--tail-seconds", type=float, default=10.0,
-                    help="Steady-state window: last N seconds of each run (based on time_s)")
-    ap.add_argument("--end-row-only", action="store_true",
-                    help="For steady-state summary, use only the last row per run (instead of tail window).")
+    ap.add_argument(
+        "--tail-seconds",
+        type=float,
+        default=10.0,
+        help="Steady-state window: last N seconds of each run (based on time_s)",
+    )
+    ap.add_argument(
+        "--end-row-only",
+        action="store_true",
+        help="For steady-state summary, use only the last row per run (instead of tail window).",
+    )
     args = ap.parse_args()
 
-    raw_dir = args.raw_dir
-    out_dir = args.out_dir
-    os.makedirs(out_dir, exist_ok=True)
+    raw_dir = Path(args.raw_dir).resolve()
+    out_dir = Path(args.out_dir).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    paths = sorted(glob.glob(os.path.join(raw_dir, args.pattern)))
+    if not raw_dir.exists():
+        raise SystemExit(f"Raw dir not found: {raw_dir}")
+
+    paths = sorted(glob.glob(str(raw_dir / args.pattern)))
     paths = [p for p in paths if os.path.basename(p) not in set(args.exclude)]
 
     if not paths:
-        raise SystemExit(f"No CSV files found in {raw_dir} with pattern {args.pattern} (excluding {args.exclude}).")
+        raise SystemExit(
+            f"No CSV files found in {raw_dir} with pattern {args.pattern} (excluding {args.exclude})."
+        )
 
     frames = []
     for p in paths:
         df = safe_read_csv(p)
         if df.empty:
             continue
+
         df["source_file"] = os.path.basename(p)
 
-        # Normalize expected columns (some may be absent depending on stage)
         expected_num = [
             "time_s", "throughput_mbps", "rtt_ms", "jitter_ms", "loss_pct", "loss_counter_pct",
             "tx_packets", "rx_packets", "distance_m", "seed", "offered_load_mbps",
@@ -72,7 +98,6 @@ def main():
         ]
         ensure_numeric(df, expected_num)
 
-        # Ensure identifiers exist
         for c in ["scenario", "band_ghz", "distance", "run_id"]:
             if c not in df.columns:
                 df[c] = np.nan
@@ -81,37 +106,28 @@ def main():
 
     all_df = pd.concat(frames, ignore_index=True)
 
-    # Tidy timeseries (all samples)
-    # Useful for: throughput vs time, rtt_ms vs time, probe percentiles vs time, RSSI vs time, etc.
-    tidy_path = os.path.join(out_dir, "tidy_timeseries.csv")
+    tidy_path = out_dir / "tidy_timeseries.csv"
     all_df.to_csv(tidy_path, index=False)
-
-    # -------- Steady-state summary (1 row per run) --------
-    # We assume run_id uniquely identifies a run (scenario/band/distance/seed(+load))
-    group_keys = ["run_id", "scenario", "band_ghz", "distance", "distance_m", "seed", "offered_load_mbps"]
 
     summaries = []
     for run_id, g in all_df.groupby("run_id", dropna=False):
         if g.empty:
             continue
+
         g = g.sort_values("time_s")
 
         if args.end_row_only:
             w = g.tail(1)
         else:
             tmax = float(pd.to_numeric(g["time_s"], errors="coerce").max())
-            w = g[g["time_s"] >= (tmax - args.tail_seconds)]
+            w = g[pd.to_numeric(g["time_s"], errors="coerce") >= (tmax - args.tail_seconds)]
 
-        # Metrics from window
         thr_mean = float(pd.to_numeric(w["throughput_mbps"], errors="coerce").mean())
         loss_mean = float(pd.to_numeric(w["loss_pct"], errors="coerce").mean())
 
-        # Distribution of rtt_ms across the window ticks
         rtt_q = quantiles(w["rtt_ms"], (0.5, 0.95, 0.99))
         jit_q = quantiles(w["jitter_ms"], (0.5, 0.95, 0.99))
 
-        # Probe percentiles already computed per tick (if probe enabled)
-        # For “end of run” value: take the last non-NaN row in the window
         def last_non_nan(col: str) -> float:
             if col not in w.columns:
                 return np.nan
@@ -138,21 +154,19 @@ def main():
             "probe_rtt_p99_ms_last": last_non_nan("probe_rtt_p99_ms"),
         }
 
-        # Carry identifiers (pick first non-null from group)
         for k in ["scenario", "band_ghz", "distance", "distance_m", "seed", "offered_load_mbps"]:
             if k in g.columns:
-                out[k] = g[k].dropna().iloc[0] if g[k].dropna().shape[0] else np.nan
+                s = g[k].dropna()
+                out[k] = s.iloc[0] if not s.empty else np.nan
             else:
                 out[k] = np.nan
 
         summaries.append(out)
 
     steady_df = pd.DataFrame(summaries)
-    steady_path = os.path.join(out_dir, "steady_state_summary.csv")
+    steady_path = out_dir / "steady_state_summary.csv"
     steady_df.to_csv(steady_path, index=False)
 
-    # -------- Group summary (mean across seeds) --------
-    # Useful for bar/line plots: metric vs offered_load_mbps, grouped by band/distance/scenario
     grp_cols = ["scenario", "band_ghz", "distance", "offered_load_mbps"]
     agg_cols = [
         "throughput_mean_mbps", "loss_mean_pct",
@@ -169,9 +183,11 @@ def main():
         .agg(["mean", "std", "count"])
         .reset_index()
     )
-    group_path = os.path.join(out_dir, "group_summary.csv")
+    group_path = out_dir / "group_summary.csv"
     group_df.to_csv(group_path, index=False)
 
+    print("Project root:", root)
+    print("Read from:", raw_dir)
     print("Wrote:")
     print(" -", tidy_path)
     print(" -", steady_path)
