@@ -18,22 +18,21 @@
 
 namespace ter_sim
 {
-
 using namespace ns3;
 
-// ============================================================
-// CSV logger for periodic KPI snapshots + Stage 2 passive RSSI + Probe RTT percentiles
-//
-// Notes:
-// - rtt_ms here is FlowMonitor mean one-way delay (legacy column name; NOT TCP RTT).
-// - loss_counter_pct is meaningful mainly for UDP; for TCP we output NaN.
-// - RSSI uses MonitorSnifferRx passive trace: SignalNoiseDbm.signal (dBm).
-// - Probe RTT (p50/p95/p99) is computed from per-interval probe samples pushed by scenario code.
-//
-// IMPORTANT (your ns-3):
-// MonitorSnifferRx callback signature includes an extra uint16_t at the end:
-//   Ptr<const Packet>, uint16_t, WifiTxVector, MpduInfo, SignalNoiseDbm, uint16_t
-// ============================================================
+/**
+ * CSV logger for periodic KPI snapshots + passive RSSI + (optional) probe RTT percentiles.
+ *
+ * Notes:
+ * - "rtt_ms" is FlowMonitor mean one-way delay (legacy column name; NOT TCP RTT).
+ * - loss_counter_pct is meaningful mainly for UDP; for TCP we output NaN.
+ * - RSSI uses MonitorSnifferRx passive trace: SignalNoiseDbm.signal (dBm).
+ * - Probe RTT (p50/p95/p99) computed from per-interval probe samples pushed by scenario code.
+ *
+ * IMPORTANT (ns-3.46):
+ * MonitorSnifferRx callback signature includes an extra uint16_t at the end:
+ *   Ptr<const Packet>, uint16_t, WifiTxVector, MpduInfo, SignalNoiseDbm, uint16_t
+ */
 class CsvLogger
 {
 public:
@@ -50,6 +49,7 @@ public:
     m_out.open(m_cfg.outputCsv, std::ios::out);
     NS_ABORT_MSG_IF(!m_out.is_open(), "Cannot open outputCsv: " << m_cfg.outputCsv);
 
+    // Stable schema: keep shared columns; band-specific logic should NOT live here.
     m_out << "time_s,"
              "throughput_mbps,"
              "rtt_ms,"
@@ -69,7 +69,6 @@ public:
              "rx_bytes_total,"
              "rx_bytes_delta,"
              "throughput_mbps_avg,"
-             // Stage 2 RSSI (passive)
              "rssi_dbm_sta_last,"
              "rssi_dbm_sta_avg,"
              "rssi_dbm_sta_min,"
@@ -78,13 +77,11 @@ public:
              "rssi_dbm_ap_avg,"
              "rssi_dbm_ap_min,"
              "rssi_dbm_ap_max,"
-             // Probe RTT (interval percentiles)
              "probe_rtt_samples,"
              "probe_rtt_p50_ms,"
              "probe_rtt_p95_ms,"
              "probe_rtt_p99_ms\n";
 
-    // Ensure header is written even if run aborts early
     m_out.flush();
   }
 
@@ -93,75 +90,55 @@ public:
     Close();
   }
 
-  // ============================================================
-  // Probe RTT API (scenario code pushes RTT samples here)
-  // ============================================================
-  inline void
-  AddProbeRttSampleMs(double rttMs)
+  // ----------------------------
+  // Probe RTT API (optional)
+  // ----------------------------
+  inline void AddProbeRttSampleMs(double rttMs)
   {
-    // Keep the logger robust: ignore NaN/Inf/negative values
     if (!std::isfinite(rttMs) || rttMs < 0.0)
     {
       return;
     }
-
-    // Enforce warmup gate here as well (even if scenario forgets)
     if (Simulator::Now().GetSeconds() < m_cfg.warmup)
     {
       return;
     }
-
     m_probeRttMs.push_back(rttMs);
   }
 
-  // ===== Stage 2: Bound callbacks (safe lifetime) =====
-  // Must match ns3::WifiPhy::MonitorSnifferRxCallback in your build:
-  //   Ptr<const Packet>, uint16_t, WifiTxVector, MpduInfo, SignalNoiseDbm, uint16_t
-  static void
-  SnifferRxStaBound(CsvLogger* lg,
-                    Ptr<const Packet> /*packet*/,
-                    uint16_t /*channelFreqMhz*/,
-                    WifiTxVector /*txVector*/,
-                    MpduInfo /*mpdu*/,
-                    SignalNoiseDbm sn,
-                    uint16_t /*unused*/)
+  // ----------------------------
+  // RSSI bound callbacks
+  // ----------------------------
+  static void SnifferRxStaBound(CsvLogger* lg,
+                               Ptr<const Packet> /*packet*/,
+                               uint16_t /*channelFreqMhz*/,
+                               WifiTxVector /*txVector*/,
+                               MpduInfo /*mpdu*/,
+                               SignalNoiseDbm sn,
+                               uint16_t /*unused*/)
   {
-    if (!lg)
-    {
-      return;
-    }
-    if (Simulator::Now().GetSeconds() < lg->m_cfg.warmup)
-    {
-      return;
-    }
+    if (!lg) return;
+    if (Simulator::Now().GetSeconds() < lg->m_cfg.warmup) return;
     lg->AddRssiSample(true, sn.signal);
   }
 
-  static void
-  SnifferRxApBound(CsvLogger* lg,
-                   Ptr<const Packet> /*packet*/,
-                   uint16_t /*channelFreqMhz*/,
-                   WifiTxVector /*txVector*/,
-                   MpduInfo /*mpdu*/,
-                   SignalNoiseDbm sn,
-                   uint16_t /*unused*/)
+  static void SnifferRxApBound(CsvLogger* lg,
+                              Ptr<const Packet> /*packet*/,
+                              uint16_t /*channelFreqMhz*/,
+                              WifiTxVector /*txVector*/,
+                              MpduInfo /*mpdu*/,
+                              SignalNoiseDbm sn,
+                              uint16_t /*unused*/)
   {
-    if (!lg)
-    {
-      return;
-    }
-    if (Simulator::Now().GetSeconds() < lg->m_cfg.warmup)
-    {
-      return;
-    }
+    if (!lg) return;
+    if (Simulator::Now().GetSeconds() < lg->m_cfg.warmup) return;
     lg->AddRssiSample(false, sn.signal);
   }
 
-  // ============================================================
+  // ----------------------------
   // Periodic KPI snapshot
-  // ============================================================
-  inline void
-  Tick()
+  // ----------------------------
+  inline void Tick()
   {
     const double now = Simulator::Now().GetSeconds();
     if (now < m_cfg.warmup)
@@ -169,25 +146,23 @@ public:
       return;
     }
 
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+
     // ---- Probe RTT percentiles (interval-based) ----
     const uint64_t probeSamples = static_cast<uint64_t>(m_probeRttMs.size());
-    const double nan = std::numeric_limits<double>::quiet_NaN();
     double probeP50 = nan, probeP95 = nan, probeP99 = nan;
 
     if (!m_probeRttMs.empty())
     {
-      // Compute percentiles on a copy so we can keep/clear original vector cleanly
       std::vector<double> v = m_probeRttMs;
       std::sort(v.begin(), v.end());
       probeP50 = PercentileSorted(v, 50.0);
       probeP95 = PercentileSorted(v, 95.0);
       probeP99 = PercentileSorted(v, 99.0);
-
-      // Interval-based behavior: clear samples after each tick
       m_probeRttMs.clear();
     }
-    // -----------------------------------------------
 
+    // ---- FlowMonitor aggregation ----
     m_flowMon->CheckForLostPackets();
     const auto stats = m_flowMon->GetFlowStats();
     const uint32_t flowCount = static_cast<uint32_t>(stats.size());
@@ -220,7 +195,7 @@ public:
       }
     }
 
-    // rtt_ms is legacy name: mean one-way delay from FlowMonitor
+    // rtt_ms: mean one-way delay (legacy)
     double rttMs = nan;
     if (rxPackets > 0)
     {
@@ -233,21 +208,19 @@ public:
       jitterMs = (jitterSumSec / static_cast<double>(rxPackets - 1)) * 1000.0;
     }
 
-    // FlowMonitor loss: lost / tx
     double lossPct = 0.0;
     if (txPackets > 0)
     {
       lossPct = 100.0 * static_cast<double>(lostPackets) / static_cast<double>(txPackets);
     }
 
-    // Counter loss: (tx - rx) / tx ; UDP only, TCP -> NaN
     double lossCounterOut = nan;
     if (txPackets > 0 && m_cfg.scenario == "udp")
     {
       lossCounterOut = 100.0 * static_cast<double>(txPackets - rxPackets) / static_cast<double>(txPackets);
     }
 
-    // Avg throughput from first post-warmup tick to now
+    // Avg throughput from first post-warmup tick
     double throughputMbpsAvg = 0.0;
     if (!m_hasStart)
     {
@@ -258,14 +231,14 @@ public:
     const double dur = now - m_startTime;
     if (dur > 0.0)
     {
-      const uint64_t rxBytesFromStart =
-        (rxBytes >= m_startRxBytes) ? (rxBytes - m_startRxBytes) : 0u;
+      const uint64_t rxBytesFromStart = (rxBytes >= m_startRxBytes) ? (rxBytes - m_startRxBytes) : 0u;
       throughputMbpsAvg = (static_cast<double>(rxBytesFromStart) * 8.0) / (dur * 1e6);
     }
 
     const double dMeters =
       (m_cfg.distanceMeters > 0.0) ? m_cfg.distanceMeters : DistanceFromClass(m_cfg.distanceClass);
 
+    // run_id must remain consistent with batch script naming
     std::ostringstream runId;
     runId << m_cfg.scenario
           << "_band" << m_cfg.band
@@ -276,6 +249,7 @@ public:
       runId << "_load" << m_cfg.offeredLoadMbps;
     }
 
+    // RSSI aggregates
     const double staLast = m_rssiSta.has ? m_rssiSta.last : nan;
     const double staAvg =
       (m_rssiSta.has && m_rssiSta.count > 0) ? (m_rssiSta.sum / static_cast<double>(m_rssiSta.count)) : nan;
@@ -321,8 +295,7 @@ public:
     m_hasPrev = true;
   }
 
-  inline void
-  Close()
+  inline void Close()
   {
     if (m_out.is_open())
     {
@@ -342,10 +315,10 @@ private:
     double maxv = 0.0;
   };
 
-  inline void
-  AddRssiSample(bool isSta, double rssiDbm)
+  inline void AddRssiSample(bool isSta, double rssiDbm)
   {
     RssiAgg& a = isSta ? m_rssiSta : m_rssiAp;
+
     if (!a.has)
     {
       a.has = true;
@@ -364,30 +337,20 @@ private:
     if (rssiDbm > a.maxv) a.maxv = rssiDbm;
   }
 
-  // Percentile on already-sorted vector (p in [0,100])
-  static inline double
-  PercentileSorted(const std::vector<double>& vSorted, double p)
+  static inline double PercentileSorted(const std::vector<double>& vSorted, double p)
   {
     if (vSorted.empty())
     {
       return std::numeric_limits<double>::quiet_NaN();
     }
-    if (p <= 0.0)
-    {
-      return vSorted.front();
-    }
-    if (p >= 100.0)
-    {
-      return vSorted.back();
-    }
+    if (p <= 0.0) return vSorted.front();
+    if (p >= 100.0) return vSorted.back();
 
     const double pos = (p / 100.0) * static_cast<double>(vSorted.size() - 1);
     const std::size_t i0 = static_cast<std::size_t>(std::floor(pos));
     const std::size_t i1 = static_cast<std::size_t>(std::ceil(pos));
-    if (i0 == i1)
-    {
-      return vSorted[i0];
-    }
+    if (i0 == i1) return vSorted[i0];
+
     const double w = pos - static_cast<double>(i0);
     return vSorted[i0] * (1.0 - w) + vSorted[i1] * w;
   }
@@ -412,13 +375,11 @@ private:
   RssiAgg m_rssiSta;
   RssiAgg m_rssiAp;
 
-  // Probe RTT samples collected since last Tick()
+  // Probe RTT samples since last Tick()
   std::vector<double> m_probeRttMs;
 };
 
-// ============================================================
-// Periodic logging scheduler
-// ============================================================
+// Periodic logging scheduler (shared)
 inline void
 SchedulePeriodicLogging(CsvLogger* logger, double startAt, double stopAt, double stepSec = 1.0)
 {

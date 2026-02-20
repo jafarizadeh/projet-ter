@@ -13,78 +13,85 @@
 
 #include "wifi_config.h"
 
+// band-specific profiles
+#include "wifi_profile_common.h"
+#include "wifi_profile_24g.h"
+#include "wifi_profile_5g.h"
+#include "wifi_profile_6g.h"
+
 namespace ter_sim
 {
 using namespace ns3;
 
-inline WifiStandard ChooseWifiStandard(const SimConfig& cfg)
-{
-  return (cfg.band == "2.4") ? WIFI_STANDARD_80211g : WIFI_STANDARD_80211a;
-}
-
-inline std::string ChooseRemoteStationManager(const SimConfig& cfg, WifiStandard standard)
-{
-  std::string mgr = cfg.wifiManager.empty() ? "ns3::AarfWifiManager" : cfg.wifiManager;
-
-  const bool isHtOrHe =
-    (standard == WIFI_STANDARD_80211n) ||
-    (standard == WIFI_STANDARD_80211ac) ||
-    (standard == WIFI_STANDARD_80211ax);
-
-  if (isHtOrHe)
-  {
-    if (mgr == "ns3::AarfWifiManager" || mgr == "ns3::MinstrelWifiManager")
-    {
-      NS_LOG_UNCOND("[ter-sim] WARN: HT/HE standard selected but legacy manager '" << mgr
-                     << "' was requested. Switching to ns3::MinstrelHtWifiManager.");
-      mgr = "ns3::MinstrelHtWifiManager";
-    }
-  }
-  return mgr;
-}
-
+// -----------------------------
+// Topology
+// -----------------------------
 inline void BuildWifiTopology(const SimConfig& cfg, SimContext& ctx)
 {
   ctx.nodes.Create(2);
 
+  // 1) Wi-Fi helper
   WifiHelper wifi;
-  const WifiStandard standard = ChooseWifiStandard(cfg);
-  wifi.SetStandard(standard);
 
-  const std::string mgr = ChooseRemoteStationManager(cfg, standard);
-  wifi.SetRemoteStationManager(mgr);
-
+  // 2) Channel
   YansWifiChannelHelper channel;
   channel.SetPropagationDelay("ns3::ConstantSpeedPropagationDelayModel");
   channel.AddPropagationLoss("ns3::LogDistancePropagationLossModel",
                              "Exponent", DoubleValue(cfg.lossExponent));
 
+  // 3) PHY
   YansWifiPhyHelper phy;
   phy.SetChannel(channel.Create());
-  phy.Set("TxPowerStart", DoubleValue(cfg.txPowerDbm));
-  phy.Set("TxPowerEnd", DoubleValue(cfg.txPowerDbm));
 
+  // 4) MAC + SSID (SSID will be set by profile apply)
   WifiMacHelper mac;
   Ssid ssid("ter-sim-ssid");
 
-  mac.SetType("ns3::StaWifiMac", "Ssid", SsidValue(ssid), "ActiveProbing", BooleanValue(false));
+  // 5) Apply band profile (this sets: standard + rateManager + TxPower + ChannelSettings + ssidOut)
+  if (cfg.band == "2.4")
+  {
+    ApplyWifiProfile24g(cfg, wifi, phy, mac, ssid);
+  }
+  else if (cfg.band == "5")
+  {
+    ApplyWifiProfile5g(cfg, wifi, phy, mac, ssid);
+  }
+  else if (cfg.band == "6")
+  {
+    ApplyWifiProfile6g(cfg, wifi, phy, mac, ssid);
+  }
+  else
+  {
+    NS_ABORT_MSG("Invalid cfg.band=" << cfg.band);
+  }
+
+  // 6) Install devices (stable ordering: devices[0]=AP, devices[1]=STA)
+  mac.SetType("ns3::StaWifiMac",
+              "Ssid", SsidValue(ssid),
+              "ActiveProbing", BooleanValue(false));
   NetDeviceContainer staDev = wifi.Install(phy, mac, ctx.nodes.Get(1));
 
-  mac.SetType("ns3::ApWifiMac", "Ssid", SsidValue(ssid));
+  mac.SetType("ns3::ApWifiMac",
+              "Ssid", SsidValue(ssid));
   NetDeviceContainer apDev = wifi.Install(phy, mac, ctx.nodes.Get(0));
 
-  ctx.devices.Add(apDev);   // idx0 = AP
-  ctx.devices.Add(staDev);  // idx1 = STA
+  ctx.devices.Add(apDev);
+  ctx.devices.Add(staDev);
 
+  // 7) Mobility
   MobilityHelper mobility;
   Ptr<ListPositionAllocator> pos = CreateObject<ListPositionAllocator>();
   pos->Add(Vector(0.0, 0.0, 0.0));
-  const double dMeters = (cfg.distanceMeters > 0.0) ? cfg.distanceMeters : DistanceFromClass(cfg.distanceClass);
+
+  const double dMeters =
+    (cfg.distanceMeters > 0.0) ? cfg.distanceMeters : DistanceFromClass(cfg.distanceClass);
+
   pos->Add(Vector(dMeters, 0.0, 0.0));
   mobility.SetPositionAllocator(pos);
   mobility.SetMobilityModel("ns3::ConstantPositionMobilityModel");
   mobility.Install(ctx.nodes);
 
+  // 8) IP stack
   InternetStackHelper stack;
   stack.Install(ctx.nodes);
 
@@ -94,19 +101,25 @@ inline void BuildWifiTopology(const SimConfig& cfg, SimContext& ctx)
 
   Ipv4GlobalRoutingHelper::PopulateRoutingTables();
 
+  // 9) FlowMonitor
   ctx.flowMon = ctx.flowHelper.InstallAll();
+
   NS_ABORT_MSG_IF(ctx.ifaces.GetN() != 2, "IPv4 assignment failed: expected 2 interfaces");
 }
 
-// installers...
+// -----------------------------
+// Application installers (unchanged)
+// -----------------------------
 inline void InstallTcpDlApps(const SimConfig& cfg, SimContext& ctx)
 {
-  PacketSinkHelper sinkHelper("ns3::TcpSocketFactory", InetSocketAddress(Ipv4Address::GetAny(), cfg.port));
+  PacketSinkHelper sinkHelper("ns3::TcpSocketFactory",
+                              InetSocketAddress(Ipv4Address::GetAny(), cfg.port));
   auto sinkApp = sinkHelper.Install(ctx.nodes.Get(1));
   sinkApp.Start(Seconds(0.0));
   sinkApp.Stop(Seconds(cfg.simTime));
 
-  BulkSendHelper bulk("ns3::TcpSocketFactory", InetSocketAddress(ctx.ifaces.GetAddress(1), cfg.port));
+  BulkSendHelper bulk("ns3::TcpSocketFactory",
+                      InetSocketAddress(ctx.ifaces.GetAddress(1), cfg.port));
   bulk.SetAttribute("MaxBytes", UintegerValue(0));
 
   auto srcApp = bulk.Install(ctx.nodes.Get(0));
@@ -116,12 +129,14 @@ inline void InstallTcpDlApps(const SimConfig& cfg, SimContext& ctx)
 
 inline void InstallTcpUlApps(const SimConfig& cfg, SimContext& ctx)
 {
-  PacketSinkHelper sinkHelper("ns3::TcpSocketFactory", InetSocketAddress(Ipv4Address::GetAny(), cfg.port));
+  PacketSinkHelper sinkHelper("ns3::TcpSocketFactory",
+                              InetSocketAddress(Ipv4Address::GetAny(), cfg.port));
   auto sinkApp = sinkHelper.Install(ctx.nodes.Get(0));
   sinkApp.Start(Seconds(0.0));
   sinkApp.Stop(Seconds(cfg.simTime));
 
-  BulkSendHelper bulk("ns3::TcpSocketFactory", InetSocketAddress(ctx.ifaces.GetAddress(0), cfg.port));
+  BulkSendHelper bulk("ns3::TcpSocketFactory",
+                      InetSocketAddress(ctx.ifaces.GetAddress(0), cfg.port));
   bulk.SetAttribute("MaxBytes", UintegerValue(0));
 
   auto srcApp = bulk.Install(ctx.nodes.Get(1));
@@ -131,7 +146,8 @@ inline void InstallTcpUlApps(const SimConfig& cfg, SimContext& ctx)
 
 inline void InstallUdpApps(const SimConfig& cfg, SimContext& ctx)
 {
-  PacketSinkHelper sinkHelper("ns3::UdpSocketFactory", InetSocketAddress(Ipv4Address::GetAny(), cfg.port));
+  PacketSinkHelper sinkHelper("ns3::UdpSocketFactory",
+                              InetSocketAddress(Ipv4Address::GetAny(), cfg.port));
   auto sinkApp = sinkHelper.Install(ctx.nodes.Get(1));
   sinkApp.Start(Seconds(0.0));
   sinkApp.Stop(Seconds(cfg.simTime));
@@ -139,7 +155,8 @@ inline void InstallUdpApps(const SimConfig& cfg, SimContext& ctx)
   std::ostringstream rate;
   rate << cfg.offeredLoadMbps << "Mbps";
 
-  OnOffHelper onoff("ns3::UdpSocketFactory", InetSocketAddress(ctx.ifaces.GetAddress(1), cfg.port));
+  OnOffHelper onoff("ns3::UdpSocketFactory",
+                    InetSocketAddress(ctx.ifaces.GetAddress(1), cfg.port));
   onoff.SetAttribute("DataRate", DataRateValue(DataRate(rate.str())));
   onoff.SetAttribute("PacketSize", UintegerValue(cfg.packetSizeBytes));
   onoff.SetAttribute("OnTime", StringValue("ns3::ConstantRandomVariable[Constant=1]"));
@@ -151,4 +168,5 @@ inline void InstallUdpApps(const SimConfig& cfg, SimContext& ctx)
 }
 
 } // namespace ter_sim
-#endif
+
+#endif // TER_SIM_WIFI_TOPOLOGY_H

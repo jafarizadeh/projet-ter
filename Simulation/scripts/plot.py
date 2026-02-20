@@ -1,49 +1,56 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-import math
+from __future__ import annotations
+
+import argparse
 from pathlib import Path
+from typing import Iterable, Optional, Tuple
 
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-
-BANDS_3 = ["2.4", "5", "6"]
-DISTS_3 = ["near", "mid", "far"]
+import seaborn as sns
 
 
-# -----------------------------
-# Paths (auto-detect)
-# -----------------------------
+# ============================================================
+# Constants / ordering
+# ============================================================
+
+BANDS = ["2.4", "5", "6"]
+DISTS = ["near", "mid", "far"]
+SCEN_ORDER = {"tcp_dl": 0, "tcp_ul": 1, "udp": 2}
+
+
+# ============================================================
+# CLI progress bar (no external deps)
+# ============================================================
+
+def progress_bar(done: int, total: int, label: str = "", width: int = 28) -> None:
+    if total <= 0:
+        return
+    ratio = min(max(done / total, 0.0), 1.0)
+    filled = int(width * ratio)
+    bar = "#" * filled + "-" * (width - filled)
+    pct = 100.0 * ratio
+    print(f"\r[{bar}] {done}/{total} ({pct:5.1f} %) {label}", end="", flush=True)
+    if done >= total:
+        print()
+
+
+# ============================================================
+# Utilities
+# ============================================================
+
 def project_root_from_this_file() -> Path:
-    return Path(__file__).resolve().parents[1]
+    return Path(__file__).resolve().parent.parent
 
 
-def ensure_dir(p: Path):
+def ensure_dir(p: Path) -> None:
     p.mkdir(parents=True, exist_ok=True)
 
 
-def savefig(out_path: Path, dpi=160):
-    plt.tight_layout()
-    plt.savefig(out_path, dpi=dpi)
-    plt.close()
-
-
-def read_csv_safe(path: Path) -> pd.DataFrame:
-    if not path.exists():
-        raise FileNotFoundError(f"Missing file: {path}")
-    return pd.read_csv(path)
-
-
-def coerce_numeric(df: pd.DataFrame, cols):
-    for c in cols:
-        if c in df.columns:
-            df[c] = pd.to_numeric(df[c], errors="coerce")
-    return df
-
-
-def normalize_band_str(x) -> str:
-    # Make band keys stable: "2.4", "5", "6"
+def normalize_band(x) -> str:
     if pd.isna(x):
         return ""
     try:
@@ -54,405 +61,435 @@ def normalize_band_str(x) -> str:
             return "5"
         if abs(v - 6.0) < 1e-9:
             return "6"
-        # fallback
         return str(x)
     except Exception:
         return str(x)
 
 
-def scenario_order_key(x):
-    order = {"tcp_dl": 0, "tcp_ul": 1, "udp": 2}
-    return order.get(str(x), 99)
+def scenario_sort_key(s: str) -> int:
+    return SCEN_ORDER.get(str(s), 99)
 
 
-def dist_order_key(x):
-    order = {"near": 0, "mid": 1, "far": 2}
-    return order.get(str(x), 99)
+def safe_read_csv(path: Path) -> pd.DataFrame:
+    if not path.exists():
+        raise FileNotFoundError(f"Missing file: {path}")
+    return pd.read_csv(path)
 
 
-# -----------------------------
-# Aggregation
-# -----------------------------
-def aggregate_steady_over_seeds(steady: pd.DataFrame) -> pd.DataFrame:
-    """
-    Collapse repeats (seed) into mean reference:
-      scenario × band_ghz × distance × offered_load_mbps  -> mean of metrics
+def coerce_numeric(df: pd.DataFrame, cols: Iterable[str]) -> pd.DataFrame:
+    for c in cols:
+        if c in df.columns:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+    return df
 
-    Returns a dataframe with one row per (scenario, band, distance, load)
-    """
-    df = steady.copy()
 
-    for c in ["scenario", "band_ghz", "distance"]:
-        if c not in df.columns:
-            raise ValueError(f"steady_state_summary.csv missing required column: {c}")
+def savefig_multi(out_base: Path, formats: Tuple[str, ...], dpi: int) -> None:
+    plt.tight_layout()
+    for fmt in formats:
+        p = out_base.with_suffix(f".{fmt}")
+        if fmt.lower() in ("pdf", "svg"):
+            plt.savefig(p)
+        else:
+            plt.savefig(p, dpi=dpi)
+    plt.close()
 
-    # normalize types
-    df["band_ghz"] = df["band_ghz"].map(normalize_band_str)
-    if "offered_load_mbps" not in df.columns:
-        df["offered_load_mbps"] = np.nan
 
-    df = coerce_numeric(
-        df,
-        [
-            "offered_load_mbps",
-            "throughput_mean_mbps",
-            "loss_mean_pct",
-            "rtt_p50_ms",
-            "rtt_p95_ms",
-            "rtt_p99_ms",
-            "jitter_p50_ms",
-            "jitter_p95_ms",
-            "jitter_p99_ms",
-            "probe_rtt_p50_ms_last",
-            "probe_rtt_p95_ms_last",
-            "probe_rtt_p99_ms_last",
-        ],
+def flatten_group_summary_columns(group_df: pd.DataFrame) -> pd.DataFrame:
+    df = group_df.copy()
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = ["_".join([str(x) for x in tup if str(x) != ""]) for tup in df.columns]
+    return df
+
+
+def apply_plot_style() -> None:
+    sns.set_theme(style="whitegrid", context="paper", font_scale=1.2)
+    plt.rcParams.update(
+        {
+            "figure.figsize": (7.2, 4.2),
+            "figure.dpi": 120,
+            "savefig.bbox": "tight",
+            "axes.titlesize": 13,
+            "axes.labelsize": 12,
+            "legend.fontsize": 10,
+            "xtick.labelsize": 10,
+            "ytick.labelsize": 10,
+            "axes.grid": True,
+            "grid.alpha": 0.25,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+        }
     )
 
-    group_keys = ["scenario", "band_ghz", "distance", "offered_load_mbps"]
 
-    metric_cols = [c for c in df.columns if c not in set(group_keys + ["run_id", "seed", "t_first", "t_last", "n_rows", "n_rows_window", "distance_m"])]
-
-    # Only keep numeric metrics for mean
-    numeric_metrics = []
-    for c in metric_cols:
-        if pd.api.types.is_numeric_dtype(df[c]):
-            numeric_metrics.append(c)
-
-    agg = df.groupby(group_keys, dropna=False)[numeric_metrics].mean().reset_index()
-
-    return agg
-
-
-def aggregate_timeseries_over_seeds(tidy_wide: pd.DataFrame) -> pd.DataFrame:
-    """
-    tidy_timeseries.csv is wide; we melt it then average over seeds at each time_s.
-    Output is long with columns:
-      time_s, scenario, band_ghz, distance, offered_load_mbps, metric, value
-    """
-    df = tidy_wide.copy()
-
-    if "time_s" not in df.columns:
-        raise ValueError("tidy_timeseries.csv must contain time_s")
-    for c in ["scenario", "band_ghz", "distance"]:
-        if c not in df.columns:
-            raise ValueError("tidy_timeseries.csv must contain scenario, band_ghz, distance")
-
-    df["band_ghz"] = df["band_ghz"].map(normalize_band_str)
-    if "offered_load_mbps" not in df.columns:
-        df["offered_load_mbps"] = np.nan
-
-    # wide -> long
-    id_cols = [c for c in ["time_s", "scenario", "band_ghz", "distance", "seed", "offered_load_mbps", "run_id"] if c in df.columns]
-    val_cols = [c for c in df.columns if c not in id_cols]
-    long_df = df.melt(id_vars=id_cols, value_vars=val_cols, var_name="metric", value_name="value")
-
-    long_df = coerce_numeric(long_df, ["time_s", "offered_load_mbps", "value"])
-
-    # mean over seeds (seed dimension removed)
-    group_keys = ["time_s", "scenario", "band_ghz", "distance", "offered_load_mbps", "metric"]
-    out = long_df.groupby(group_keys, dropna=False)["value"].mean().reset_index()
-
+def ordered_categories(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+    if "band_ghz" in out.columns:
+        out["band_ghz"] = out["band_ghz"].map(normalize_band)
+        out["band_ghz"] = pd.Categorical(out["band_ghz"], categories=BANDS, ordered=True)
+    if "distance" in out.columns:
+        out["distance"] = pd.Categorical(out["distance"], categories=DISTS, ordered=True)
+    if "scenario" in out.columns:
+        sc = sorted(out["scenario"].dropna().unique(), key=scenario_sort_key)
+        out["scenario"] = pd.Categorical(out["scenario"], categories=sc, ordered=True)
     return out
 
 
-# -----------------------------
-# Plot helpers (fixed 3x3 grid)
-# -----------------------------
-def _pivot_grid_mean_3x3(df: pd.DataFrame, value_col: str) -> pd.DataFrame:
-    pv = df.pivot_table(index="distance", columns="band_ghz", values=value_col, aggfunc="mean")
-    pv = pv.reindex(DISTS_3)
-    # enforce the three bands in order (missing -> NaN)
-    pv = pv.reindex(columns=BANDS_3)
-    return pv
+def ci95_halfwidth(std: pd.Series, n: pd.Series) -> pd.Series:
+    with np.errstate(divide="ignore", invalid="ignore"):
+        hw = 1.96 * std / np.sqrt(n)
+    return hw.where(n > 1)
 
 
-def _plot_grid_bars_3x3(df: pd.DataFrame, value_col: str, out_path: Path, title: str, ylabel: str):
-    pv = _pivot_grid_mean_3x3(df, value_col)
+# ============================================================
+# Steady-state plots (group_summary)
+# ============================================================
 
-    fig = plt.figure()
+def plot_steady_distance_bars(
+    g: pd.DataFrame,
+    scenario: str,
+    metric: str,
+    out_dir: Path,
+    formats: Tuple[str, ...],
+    dpi: int,
+) -> None:
+    mean_col = f"{metric}_mean"
+    std_col = f"{metric}_std"
+    n_col = f"{metric}_count"
+
+    df = g[g["scenario"] == scenario].copy()
+    if df.empty or mean_col not in df.columns:
+        return
+
+    if scenario == "udp" and df["offered_load_mbps"].notna().any():
+        loads = sorted(df["offered_load_mbps"].dropna().unique())
+        for load in loads:
+            sub = df[np.isclose(df["offered_load_mbps"], load)]
+            _plot_one_bar(sub, scenario, metric, out_dir, formats, dpi, suffix=f"load{int(load)}")
+    else:
+        _plot_one_bar(df, scenario, metric, out_dir, formats, dpi, None)
+
+
+def _plot_one_bar(
+    df: pd.DataFrame,
+    scenario: str,
+    metric: str,
+    out_dir: Path,
+    formats: Tuple[str, ...],
+    dpi: int,
+    suffix: Optional[str],
+) -> None:
+    mean_col = f"{metric}_mean"
+    std_col = f"{metric}_std"
+    n_col = f"{metric}_count"
+
+    d = ordered_categories(df)
+    d = coerce_numeric(d, [mean_col, std_col, n_col])
+    d["ci95"] = ci95_halfwidth(d[std_col], d[n_col])
+
+    pv = (
+        d.pivot_table(index="distance", columns="band_ghz", values=mean_col, aggfunc="mean")
+        .reindex(DISTS)
+        .reindex(columns=BANDS)
+    )
+    pv_ci = (
+        d.pivot_table(index="distance", columns="band_ghz", values="ci95", aggfunc="mean")
+        .reindex(DISTS)
+        .reindex(columns=BANDS)
+    )
+
+    x = np.arange(len(DISTS))
+    width = 0.8 / len(BANDS)
+
+    plt.figure()
     ax = plt.gca()
 
-    distances = pv.index.tolist()
-    bands = pv.columns.tolist()
-
-    x = np.arange(len(distances))
-    width = 0.8 / max(1, len(bands))
-
-    for i, b in enumerate(bands):
-        y = pv[b].values
-        ax.bar(x + i * width - (len(bands) - 1) * width / 2, y, width, label=f"band {b}")
+    for i, b in enumerate(BANDS):
+        xpos = x + i * width - (len(BANDS) - 1) * width / 2
+        ax.bar(xpos, pv[b], width, label=f"{b} GHz")
+        ax.errorbar(xpos, pv[b], yerr=pv_ci[b], fmt="none", capsize=3)
 
     ax.set_xticks(x)
-    ax.set_xticklabels(distances)
+    ax.set_xticklabels(DISTS)
+    ax.set_xlabel("Distance class")
+    ax.set_ylabel(metric.replace("_", " "))
+    title = f"{scenario}: {metric.replace('_', ' ')} (mean ±95% CI)"
+    if suffix:
+        title += f" @ {suffix}"
     ax.set_title(title)
-    ax.set_ylabel(ylabel)
-    ax.legend(loc="best", fontsize=8)
-    savefig(out_path)
+    ax.legend()
+
+    fname = f"steady_bar_{scenario}_{metric}" + (f"_{suffix}" if suffix else "")
+    savefig_multi(out_dir / fname, formats, dpi)
 
 
-def _plot_heatmap_3x3(df: pd.DataFrame, value_col: str, out_path: Path, title: str):
-    pv = _pivot_grid_mean_3x3(df, value_col)
+def plot_heatmap_distance_band(
+    g: pd.DataFrame,
+    scenario: str,
+    metric: str,
+    out_dir: Path,
+    formats: Tuple[str, ...],
+    dpi: int,
+) -> None:
+    mean_col = f"{metric}_mean"
+    df = g[g["scenario"] == scenario]
+    if df.empty or mean_col not in df.columns:
+        return
 
-    fig = plt.figure()
-    ax = plt.gca()
-    im = ax.imshow(pv.values, aspect="auto")
+    df = ordered_categories(df)
 
-    ax.set_title(title)
-    ax.set_xlabel("Band (GHz)")
-    ax.set_ylabel("Distance")
-    ax.set_xticks(np.arange(len(pv.columns)))
-    ax.set_xticklabels([str(x) for x in pv.columns])
-    ax.set_yticks(np.arange(len(pv.index)))
-    ax.set_yticklabels(pv.index.tolist())
-    plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    def draw(hdf: pd.DataFrame, suffix: Optional[str]) -> None:
+        pv = (
+            hdf.pivot_table(index="distance", columns="band_ghz", values=mean_col, aggfunc="mean")
+            .reindex(DISTS)
+            .reindex(columns=BANDS)
+        )
+        plt.figure(figsize=(7.2, 4.6))
+        sns.heatmap(pv, annot=True, fmt=".2f", linewidths=0.5,
+                    cbar_kws={"label": metric.replace("_", " ")})
+        title = f"{scenario}: heatmap {metric.replace('_', ' ')}"
+        if suffix:
+            title += f" @ {suffix}"
+        plt.title(title)
+        plt.xlabel("Band (GHz)")
+        plt.ylabel("Distance class")
 
-    # annotate cells
-    for i in range(pv.shape[0]):
-        for j in range(pv.shape[1]):
-            v = pv.values[i, j]
-            txt = "nan" if (v is None or (isinstance(v, float) and math.isnan(v))) else f"{v:.2f}"
-            ax.text(j, i, txt, ha="center", va="center", fontsize=8)
+        fname = f"steady_heat_{scenario}_{metric}" + (f"_{suffix}" if suffix else "")
+        savefig_multi(out_dir / fname, formats, dpi)
 
-    savefig(out_path)
+    if scenario == "udp" and df["offered_load_mbps"].notna().any():
+        for load in sorted(df["offered_load_mbps"].dropna().unique()):
+            draw(df[np.isclose(df["offered_load_mbps"], load)], f"load{int(load)}")
+    else:
+        draw(df, None)
 
+# ============================================================
+# UDP load curves (group_summary)
+# ============================================================
 
-def _plot_timeseries_3x3_mean(df_long: pd.DataFrame, metric: str, out_path: Path, title: str):
+def plot_udp_load_curves(
+    g: pd.DataFrame,
+    metric: str,
+    out_dir: Path,
+    formats: Tuple[str, ...],
+    dpi: int,
+) -> None:
     """
-    df_long is already averaged over seeds.
-    We plot exactly up to 9 lines (3 bands × 3 distances) for readability.
+    UDP: metric vs offered load
+    One plot per distance, hue = band
     """
-    fig = plt.figure()
-    ax = plt.gca()
+    scenario = "udp"
+    mean_col = f"{metric}_mean"
+    std_col = f"{metric}_std"
+    n_col = f"{metric}_count"
 
-    # ensure stable order
-    for dist in DISTS_3:
-        for band in BANDS_3:
-            s = df_long[(df_long["distance"] == dist) & (df_long["band_ghz"] == band)].copy()
-            s = s.sort_values("time_s")
-            if s.empty:
-                continue
-            ax.plot(s["time_s"].values, s["value"].values, label=f"{band}GHz/{dist}")
+    df = g[g["scenario"] == scenario].copy()
+    if df.empty or mean_col not in df.columns:
+        return
 
-    ax.set_title(title)
-    ax.set_xlabel("Time (s)")
-    ax.set_ylabel(metric)
-    ax.legend(loc="best", fontsize=7)
-    savefig(out_path)
+    df = ordered_categories(df)
+    df = coerce_numeric(df, [mean_col, std_col, n_col, "offered_load_mbps"])
+    df = df[df["offered_load_mbps"].notna()].copy()
+    if df.empty:
+        return
 
+    df["ci95"] = ci95_halfwidth(df[std_col], df[n_col])
 
-# -----------------------------
-# Plot builders (seed-mean reference)
-# -----------------------------
-def plot_from_steady_seedmean(steady_seedmean: pd.DataFrame, out_dir: Path):
-    df = steady_seedmean.copy()
-
-    for scen in sorted(df["scenario"].dropna().unique(), key=scenario_order_key):
-        sub = df[df["scenario"] == scen].copy()
-
-        # Throughput
-        if "throughput_mean_mbps" in sub.columns and sub["throughput_mean_mbps"].notna().any():
-            if scen == "udp" and sub["offered_load_mbps"].notna().any():
-                for load in sorted(sub["offered_load_mbps"].dropna().unique()):
-                    s2 = sub[np.isclose(sub["offered_load_mbps"], load)].copy()
-                    if s2.empty:
-                        continue
-                    _plot_grid_bars_3x3(
-                        s2, "throughput_mean_mbps",
-                        out_dir / f"sim_thr_{scen}_load{int(load)}.png",
-                        title=f"{scen} throughput (steady, seed-mean) @ load={load:g} Mbps",
-                        ylabel="Throughput (Mbps)"
-                    )
-            else:
-                _plot_grid_bars_3x3(
-                    sub, "throughput_mean_mbps",
-                    out_dir / f"sim_thr_{scen}.png",
-                    title=f"{scen} throughput (steady, seed-mean)",
-                    ylabel="Throughput (Mbps)"
-                )
-
-        # Delay percentiles
-        for col, tag in [("rtt_p95_ms", "p95"), ("rtt_p99_ms", "p99")]:
-            if col in sub.columns and sub[col].notna().any():
-                if scen == "udp" and sub["offered_load_mbps"].notna().any():
-                    for load in sorted(sub["offered_load_mbps"].dropna().unique()):
-                        s2 = sub[np.isclose(sub["offered_load_mbps"], load)].copy()
-                        if s2.empty:
-                            continue
-                        _plot_grid_bars_3x3(
-                            s2, col,
-                            out_dir / f"sim_delay_{tag}_{scen}_load{int(load)}.png",
-                            title=f"{scen} delay {tag} (steady, seed-mean) @ load={load:g} Mbps",
-                            ylabel="Delay (ms)"
-                        )
-                else:
-                    _plot_grid_bars_3x3(
-                        sub, col,
-                        out_dir / f"sim_delay_{tag}_{scen}.png",
-                        title=f"{scen} delay {tag} (steady, seed-mean)",
-                        ylabel="Delay (ms)"
-                    )
-
-        # Loss
-        if "loss_mean_pct" in sub.columns and sub["loss_mean_pct"].notna().any():
-            if scen == "udp" and sub["offered_load_mbps"].notna().any():
-                for load in sorted(sub["offered_load_mbps"].dropna().unique()):
-                    s2 = sub[np.isclose(sub["offered_load_mbps"], load)].copy()
-                    if s2.empty:
-                        continue
-                    _plot_grid_bars_3x3(
-                        s2, "loss_mean_pct",
-                        out_dir / f"sim_loss_{scen}_load{int(load)}.png",
-                        title=f"{scen} loss (steady mean, seed-mean) @ load={load:g} Mbps",
-                        ylabel="Loss (%)"
-                    )
-            else:
-                _plot_grid_bars_3x3(
-                    sub, "loss_mean_pct",
-                    out_dir / f"sim_loss_{scen}.png",
-                    title=f"{scen} loss (steady mean, seed-mean)",
-                    ylabel="Loss (%)"
-                )
-
-        # Probe (if present)
-        for col, tag in [("probe_rtt_p95_ms_last", "p95"), ("probe_rtt_p99_ms_last", "p99")]:
-            if col in sub.columns and sub[col].notna().any():
-                if scen == "udp" and sub["offered_load_mbps"].notna().any():
-                    # probe is usually tcp_*; but keep generic
-                    pass
-                _plot_grid_bars_3x3(
-                    sub, col,
-                    out_dir / f"sim_probe_{tag}_{scen}.png",
-                    title=f"{scen} probe RTT {tag} (steady-last, seed-mean)",
-                    ylabel="Probe RTT (ms)"
-                )
-
-
-def plot_heatmaps_from_steady_seedmean(steady_seedmean: pd.DataFrame, out_dir: Path):
-    df = steady_seedmean.copy()
-
-    metrics = [
-        ("throughput_mean_mbps", "Throughput (steady, seed-mean)"),
-        ("loss_mean_pct", "Loss (steady mean %, seed-mean)"),
-        ("rtt_p95_ms", "Delay p95 (steady, seed-mean)"),
-        ("rtt_p99_ms", "Delay p99 (steady, seed-mean)"),
-        ("probe_rtt_p95_ms_last", "Probe RTT p95 (steady-last, seed-mean)"),
-        ("probe_rtt_p99_ms_last", "Probe RTT p99 (steady-last, seed-mean)"),
-    ]
-
-    for scen in sorted(df["scenario"].dropna().unique(), key=scenario_order_key):
-        sub = df[df["scenario"] == scen].copy()
-
-        if scen == "udp" and sub["offered_load_mbps"].notna().any():
-            for load in sorted(sub["offered_load_mbps"].dropna().unique()):
-                s2 = sub[np.isclose(sub["offered_load_mbps"], load)].copy()
-                if s2.empty:
-                    continue
-                for col, label in metrics:
-                    if col in s2.columns and s2[col].notna().any():
-                        _plot_heatmap_3x3(
-                            s2, col,
-                            out_dir / f"sim_heat_{scen}_load{int(load)}_{col}.png",
-                            title=f"{scen} heatmap: {label} @ load={load:g} Mbps"
-                        )
-        else:
-            for col, label in metrics:
-                if col in sub.columns and sub[col].notna().any():
-                    _plot_heatmap_3x3(
-                        sub, col,
-                        out_dir / f"sim_heat_{scen}_{col}.png",
-                        title=f"{scen} heatmap: {label}"
-                    )
-
-
-def plot_timeseries_from_tidy_seedmean(tidy_seedmean_long: pd.DataFrame, out_dir: Path):
-    df = tidy_seedmean_long.copy()
-
-    wanted = []
-    for m in [
-        "throughput_mbps", "throughput_mbps_avg",
-        "rtt_ms", "jitter_ms", "loss_pct", "loss_counter_pct",
-        "probe_rtt_p95_ms", "probe_rtt_p99_ms", "probe_rtt_samples",
-        "rssi_dbm_sta_avg", "rssi_dbm_ap_avg",
-    ]:
-        if m in set(df["metric"].unique()):
-            wanted.append(m)
-
-    if not wanted:
-        wanted = sorted(df["metric"].unique())[:6]
-
-    for metric in wanted:
-        mdf = df[df["metric"] == metric].copy()
-        if mdf.empty:
+    for dist in DISTS:
+        sub = df[df["distance"] == dist].copy()
+        if sub.empty:
             continue
 
-        for scen in sorted(mdf["scenario"].dropna().unique(), key=scenario_order_key):
-            sdf = mdf[mdf["scenario"] == scen].copy()
-            if sdf.empty:
+        plt.figure()
+        ax = plt.gca()
+
+        for band in BANDS:
+            s = sub[sub["band_ghz"] == band].sort_values("offered_load_mbps")
+            if s.empty:
                 continue
 
-            if scen == "udp" and sdf["offered_load_mbps"].notna().any():
-                for load in sorted(sdf["offered_load_mbps"].dropna().unique()):
-                    s2 = sdf[np.isclose(sdf["offered_load_mbps"], load)].copy()
-                    if s2.empty:
-                        continue
-                    _plot_timeseries_3x3_mean(
-                        s2, metric,
-                        out_dir / f"sim_ts_{metric}_{scen}_load{int(load)}.png",
-                        title=f"{scen} timeseries {metric} (seed-mean) @ load={load:g} Mbps"
-                    )
-            else:
-                _plot_timeseries_3x3_mean(
-                    sdf, metric,
-                    out_dir / f"sim_ts_{metric}_{scen}.png",
-                    title=f"{scen} timeseries {metric} (seed-mean)"
-                )
+            x = s["offered_load_mbps"].values
+            y = s[mean_col].values
+            ci = s["ci95"].values
+
+            ax.plot(x, y, marker="o", linewidth=2, label=f"{band} GHz")
+            if np.isfinite(ci).any():
+                ax.fill_between(x, y - ci, y + ci, alpha=0.18)
+
+        ax.set_xlabel("Offered load (Mbps)")
+        ax.set_ylabel(metric.replace("_", " "))
+        ax.set_title(f"udp: {metric.replace('_',' ')} vs load @ distance={dist}")
+        ax.legend()
+        ax.margins(x=0.02)
+
+        fname = f"udp_curve_{metric}_dist{dist}"
+        savefig_multi(out_dir / fname, formats, dpi)
+        
+# ============================================================
+# Timeseries plots (tidy_timeseries)
+# ============================================================
+
+def plot_timeseries_metric(
+    tidy: pd.DataFrame,
+    scenario: str,
+    metric: str,
+    out_dir: Path,
+    formats: Tuple[str, ...],
+    dpi: int,
+    max_lines: int,
+) -> None:
+    needed = {"time_s", "scenario", "band_ghz", "distance", "metric", "value"}
+    if not needed.issubset(tidy.columns):
+        return
+
+    df = tidy[(tidy["scenario"] == scenario) & (tidy["metric"] == metric)].copy()
+    if df.empty:
+        return
+
+    df = ordered_categories(df)
+    df = coerce_numeric(df, ["time_s", "value", "offered_load_mbps", "seed"])
+
+    agg = (
+        df.groupby(
+            ["time_s", "band_ghz", "distance", "offered_load_mbps"],
+            dropna=False,
+            observed=False,
+        )["value"]
+        .agg(["mean", "std", "count"])
+        .reset_index()
+    )
+    agg["ci95"] = ci95_halfwidth(agg["std"], agg["count"])
+
+    if scenario == "udp" and agg["offered_load_mbps"].notna().any():
+        for load in sorted(agg["offered_load_mbps"].dropna().unique()):
+            _draw_ts(agg[np.isclose(agg["offered_load_mbps"], load)],
+                     scenario, metric, out_dir, formats, dpi,
+                     suffix=f"load{int(load)}", max_lines=max_lines)
+    else:
+        _draw_ts(agg, scenario, metric, out_dir, formats, dpi, None, max_lines)
 
 
-# -----------------------------
-# Main (no args)
-# -----------------------------
-def main():
-    proj = project_root_from_this_file()
+def _draw_ts(
+    df: pd.DataFrame,
+    scenario: str,
+    metric: str,
+    out_dir: Path,
+    formats: Tuple[str, ...],
+    dpi: int,
+    suffix: Optional[str],
+    max_lines: int,
+) -> None:
+    plt.figure(figsize=(7.6, 4.6))
+    ax = plt.gca()
 
-    candidates = [
-        proj / "results" / "collected",
-        proj / "results",
-    ]
-    base_in = None
-    for c in candidates:
-        if (c / "tidy_timeseries.csv").exists() and (c / "steady_state_summary.csv").exists():
-            base_in = c
+    lines = 0
+    for dist in DISTS:
+        for band in BANDS:
+            s = df[(df["distance"] == dist) & (df["band_ghz"] == band)]
+            if s.empty:
+                continue
+            s = s.sort_values("time_s")
+            ax.plot(s["time_s"], s["mean"], label=f"{band}/{dist}")
+            ax.fill_between(s["time_s"], s["mean"] - s["ci95"], s["mean"] + s["ci95"], alpha=0.12)
+            lines += 1
+            if lines >= max_lines:
+                break
+        if lines >= max_lines:
             break
 
-    if base_in is None:
-        raise SystemExit(
-            "Could not find inputs.\n"
-            f"Expected at least:\n"
-            f" - {proj}/results/collected/tidy_timeseries.csv\n"
-            f" - {proj}/results/collected/steady_state_summary.csv\n"
-            "Run your summary.py first (or adjust paths)."
-        )
+    ax.set_xlabel("Time (s)")
+    ax.set_ylabel(metric.replace("_", " "))
+    title = f"{scenario}: {metric.replace('_', ' ')} (mean ±95% CI)"
+    if suffix:
+        title += f" @ {suffix}"
+    ax.set_title(title)
+    ax.legend(fontsize=8, ncol=2)
 
-    tidy_path = base_in / "tidy_timeseries.csv"
-    steady_path = base_in / "steady_state_summary.csv"
+    fname = f"ts_{scenario}_{metric}" + (f"_{suffix}" if suffix else "")
+    savefig_multi(out_dir / fname, formats, dpi)
 
-    out_dir = proj / "results" / "plots"
+
+# ============================================================
+# Main
+# ============================================================
+
+def main() -> None:
+    ap = argparse.ArgumentParser("Thesis-quality plots for ter-sim")
+    ap.add_argument("--in-dir", default="")
+    ap.add_argument("--out-dir", default="")
+    ap.add_argument("--formats", nargs="*", default=["pdf", "png"])
+    ap.add_argument("--dpi", type=int, default=260)
+    ap.add_argument("--max-ts-lines", type=int, default=9)
+    args = ap.parse_args()
+
+    proj = project_root_from_this_file()
+
+    base_in = Path(args.in_dir).resolve() if args.in_dir else proj / "results" / "collected"
+    out_dir = Path(args.out_dir).resolve() if args.out_dir else proj / "results" / "plots_thesis"
+
     ensure_dir(out_dir)
+    apply_plot_style()
 
-    tidy_wide = read_csv_safe(tidy_path)
-    steady = read_csv_safe(steady_path)
+    tidy = safe_read_csv(base_in / "tidy_timeseries.csv")
+    group = flatten_group_summary_columns(safe_read_csv(base_in / "group_summary.csv"))
+    group["band_ghz"] = group["band_ghz"].map(normalize_band)
+    group = ordered_categories(group)
 
-    # seed-mean references
-    steady_seedmean = aggregate_steady_over_seeds(steady)
-    tidy_seedmean_long = aggregate_timeseries_over_seeds(tidy_wide)
+    out_steady = out_dir / "steady"
+    out_heat = out_dir / "heatmaps"
+    out_udp = out_dir / "udp_load"
+    out_ts = out_dir / "timeseries"
+    for d in [out_steady, out_heat, out_udp, out_ts]:
+        ensure_dir(d)
 
-    plot_from_steady_seedmean(steady_seedmean, out_dir)
-    plot_heatmaps_from_steady_seedmean(steady_seedmean, out_dir)
-    plot_timeseries_from_tidy_seedmean(tidy_seedmean_long, out_dir)
+    metrics = [m for m in [
+        "throughput_mean_mbps",
+        "loss_mean_pct",
+        "rtt_p95_ms",
+        "rtt_p99_ms",
+        "jitter_p95_ms",
+        "jitter_p99_ms",
+        "probe_rtt_p95_ms_last",
+        "probe_rtt_p99_ms_last",
+    ] if f"{m}_mean" in group.columns]
 
-    print(f"[OK] Inputs read from: {base_in}")
-    print(f"[OK] Plots written to: {out_dir}")
+    scenarios = sorted(group["scenario"].dropna().unique(), key=scenario_sort_key)
+
+    # ---- Steady + heatmaps
+    total = len(scenarios) * len(metrics)
+    done = 0
+    print("==> Phase: steady + heatmaps")
+    for s in scenarios:
+        for m in metrics:
+            plot_steady_distance_bars(group, s, m, out_steady, tuple(args.formats), args.dpi)
+            plot_heatmap_distance_band(group, s, m, out_heat, tuple(args.formats), args.dpi)
+            done += 1
+            progress_bar(done, total, f"{s}/{m}")
+
+    # ---- UDP load curves
+    print("==> Phase: udp load curves")
+    done = 0
+    for m in metrics:
+        plot_udp_load_curves(group, m, out_udp, tuple(args.formats), args.dpi)
+        done += 1
+        progress_bar(done, len(metrics), f"udp/{m}")
+
+    # ---- Timeseries
+    print("==> Phase: timeseries")
+    if "metric" not in tidy.columns:
+        id_cols = [c for c in tidy.columns if c in ["time_s", "scenario", "band_ghz", "distance", "seed", "offered_load_mbps", "run_id"]]
+        val_cols = [c for c in tidy.columns if c not in id_cols]
+        tidy = tidy.melt(id_vars=id_cols, value_vars=val_cols, var_name="metric", value_name="value")
+
+    ts_metrics = sorted(tidy["metric"].dropna().unique())
+    jobs = [(s, m) for s in scenarios for m in ts_metrics]
+    done = 0
+    for s, m in jobs:
+        plot_timeseries_metric(tidy, s, m, out_ts, tuple(args.formats), args.dpi, args.max_ts_lines)
+        done += 1
+        progress_bar(done, len(jobs), f"{s}/{m}")
+
+    print("\n==> Plotting finished successfully")
+    print("Output:", out_dir)
 
 
 if __name__ == "__main__":

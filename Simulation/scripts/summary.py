@@ -1,197 +1,275 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+from __future__ import annotations
+
 import argparse
-import os
 import glob
+import os
+import re
 from pathlib import Path
+from typing import Dict, List
 
-import pandas as pd
 import numpy as np
+import pandas as pd
 
 
-def project_root_from_this_file() -> Path:
-    # scripts/summary.py  -> project root = parent of scripts/
+# ============================================================
+# Project helpers
+# ============================================================
+
+def project_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
-def safe_read_csv(path: str) -> pd.DataFrame:
-    try:
-        return pd.read_csv(path)
-    except Exception as e:
-        raise RuntimeError(f"Failed to read CSV: {path} -> {e}") from e
+def ensure_dir(p: Path) -> None:
+    p.mkdir(parents=True, exist_ok=True)
 
 
-def ensure_numeric(df: pd.DataFrame, cols: list[str]) -> None:
-    for c in cols:
+# ============================================================
+# Filename → metadata
+# ============================================================
+
+FNAME_RE = re.compile(
+    r"^(?P<scenario>tcp_dl|tcp_ul|udp)"
+    r"_band(?P<band>2\.4|5|6)"
+    r"_dist(?P<dist>near|mid|far)"
+    r"_seed(?P<seed>\d+)"
+    r"(?:_load(?P<load>\d+))?"
+    r"\.csv$"
+)
+
+
+def parse_meta(fname: str) -> Dict:
+    m = FNAME_RE.match(fname)
+    if not m:
+        raise ValueError(f"Cannot parse metadata from filename: {fname}")
+
+    return {
+        "scenario": m.group("scenario"),
+        "band_ghz": m.group("band"),
+        "distance": m.group("dist"),
+        "seed": int(m.group("seed")),
+        "offered_load_mbps": float(m.group("load")) if m.group("load") else 0.0,
+        "run_id": fname.replace(".csv", ""),
+    }
+
+
+# ============================================================
+# Normalization of raw CSV
+# ============================================================
+
+NUMERIC_COLS = [
+    "time_s",
+    "throughput_mbps",
+    "throughput_mbps_avg",
+    "rtt_ms",
+    "jitter_ms",
+    "loss_pct",
+    "loss_counter_pct",
+    "tx_packets",
+    "rx_packets",
+    "rx_bytes_total",
+    "rx_bytes_delta",
+    "distance_m",
+    "flow_count",
+    # RSSI
+    "rssi_dbm_sta_last",
+    "rssi_dbm_sta_avg",
+    "rssi_dbm_sta_min",
+    "rssi_dbm_sta_max",
+    "rssi_dbm_ap_last",
+    "rssi_dbm_ap_avg",
+    "rssi_dbm_ap_min",
+    "rssi_dbm_ap_max",
+    # Probe
+    "probe_rtt_samples",
+    "probe_rtt_p50_ms",
+    "probe_rtt_p95_ms",
+    "probe_rtt_p99_ms",
+]
+
+
+def normalize_raw(df: pd.DataFrame, meta: Dict) -> pd.DataFrame:
+    df = df.copy()
+
+    # Inject metadata
+    for k, v in meta.items():
+        df[k] = v
+
+    # Backward compatibility aliases
+    if "delay_ms" in df.columns and "rtt_ms" not in df.columns:
+        df["rtt_ms"] = df["delay_ms"]
+
+    # Force numeric
+    for c in NUMERIC_COLS:
         if c in df.columns:
             df[c] = pd.to_numeric(df[c], errors="coerce")
 
+    return df
 
-def quantiles(series: pd.Series, qs=(0.5, 0.95, 0.99)) -> dict:
+
+# ============================================================
+# Steady-state helpers
+# ============================================================
+
+def quantiles(series: pd.Series, qs=(0.5, 0.95, 0.99)) -> Dict[str, float]:
     s = pd.to_numeric(series, errors="coerce").dropna()
     if s.empty:
         return {f"p{int(q*100)}": np.nan for q in qs}
-    qv = s.quantile(list(qs), interpolation="linear")
-    out = {}
-    for q in qs:
-        out[f"p{int(q*100)}"] = float(qv.loc[q])
-    return out
+    qv = s.quantile(qs)
+    return {f"p{int(q*100)}": float(qv.loc[q]) for q in qs}
 
 
-def main():
-    root = project_root_from_this_file()
+def last_valid(series: pd.Series) -> float:
+    s = pd.to_numeric(series, errors="coerce").dropna()
+    return float(s.iloc[-1]) if not s.empty else np.nan
 
-    default_raw_dir = root / "results" / "raw"
-    default_out_dir = root / "results" / "collected"
 
-    ap = argparse.ArgumentParser(
-        description="Collect ter-sim raw CSVs into tidy datasets for plotting."
-    )
-    ap.add_argument("--raw-dir", default=str(default_raw_dir), help="Path to results/raw")
-    ap.add_argument("--out-dir", default=str(default_out_dir), help="Output directory")
-    ap.add_argument("--pattern", default="*.csv", help="Glob pattern inside raw-dir")
-    ap.add_argument("--exclude", nargs="*", default=["manifest.csv"], help="CSV filenames to exclude")
-    ap.add_argument(
-        "--tail-seconds",
-        type=float,
-        default=10.0,
-        help="Steady-state window: last N seconds of each run (based on time_s)",
-    )
-    ap.add_argument(
-        "--end-row-only",
-        action="store_true",
-        help="For steady-state summary, use only the last row per run (instead of tail window).",
-    )
+# ============================================================
+# Main
+# ============================================================
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Collect ter-sim raw CSVs into thesis-ready summaries.")
+    ap.add_argument("--raw-dir", default="", help="results/raw (auto if empty)")
+    ap.add_argument("--out-dir", default="", help="results/collected (auto if empty)")
+    ap.add_argument("--tail-sec", type=float, default=10.0, help="Steady-state window (seconds)")
     args = ap.parse_args()
 
-    raw_dir = Path(args.raw_dir).resolve()
-    out_dir = Path(args.out_dir).resolve()
-    out_dir.mkdir(parents=True, exist_ok=True)
+    root = project_root()
 
-    if not raw_dir.exists():
-        raise SystemExit(f"Raw dir not found: {raw_dir}")
+    raw_dir = Path(args.raw_dir) if args.raw_dir else root / "results" / "raw"
+    out_dir = Path(args.out_dir) if args.out_dir else root / "results" / "collected"
+    ensure_dir(out_dir)
 
-    paths = sorted(glob.glob(str(raw_dir / args.pattern)))
-    paths = [p for p in paths if os.path.basename(p) not in set(args.exclude)]
+    paths = sorted(p for p in glob.glob(str(raw_dir / "*.csv"))
+                   if not p.endswith("manifest.csv"))
 
     if not paths:
-        raise SystemExit(
-            f"No CSV files found in {raw_dir} with pattern {args.pattern} (excluding {args.exclude})."
-        )
+        raise SystemExit("No raw CSV files found.")
 
-    frames = []
+    # --------------------------------------------------------
+    # Load + normalize all runs
+    # --------------------------------------------------------
+    frames: List[pd.DataFrame] = []
+
     for p in paths:
-        df = safe_read_csv(p)
-        if df.empty:
+        fname = os.path.basename(p)
+        meta = parse_meta(fname)
+        df0 = pd.read_csv(p)
+        if df0.empty:
             continue
-
-        df["source_file"] = os.path.basename(p)
-
-        expected_num = [
-            "time_s", "throughput_mbps", "rtt_ms", "jitter_ms", "loss_pct", "loss_counter_pct",
-            "tx_packets", "rx_packets", "distance_m", "seed", "offered_load_mbps",
-            "rx_bytes_total", "rx_bytes_delta", "throughput_mbps_avg",
-            # RSSI (optional)
-            "rssi_dbm_sta_last", "rssi_dbm_sta_avg", "rssi_dbm_sta_min", "rssi_dbm_sta_max",
-            "rssi_dbm_ap_last", "rssi_dbm_ap_avg", "rssi_dbm_ap_min", "rssi_dbm_ap_max",
-            # Probe (optional)
-            "probe_rtt_samples", "probe_rtt_p50_ms", "probe_rtt_p95_ms", "probe_rtt_p99_ms",
-        ]
-        ensure_numeric(df, expected_num)
-
-        for c in ["scenario", "band_ghz", "distance", "run_id"]:
-            if c not in df.columns:
-                df[c] = np.nan
-
-        frames.append(df)
+        frames.append(normalize_raw(df0, meta))
 
     all_df = pd.concat(frames, ignore_index=True)
 
+    # --------------------------------------------------------
+    # 1) tidy_timeseries.csv
+    # --------------------------------------------------------
     tidy_path = out_dir / "tidy_timeseries.csv"
     all_df.to_csv(tidy_path, index=False)
 
-    summaries = []
-    for run_id, g in all_df.groupby("run_id", dropna=False):
-        if g.empty:
-            continue
+    # --------------------------------------------------------
+    # 2) steady_state_summary.csv
+    # --------------------------------------------------------
+    steady_rows = []
 
+    for run_id, g in all_df.groupby("run_id"):
         g = g.sort_values("time_s")
+        tmax = g["time_s"].max()
+        w = g[g["time_s"] >= (tmax - args.tail_sec)]
 
-        if args.end_row_only:
-            w = g.tail(1)
-        else:
-            tmax = float(pd.to_numeric(g["time_s"], errors="coerce").max())
-            w = g[pd.to_numeric(g["time_s"], errors="coerce") >= (tmax - args.tail_seconds)]
+        rtt_q = quantiles(w.get("rtt_ms", pd.Series(dtype=float)))
+        jit_q = quantiles(w.get("jitter_ms", pd.Series(dtype=float)))
 
-        thr_mean = float(pd.to_numeric(w["throughput_mbps"], errors="coerce").mean())
-        loss_mean = float(pd.to_numeric(w["loss_pct"], errors="coerce").mean())
-
-        rtt_q = quantiles(w["rtt_ms"], (0.5, 0.95, 0.99))
-        jit_q = quantiles(w["jitter_ms"], (0.5, 0.95, 0.99))
-
-        def last_non_nan(col: str) -> float:
-            if col not in w.columns:
-                return np.nan
-            s = pd.to_numeric(w[col], errors="coerce").dropna()
-            return float(s.iloc[-1]) if not s.empty else np.nan
-
-        out = {
+        row = {
             "run_id": run_id,
-            "t_first": float(pd.to_numeric(g["time_s"], errors="coerce").min()),
-            "t_last": float(pd.to_numeric(g["time_s"], errors="coerce").max()),
-            "n_rows": int(len(g)),
-            "n_rows_window": int(len(w)),
-            "throughput_mean_mbps": thr_mean,
-            "loss_mean_pct": loss_mean,
+            "scenario": g["scenario"].iloc[0],
+            "band_ghz": g["band_ghz"].iloc[0],
+            "distance": g["distance"].iloc[0],
+            "seed": g["seed"].iloc[0],
+            "offered_load_mbps": g["offered_load_mbps"].iloc[0],
+
+            "throughput_mean_mbps": w["throughput_mbps"].mean(),
+            "loss_mean_pct": w["loss_pct"].mean(),
+
             "rtt_p50_ms": rtt_q["p50"],
             "rtt_p95_ms": rtt_q["p95"],
             "rtt_p99_ms": rtt_q["p99"],
+
             "jitter_p50_ms": jit_q["p50"],
             "jitter_p95_ms": jit_q["p95"],
             "jitter_p99_ms": jit_q["p99"],
-            "probe_rtt_samples_last": last_non_nan("probe_rtt_samples"),
-            "probe_rtt_p50_ms_last": last_non_nan("probe_rtt_p50_ms"),
-            "probe_rtt_p95_ms_last": last_non_nan("probe_rtt_p95_ms"),
-            "probe_rtt_p99_ms_last": last_non_nan("probe_rtt_p99_ms"),
+
+            "probe_rtt_p50_ms_last": last_valid(w.get("probe_rtt_p50_ms")),
+            "probe_rtt_p95_ms_last": last_valid(w.get("probe_rtt_p95_ms")),
+            "probe_rtt_p99_ms_last": last_valid(w.get("probe_rtt_p99_ms")),
+
+            "rssi_sta_avg_mean_dbm": w.get("rssi_dbm_sta_avg").mean(),
+            "rssi_ap_avg_mean_dbm": w.get("rssi_dbm_ap_avg").mean(),
         }
 
-        for k in ["scenario", "band_ghz", "distance", "distance_m", "seed", "offered_load_mbps"]:
-            if k in g.columns:
-                s = g[k].dropna()
-                out[k] = s.iloc[0] if not s.empty else np.nan
-            else:
-                out[k] = np.nan
+        steady_rows.append(row)
 
-        summaries.append(out)
-
-    steady_df = pd.DataFrame(summaries)
+    steady_df = pd.DataFrame(steady_rows)
     steady_path = out_dir / "steady_state_summary.csv"
     steady_df.to_csv(steady_path, index=False)
 
-    grp_cols = ["scenario", "band_ghz", "distance", "offered_load_mbps"]
-    agg_cols = [
-        "throughput_mean_mbps", "loss_mean_pct",
+    # --------------------------------------------------------
+    # 3) group_summary.csv (CRITICAL PART)
+    # --------------------------------------------------------
+    GROUP_KEYS = ["scenario", "band_ghz", "distance", "offered_load_mbps"]
+
+    METRICS = [
+        "throughput_mean_mbps",
+        "loss_mean_pct",
         "rtt_p50_ms", "rtt_p95_ms", "rtt_p99_ms",
-        "probe_rtt_p50_ms_last", "probe_rtt_p95_ms_last", "probe_rtt_p99_ms_last",
+        "jitter_p50_ms", "jitter_p95_ms", "jitter_p99_ms",
+        "probe_rtt_p50_ms_last",
+        "probe_rtt_p95_ms_last",
+        "probe_rtt_p99_ms_last",
+        "rssi_sta_avg_mean_dbm",
+        "rssi_ap_avg_mean_dbm",
     ]
-    for c in grp_cols:
-        if c not in steady_df.columns:
-            steady_df[c] = np.nan
 
     group_df = (
         steady_df
-        .groupby(grp_cols, dropna=False)[agg_cols]
+        .groupby(GROUP_KEYS, observed=False)[METRICS]
         .agg(["mean", "std", "count"])
-        .reset_index()
     )
+
+    # 🔑 flatten MultiIndex → plot.py friendly
+    group_df.columns = [
+        f"{metric}_{stat}" for (metric, stat) in group_df.columns
+    ]
+    group_df = group_df.reset_index()
+
     group_path = out_dir / "group_summary.csv"
     group_df.to_csv(group_path, index=False)
 
-    print("Project root:", root)
-    print("Read from:", raw_dir)
-    print("Wrote:")
+    # --------------------------------------------------------
+    # 4) schema_report.md (QA)
+    # --------------------------------------------------------
+    report = [
+        "# ter-sim data schema report",
+        "",
+        f"- Raw files: **{len(paths)}**",
+        f"- Total rows: **{len(all_df)}**",
+        f"- Runs: **{all_df['run_id'].nunique()}**",
+        "",
+        "## Columns",
+        "",
+        ", ".join(sorted(all_df.columns)),
+    ]
+
+    (out_dir / "schema_report.md").write_text("\n".join(report), encoding="utf-8")
+
+    print("[OK] Written:")
     print(" -", tidy_path)
     print(" -", steady_path)
     print(" -", group_path)
+    print(" -", out_dir / "schema_report.md")
 
 
 if __name__ == "__main__":

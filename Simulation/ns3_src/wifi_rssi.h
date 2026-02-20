@@ -7,19 +7,20 @@
 #include "ns3/wifi-module.h"
 #include "ns3/wifi-net-device.h"
 
-#include "wifi_logging.h" // CsvLogger must be COMPLETE here
+#include "wifi_logging.h" // CsvLogger must be complete here
 
 namespace ter_sim
 {
 using namespace ns3;
 
-// Connect passive RSSI traces (NO PHY/Channel changes).
-// Must be called AFTER CsvLogger construction (logger lifetime must cover Simulator::Run()).
-//
-// IMPORTANT (ns-3 in your logs):
-// MonitorSnifferRx expects callback signature:
-//   Ptr<const Packet>, uint16_t, WifiTxVector, MpduInfo, SignalNoiseDbm, uint16_t
-// That last uint16_t is required (even if unused).
+/**
+ * Connect passive RSSI traces (NO PHY/Channel changes).
+ * Must be called AFTER CsvLogger construction (logger lifetime must cover Simulator::Run()).
+ *
+ * IMPORTANT (ns-3.46):
+ * MonitorSnifferRx expects callback signature:
+ *   Ptr<const Packet>, uint16_t, WifiTxVector, MpduInfo, SignalNoiseDbm, uint16_t
+ */
 inline void
 ConnectRssiTraces(const NetDeviceContainer& apDev,
                   const NetDeviceContainer& staDev,
@@ -35,8 +36,7 @@ ConnectRssiTraces(const NetDeviceContainer& apDev,
                              SignalNoiseDbm,
                              uint16_t>;
 
-  auto bindOne =
-    [&](const NetDeviceContainer& devs, const char* who, SnifferCb cb)
+  auto bindOne = [&](const NetDeviceContainer& devs, const char* who, SnifferCb cb)
   {
     NS_ABORT_MSG_IF(devs.GetN() == 0, std::string(who) + ": empty NetDeviceContainer");
 
@@ -46,10 +46,7 @@ ConnectRssiTraces(const NetDeviceContainer& apDev,
     Ptr<WifiPhy> phy = wnd->GetPhy();
     NS_ABORT_MSG_IF(phy == nullptr, std::string(who) + ": WifiPhy is null");
 
-    // Passive trace source (does not affect propagation)
     const bool ok = phy->TraceConnectWithoutContext("MonitorSnifferRx", cb);
-
-    // If this aborts, it's almost always a signature mismatch between your callback and ns-3 version.
     NS_ABORT_MSG_IF(!ok,
                     std::string(who) +
                       ": TraceConnectWithoutContext(MonitorSnifferRx) failed (signature mismatch?)");
