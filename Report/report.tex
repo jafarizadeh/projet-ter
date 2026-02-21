@@ -2786,174 +2786,941 @@ These findings are thesis-scoped empirical results for AUT\_B under the document
 % 1. Scope and Setup
 %------------------------------------------------------
 \section{Scope and Setup}
-\label{sec:sim-scope-setup}
+\label{sec:sim-scope}
 
+\paragraph{Objective.}
+The purpose of this chapter is to provide a controlled \textbf{Single-AP simulation counterpart} to the experimental campaign reported in Chapter~4.
+Using ns-3, we reproduce the same high-level experimental intent---\textbf{band- and distance-dependent performance under TCP and UDP traffic}---while gaining access to
+repeatable conditions, deterministic run control (seeds), and internal observability that is not available on vendor-managed platforms.
+The chapter is not framed as a replacement for the measurements; rather, it is a \textbf{model-based study} that (i) checks whether the qualitative trends observed in practice
+emerge under a consistent set of modeling assumptions, and (ii) provides a structured basis for explaining agreements and disagreements when simulation and measurement are compared
+in the synthesis of this dissertation.
+
+\paragraph{Scope.}
+The simulation follows the same \textbf{Single-AP topology} used throughout the dissertation: one access point (AP) serving one station (STA), with bidirectional connectivity
+and a wired backhaul segment abstracted as a low-latency path to the traffic endpoint when required by the scenario.
+Three bands are evaluated (\textbf{2.4\,GHz, 5\,GHz, and 6\,GHz}) and the spatial dimension is represented by three discrete \textbf{distance classes} (\textbf{near/mid/far}),
+which act as controlled operating regimes rather than a fine-grained site survey.
+For each band$\times$distance condition, we run three traffic families aligned with the Chapter~4 reading guide: \textbf{TCP downlink} (server$\rightarrow$client),
+\textbf{TCP uplink} (client$\rightarrow$server), and \textbf{UDP offered-load sweeps} (multiple offered rates) to expose the sustainable throughput envelope and the onset of loss
+and delay variation under increasing load.
+All results are generated from repeated runs under distinct random seeds, with identical scenario code paths and a uniform output schema, so that every figure in this chapter
+is traceable to raw per-run logs and can be regenerated from the archived artifacts.
+
+\paragraph{Operating-point note.}
+As in Chapter~4, comparisons in this chapter should be interpreted as outcomes of a \emph{band$\times$profile operating point}, not as an attempt to isolate carrier-frequency
+effects alone.
+In the simulation, each band is represented by a specific PHY/MAC configuration profile (including standard, channelization, and control parameters) combined with a common
+topology, traffic model, and propagation setting; therefore, statements such as ``6\,GHz performs better at near'' should be read as shorthand for
+``the selected 6\,GHz simulation profile yields higher delivered performance under the modeled operating conditions.''
+This framing is essential for scientific correctness: band differences in practice and in simulation reflect not only frequency-dependent propagation, but also the chosen
+band-specific configuration, rate adaptation behavior, and the load level relative to the service rate of the modeled link.
+Accordingly, the primary contribution of this chapter is the \textbf{comparative trend analysis across controlled operating regimes}, while absolute numeric agreement with
+the experimental results is treated as contingent on the fidelity of the modeling choices documented in Section~\ref{sec:sim-configuration}.
+%======================================================================
+% Chapter 6 — Simulation Results (ns-3.46)
+% Rewritten to match a thesis-style results chapter (figures + tables +
+% consistent reading guide + traceability). Values below are computed
+% from the exported analysis artifacts (group_summary / tidy_timeseries).
+%======================================================================
+%------------------------------------------------------
+% Chapter X — Simulation Results (ns-3)
+% Sections 2–9 (Revised)
+%------------------------------------------------------
 
 %------------------------------------------------------
-% 2. Simulation Configuration and Modeling Choices
+% 2. Configuration and Traceability
 %------------------------------------------------------
-\section{Simulation Configuration and Modeling Choices}
-\label{sec:sim-configuration}
+\section{Simulation Configuration and Traceability}
+\label{sec:sim-config}
 
-\subsection{Simulation platform and versioning}
-\label{subsec:sim-platform-versioning}
+\subsection{Platform and reproducibility}
+\label{subsec:sim-platform}
 
-\subsection{Network topology and node roles}
-\label{subsec:sim-topology}
+All simulation results reported in this chapter were produced with \textbf{ns-3.46} (CMake-based build) using a project-specific harness designed to enforce reproducibility and end-to-end traceability.
+Each run is governed by a shared configuration layer (\texttt{SimConfig} and \texttt{ParseCommonArgs}) that centralizes factor definitions, CLI validation, and deterministic run control.
+The global RNG seed is fixed, and the per-run stochasticity is controlled solely by \texttt{--seed} (mapped to \texttt{RngSeedManager::SetRun}), ensuring that any reported data point can be regenerated exactly from its factor tuple.
 
-\subsection{Band abstraction and PHY configuration}
-\label{subsec:sim-band-phy}
+Traceability is implemented via a stable run identifier (\texttt{run\_id}) constructed from the explicit factor tuple:
+\[
+(\texttt{scenario},\ \texttt{band},\ \texttt{distance class / meters},\ \texttt{seed})\quad (+\ \texttt{offered load for UDP}).
+\]
+This identifier is embedded both in the per-run output filename and in the CSV columns, enabling a strict mapping from any plotted point back to the raw time-series file and to the exact configuration used.
 
-\subsection{Propagation and channel model}
-\label{subsec:sim-propagation}
+The workflow is fully scripted: the pipeline validates schema conformance, builds tidy long-form time series tables, produces steady-state summaries, and renders publication-ready figures without manual post-processing.
+This eliminates analysis drift and ensures that all claims remain reproducible from archived artifacts rather than from interactive sessions.
 
-\subsection{MAC behavior, rate control, and queueing model}
-\label{subsec:sim-mac}
+\subsection{Baseline model and KPIs}
+\label{subsec:sim-baseline}
 
-\subsection{Traffic generation and transport models}
-\label{subsec:sim-traffic}
+\paragraph{Topology and factor design.}
+The baseline model mirrors the experimental contract of the practical campaign: a single AP and a single STA (one BSS) separated by a controlled distance.
+Three scenarios are evaluated:
+(i) TCP downlink (AP $\rightarrow$ STA),
+(ii) TCP uplink (STA $\rightarrow$ AP),
+and (iii) UDP downlink with an offered-load sweep.
+The experimental factors are \textbf{band label} (2.4/5/6\,GHz) and \textbf{placement} (near/mid/far, with an optional explicit meter override).
+The role of this baseline is to provide a \emph{traceable reference model} that captures robust \emph{trend structure} across distance, band, and load under consistent KPI definitions (rather than reproducing vendor-specific PHY/MAC behavior).
 
-\subsection{Artifact capture and traceability}
+\paragraph{Measurement windows and sampling.}
+Each run uses a two-stage strategy: a warm-up interval is excluded from analysis to allow rate control, queues, and protocol state to settle; measurements are then logged periodically (default: 1\,s) over the post-warm-up window.
+This distinction is essential in Wi-Fi systems where short-lived transients (slow-start, queue fill/drain, rate adaptation convergence) can bias steady-state estimates.
+
+\paragraph{KPIs and definitions.}
+A minimal, experiment-aligned KPI set is reported:
+\begin{itemize}
+  \item \textbf{Goodput (Mb/s)} computed at the receiver from received byte deltas (instantaneous per-interval) and as an average since the first post-warm-up tick.
+  \item \textbf{Delay and jitter (ms)} from FlowMonitor aggregates (interpreted as internal timing statistics of successfully received packets).
+  \item \textbf{Loss (\%)} from FlowMonitor, plus a UDP-specific counter-based estimate for delivery consistency when applicable.
+  \item \textbf{Tail latency (p50/p95/p99)} from an active probe RTT mechanism (UDP echo), summarized per logging interval to remain tail-sensitive.
+  \item \textbf{RSSI (dBm)} passively sampled at the PHY via \texttt{MonitorSnifferRx}, aggregated per interval (last/mean/min/max) for both AP and STA.
+\end{itemize}
+
+\paragraph{Latency semantics (important).}
+The CSV column name \texttt{rtt\_ms} is retained for historical compatibility but corresponds to \emph{FlowMonitor mean one-way delay} (internal estimate), not transport RTT.
+For end-to-end RTT-like behavior comparable to the practical campaign, the analysis relies on probe RTT percentiles.
+Throughout the chapter, the word \emph{latency} is therefore qualified explicitly as either FlowMonitor one-way delay or probe RTT tail percentiles.
+
+\subsection{Artifacts}
 \label{subsec:sim-artifacts}
 
+\paragraph{Layer 1: Raw per-run time series.}
+Each ns-3 run emits a raw CSV time series (per-second snapshots after warm-up) containing the factor tuple, interval KPIs, RSSI aggregates, and probe RTT percentiles (when enabled).
+This layer is treated as immutable ground truth.
+
+\paragraph{Layer 2: Tidy time series and steady-state summaries.}
+Raw per-run time series are transformed into:
+(i) a tidy long-form time series table for systematic plotting and stability checks, and
+(ii) a steady-state summary table where each run is reduced to representative post-warm-up statistics (means and selected percentiles).
+
+\paragraph{Layer 3: Thesis-ready figures.}
+Figures are produced by a scripted plotting pipeline and stored under \texttt{plots\_thesis/} with a directory structure aligned to interpretation tasks:
+(i) \texttt{timeseries/} for stability and convergence,
+(ii) \texttt{steady/} for concise cross-factor comparison,
+(iii) \texttt{heatmaps/} for compact regime visualization across band/placement,
+and (iv) \texttt{udp\_load/} for load-sweep “capacity and QoS envelope” curves.
+
+\begin{table}[t]
+\centering
+\caption{Baseline factors and run-control parameters used across all scenarios.}
+\label{tab:sim-factors}
+\begin{tabular}{ll}
+\toprule
+Element & Value / contract \\
+\midrule
+Topology & 1 AP + 1 STA (single BSS) \\
+Bands & 2.4 / 5 / 6 (factor label; profile-driven configuration) \\
+Placements & near / mid / far (or explicit meters override) \\
+Scenarios & TCP DL, TCP UL, UDP DL (offered-load sweep) \\
+Warm-up / duration & warm-up excluded from KPIs; fixed duration per run \\
+Sampling & periodic KPI snapshots (default 1\,s) \\
+Randomness control & fixed global seed; per-run RNG via \texttt{--seed} \\
+Artifacts & raw CSV $\rightarrow$ tidy TS $\rightarrow$ steady-state $\rightarrow$ plots \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 %------------------------------------------------------
-% 3. Simulation Experiment Suite
-%------------------------------------------------------
-\section{Simulation Experiment Suite}
-\label{sec:sim-experiment-suite}
-
-\subsection{\TestID{1} Simulated Link Characterization}
-\label{subsec:sim-t1}
-
-\subsection{\TestID{2} TCP Throughput (Downlink and Uplink)}
-\label{subsec:sim-t2}
-
-\subsection{\TestID{3} UDP Throughput, Loss, and Jitter}
-\label{subsec:sim-t3}
-
-\subsection{\TestID{4} Latency and Tail Latency}
-\label{subsec:sim-t4}
-
-\subsection{\TestID{5} Queueing and Buffering Effects under Load}
-\label{subsec:sim-t5}
-
-\subsection{\TestID{6} Spatial Performance across Distance Classes}
-\label{subsec:sim-t6}
-
-\subsection{\TestID{7} Multi-client Fairness}
-\label{subsec:sim-t7}
-
-\subsection{\TestID{8} Stability and Long-run Behavior}
-\label{subsec:sim-t8}
-
-
-%------------------------------------------------------
-% 4. Overview of Simulation Results and Reading Guide
+% 3. Overview and Reading Guide
 %------------------------------------------------------
 \section{Overview of Simulation Results and Reading Guide}
-\label{sec:sim-overview}
+\label{sec:sim-guide}
 
+This chapter is structured to separate (i) validation of measurement quality from (ii) interpretation of performance trends.
+
+\paragraph{Step 1: Verify time-domain behavior and steady-state extraction.}
+We first confirm that the post-warm-up interval exhibits a quasi-stationary regime: throughput stabilizes around an operating level and delay/tail metrics do not exhibit systematic drift.
+(Placement consistency is also checked via RSSI ordering in the raw logs; RSSI is used here primarily as a diagnostic signal rather than as a headline result.)
+This step justifies steady-state reduction for cross-factor comparisons.
+
+\paragraph{Step 2: Interpret TCP goodput across bands and placements.}
+TCP results are presented with steady-state summaries to compare directionality (DL vs UL) and quantify the dominant placement effect.
+Heatmaps are used selectively to visualize interaction effects compactly without inflating figure count.
+
+\paragraph{Step 3: Interpret latency and tail behavior.}
+Because Wi-Fi performance is often dominated by tail outcomes rather than means, the analysis emphasizes probe-based RTT percentiles (p95/p99), especially in regimes where queueing and retransmission variability amplify tails.
+
+\paragraph{Step 4: Interpret UDP capacity and QoS envelope under load.}
+UDP sweeps reveal the transition from a service-dominated regime (goodput $\approx$ offered load, negligible loss) to a saturation regime (goodput caps, loss rises, tail RTT inflates), providing an operational “capacity and QoS envelope.”
+
+\paragraph{Step 5: Close with stability synthesis and threats to validity.}
+Stability is summarized with time-series CV statistics and representative traces; threats-to-validity clarify which conclusions are robust trend evidence versus configuration-dependent absolute predictions.
+
+% Representative stability figure (keep 1)
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../Simulation/results/plots_thesis/timeseries/ts_tcp_dl_throughput_mbps.png}
+  \caption{Representative TCP DL throughput time series (post-warm-up): rapid convergence to a stable plateau with bounded variability, supporting steady-state reduction.}
+  \label{fig:ts-tcpdl-throughput}
+\end{figure}
+
+\noindent\textbf{Interpretation of Fig.~\ref{fig:ts-tcpdl-throughput}.}
+After the warm-up boundary, the time series exhibits (i) a stable operating level (no monotone drift), and (ii) fluctuations that remain bounded around that level.
+The separation between placements is persistent over time (near $>$ mid $>$ far), indicating that the dominant factor ordering is not an artifact of a transient.
+This justifies reducing each run to post-warm-up steady-state statistics for cross-factor comparisons in the following sections.
 
 %------------------------------------------------------
-% 5. TCP Goodput across Bands and Distance Classes
+% 4. TCP Goodput across Bands and Placements (Simulation)
 %------------------------------------------------------
-\section{TCP Goodput across Bands and Distance Classes (Simulation)}
+\section{TCP Goodput across Bands and Placements (Simulation)}
 \label{sec:sim-tcp}
 
-\subsection{Downlink TCP goodput}
-\label{subsec:sim-tcp-dl}
+This section reports TCP goodput under the baseline one-AP/one-STA model across the full factor design (three bands and three placements).
+Goodput is measured at the receiver and computed from received bytes over the post-warm-up window.
 
-\subsection{Uplink TCP goodput}
-\label{subsec:sim-tcp-ul}
+\paragraph{Placement dominates; band effects are second-order under the baseline profiles.}
+Table~\ref{tab:tcp-goodput} shows that placement is the dominant factor: near achieves the highest steady-state goodput, mid is lower, and far exhibits a clear drop.
+Cross-band differences exist but remain smaller than the near$\rightarrow$far degradation at fixed scenario.
+This baseline outcome is informative: it indicates that, under the current profile assumptions, distance-driven link margin (and the resulting rate/retransmission dynamics) largely controls the throughput envelope before introducing higher-fidelity calibration.
 
-\subsection{Key takeaways}
-\label{subsec:sim-tcp-takeaways}
+\paragraph{Quantifying the placement effect (effect size).}
+A useful way to read Table~\ref{tab:tcp-goodput} is via relative degradation from near to far.
+Across both TCP directions and all bands, goodput at far is approximately one third of near, i.e., a $\sim$3$\times$ reduction.
+This magnitude dwarfs cross-band differences observed at a fixed placement, supporting the interpretation that placement is the primary driver in this baseline.
 
+\begin{table}[t]
+\centering
+\caption{Steady-state TCP goodput across bands and placements (mean $\pm$ std across seeds, in Mb/s).}
+\label{tab:tcp-goodput}
+\begin{tabular}{llccc}
+\toprule
+Scenario & Distance & 2.4\,GHz & 5\,GHz & 6\,GHz \\
+\midrule
+TCP DL & near & 108.4$\pm$0.2 & 110.8$\pm$0.3 & 110.6$\pm$0.7 \\
+TCP DL & mid  &  79.7$\pm$3.8 &  81.3$\pm$3.6 &  76.8$\pm$0.1 \\
+TCP DL & far  &  34.0$\pm$0.8 &  35.2$\pm$0.2 &  35.5$\pm$0.2 \\
+\midrule
+TCP UL & near & 109.1$\pm$0.3 & 111.3$\pm$0.7 & 111.5$\pm$0.2 \\
+TCP UL & mid  &  82.3$\pm$0.3 &  79.4$\pm$3.1 &  77.1$\pm$1.3 \\
+TCP UL & far  &  34.8$\pm$0.3 &  35.5$\pm$0.2 &  35.4$\pm$0.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Downlink/uplink symmetry.}
+Across the explored factor levels, downlink and uplink goodput are close.
+In this minimal contention domain (one AP, one STA) and with symmetric placement and channel assumptions, near-symmetry is expected.
+Any residual DL/UL differences remain small compared to the placement-driven drop and are consistent with run-to-run variability across seeds.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../Simulation/results/plots_thesis/steady/steady_bar_tcp_dl_throughput_mean_mbps.pdf}
+  \caption{TCP downlink steady-state goodput across bands and placements (means across seeds with uncertainty).}
+  \label{fig:tcpdl-goodput}
+\end{figure}
+
+\noindent\textbf{Interpretation of Fig.~\ref{fig:tcpdl-goodput}.}
+The bar plot makes the dominance of placement visually explicit: confidence intervals overlap across bands at a fixed placement more than they overlap across placements within a band.
+In particular, near and far regimes are well separated, indicating a robust ordering that is insensitive to seed-level variability.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../Simulation/results/plots_thesis/steady/steady_bar_tcp_ul_throughput_mean_mbps.pdf}
+  \caption{TCP uplink steady-state goodput across bands and placements (means across seeds with uncertainty).}
+  \label{fig:tcpul-goodput}
+\end{figure}
+
+\noindent\textbf{Interpretation of Fig.~\ref{fig:tcpul-goodput}.}
+The uplink plot mirrors downlink behavior, supporting the claim that directionality is not a dominant factor in the one-STA baseline.
+The persistence of the near$>$mid$>$far ordering across both directions strengthens the use of placement as the main explanatory axis in the baseline model.
 
 %------------------------------------------------------
-% 6. Distance-driven Performance and Coverage
-%------------------------------------------------------
-\section{Distance-driven Performance and Coverage (Simulation)}
-\label{sec:sim-coverage}
-
-\subsection{Coverage proxy and RSSI behavior}
-\label{subsec:sim-rssi}
-
-\subsection{Spatial throughput trends}
-\label{subsec:sim-spatial-throughput}
-
-\subsection{Spatial robustness and loss behavior}
-\label{subsec:sim-spatial-loss}
-
-
-%------------------------------------------------------
-% 7. Latency and Tail Behavior
+% 5. Latency and Tail Behavior (Simulation)
 %------------------------------------------------------
 \section{Latency and Tail Behavior (Simulation)}
 \label{sec:sim-latency}
 
-\subsection{Near placement}
-\label{subsec:sim-latency-near}
+Latency is analyzed through two complementary measurement paths.
+First, FlowMonitor provides a one-way delay estimate; the legacy label \texttt{rtt\_ms} should therefore be interpreted as \emph{mean one-way delay}.
+Second, an active probe (UDP echo between STA and AP) provides an RTT distribution summarized as p50/p95/p99 per logging interval.
+The probe is central for tail analysis because it captures queueing bursts and service-time variability in a tail-sensitive way and is closer in spirit to practical RTT probing.
 
-\subsection{Mid placement}
-\label{subsec:sim-latency-mid}
+\paragraph{Tail amplification mechanisms.}
+Two mechanisms dominate tail behavior in Wi-Fi links:
+(i) service-time variability induced by retransmissions and conservative rate choices as link margin decreases, and
+(ii) queueing amplification when offered traffic persistently approaches or exceeds the service rate.
+The second mechanism is especially important in UDP sweeps, where the sender does not self-regulate.
 
-\subsection{Far placement}
-\label{subsec:sim-latency-far}
+% Choose ONE compact heatmap for tails (keep figure count controlled)
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../Simulation/results/plots_thesis/heatmaps/steady_heat_tcp_dl_probe_rtt_p95_ms_last.pdf}
+  \caption{Example tail visualization: probe RTT p95 (TCP DL) across band and placement. Tail outcomes increase with distance, consistent with reduced link margin and increased service-time variability.}
+  \label{fig:tail-heat-tcpdl-p95}
+\end{figure}
 
+\noindent\textbf{Interpretation of Fig.~\ref{fig:tail-heat-tcpdl-p95}.}
+Probe-based tail latency increases monotonically with placement distance in every band.
+This is consistent with a reduced link margin at longer distances, which increases retransmission probability and service-time variance.
+Within a fixed placement, cross-band differences are comparatively smaller than the placement effect, mirroring the second-order band separation also observed for TCP goodput.
 
 %------------------------------------------------------
-% 8. UDP Capacity and QoS Indicators
+% 6. UDP Capacity and QoS Indicators (Simulation)
 %------------------------------------------------------
 \section{UDP Capacity and QoS Indicators (Simulation)}
 \label{sec:sim-udp}
 
-\subsection{Achieved throughput versus offered load}
-\label{subsec:sim-udp-throughput}
+UDP is used as a controlled stressor to expose link capacity and QoS-relevant indicators as offered load increases.
+Unlike TCP, UDP does not adapt to congestion, making it suitable to reveal the onset of queue build-up, loss, and tail-latency amplification near saturation.
+The simulation follows the factor design (three bands, three placements) with offered load swept over 10--50\,Mb/s.
 
-\subsection{Loss behavior under offered load}
-\label{subsec:sim-udp-loss}
+\paragraph{Operational capacity and ``knee'' definition.}
+Capacity is interpreted operationally as the maximum sustainable received goodput within the explored load range.
+A ``knee'' is defined as the first offered-load point where mean loss exceeds a threshold (1\% and 5\%).
+This definition is intentionally QoS-driven: in Wi-Fi systems, the onset of persistent loss typically co-occurs with increased queue occupancy and tail-latency inflation, which is the relevant failure mode for interactive applications.
 
-\subsection{Delay variation (jitter) under load}
-\label{subsec:sim-udp-jitter}
+\begin{table}[t]
+\centering
+\caption{UDP load-sweep capacity characterization. ``Knee'' is the first offered-load point where mean loss exceeds the threshold; ``--'' indicates no knee within 10--50\,Mb/s.}
+\label{tab:udp-knee-capacity}
+\begin{tabular}{llrrrr}
+\toprule
+Band (GHz) & Distance & Knee @1\% (Mb/s) & Knee @5\% (Mb/s) & Max goodput (Mb/s) & At load (Mb/s) \\
+\midrule
+2.4 & near & -- & -- & 51.17 & 50 \\
+2.4 & mid  & -- & -- & 51.17 & 50 \\
+2.4 & far  & 40 & 40 & 39.91 & 40 \\
+\midrule
+5.0 & near & -- & -- & 51.17 & 50 \\
+5.0 & mid  & -- & -- & 51.17 & 50 \\
+5.0 & far  & 40 & 40 & 39.77 & 40 \\
+\midrule
+6.0 & near & -- & -- & 51.17 & 50 \\
+6.0 & mid  & -- & -- & 51.17 & 50 \\
+6.0 & far  & 40 & 50 & 39.46 & 40 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
+\paragraph{Regime separation and interpretation of the 6\,GHz far case.}
+Table~\ref{tab:udp-knee-capacity} shows a clear regime separation.
+For near and mid placements, goodput tracks offered load up to 50\,Mb/s with negligible loss, indicating that the explored operating points remain below service capacity.
+For far placement, the knee occurs around 40\,Mb/s in every band: beyond this point, loss rises and tail RTT inflates, indicating sustained queue occupancy and congestion episodes.
+
+The 6\,GHz far row illustrates an important nuance: the load at which loss exceeds 1\% (40\,Mb/s) can differ from the load at which it exceeds 5\% (50\,Mb/s), while the \emph{maximum goodput} can still occur at 40\,Mb/s.
+This is not contradictory: once saturation begins, increasing offered load may increase loss and queueing such that delivered goodput does not increase further (and can decrease), even if the loss crosses the 5\% threshold only at the highest offered point.
+
+\paragraph{QoS snapshot at high load.}
+To make QoS implications explicit, Table~\ref{tab:udp-qos-load50} reports goodput, mean loss, jitter p95, and probe RTT p95 at the highest offered-load point (50\,Mb/s).
+Far-placement results exhibit the saturation signature: delivered goodput is substantially below offered load while loss and tail RTT increase sharply.
+
+\begin{table}[t]
+\centering
+\caption{UDP QoS indicators at offered load = 50\,Mb/s (means over seeds). Tail delay is captured by probe RTT p95.}
+\label{tab:udp-qos-load50}
+\begin{tabular}{llrrrr}
+\toprule
+Band (GHz) & Distance & Goodput (Mb/s) & Loss (\%) & Jitter p95 (ms) & Probe RTT p95 (ms) \\
+\midrule
+2.4 & near & 51.17 & 0.02 & 0.119 & 1.54 \\
+2.4 & mid  & 51.17 & 0.02 & 0.138 & 2.44 \\
+2.4 & far  & 38.70 & 22.94 & 0.156 & 150.42 \\
+\midrule
+5.0 & near & 51.17 & 0.01 & 0.071 & 1.42 \\
+5.0 & mid  & 51.17 & 0.01 & 0.075 & 2.63 \\
+5.0 & far  & 39.41 & 21.67 & 0.151 & 142.80 \\
+\midrule
+6.0 & near & 51.17 & 0.01 & 0.071 & 1.16 \\
+6.0 & mid  & 51.17 & 0.01 & 0.075 & 1.74 \\
+6.0 & far  & 39.32 & 21.60 & 0.150 & 149.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reading Table~\ref{tab:udp-qos-load50} as a QoS breakdown signature.}
+At near and mid placements, loss remains negligible and probe p95 stays in the low-millisecond range, consistent with operation below saturation.
+At far placement, delivered goodput is capped around 39\,Mb/s while loss exceeds 20\% and probe RTT p95 inflates to $\sim$150\,ms.
+This combination (capped goodput + high loss + inflated tail RTT) is the hallmark of persistent queue occupancy and intermittent congestion episodes in the saturation regime.
+
+\paragraph{Note on goodput slightly above offered load.}
+The near/mid goodput values at 50\,Mb/s are reported as 51.17\,Mb/s due to the measurement method (receiver-side byte deltas over discrete logging intervals and unit conversion).
+The key interpretation is not the sub-Mb/s offset but the regime behavior: (i) delivered goodput closely tracks offered load at near/mid, while (ii) far placement departs sharply from that line with significant loss and tail inflation.
+
+% Minimal UDP figure set (tail narrative), one curve per distance:
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../Simulation/results/plots_thesis/udp_load/udp_curve_probe_rtt_p95_ms_last_distnear.pdf}
+  \caption{UDP sweep (near): probe RTT p95 remains low across the offered-load range, consistent with operation below saturation.}
+  \label{fig:udp-p95-near}
+\end{figure}
+
+\noindent\textbf{Interpretation of Fig.~\ref{fig:udp-p95-near}.}
+The p95 tail remains in the low-millisecond range with no abrupt inflection across 10--50\,Mb/s.
+This indicates that queueing remains bounded and that service capacity exceeds the explored offered loads at near placement.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../Simulation/results/plots_thesis/udp_load/udp_curve_probe_rtt_p95_ms_last_distmid.pdf}
+  \caption{UDP sweep (mid): probe RTT p95 increases moderately with load but remains bounded within the explored range.}
+  \label{fig:udp-p95-mid}
+\end{figure}
+
+\noindent\textbf{Interpretation of Fig.~\ref{fig:udp-p95-mid}.}
+Compared to near placement, mid placement exhibits a stronger but still controlled growth in p95 as load increases, consistent with a reduced service margin.
+Crucially, the absence of a sharp knee in the tail metric aligns with the loss-based knee analysis in Table~\ref{tab:udp-knee-capacity} (no threshold crossing within the explored range).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../Simulation/results/plots_thesis/udp_load/udp_curve_probe_rtt_p95_ms_last_distfar.pdf}
+  \caption{UDP sweep (far): probe RTT p95 inflates sharply beyond the knee, revealing saturation and queueing amplification.}
+  \label{fig:udp-p95-far}
+\end{figure}
+
+\noindent\textbf{Interpretation of Fig.~\ref{fig:udp-p95-far}.}
+A clear inflection is observed around the loss-based knee region (approximately 40\,Mb/s).
+Beyond this point, p95 increases rapidly, which is consistent with persistent queue occupancy: additional offered load translates primarily into longer queueing delays and higher loss rather than higher delivered throughput.
 
 %------------------------------------------------------
-% 9. Stability over Time
+% 7. Stability over Time (Simulation)
 %------------------------------------------------------
 \section{Stability over Time (Simulation)}
 \label{sec:sim-stability}
 
-\subsection{Throughput stability time series}
-\label{subsec:sim-stability-throughput}
+A central requirement for reliable cross-factor comparison is that reported metrics correspond to a well-defined operating regime rather than short-lived transients.
+Stability is assessed after warm-up and interpreted as the absence of systematic drift, not as the absence of stochastic variability.
 
-\subsection{Tail-latency stability time series}
-\label{subsec:sim-stability-latency}
+\paragraph{TCP stability.}
+TCP time-series traces show goodput reaching a stable plateau after warm-up, with bounded fluctuations around the operating level.
+Tail metrics increase with distance as expected from reduced link margin and increased service-time variance, but remain statistically stable over time in non-saturated regimes.
+This supports the methodological use of steady-state reduction for TCP comparisons across band and placement.
 
+\paragraph{UDP stability and saturation-driven intermittency.}
+UDP exhibits two regimes.
+At low to moderate loads, throughput and tail metrics fluctuate around stable levels.
+Near saturation (far placement at high load), the system alternates between service-dominated intervals and congestion episodes: queueing builds up, tail RTT becomes bursty, and loss increases.
+In this regime, ``instability'' is a QoS outcome rather than an artifact; interpretation must therefore be tail-centric.
+
+\paragraph{Compact stability quantification (CV).}
+To summarize stability without excessive figures, Table~\ref{tab:stability-cv} reports the coefficient of variation (CV) computed over time within each run and then averaged across runs at the scenario$\times$distance level.
+Here, \texttt{rtt\_ms} denotes FlowMonitor mean one-way delay, probe p99 is from the active RTT probe, and loss is averaged over the same post-warm-up window.
+
+\begin{table}[t]
+\centering
+\caption{Stability after warm-up summarized by coefficient of variation (CV) over the time series (per run, then averaged by scenario$\times$distance).}
+\label{tab:stability-cv}
+\begin{tabular}{llrrrrrr}
+\toprule
+Scenario & Distance &
+Thr. mean & Thr. CV &
+\texttt{rtt\_ms} mean &
+Probe p99 mean &
+Probe p99 CV &
+Loss mean (\%) \\
+\midrule
+tcp\_dl & near & 107.9 & 0.14 & 6.06 & 15.24 & 0.17 & 0.00 \\
+tcp\_dl & mid  &  77.8 & 0.14 & 8.14 & 20.87 & 0.16 & 0.01 \\
+tcp\_dl & far  &  34.2 & 0.15 & 18.11 & 45.22 & 0.14 & 0.05 \\
+\midrule
+tcp\_ul & near & 108.2 & 0.14 & 5.99 & 17.53 & 0.16 & 0.00 \\
+tcp\_ul & mid  &  77.9 & 0.14 & 7.89 & 22.85 & 0.17 & 0.01 \\
+tcp\_ul & far  &  34.4 & 0.15 & 18.25 & 48.37 & 0.17 & 0.05 \\
+\midrule
+udp & near & 30.1 & 0.14 & 0.24 & 1.33 & 0.64 & 0.02 \\
+udp & mid  & 30.1 & 0.14 & 0.39 & 2.53 & 1.34 & 0.02 \\
+udp & far  & 27.4 & 0.14 & 467.27 & 79.20 & 1.20 & 5.34 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Interpreting the UDP far delay discrepancy (\texttt{rtt\_ms} vs probe p99).}
+The UDP far row highlights why latency semantics must be handled carefully near saturation.
+The FlowMonitor one-way delay statistic (\texttt{rtt\_ms}) is computed over successfully received packets and can become extremely large when persistent queueing and loss concentrate successful receptions into rare intervals with long waiting times, effectively inflating the mean.
+In contrast, the probe samples a distinct RTT process (lightweight echo probes), and its p99 quantifies tail behavior on that probe stream.
+The two metrics are therefore not expected to match numerically in saturation regimes; the robust QoS interpretation is the joint signature of (i) increased loss, (ii) inflated probe tails, and (iii) high variability/large internal delay estimates.
 
 %------------------------------------------------------
-% 10. Threats to Validity (Simulation)
+% 8. Threats to Validity (Simulation)
 %------------------------------------------------------
 \section{Threats to Validity (Simulation)}
 \label{sec:sim-validity}
 
+This section clarifies which conclusions should be interpreted as robust trend evidence versus configuration-dependent absolute predictions.
+
+\paragraph{PHY realism and environmental variability.}
+The baseline propagation relies on a LogDistance path-loss formulation with fixed exponent and does not explicitly model environment-specific multipath, shadowing, or fast fading.
+This supports a controlled and traceable baseline but compresses the diversity observed in real indoor deployments, particularly at far placement where small geometric changes can cause large RSSI swings.
+Accordingly, \emph{ordering and monotonic trends} across placement are more reliable validation targets than point-accurate absolute values.
+
+\paragraph{Band profile abstraction.}
+Band-specific behavior is implemented through dedicated profile headers, ensuring modularity and auditability.
+However, any mapping from practical deployments (channelization, regulatory limits, hardware capabilities, implementation details) to a compact ns-3 configuration is necessarily imperfect.
+Cross-band differences may reflect profile choices (standard selection, channel width defaults, manager behavior) in addition to frequency-dependent physics.
+This is mitigated by isolating band logic into explicit profiles so that alternative assumptions can be tested without modifying scenario logic.
+
+\paragraph{MAC and traffic realism.}
+The baseline topology intentionally minimizes contention (one AP, one STA) and does not capture multi-client effects, external interference, heterogeneous station behavior, or realistic traffic mixes.
+UDP offered-load is generated using a deterministic OnOff configuration suitable for controlled sweeps but not representative of bursty application traffic.
+Results should therefore be interpreted as controlled operating points rather than a complete characterization of user-perceived performance under real workload mixtures.
+
+\paragraph{Measurement definitions and latency semantics.}
+FlowMonitor delay (\texttt{rtt\_ms}) is an internal one-way estimate rather than transport RTT.
+Tail behavior is captured primarily through probe RTT percentiles; this improves tail sensitivity but introduces a sampling structure (probe interval/payload) and measures a related—but not identical—distribution to bulk-flow latency.
+Claims involving ``latency'' therefore distinguish one-way delay from probe-based RTT tails, and saturation regimes are interpreted primarily via tail and loss evidence.
+
+\paragraph{Statistical validity under heavy tails.}
+Wireless systems can exhibit heavy-tailed delay near saturation.
+Steady-state means can be sensitive to rare congestion episodes; this is mitigated by excluding warm-up, emphasizing percentiles for tail outcomes, and reporting stability CV.
+Nevertheless, in saturation regimes (notably UDP far at high load), within-run regime changes can occur; such cases should be read with tail-centric metrics and, when required, supported by representative time-series evidence.
+
+\paragraph{Configuration drift and traceability.}
+Simulation studies risk silent changes in defaults, versions, or scripts.
+This project reduces that risk via a centralized configuration layer, fixed schema reporting, and a fully scripted pipeline from run generation to plots, supporting claims that remain reproducible across seeds and consistent across multiple evidence views.
 
 %------------------------------------------------------
-% 11. Summary
+% 9. Summary
 %------------------------------------------------------
 \section{Summary}
 \label{sec:sim-summary}
 
+This chapter established a fully traceable and reproducible ns-3 baseline for a one-AP/one-STA Wi-Fi topology across three band labels (2.4/5/6\,GHz), three placements (near/mid/far), and three traffic scenarios (TCP downlink, TCP uplink, and UDP downlink with an offered-load sweep).
+The contribution is twofold:
+(i) it provides internally consistent, script-generated evidence about trend structure under a controlled model, and
+(ii) it produces a clean set of simulation-side reference observables (goodput, loss, jitter, RSSI diagnostics, and tail RTT percentiles from an active probe) that can be reused directly in subsequent simulation--experiment validation.
+
+Across TCP scenarios, the dominant effect is placement (distance): goodput exhibits a stable plateau at near placement, decreases at mid placement, and drops markedly at far placement (approximately a threefold degradation from near to far across bands).
+Under the current baseline profiles, cross-band separation in TCP goodput remains comparatively limited at each placement, indicating that the explored operating points are primarily governed by distance-driven link margin and the associated rate/retransmission dynamics rather than strongly differentiated PHY capacity across band profiles.
+Downlink and uplink behavior is largely symmetric in this minimal contention domain, consistent with the one-BSS, one-flow design.
+
+Latency outcomes reinforce the need to distinguish mean-type metrics from tail behavior.
+The FlowMonitor delay statistic (logged under the legacy name \texttt{rtt\_ms}) is best interpreted as an internal one-way delay indicator, whereas the active probe RTT percentiles provide an end-to-end tail view closer to practical probing.
+Tail amplification is the key differentiator in regimes where service-time variability (retransmissions and conservative rates) and queueing under sustained load jointly dominate performance.
+
+The UDP offered-load sweep exposes a clear transition between two regimes.
+For near and mid placements within the explored load range, delivered goodput tracks offered load with negligible loss and limited tail RTT growth, indicating operation below service capacity.
+For far placement at higher loads, the system enters a saturation regime where goodput ceases to scale, loss increases sharply, and probe RTT tails inflate dramatically, revealing a QoS breakdown driven by persistent queue occupancy.
+This regime structure provides a simulation-side “capacity and QoS envelope” that will be compared against the practical campaign under matched factors and KPI definitions.
+
+Finally, the stability analysis supports the methodological validity of steady-state reduction for non-saturated operating points while highlighting that apparent intermittency under UDP saturation is itself a meaningful outcome rather than an artifact.
+The threats-to-validity discussion makes explicit the limitations of the baseline abstractions (propagation simplicity, profile-dependent band representation, minimal contention, and traffic-model idealization), motivating why subsequent chapters focus on validating robust trend evidence (ordering, monotonicity, knee behavior, and tail amplification patterns) rather than point-accurate absolute prediction.
 
 
-%------------------------------------------------------
-% Simulation versus Experimental Results
-%------------------------------------------------------
-
+% ============================================================
+% Chapter 7 — Simulation versus Experimental Results
+% (AUT-A Single-AP: Chapter 4 vs ns-3 baseline: Chapter 6)
+% Target length: ~12–15 thesis pages (figure-driven, analytical)
+% ============================================================
 
 \chapter{Simulation versus Experimental Results}
+\label{chap:sim-vs-exp}
 
+\IdenticalProcedureNote
+
+%------------------------------------------------------
+% 7.1 — Scope, comparison contract, and what this chapter answers
+%------------------------------------------------------
+\section{Scope and Comparison Contract}
+\label{sec:7-1-scope-contract}
+
+This chapter performs a structured comparison between the \textbf{Single-AP experimental campaign} on \textbf{AUT-A (Ubiquiti UniFi U7 Pro)} reported in Chapter~4 and the \textbf{Single-AP ns-3 study} reported in Chapter~6.
+The objective is not to ``validate ns-3'' in the abstract, but to evaluate whether the simulation baseline reproduces the \textbf{trend structure} observed in practice under a controlled factor design, and to explain, with traceable evidence, where and why the simulation diverges.
+
+\paragraph{Shared experimental intent.}
+Both chapters evaluate a single AP serving a single STA under controlled placements (near/mid/far) and compare \textbf{band-dependent performance} for:
+(i) \textbf{TCP downlink} (DL),
+(ii) \textbf{TCP uplink} (UL),
+and (iii) \textbf{UDP under offered-load control}.
+Both chapters report outcomes using a \textbf{reading guide} that moves from capacity-oriented metrics (goodput) to delay- and tail-oriented metrics, and finally to stability over time.
+
+\paragraph{Non-goal: point-accurate numerical matching.}
+Absolute numeric agreement is not a prerequisite for usefulness at this stage.
+The ns-3 baseline of Chapter~6 is explicitly positioned as a \emph{traceable reference model}, not as a calibrated reproduction of a vendor-managed Wi-Fi 7 platform.
+Accordingly, the primary evaluation targets in this chapter are:
+\begin{enumerate}
+  \item \textbf{Ordering and monotonicity} across placements: near $>$ mid $>$ far for delivered capacity; tail outcomes increasing with placement difficulty.
+  \item \textbf{Interaction structure}: whether band effects remain stable across placements, and whether weak-link regimes produce different directionality or band preference.
+  \item \textbf{Regime transitions}: whether UDP offered-load sweeps reveal a service-dominated regime and a saturation regime characterized by capped goodput, rising loss, and tail inflation.
+  \item \textbf{Stability signatures}: whether sustained operation produces stationary behavior or exhibits drift/regime shifts comparable to the experimental evidence.
+\end{enumerate}
+
+\paragraph{Traceability contract for this chapter.}
+All quantitative anchors in this chapter are traceable to archived artifacts:
+\begin{itemize}
+  \item \textbf{Experiment (Chapter~4):} run-level and sample-level artifacts (TCP/UDP summaries and RTT samples) aggregated under the validity policy of Chapter~\ref{chap:methodology}.
+  \item \textbf{Simulation (Chapter~6):} raw per-run time series $\rightarrow$ tidy time series $\rightarrow$ steady-state summaries, with deterministic run control via seeds and stable \texttt{run\_id} naming.
+\end{itemize}
+This chapter only draws comparative conclusions that remain consistent across these artifact layers (e.g., figure-level patterns corroborated by steady-state tables).
+
+%------------------------------------------------------
+% 7.2 — Metric alignment and comparability (what is comparable, what is not)
+%------------------------------------------------------
+\section{Metric Alignment and Comparability}
+\label{sec:7-2-metric-alignment}
+
+A simulation--experiment comparison is only scientifically meaningful if metric semantics are made explicit.
+In this dissertation, \textbf{goodput} aligns well across domains, while \textbf{latency} requires careful interpretation.
+
+\subsection{Capacity metrics: TCP/UDP goodput}
+\label{subsec:7-2-1-goodput}
+
+Both Chapter~4 and Chapter~6 report throughput as a receiver-observed delivered payload rate:
+\begin{itemize}
+  \item \textbf{Experiment:} TCP goodput from \texttt{iperf3} receiver summaries (DL via \texttt{-R}, UL via forward direction). UDP achieved throughput from receiver reports under offered-load control.
+  \item \textbf{Simulation:} goodput computed from received byte deltas over the post-warm-up window.
+\end{itemize}
+This is the strongest axis for direct comparison of \emph{trend structure} (placement dominance, directionality asymmetry, and band ordering).
+
+\subsection{Delay metrics: ICMP RTT distributions vs simulation delay/probe tails}
+\label{subsec:7-2-2-latency}
+
+Latency in Chapters~4 and~6 is intentionally distributional and tail-aware, but the measurement processes differ:
+\begin{itemize}
+  \item \textbf{Experiment (Chapter~4):} ICMP RTT distributions to a \textbf{wired server} (end-to-end) under baseline and under load, reported as CDFs and percentile anchors (p50/p95/p99).
+  \item \textbf{Simulation (Chapter~6):} two distinct latency paths exist:
+        (i) FlowMonitor mean one-way delay (logged under the legacy name \texttt{rtt\_ms}), and
+        (ii) an active \textbf{probe RTT} stream (UDP echo) summarized as percentiles (p50/p95/p99) per logging interval.
+\end{itemize}
+
+Therefore, \textbf{absolute latency values are not expected to match}.
+The correct comparison targets are:
+(i) whether tails inflate with placement and saturation in both domains,
+(ii) whether the weak-link regime creates a qualitative change (heavy tails and higher variability),
+and (iii) whether cross-band ordering remains stable or inverts in robustness-limited conditions.
+
+\subsection{Operating-point mismatch is part of the result}
+\label{subsec:7-2-3-operating-point}
+
+Both chapters explicitly treat comparisons as \emph{band$\times$operating-point} outcomes rather than frequency-only effects.
+However, the operating points differ materially across domains:
+\begin{itemize}
+  \item \textbf{Experiment:} AUT-A uses 20\,MHz at 2.4\,GHz, 80\,MHz at 5\,GHz, and 80\,MHz at 6\,GHz, with manual TX power settings (Table~\ref{tab:auta_rf_operating_points}).
+  \item \textbf{Simulation baseline:} band profiles are simplified abstractions intended to be traceable and stable; they do not reproduce Wi-Fi 7 feature sets, vendor firmware decisions, or environment-specific interference.
+\end{itemize}
+A core outcome of this chapter is therefore to localize which observed differences are attributable to \textbf{baseline profile abstraction} versus which differences reflect \textbf{robust, cross-domain trend evidence}.
+
+%------------------------------------------------------
+% 7.3 — TCP goodput: experimental vs simulation
+%------------------------------------------------------
+\section{TCP Goodput: Trend Agreement and Quantified Divergence}
+\label{sec:7-3-tcp-compare}
+
+This section compares the primary capacity KPI of the dissertation: \textbf{TCP receiver-side goodput} under DL and UL traffic.
+
+\subsection{Experimental signature (Chapter~4): strong band separation at near/mid, robustness-limited inversion at far}
+\label{subsec:7-3-1-exp-signature}
+
+Chapter~4 reports a clear capacity-dominated regime at near and mid placements, where the higher-frequency operating points (particularly 6\,GHz) deliver substantially higher TCP goodput.
+At far placement, performance collapses across all bands and a key inversion emerges for uplink: \textbf{5\,GHz becomes the strongest UL band}, while 6\,GHz loses its near/mid advantage.
+
+This experimental structure is compactly summarized by the Chapter~4 quantitative anchors (Section~\ref{subsubsec:4-4-3-tcp_key_takeaways}) and Table~\ref{tab:tcp_kpi_compact_summary}.
+Notably:
+\begin{itemize}
+  \item \textbf{Near DL:} 6\,GHz $\approx$0.90\,Gb/s, 5\,GHz $\approx$0.67\,Gb/s, 2.4\,GHz $\approx$0.14\,Gb/s.
+  \item \textbf{Mid DL:} 6\,GHz $\approx$0.51\,Gb/s, 5\,GHz $\approx$0.37\,Gb/s, 2.4\,GHz $\approx$63\,Mb/s.
+  \item \textbf{Far UL inversion:} 5\,GHz $\approx$91\,Mb/s exceeds 6\,GHz $\approx$30\,Mb/s.
+\end{itemize}
+This is the dominant experimental ``shape'': \emph{strong band differentiation in capacity regimes, and direction-dependent robustness behavior at far}.
+
+\subsection{Simulation baseline signature (Chapter~6): placement dominates, band separation is weak, DL/UL are nearly symmetric}
+\label{subsec:7-3-2-sim-signature}
+
+In contrast, the Chapter~6 baseline yields a qualitatively different separation structure.
+Across both TCP directions, \textbf{placement dominates}, while \textbf{cross-band separation is comparatively small} at each placement.
+Downlink and uplink goodput are close, consistent with a one-AP/one-STA contention-minimal domain.
+
+This structure is visible in Table~\ref{tab:tcp-goodput} and Figures~\ref{fig:tcpdl-goodput}--\ref{fig:tcpul-goodput}:
+near $\approx$110\,Mb/s, mid $\approx$77--82\,Mb/s, far $\approx$34--36\,Mb/s, largely independent of band label under the baseline profiles.
+
+\subsection{Direct comparison: what agrees, what diverges}
+\label{subsec:7-3-3-direct-compare}
+
+\paragraph{Agreement: the dominant placement ordering (near $>$ mid $>$ far).}
+Both domains agree on the strongest invariant: \textbf{distance/placement is a first-order driver of delivered TCP goodput}.
+The ordering near $>$ mid $>$ far is robust in the experimental evidence and persists across all baseline simulation scenarios.
+This supports the claim that the baseline model captures a correct \emph{qualitative} dependence on link margin.
+
+\paragraph{Divergence: experimental cross-band capacity separation at near/mid is absent in the baseline.}
+The experimental data exhibit \textbf{multi-$\times$ capacity spreads} across bands at near and mid (e.g., 6\,GHz DL vs 2.4\,GHz DL at near is $\sim$6$\times$).
+The baseline simulation, by contrast, produces near-identical TCP goodput across the three band labels at near (all $\approx$110\,Mb/s).
+This is a structurally important disagreement: it indicates that the baseline band profiles are not yet representing the PHY/MAC capacity differentiation implied by the Chapter~4 operating points (notably the 80\,MHz configurations at 5/6\,GHz and the platform’s Wi-Fi~7 capabilities).
+
+\paragraph{Divergence: experimental far-uplink inversion is not reproduced.}
+Chapter~4 shows a robustness-limited regime at far where UL ordering differs from DL ordering and 5\,GHz becomes the strongest UL band.
+The baseline simulation remains near-symmetric (DL $\approx$ UL) and does not generate a band-dependent inversion at far.
+This suggests that the baseline does not yet capture the coupled mechanisms that produce direction-dependent robustness outcomes in the experimental system (e.g., link adaptation asymmetries, client transmit constraints, ACK/scheduling interactions, or platform-specific behavior under weak-link conditions).
+
+\subsection{Quantifying divergence with an explicit scale comparison}
+\label{subsec:7-3-4-scale-comparison}
+
+To make the disagreement scientifically concrete, Table~\ref{tab:tcp-scale-gap} compares representative steady-state TCP goodput levels between domains.
+The objective is not to judge the simulation by absolute numbers, but to \textbf{localize where the baseline is operating on the wrong capacity scale}.
+
+\begin{table}[t]
+\centering
+\caption{TCP goodput scale comparison between experiment (Chapter~4, medians) and baseline simulation (Chapter~6, mean across seeds). Values in Mb/s. Ratios $>1$ indicate experiment exceeds simulation.}
+\label{tab:tcp-scale-gap}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{llrrrrr}
+\toprule
+Band & Placement &
+Exp DL (med) & Sim DL (mean) & Ratio &
+Exp UL (med) & Sim UL (mean) \\
+\midrule
+2.4\,GHz & near & 144 & 108 & 1.33 & 111 & 109 \\
+2.4\,GHz & mid  &  63 &  80 & 0.79 &  40 &  82 \\
+2.4\,GHz & far  &  19 &  34 & 0.57 &  10 &  35 \\
+\midrule
+5\,GHz   & near & 674 & 111 & 6.09 & 177 & 111 \\
+5\,GHz   & mid  & 372 &  81 & 4.57 & 144 &  79 \\
+5\,GHz   & far  &  47 &  35 & 1.33 &  91 &  35 \\
+\midrule
+6\,GHz   & near & 898 & 111 & 8.12 & 489 & 112 \\
+6\,GHz   & mid  & 510 &  77 & 6.64 & 262 &  77 \\
+6\,GHz   & far  &  57 &  36 & 1.61 &  30 &  35 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two structural conclusions follow from Table~\ref{tab:tcp-scale-gap}.
+First, the baseline simulation is operating on a throughput scale that is approximately \textbf{6--8$\times$ lower} than the experimental results for 5/6\,GHz at near and mid.
+Second, the far regime narrows the gap: both domains show a substantial collapse, and the ratios approach $\mathcal{O}(1)$ for several far conditions (though directionality mismatches remain).
+This is consistent with a regime interpretation: the baseline model is not capturing high-capacity operating points at short range, but it does capture a \emph{robustness-limited collapse} as distance increases.
+
+%------------------------------------------------------
+% 7.4 — Latency and tail behavior: cross-domain interpretation
+%------------------------------------------------------
+\section{Latency and Tail Behavior: Cross-domain Patterns and Regime Sensitivity}
+\label{sec:7-4-latency-compare}
+
+This section compares how delay distributions and tail outcomes evolve with placement and load.
+Because latency semantics differ across domains (Section~\ref{subsec:7-2-2-latency}), the comparison focuses on \textbf{ordering, tail amplification, and regime changes}.
+
+\subsection{Experimental signature: under-load tail growth and far-regime heavy tails}
+\label{subsec:7-4-1-exp-latency}
+
+Chapter~4 shows that baseline (idle) RTT distributions are tightly clustered across bands and placements, while \textbf{under-load} RTT exhibits a clear rightward shift and tail growth.
+Two experimental features matter most for simulation comparison:
+\begin{enumerate}
+  \item \textbf{Tail differentiation at near/mid:} under-load tails separate across bands even when baseline medians are similar.
+  \item \textbf{Weak-link heavy tails at far:} under-load distributions extend into the \textbf{hundreds of milliseconds}, indicating a regime where queueing and service-time variability dominate.
+\end{enumerate}
+The far placement also exhibits a robustness-sensitive ordering where 5\,GHz produces materially lighter tails than 6\,GHz under load, consistent with the far-regime inversion observed in uplink capacity.
+
+\subsection{Simulation baseline signature: monotone tail growth with placement, limited cross-band separation}
+\label{subsec:7-4-2-sim-latency}
+
+In Chapter~6, probe-based tail latency increases monotonically with placement in every band and is comparatively stable at near and mid under the explored loads.
+This behavior is consistent with a controlled propagation model: larger distance implies reduced link margin, increased retransmissions, and therefore increased service-time variability.
+However, the baseline yields comparatively modest tail magnitudes (tens of milliseconds in TCP scenarios), and it does not reproduce the heavy-tail formation observed experimentally at far under sustained load.
+
+\subsection{A structured tail comparison (not a numeric equality test)}
+\label{subsec:7-4-3-structured-compare}
+
+Table~\ref{tab:tail-compare} contrasts experimental \emph{under-load} end-to-end ICMP p95/p99 values with baseline simulation \emph{probe} p95/p99 values (TCP DL, representative).
+These are not the same measurement process; the table is used to compare \textbf{regime sensitivity} and \textbf{tail amplification strength}.
+
+\begin{table}[t]
+\centering
+\caption{Tail comparison (trend-focused): Experiment under-load ICMP RTT to server (p95/p99, ms) versus simulation probe RTT (p95/p99, ms; TCP DL representative).}
+\label{tab:tail-compare}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{llrrrr}
+\toprule
+Band & Placement &
+Exp p95 & Exp p99 &
+Sim probe p95 & Sim probe p99 \\
+\midrule
+2.4\,GHz & near &  74 & 105 & 14.0 & 14.8 \\
+2.4\,GHz & mid  & 100 & 138 & 20.8 & 22.1 \\
+2.4\,GHz & far  & 187 & 288 & 40.7 & 41.3 \\
+\midrule
+5\,GHz   & near &  51 &  79 & 14.8 & 15.4 \\
+5\,GHz   & mid  &  71 &  91 & 18.6 & 19.5 \\
+5\,GHz   & far  &  79 & 106 & 47.9 & 49.7 \\
+\midrule
+6\,GHz   & near &  37 &  62 & 15.8 & 17.3 \\
+6\,GHz   & mid  &  59 &  78 & 22.7 & 24.1 \\
+6\,GHz   & far  & 124 & 215 & 43.1 & 45.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three conclusions follow.
+
+\paragraph{Agreement: tails grow with placement difficulty.}
+Both domains show a consistent monotone trend: tails increase from near to far.
+This supports the interpretation that link-margin reduction is a shared driver of tail amplification.
+
+\paragraph{Divergence: experimental far-regime tails are much heavier.}
+At far placement, experimental p99 values reach the hundreds of milliseconds (especially for 2.4\,GHz and 6\,GHz), while baseline probe tails remain in the $\sim$40--50\,ms range.
+This indicates that the baseline does not reproduce the degree of queueing amplification and bursty service dynamics observed in the real system when driven under load at weak link margin.
+
+\paragraph{Divergence: robustness-sensitive cross-band ordering at far is weaker in the baseline.}
+Experimentally, far-regime under-load tails separate strongly (5\,GHz is materially better than 6\,GHz and 2.4\,GHz).
+In the baseline simulation, far tails are closer across bands, reflecting the limited cross-band differentiation of the band profiles in Chapter~6.
+This is consistent with the TCP capacity divergence: the baseline does not yet encode the band-dependent robustness behavior observed on AUT-A.
+
+%------------------------------------------------------
+% 7.5 — UDP envelope and saturation behavior: what matches, what does not
+%------------------------------------------------------
+\section{UDP Capacity and QoS Envelope: Regime Transitions}
+\label{sec:7-5-udp-compare}
+
+UDP sweeps are the most diagnostic component for a simulation--experiment comparison because they expose the \textbf{service capacity envelope} and the onset of \textbf{saturation signatures} (loss and tail inflation) under explicit offered load.
+
+\subsection{Experimental envelope (Chapter~4): wide capacity range and placement-dependent inversion}
+\label{subsec:7-5-1-exp-udp}
+
+Chapter~4 reports UDP behavior over a wide offered-load range (up to hundreds of Mb/s), revealing:
+\begin{itemize}
+  \item near: 5/6\,GHz track offered load to $\sim$400\,Mb/s while 2.4\,GHz saturates early near $\sim$120\,Mb/s,
+  \item mid: 6\,GHz retains high scaling while 5\,GHz saturates earlier and 2.4\,GHz is strongly constrained,
+  \item far: ordering changes substantially, consistent with a robustness-limited regime.
+\end{itemize}
+This is the UDP counterpart of the TCP story: \textbf{capacity-first behavior at near/mid and robustness-first behavior at far}, with band ordering that can invert.
+
+\subsection{Simulation baseline envelope (Chapter~6): knee at far within a limited offered-load range}
+\label{subsec:7-5-2-sim-udp}
+
+The baseline simulation UDP sweep in Chapter~6 explores 10--50\,Mb/s and reports a clear regime separation:
+\begin{itemize}
+  \item near/mid: goodput tracks offered load with negligible loss and low tails throughout the explored range,
+  \item far: a knee appears around $\sim$40\,Mb/s where loss rises and probe tail latency inflates sharply.
+\end{itemize}
+This is a scientifically coherent \emph{regime} structure, but it lives on a much smaller capacity scale than the experimental system for 5/6\,GHz at near/mid.
+
+\subsection{Cross-domain interpretation: what UDP reveals about baseline fidelity}
+\label{subsec:7-5-3-udp-interpretation}
+
+UDP comparisons yield two high-value insights.
+
+\paragraph{Agreement: saturation produces a coupled QoS breakdown signature.}
+Both domains support the same qualitative signature in saturation/weak-margin regimes:
+\[
+\text{capped delivered rate} \;+\; \text{rising loss} \;+\; \text{tail inflation}.
+\]
+Experimentally, this emerges at far placement for high offered loads; in the baseline simulation, it emerges at far placement beyond the knee within 10--50\,Mb/s.
+The agreement is therefore \emph{structural}: UDP exposes regime transitions in both domains.
+
+\paragraph{Divergence: baseline capacity envelope is compressed and cross-band differentiation is muted.}
+Experimentally, near and mid capacities differ strongly by band and operating point (especially with 80\,MHz at 5/6\,GHz and a Wi-Fi~7 AP).
+In the baseline, near/mid remain below capacity up to 50\,Mb/s for all bands, and far exhibits a similar knee for all bands.
+This implies that the baseline UDP envelope is governed primarily by placement under a simplified PHY/MAC profile set rather than by a band-dependent capacity hierarchy comparable to Chapter~4.
+
+%------------------------------------------------------
+% 7.6 — Stability over time: episode structure and stationarity
+%------------------------------------------------------
+\section{Stability over Time: Stationarity, Regime Shifts, and What Can Be Compared}
+\label{sec:7-6-stability-compare}
+
+Both domains include time-domain evidence, but with different forms and durations.
+
+\subsection{Experimental stability (Chapter~4): non-stationary episode at near for 5\,GHz}
+\label{subsec:7-6-1-exp-stability}
+
+Chapter~4 reports a 4-hour long-run campaign at near placement, emphasizing throughput time series and p95 RTT evolution (Section~\ref{sec:4-7-stability-time}).
+The central experimental observation is not that performance is perfectly constant, but that \textbf{a non-stationary episode} occurs around chunk $\approx 60$ in which 5\,GHz exhibits a sustained throughput reduction and coincident tail-latency degradation, while 6\,GHz recovers more fully.
+
+This matters for simulation comparison because it highlights a class of phenomena that is difficult to reproduce in an idealized baseline:
+\textbf{vendor-managed background behavior and time-varying platform state} can create regime shifts even when operating points are nominally fixed.
+
+\subsection{Simulation stability (Chapter~6): controlled stationarity, saturation-driven intermittency}
+\label{subsec:7-6-2-sim-stability}
+
+The baseline simulation stability evidence is consistent with the intended modeling role:
+after warm-up, TCP operates in a quasi-stationary regime with bounded variability, supporting steady-state reduction;
+UDP shows stable behavior below capacity and becomes intermittently bursty near saturation (far at high load), which is interpreted as an outcome (QoS breakdown) rather than an artifact.
+
+\subsection{Cross-domain conclusion: stability evidence is complementary, not contradictory}
+\label{subsec:7-6-3-stability-conclusion}
+
+The stability comparison yields a precise interpretation boundary:
+\begin{itemize}
+  \item \textbf{Simulation baseline} is well suited to analyzing \emph{stationary operating regimes} and saturation-induced intermittency under controlled load.
+  \item \textbf{Experimental stability} reveals that real platforms can exhibit \emph{non-stationary episodes} unrelated to the modeled factors (band, distance, offered load), which must be treated as a validity threat and reported as part of the empirical evidence.
+\end{itemize}
+Therefore, a lack of non-stationary vendor-like episodes in ns-3 is not a failure; it is a reminder that simulation explains \textbf{physics- and protocol-driven trend structure} under controlled assumptions, while experiments capture \textbf{platform reality} including time-varying behavior outside the model.
+
+%------------------------------------------------------
+% 7.7 — Agreement/disagreement matrix and implications for calibration
+%------------------------------------------------------
+\section{Agreement, Disagreement, and Calibration Implications}
+\label{sec:7-7-matrix}
+
+This section distills the comparison into a thesis-scoped set of claims that will guide the calibration/validation narrative and motivate any model refinement.
+
+\subsection{Agreements that are robust across domains}
+\label{subsec:7-7-1-agreements}
+
+Across Chapters~4 and~6, three agreements are robust:
+
+\begin{enumerate}
+  \item \textbf{Placement is first-order.}
+        In both domains, moving from near to far degrades delivered goodput and inflates tail outcomes.
+        This supports a shared link-margin interpretation.
+
+  \item \textbf{Weak-link regimes produce coupled QoS degradation.}
+        When operating close to service limits (experiment: far under high load; simulation: far beyond the knee), the joint signature appears:
+        capped delivered rate, rising loss, and tail inflation.
+
+  \item \textbf{Tail reporting is necessary.}
+        In both domains, tails are more diagnostic than means near saturation or weak link margin.
+        Chapter~4 shows heavy CDF tails at far under load; Chapter~6 shows probe tail inflection beyond the UDP knee.
+\end{enumerate}
+
+These agreements justify the dissertation’s core methodological choice: interpret Wi-Fi performance as regime-dependent and tail-sensitive rather than mean-dominated.
+
+\subsection{Disagreements that localize baseline model limitations}
+\label{subsec:7-7-2-disagreements}
+
+The comparison also yields three disagreements that are scientifically productive because they pinpoint what the baseline does \emph{not} yet represent:
+
+\begin{enumerate}
+  \item \textbf{Capacity scale mismatch at 5/6\,GHz near/mid.}
+        Experimentally, 5/6\,GHz near/mid operate in the hundreds of Mb/s to near-Gb/s regime (TCP), while the baseline simulation remains near $\sim$110\,Mb/s (TCP).
+        This indicates that the baseline band profiles do not capture the capacity hierarchy implied by the experimental operating points and Wi-Fi~7 platform behavior.
+
+  \item \textbf{Muted cross-band differentiation.}
+        The experiment exhibits strong band ordering at near/mid and robustness-sensitive ordering changes at far.
+        The baseline simulation shows weak cross-band separation and largely symmetric DL/UL behavior.
+
+  \item \textbf{Heavy-tail magnitude and direction-dependent robustness at far.}
+        Experimental far under-load tails extend into the hundreds of milliseconds and exhibit robustness-sensitive ordering (notably 5\,GHz outperforming 6\,GHz in far UL and tail metrics).
+        Baseline simulation tails remain far smaller and do not reproduce the far-uplink inversion.
+\end{enumerate}
+
+These disagreements are consistent with the declared threats-to-validity of Chapter~6: simplified propagation, minimal contention, and profile-dependent abstraction of band behavior.
+
+\subsection{Calibration implications for the remainder of the dissertation}
+\label{subsec:7-7-3-calibration-implications}
+
+The comparison yields a clear calibration agenda for a \emph{simulation--experiment synthesis}:
+
+\paragraph{Implication 1: validate trends first, then calibrate scale.}
+The baseline model already captures robust trend structure (placement dominance, tail amplification near saturation).
+The next step is to calibrate the \textbf{capacity scale} for 5/6\,GHz operating points at near/mid by revisiting band profiles and PHY/MAC parameters (e.g., standard selection, channel width representation, and rate control behavior) while preserving traceability.
+
+\paragraph{Implication 2: treat directionality and far-regime inversion as a targeted validation test.}
+The far-uplink inversion in Chapter~4 is a high-value phenomenon because it is both nontrivial and operationally relevant.
+Rather than expecting it to appear automatically, the dissertation treats it as a targeted validation objective: identify which modeling assumptions (client constraints, rate adaptation asymmetry, ACK dynamics, or profile choices) are necessary to reproduce direction-dependent robustness behavior.
+
+\paragraph{Implication 3: interpret stability episodes as platform reality rather than baseline model failure.}
+The experimental long-run non-stationary episode at near (5\,GHz) provides important empirical evidence about vendor-managed dynamics.
+However, reproducing such episodes in ns-3 is not required for the simulation to be useful in a calibration/validation role.
+Instead, the simulation is used to explain the \textbf{protocol- and physics-driven baseline} against which platform-specific non-stationarity is interpreted as an additional real-world factor.
+
+%------------------------------------------------------
+% 7.8 — Summary (chapter-level takeaways)
+%------------------------------------------------------
+\section{Summary}
+\label{sec:7-8-summary}
+
+This chapter compared Single-AP experimental results (Chapter~4) with a reproducible ns-3 baseline simulation study (Chapter~6) under a shared factor design (band label and placement) and aligned traffic families (TCP DL, TCP UL, UDP offered-load sweeps).
+
+The comparison supports three robust cross-domain conclusions:
+(i) \textbf{placement is first-order} for capacity and tail outcomes,
+(ii) \textbf{weak-link/saturation regimes} produce a coupled QoS breakdown signature (capped delivered rate, rising loss, tail inflation),
+and (iii) \textbf{tail reporting is essential} for Wi-Fi performance interpretation.
+
+At the same time, the comparison localizes baseline model limitations that will shape the dissertation’s simulation--experiment synthesis:
+the baseline does not yet reproduce the experimental \textbf{capacity hierarchy} across bands at near/mid (especially for 5/6\,GHz), it yields \textbf{muted cross-band differentiation}, and it does not reproduce the experimental \textbf{direction-dependent robustness} and heavy-tail magnitude observed at far under load.
+
+These outcomes provide a scientifically grounded basis for the remainder of the dissertation:
+the simulation baseline is validated as a \emph{trend-structure reference model}, while specific disagreements are treated as calibration targets rather than as failures.
+In the next iteration of simulation--experiment synthesis, the analysis will therefore prioritize \textbf{(a) scale calibration for high-capacity operating points}, \textbf{(b) targeted tests for far-regime directionality and robustness}, and \textbf{(c) explicit separation of stationary baseline behavior from platform-driven non-stationary episodes}.
 % ===================== PART II =====================
 \part{Multi-AP Evaluation (Interference, Load Distribution, Roaming)}\label{part:multi}
 

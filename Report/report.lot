@@ -1,0 +1,43 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Feature-to-KPI mapping used to interpret results (conceptual).}}{9}{table.2.1}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Qualitative comparison of 6~GHz frameworks (normative details in cited documents).}}{11}{table.2.2}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Core metrics and aggregation strategy used in this dissertation (overview).}}{16}{table.2.3}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Coverage matrix of representative related work versus the main evaluation dimensions of this dissertation.}}{17}{table.2.4}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Core nodes used in the experimental testbed (software baseline).}}{24}{table.3.1}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Experimental profiles used in this dissertation (effective parameters are recorded per run).}}{28}{table.3.2}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Single-band SSIDs for AUT-A (band $\leftrightarrow $ SSID mapping).}}{34}{table.4.1}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces AUT-A RF operating points (band, channel, width, power).}}{34}{table.4.2}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Compact KPI summary for AUT-A (U7 Pro): TCP goodput medians with 95\% bootstrap CIs, and under-load tail latency (p95 RTT) measured during T5.}}{45}{table.4.3}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces T6 spatial summary for AUT-A (U7 Pro): run-aggregated medians with interquartile ranges (IQR) for RSSI, achieved uplink UDP throughput, and downlink UDP loss across the distance sweep (each cell: $N=10$ valid runs).}}{46}{table.4.4}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces AUT-B SSID map used in Chapter 5}}{66}{table.5.1}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Comprehensive TCP goodput summary for AUT-B across bands and placements (20 runs per available condition).}}{73}{table.5.2}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Comprehensive spatial summary for AUT-B (mean values over valid runs, $n=10$ per band--distance condition).}}{75}{table.5.3}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Baseline factors and run-control parameters used across all scenarios.}}{93}{table.6.1}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Steady-state TCP goodput across bands and placements (mean $\pm $ std across seeds, in Mb/s).}}{96}{table.6.2}%
+\contentsline {table}{\numberline {6.3}{\ignorespaces UDP load-sweep capacity characterization. ``Knee'' is the first offered-load point where mean loss exceeds the threshold; ``--'' indicates no knee within 10--50\,Mb/s.}}{99}{table.6.3}%
+\contentsline {table}{\numberline {6.4}{\ignorespaces UDP QoS indicators at offered load = 50\,Mb/s (means over seeds). Tail delay is captured by probe RTT p95.}}{99}{table.6.4}%
+\contentsline {table}{\numberline {6.5}{\ignorespaces Stability after warm-up summarized by coefficient of variation (CV) over the time series (per run, then averaged by scenario$\times $distance).}}{103}{table.6.5}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {7.1}{\ignorespaces TCP goodput scale comparison between experiment (Chapter~4, medians) and baseline simulation (Chapter~6, mean across seeds). Values in Mb/s. Ratios $>1$ indicate experiment exceeds simulation.}}{110}{table.7.1}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Tail comparison (trend-focused): Experiment under-load ICMP RTT to server (p95/p99, ms) versus simulation probe RTT (p95/p99, ms; TCP DL representative).}}{112}{table.7.2}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {B.1}{\ignorespaces Baseline signal-level context by band and placement (used as a link-quality context variable for Chapter~4).}}{138}{table.B.1}%
+\contentsline {table}{\numberline {B.2}{\ignorespaces Median UDP sweep summary by band, placement, and offered load. As offered load exceeds sustainable capacity for a given band$\times $placement condition, measured throughput saturates and loss/jitter typically worsen.}}{143}{table.B.2}%
+\contentsline {table}{\numberline {B.3}{\ignorespaces T6 spatial context: RSSI and achieved UL throughput by band and distance (medians with IQR).}}{144}{table.B.3}%
+\contentsline {table}{\numberline {B.4}{\ignorespaces T6 spatial QoS: UDP loss and jitter by band and distance (medians with IQR).}}{144}{table.B.4}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {C.1}{\ignorespaces Baseline summary by band and distance (means and standard deviations over valid runs).}}{151}{table.C.1}%
+\contentsline {table}{\numberline {C.2}{\ignorespaces Median UDP summary by band, placement, and offered-load step.}}{155}{table.C.2}%
+\addvspace {10\p@ }
