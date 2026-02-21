@@ -6,4 +6,4 @@
 - OK: 189
 - FAIL: 0
 - Manifest: `/home/lord/projet-ter/Simulation/results/raw/manifest.csv`
-- Detail: `/home/lord/projet-ter/Simulation/logs/batch_detail_20260220_154540.log`
+- Detail: `/home/lord/projet-ter/Simulation/logs/batch_detail_20260221_152353.log`

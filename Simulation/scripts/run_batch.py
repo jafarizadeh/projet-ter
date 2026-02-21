@@ -1,4 +1,36 @@
 #!/usr/bin/env python3
+# ==============================================================================
+# scripts/run_batch.py
+# Batch runner for ter-sim ns-3 scenarios (TCP DL / TCP UL / UDP) with parallel
+# execution, manifest logging, and lightweight CSV schema validation.
+#
+# Responsibilities:
+#  - Auto-detect project root and results/log directories.
+#  - Build a scenario×band×distance×seed (×UDP load) job matrix (with stage modes).
+#  - Run each job via: ./ns3 run --no-build <scratch target + CLI args>.
+#  - Track per-run status/metadata (return code, elapsed time, stderr tail).
+#  - Validate output CSV header for required KPI columns (backward compatible).
+#  - Emit:
+#      * results/raw/manifest.csv   (one row per run)
+#      * logs/run_report.md         (summary)
+#      * logs/batch_detail_*.log    (per-run dict lines for debugging)
+#
+# Configuration (environment variables):
+#  - TER_SIM_PROJECT_DIR : override project root (default: parent of this script)
+#  - TER_SIM_NS3_DIR     : override ns-3 directory (default: /home/lord/ns-3-dev)
+#  - TER_SIM_SIM_TIME    : override simTime (s)
+#  - TER_SIM_WARMUP      : override warmup (s)
+#  - TER_SIM_STAGE3=1    : distance sweep sanity (reduced matrix; tcp_dl only)
+#  - TER_SIM_STAGE4=1    : UDP load sweep at fixed distance (reduced matrix; udp only)
+#  - TER_SIM_CPU_RATIO   : fraction of CPU cores used for ThreadPoolExecutor
+#
+# Notes:
+#  - This script does NOT build ns-3 targets; it assumes run.sh has synced sources
+#    to scratch/ and built ns-3. A lightweight "./ns3 build" check is still run.
+#  - Distances are kept consistent with the rest of the pipeline via DISTANCE_METERS.
+#  - Output filenames follow run_id conventions used in CsvLogger and analysis scripts.
+# ==============================================================================
+
 from __future__ import annotations
 
 import csv
@@ -109,6 +141,7 @@ LOSS_COLUMNS = {"loss_pct", "loss_flowmon_pct"}     # accept either
 
 @dataclass(frozen=True)
 class Job:
+    # One simulation execution with fully-determined factors and output path.
     scenario: str
     target: str
     band: str
@@ -120,11 +153,13 @@ class Job:
 
 
 def ensure_dirs() -> None:
+    # Ensure output directories exist (idempotent).
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def print_progress_inline(done: int, total: int, label: str) -> None:
+    # Single-line progress bar for interactive runs (stdout).
     width = 24
     ratio = (done / total) if total > 0 else 1.0
     fill = int(width * ratio)
@@ -134,16 +169,19 @@ def print_progress_inline(done: int, total: int, label: str) -> None:
 
 
 def build_jobs_for_scenario(scenario: str, target: str) -> list[Job]:
+    # Expand the experiment matrix into concrete jobs for one scenario target.
     jobs: list[Job] = []
 
     for band in BANDS:
         for dist in DISTANCES:
             for seed in SEEDS:
                 if scenario in ("tcp_dl", "tcp_ul"):
+                    # TCP jobs do not use offered_load; run_id must match analysis naming.
                     run_id = f"{scenario}_band{band}_dist{dist}_seed{seed}"
                     out = RAW_DIR / f"{run_id}.csv"
                     jobs.append(Job(scenario, target, band, dist, seed, None, out, run_id))
                 else:
+                    # UDP jobs sweep offered load points.
                     for load in UDP_LOADS:
                         run_id = f"{scenario}_band{band}_dist{dist}_seed{seed}_load{load}"
                         out = RAW_DIR / f"{run_id}.csv"
@@ -153,8 +191,10 @@ def build_jobs_for_scenario(scenario: str, target: str) -> list[Job]:
 
 
 def run_one(job: Job) -> dict:
+    # Run a single ns-3 job and return a manifest row dict.
     dist_m = DISTANCE_METERS[job.distance]
 
+    # Build ns-3 run string (passed as the final argument to "./ns3 run ...").
     run_args = (
         f"{job.target} "
         f"--band={job.band} --distance={job.distance} --distanceMeters={dist_m} "
@@ -166,10 +206,12 @@ def run_one(job: Job) -> dict:
 
     cmd = ["./ns3", "run", "--no-build", run_args]
 
+    # Execute and time the run (capture stdout/stderr for diagnostics).
     ts0 = time.time()
     p = subprocess.run(cmd, cwd=NS3_DIR, text=True, capture_output=True)
     elapsed = time.time() - ts0
 
+    # Success criterion: ns-3 return code is 0 and the output CSV exists and is non-empty.
     csv_exists = job.output_csv.exists()
     csv_nonempty = csv_exists and job.output_csv.stat().st_size > 0
     ok = (p.returncode == 0 and csv_nonempty)
@@ -191,11 +233,13 @@ def run_one(job: Job) -> dict:
         "return_code": p.returncode,
         "output_csv": str(job.output_csv),
         "elapsed_s": round(elapsed, 3),
+        # Keep only the tail to avoid bloating manifest for long errors.
         "stderr_tail": err[-600:],
     }
 
 
 def validate_header(path: Path) -> tuple[bool, str]:
+    # Lightweight schema validation: ensure required columns exist (with aliases for delay/loss).
     try:
         with path.open("r", newline="") as f:
             r = csv.reader(f)
@@ -206,16 +250,19 @@ def validate_header(path: Path) -> tuple[bool, str]:
 
         hdr_set = set(hdr)
 
+        # Delay and loss columns allow aliases for backward compatibility.
         if not (hdr_set & LOSS_COLUMNS):
             return False, f"Missing loss column. Need one of {sorted(LOSS_COLUMNS)}; got={hdr}"
 
         if not (hdr_set & DELAY_COLUMNS):
             return False, f"Missing delay column. Need one of {sorted(DELAY_COLUMNS)}; got={hdr}"
 
+        # Common required columns.
         missing = sorted(REQUIRED_COLUMNS - hdr_set)
         if missing:
             return False, f"Missing required columns: {missing}; got={hdr}"
 
+        # Convention: time_s first column (simplifies downstream parsing).
         if hdr[0] != "time_s":
             return False, f"First column should be 'time_s'; got '{hdr[0]}'"
 
@@ -225,6 +272,7 @@ def validate_header(path: Path) -> tuple[bool, str]:
 
 
 def write_manifest(rows: list[dict]) -> None:
+    # Write the run manifest (one row per job) for traceability and debugging.
     fields = [
         "timestamp_utc",
         "run_id",
@@ -250,6 +298,7 @@ def write_manifest(rows: list[dict]) -> None:
 
 
 def write_report(total: int, ok_count: int, fail_count: int) -> None:
+    # Write a short Markdown summary for quick inspection.
     with RUN_REPORT_PATH.open("w", encoding="utf-8") as f:
         f.write("# Run report\n\n")
         f.write(f"- Project: `{PROJECT_DIR}`\n")
@@ -264,9 +313,11 @@ def write_report(total: int, ok_count: int, fail_count: int) -> None:
 def main() -> None:
     ensure_dirs()
 
+    # Fail early if ns-3 checkout path is wrong.
     if not NS3_DIR.exists():
         raise SystemExit(f"NS3_DIR does not exist: {NS3_DIR} (set TER_SIM_NS3_DIR)")
 
+    # Derive mode label (for console output only).
     stage = "FULL"
     if STAGE3_ONLY:
         stage = "STAGE3"
@@ -280,7 +331,7 @@ def main() -> None:
     print(f"==> CPU total={CPU_TOTAL}, parallel workers={WORKERS} (~{int(CPU_RATIO*100)}%)")
     print(f"==> SIM_TIME={SIM_TIME}s, WARMUP={WARMUP}s")
 
-    # Build check before batch run.
+    # Build check before batch run (guards against stale/failed build).
     b = subprocess.run(["./ns3", "build"], cwd=NS3_DIR, text=True, capture_output=True)
     if b.returncode != 0:
         print("==> Build check FAILED")
@@ -292,6 +343,7 @@ def main() -> None:
     total_ok = 0
     total_fail = 0
 
+    # Detail log stores one dict-per-line for post-mortem troubleshooting.
     with DETAIL_LOG_PATH.open("w", encoding="utf-8") as detail:
         for scenario, target in SCENARIOS:
             jobs = build_jobs_for_scenario(scenario, target)
@@ -304,12 +356,14 @@ def main() -> None:
             print(f"==> {scenario}: total runs = {total}, workers = {WORKERS}")
             print_progress_inline(0, total, scenario)
 
+            # Execute jobs in parallel with a bounded worker pool.
             with ThreadPoolExecutor(max_workers=WORKERS) as ex:
                 futures = [ex.submit(run_one, j) for j in jobs]
 
                 for fut in as_completed(futures):
                     row = fut.result()
 
+                    # If the run itself succeeded, validate CSV header schema.
                     if row["status"] == "OK":
                         h_ok, h_msg = validate_header(Path(row["output_csv"]))
                         if not h_ok:
@@ -333,6 +387,7 @@ def main() -> None:
             total_ok += ok_count
             total_fail += fail_count
 
+    # Persist artifacts for reproducibility and debugging.
     write_manifest(all_rows)
     write_report(len(all_rows), total_ok, total_fail)
 

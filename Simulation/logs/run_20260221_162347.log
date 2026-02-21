@@ -1,8 +1,8 @@
 [RUN] ========== TER-SIM RUN START ==========
 [RUN] PROJECT_DIR=/home/lord/projet-ter/Simulation
 [RUN] NS3_DIR=/home/lord/ns-3-dev
-[RUN] MASTER_LOG=/home/lord/projet-ter/Simulation/logs/run_20260220_164539.log
-[RUN] BUILD_LOG=/home/lord/projet-ter/Simulation/logs/build_20260220_164539.log
+[RUN] MASTER_LOG=/home/lord/projet-ter/Simulation/logs/run_20260221_162347.log
+[RUN] BUILD_LOG=/home/lord/projet-ter/Simulation/logs/build_20260221_162347.log
 [RUN] Cleaning old outputs ...
 [RUN] Clean done.
 [RUN] Syncing sources to ns-3 scratch ...
@@ -13,7 +13,7 @@
 [RUN] Calibration source synced: ter_calibration.cc
 [RUN] Sync done.
 [RUN] Building ns-3 with jobs=22 (CPU total=32) ...
-[RUN] Build OK. Log: /home/lord/projet-ter/Simulation/logs/build_20260220_164539.log
+[RUN] Build OK. Log: /home/lord/projet-ter/Simulation/logs/build_20260221_162347.log
 [RUN] Starting batch (progress below) ...
 ==> Batch runner start
 ==> Project=/home/lord/projet-ter/Simulation
@@ -35,7 +35,7 @@
 Summary: OK=189, FAIL=0, TOTAL=189
 Manifest: /home/lord/projet-ter/Simulation/results/raw/manifest.csv
 Report:   /home/lord/projet-ter/Simulation/logs/run_report.md
-Detail:   /home/lord/projet-ter/Simulation/logs/batch_detail_20260220_154540.log
+Detail:   /home/lord/projet-ter/Simulation/logs/batch_detail_20260221_152353.log
 [RUN] Quick integrity check ...
 == ter-sim raw deep validation ==
 Raw dir:   /home/lord/projet-ter/Simulation/results/raw
@@ -47,5 +47,5 @@ FAIL:      0
 [RUN] Generated files:
 [RUN] - Manifest: /home/lord/projet-ter/Simulation/results/raw/manifest.csv
 [RUN] - Report:   /home/lord/projet-ter/Simulation/logs/run_report.md
-[RUN] - Build log:/home/lord/projet-ter/Simulation/logs/build_20260220_164539.log
+[RUN] - Build log:/home/lord/projet-ter/Simulation/logs/build_20260221_162347.log
 [RUN] ========== TER-SIM RUN END ==========

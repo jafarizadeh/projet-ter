@@ -1,5 +1,38 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ==============================================================================
+# scripts/collect_results.py  (name illustrative; keep your actual filename)
+#
+# Purpose:
+#  - Convert per-run raw KPI time series (results/raw/*.csv) into thesis-ready,
+#    analysis-friendly datasets:
+#      1) tidy_timeseries.csv      : concatenated long-form time series (all runs)
+#      2) steady_state_summary.csv : per-run summary computed over a tail window
+#      3) group_summary.csv        : grouped aggregates across seeds (mean/std/count)
+#      4) schema_report.md         : quick QA report listing detected columns
+#
+# Inputs:
+#  - Raw CSV files named with the project run_id convention:
+#      <scenario>_band<2.4|5|6>_dist<near|mid|far>_seed<N>[_load<M>].csv
+#    Example:
+#      tcp_dl_band5_distmid_seed2.csv
+#      udp_band2.4_distfar_seed1_load50.csv
+#
+# Key design choices:
+#  - Metadata is derived from the filename (parse_meta) to keep the pipeline
+#    robust even if older CSVs miss some factor columns.
+#  - Numeric columns are coerced to float where possible; non-numeric values
+#    become NaN to avoid hard failures during aggregation.
+#  - "Steady state" is approximated by a trailing time window of length
+#    --tail-sec (default 10s) over the last timestamps of each run.
+#  - group_summary flattens the MultiIndex column structure produced by pandas
+#    groupby().agg() so downstream plotting scripts can use simple column names.
+#
+# Usage:
+#  - python3 scripts/collect_results.py
+#  - python3 scripts/collect_results.py --tail-sec 15
+#  - python3 scripts/collect_results.py --raw-dir results/raw --out-dir results/collected
+# ==============================================================================
 
 from __future__ import annotations
 
@@ -19,10 +52,12 @@ import pandas as pd
 # ============================================================
 
 def project_root() -> Path:
+    """Return project root as <this_file>/.. (scripts/..)."""
     return Path(__file__).resolve().parent.parent
 
 
 def ensure_dir(p: Path) -> None:
+    """Create directory p (including parents) if missing."""
     p.mkdir(parents=True, exist_ok=True)
 
 
@@ -30,6 +65,7 @@ def ensure_dir(p: Path) -> None:
 # Filename → metadata
 # ============================================================
 
+# Contract: run_id matches file stem and encodes the experiment factors.
 FNAME_RE = re.compile(
     r"^(?P<scenario>tcp_dl|tcp_ul|udp)"
     r"_band(?P<band>2\.4|5|6)"
@@ -41,6 +77,12 @@ FNAME_RE = re.compile(
 
 
 def parse_meta(fname: str) -> Dict:
+    """
+    Parse filename into factor metadata used by the analysis pipeline.
+
+    For TCP runs, offered_load_mbps is set to 0.0 (not applicable).
+    For UDP runs, offered_load_mbps is read from the optional _load suffix.
+    """
     m = FNAME_RE.match(fname)
     if not m:
         raise ValueError(f"Cannot parse metadata from filename: {fname}")
@@ -59,6 +101,7 @@ def parse_meta(fname: str) -> Dict:
 # Normalization of raw CSV
 # ============================================================
 
+# Columns expected to be numeric in the unified dataset; missing columns are ignored.
 NUMERIC_COLS = [
     "time_s",
     "throughput_mbps",
@@ -91,9 +134,18 @@ NUMERIC_COLS = [
 
 
 def normalize_raw(df: pd.DataFrame, meta: Dict) -> pd.DataFrame:
+    """
+    Normalize a single-run raw DataFrame into a consistent schema.
+
+    Steps:
+      1) Copy the DataFrame (do not mutate caller data).
+      2) Inject filename-derived factor metadata as columns.
+      3) Apply backward-compatible aliases (delay_ms -> rtt_ms).
+      4) Coerce known numeric columns to numeric (invalid -> NaN).
+    """
     df = df.copy()
 
-    # Inject metadata
+    # Inject metadata (ensures factor columns exist for downstream groupby).
     for k, v in meta.items():
         df[k] = v
 
@@ -101,7 +153,7 @@ def normalize_raw(df: pd.DataFrame, meta: Dict) -> pd.DataFrame:
     if "delay_ms" in df.columns and "rtt_ms" not in df.columns:
         df["rtt_ms"] = df["delay_ms"]
 
-    # Force numeric
+    # Force numeric for known metric columns
     for c in NUMERIC_COLS:
         if c in df.columns:
             df[c] = pd.to_numeric(df[c], errors="coerce")
@@ -114,6 +166,10 @@ def normalize_raw(df: pd.DataFrame, meta: Dict) -> pd.DataFrame:
 # ============================================================
 
 def quantiles(series: pd.Series, qs=(0.5, 0.95, 0.99)) -> Dict[str, float]:
+    """
+    Compute quantiles over a series with NaN filtering.
+    Returns dict keys p50/p95/p99 by default; NaN if no data.
+    """
     s = pd.to_numeric(series, errors="coerce").dropna()
     if s.empty:
         return {f"p{int(q*100)}": np.nan for q in qs}
@@ -122,6 +178,7 @@ def quantiles(series: pd.Series, qs=(0.5, 0.95, 0.99)) -> Dict[str, float]:
 
 
 def last_valid(series: pd.Series) -> float:
+    """Return last finite value in series; NaN if none."""
     s = pd.to_numeric(series, errors="coerce").dropna()
     return float(s.iloc[-1]) if not s.empty else np.nan
 
@@ -131,6 +188,13 @@ def last_valid(series: pd.Series) -> float:
 # ============================================================
 
 def main() -> None:
+    """
+    Pipeline:
+      A) Load and normalize all raw runs into one "tidy" table.
+      B) Summarize each run over the tail window -> steady_state_summary.csv
+      C) Aggregate across seeds (and load, for UDP) -> group_summary.csv
+      D) Emit a minimal schema_report.md for QA / debugging.
+    """
     ap = argparse.ArgumentParser(description="Collect ter-sim raw CSVs into thesis-ready summaries.")
     ap.add_argument("--raw-dir", default="", help="results/raw (auto if empty)")
     ap.add_argument("--out-dir", default="", help="results/collected (auto if empty)")
@@ -143,8 +207,11 @@ def main() -> None:
     out_dir = Path(args.out_dir) if args.out_dir else root / "results" / "collected"
     ensure_dir(out_dir)
 
-    paths = sorted(p for p in glob.glob(str(raw_dir / "*.csv"))
-                   if not p.endswith("manifest.csv"))
+    # Discover per-run CSVs (ignore manifest.csv if present).
+    paths = sorted(
+        p for p in glob.glob(str(raw_dir / "*.csv"))
+        if not p.endswith("manifest.csv")
+    )
 
     if not paths:
         raise SystemExit("No raw CSV files found.")
@@ -157,11 +224,14 @@ def main() -> None:
     for p in paths:
         fname = os.path.basename(p)
         meta = parse_meta(fname)
+
         df0 = pd.read_csv(p)
         if df0.empty:
             continue
+
         frames.append(normalize_raw(df0, meta))
 
+    # Concatenate into a single tidy table (long-form time series for all runs).
     all_df = pd.concat(frames, ignore_index=True)
 
     # --------------------------------------------------------
@@ -173,10 +243,13 @@ def main() -> None:
     # --------------------------------------------------------
     # 2) steady_state_summary.csv
     # --------------------------------------------------------
+    # Per-run: compute metrics over the last --tail-sec seconds of available samples.
     steady_rows = []
 
     for run_id, g in all_df.groupby("run_id"):
         g = g.sort_values("time_s")
+
+        # Tail window based on the run's last timestamp (robust to small timing drift).
         tmax = g["time_s"].max()
         w = g[g["time_s"] >= (tmax - args.tail_sec)]
 
@@ -202,10 +275,13 @@ def main() -> None:
             "jitter_p95_ms": jit_q["p95"],
             "jitter_p99_ms": jit_q["p99"],
 
+            # Probe RTT percentiles are already "per-interval" outputs in the raw CSV;
+            # taking the last valid sample in the tail window provides a stable snapshot.
             "probe_rtt_p50_ms_last": last_valid(w.get("probe_rtt_p50_ms")),
             "probe_rtt_p95_ms_last": last_valid(w.get("probe_rtt_p95_ms")),
             "probe_rtt_p99_ms_last": last_valid(w.get("probe_rtt_p99_ms")),
 
+            # RSSI: average of per-interval averages over the tail window.
             "rssi_sta_avg_mean_dbm": w.get("rssi_dbm_sta_avg").mean(),
             "rssi_ap_avg_mean_dbm": w.get("rssi_dbm_ap_avg").mean(),
         }
@@ -219,6 +295,8 @@ def main() -> None:
     # --------------------------------------------------------
     # 3) group_summary.csv (CRITICAL PART)
     # --------------------------------------------------------
+    # Aggregate across repeated runs (seeds) at each factor point.
+    # For TCP, offered_load_mbps is 0.0 (placeholder) and still participates in the key.
     GROUP_KEYS = ["scenario", "band_ghz", "distance", "offered_load_mbps"]
 
     METRICS = [
@@ -239,7 +317,7 @@ def main() -> None:
         .agg(["mean", "std", "count"])
     )
 
-    # 🔑 flatten MultiIndex → plot.py friendly
+    # Flatten MultiIndex columns: <metric>_<stat> (plot.py friendly).
     group_df.columns = [
         f"{metric}_{stat}" for (metric, stat) in group_df.columns
     ]
@@ -251,6 +329,7 @@ def main() -> None:
     # --------------------------------------------------------
     # 4) schema_report.md (QA)
     # --------------------------------------------------------
+    # Minimal report: counts + observed column set (useful when schemas evolve).
     report = [
         "# ter-sim data schema report",
         "",

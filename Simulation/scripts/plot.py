@@ -1,5 +1,37 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ==============================================================================
+# scripts/plot_results.py  (name illustrative; keep your actual filename)
+#
+# Purpose:
+#  - Generate thesis-quality figures from the "collected" datasets produced by
+#    the collection/aggregation step (tidy_timeseries.csv + group_summary.csv).
+#
+# Inputs:
+#  - results/collected/tidy_timeseries.csv
+#      * Long-form time series (all runs concatenated).
+#      * If it is still in wide format, this script reshapes it via melt().
+#  - results/collected/group_summary.csv
+#      * Grouped steady-state statistics (mean/std/count) by:
+#          (scenario, band_ghz, distance, offered_load_mbps)
+#
+# Outputs (directory tree under results/plots_thesis):
+#  - steady/     : bar charts vs distance (mean ± 95% CI), per scenario/metric
+#  - heatmaps/   : distance × band heatmaps, per scenario/metric
+#  - udp_load/   : UDP curves vs offered load (mean ± 95% CI), per metric and distance
+#  - timeseries/ : time-domain plots of metrics (mean ± 95% CI) across factors
+#
+# Plotting principles:
+#  - Uses seaborn theme for consistent "paper" styling; exports PDF+PNG by default.
+#  - Error bars use 95% CI (1.96 * std / sqrt(n)) when n>1.
+#  - Category ordering is fixed (BANDS, DISTS, scenario ordering) to make figures
+#    comparable across runs and to stabilize thesis layout.
+#
+# Usage examples:
+#  - python3 scripts/plot_results.py
+#  - python3 scripts/plot_results.py --formats pdf png svg --dpi 300
+#  - python3 scripts/plot_results.py --in-dir results/collected --out-dir results/plots_thesis
+# ==============================================================================
 
 from __future__ import annotations
 
@@ -27,6 +59,7 @@ SCEN_ORDER = {"tcp_dl": 0, "tcp_ul": 1, "udp": 2}
 # ============================================================
 
 def progress_bar(done: int, total: int, label: str = "", width: int = 28) -> None:
+    """Lightweight in-place progress bar for long plotting phases."""
     if total <= 0:
         return
     ratio = min(max(done / total, 0.0), 1.0)
@@ -43,14 +76,20 @@ def progress_bar(done: int, total: int, label: str = "", width: int = 28) -> Non
 # ============================================================
 
 def project_root_from_this_file() -> Path:
+    """Infer project root as scripts/.. to keep execution location-independent."""
     return Path(__file__).resolve().parent.parent
 
 
 def ensure_dir(p: Path) -> None:
+    """Create directory p (including parents) if missing."""
     p.mkdir(parents=True, exist_ok=True)
 
 
 def normalize_band(x) -> str:
+    """
+    Normalize band labels to project canonical strings: "2.4", "5", "6".
+    Accepts numeric values and string values.
+    """
     if pd.isna(x):
         return ""
     try:
@@ -67,16 +106,19 @@ def normalize_band(x) -> str:
 
 
 def scenario_sort_key(s: str) -> int:
+    """Stable scenario ordering for figures and legends."""
     return SCEN_ORDER.get(str(s), 99)
 
 
 def safe_read_csv(path: Path) -> pd.DataFrame:
+    """Read CSV with a helpful error message when the file is missing."""
     if not path.exists():
         raise FileNotFoundError(f"Missing file: {path}")
     return pd.read_csv(path)
 
 
 def coerce_numeric(df: pd.DataFrame, cols: Iterable[str]) -> pd.DataFrame:
+    """Coerce listed columns to numeric where present; invalid values become NaN."""
     for c in cols:
         if c in df.columns:
             df[c] = pd.to_numeric(df[c], errors="coerce")
@@ -84,6 +126,11 @@ def coerce_numeric(df: pd.DataFrame, cols: Iterable[str]) -> pd.DataFrame:
 
 
 def savefig_multi(out_base: Path, formats: Tuple[str, ...], dpi: int) -> None:
+    """
+    Save the current matplotlib figure to multiple formats.
+    - Vector formats: PDF/SVG saved without explicit DPI.
+    - Raster formats: DPI applied.
+    """
     plt.tight_layout()
     for fmt in formats:
         p = out_base.with_suffix(f".{fmt}")
@@ -95,6 +142,10 @@ def savefig_multi(out_base: Path, formats: Tuple[str, ...], dpi: int) -> None:
 
 
 def flatten_group_summary_columns(group_df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Flatten MultiIndex columns (if any) into single strings:
+      (metric, stat) -> "metric_stat"
+    """
     df = group_df.copy()
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = ["_".join([str(x) for x in tup if str(x) != ""]) for tup in df.columns]
@@ -102,6 +153,7 @@ def flatten_group_summary_columns(group_df: pd.DataFrame) -> pd.DataFrame:
 
 
 def apply_plot_style() -> None:
+    """Centralized style setup to keep all figures consistent and thesis-friendly."""
     sns.set_theme(style="whitegrid", context="paper", font_scale=1.2)
     plt.rcParams.update(
         {
@@ -122,6 +174,12 @@ def apply_plot_style() -> None:
 
 
 def ordered_categories(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Apply ordered categorical types to ensure stable axis ordering:
+      - band_ghz: 2.4, 5, 6
+      - distance: near, mid, far
+      - scenario: tcp_dl, tcp_ul, udp (if present)
+    """
     out = df.copy()
     if "band_ghz" in out.columns:
         out["band_ghz"] = out["band_ghz"].map(normalize_band)
@@ -135,6 +193,11 @@ def ordered_categories(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def ci95_halfwidth(std: pd.Series, n: pd.Series) -> pd.Series:
+    """
+    Half-width of the 95% confidence interval for the mean (normal approximation):
+      hw = 1.96 * std / sqrt(n)
+    CI is only defined for n>1; n<=1 returns NaN.
+    """
     with np.errstate(divide="ignore", invalid="ignore"):
         hw = 1.96 * std / np.sqrt(n)
     return hw.where(n > 1)
@@ -152,6 +215,13 @@ def plot_steady_distance_bars(
     formats: Tuple[str, ...],
     dpi: int,
 ) -> None:
+    """
+    Steady-state bar chart:
+      x-axis: distance class
+      grouped bars: band
+      y-axis: metric mean (with 95% CI error bars)
+    For UDP, if multiple offered loads exist, a separate figure is emitted per load.
+    """
     mean_col = f"{metric}_mean"
     std_col = f"{metric}_std"
     n_col = f"{metric}_count"
@@ -178,6 +248,9 @@ def _plot_one_bar(
     dpi: int,
     suffix: Optional[str],
 ) -> None:
+    """
+    Implementation of the grouped distance×band bar chart for a single scenario (and optional UDP load).
+    """
     mean_col = f"{metric}_mean"
     std_col = f"{metric}_std"
     n_col = f"{metric}_count"
@@ -186,6 +259,7 @@ def _plot_one_bar(
     d = coerce_numeric(d, [mean_col, std_col, n_col])
     d["ci95"] = ci95_halfwidth(d[std_col], d[n_col])
 
+    # Pivot to distance rows and band columns for grouped bars.
     pv = (
         d.pivot_table(index="distance", columns="band_ghz", values=mean_col, aggfunc="mean")
         .reindex(DISTS)
@@ -230,6 +304,13 @@ def plot_heatmap_distance_band(
     formats: Tuple[str, ...],
     dpi: int,
 ) -> None:
+    """
+    Heatmap:
+      rows: distance class
+      cols: band
+      cells: metric mean
+    For UDP, emits one heatmap per offered load.
+    """
     mean_col = f"{metric}_mean"
     df = g[g["scenario"] == scenario]
     if df.empty or mean_col not in df.columns:
@@ -244,8 +325,13 @@ def plot_heatmap_distance_band(
             .reindex(columns=BANDS)
         )
         plt.figure(figsize=(7.2, 4.6))
-        sns.heatmap(pv, annot=True, fmt=".2f", linewidths=0.5,
-                    cbar_kws={"label": metric.replace("_", " ")})
+        sns.heatmap(
+            pv,
+            annot=True,
+            fmt=".2f",
+            linewidths=0.5,
+            cbar_kws={"label": metric.replace("_", " ")},
+        )
         title = f"{scenario}: heatmap {metric.replace('_', ' ')}"
         if suffix:
             title += f" @ {suffix}"
@@ -274,8 +360,10 @@ def plot_udp_load_curves(
     dpi: int,
 ) -> None:
     """
-    UDP: metric vs offered load
-    One plot per distance, hue = band
+    UDP curves:
+      x-axis: offered load (Mbps)
+      y-axis: metric mean (with 95% CI shaded)
+      one figure per distance, line per band
     """
     scenario = "udp"
     mean_col = f"{metric}_mean"
@@ -323,7 +411,7 @@ def plot_udp_load_curves(
 
         fname = f"udp_curve_{metric}_dist{dist}"
         savefig_multi(out_dir / fname, formats, dpi)
-        
+
 # ============================================================
 # Timeseries plots (tidy_timeseries)
 # ============================================================
@@ -337,6 +425,11 @@ def plot_timeseries_metric(
     dpi: int,
     max_lines: int,
 ) -> None:
+    """
+    Time-domain figure for one (scenario, metric).
+    The plot shows mean time series with 95% CI shaded after aggregating over seeds.
+    To prevent overly busy figures, the number of plotted lines is capped by max_lines.
+    """
     needed = {"time_s", "scenario", "band_ghz", "distance", "metric", "value"}
     if not needed.issubset(tidy.columns):
         return
@@ -348,6 +441,7 @@ def plot_timeseries_metric(
     df = ordered_categories(df)
     df = coerce_numeric(df, ["time_s", "value", "offered_load_mbps", "seed"])
 
+    # Aggregate across runs for each time/bin and factor point.
     agg = (
         df.groupby(
             ["time_s", "band_ghz", "distance", "offered_load_mbps"],
@@ -359,11 +453,14 @@ def plot_timeseries_metric(
     )
     agg["ci95"] = ci95_halfwidth(agg["std"], agg["count"])
 
+    # For UDP, optionally split by offered load (one figure per load).
     if scenario == "udp" and agg["offered_load_mbps"].notna().any():
         for load in sorted(agg["offered_load_mbps"].dropna().unique()):
-            _draw_ts(agg[np.isclose(agg["offered_load_mbps"], load)],
-                     scenario, metric, out_dir, formats, dpi,
-                     suffix=f"load{int(load)}", max_lines=max_lines)
+            _draw_ts(
+                agg[np.isclose(agg["offered_load_mbps"], load)],
+                scenario, metric, out_dir, formats, dpi,
+                suffix=f"load{int(load)}", max_lines=max_lines
+            )
     else:
         _draw_ts(agg, scenario, metric, out_dir, formats, dpi, None, max_lines)
 
@@ -378,6 +475,10 @@ def _draw_ts(
     suffix: Optional[str],
     max_lines: int,
 ) -> None:
+    """
+    Implementation detail: draws a single time-series figure from aggregated data.
+    Lines are labeled as "<band>/<distance>".
+    """
     plt.figure(figsize=(7.6, 4.6))
     ax = plt.gca()
 
@@ -413,6 +514,15 @@ def _draw_ts(
 # ============================================================
 
 def main() -> None:
+    """
+    End-to-end plotting workflow:
+      1) Load collected datasets (tidy_timeseries + group_summary).
+      2) Create output subdirectories by plot family.
+      3) Produce:
+         - steady-state distance bars + heatmaps for selected metrics
+         - UDP load curves for selected metrics
+         - Time-series plots for all available metrics and scenarios
+    """
     ap = argparse.ArgumentParser("Thesis-quality plots for ter-sim")
     ap.add_argument("--in-dir", default="")
     ap.add_argument("--out-dir", default="")
@@ -429,11 +539,13 @@ def main() -> None:
     ensure_dir(out_dir)
     apply_plot_style()
 
+    # Load inputs
     tidy = safe_read_csv(base_in / "tidy_timeseries.csv")
     group = flatten_group_summary_columns(safe_read_csv(base_in / "group_summary.csv"))
     group["band_ghz"] = group["band_ghz"].map(normalize_band)
     group = ordered_categories(group)
 
+    # Output subdirectories
     out_steady = out_dir / "steady"
     out_heat = out_dir / "heatmaps"
     out_udp = out_dir / "udp_load"
@@ -441,16 +553,20 @@ def main() -> None:
     for d in [out_steady, out_heat, out_udp, out_ts]:
         ensure_dir(d)
 
-    metrics = [m for m in [
-        "throughput_mean_mbps",
-        "loss_mean_pct",
-        "rtt_p95_ms",
-        "rtt_p99_ms",
-        "jitter_p95_ms",
-        "jitter_p99_ms",
-        "probe_rtt_p95_ms_last",
-        "probe_rtt_p99_ms_last",
-    ] if f"{m}_mean" in group.columns]
+    # Select a focused metric set for "steady" plots if present in group_summary.
+    metrics = [
+        m for m in [
+            "throughput_mean_mbps",
+            "loss_mean_pct",
+            "rtt_p95_ms",
+            "rtt_p99_ms",
+            "jitter_p95_ms",
+            "jitter_p99_ms",
+            "probe_rtt_p95_ms_last",
+            "probe_rtt_p99_ms_last",
+        ]
+        if f"{m}_mean" in group.columns
+    ]
 
     scenarios = sorted(group["scenario"].dropna().unique(), key=scenario_sort_key)
 
@@ -475,8 +591,12 @@ def main() -> None:
 
     # ---- Timeseries
     print("==> Phase: timeseries")
+    # If tidy_timeseries.csv is wide (one column per metric), convert to long format.
     if "metric" not in tidy.columns:
-        id_cols = [c for c in tidy.columns if c in ["time_s", "scenario", "band_ghz", "distance", "seed", "offered_load_mbps", "run_id"]]
+        id_cols = [
+            c for c in tidy.columns
+            if c in ["time_s", "scenario", "band_ghz", "distance", "seed", "offered_load_mbps", "run_id"]
+        ]
         val_cols = [c for c in tidy.columns if c not in id_cols]
         tidy = tidy.melt(id_vars=id_cols, value_vars=val_cols, var_name="metric", value_name="value")
 

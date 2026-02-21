@@ -1,6 +1,29 @@
 #ifndef TER_SIM_WIFI_LOGGING_H
 #define TER_SIM_WIFI_LOGGING_H
 
+// ============================================================================
+// wifi_logging.h
+// Periodic KPI CSV logger shared by all scenarios.
+//
+// What this file does:
+//  - Writes one CSV row per logging tick after warm-up.
+//  - Aggregates FlowMonitor stats across all flows (tx/rx/loss/delay/jitter).
+//  - Computes interval throughput (from rxBytes delta) and running average throughput.
+//  - Collects passive RSSI samples for STA/AP via MonitorSnifferRx callbacks.
+//  - Optionally reports probe RTT percentiles if the scenario pushes samples
+//    through AddProbeRttSampleMs().
+//
+// Interpretation notes (to avoid confusion when sharing results):
+//  - Column "rtt_ms" is the mean one-way delay from FlowMonitor delaySum/rxPackets
+//    (legacy column name; it is NOT the TCP RTT).
+//  - loss_counter_pct is intended for UDP-style accounting; for TCP it is NaN.
+//  - RSSI is taken as SignalNoiseDbm.signal (dBm) from passive sniffer trace.
+//
+// ns-3.46 compatibility note:
+//  - WifiPhy "MonitorSnifferRx" callback signature includes an extra uint16_t
+//    parameter at the end; the bound callbacks below match that signature.
+// ============================================================================
+
 #include <algorithm>
 #include <cstdint>
 #include <fstream>
@@ -49,7 +72,8 @@ public:
     m_out.open(m_cfg.outputCsv, std::ios::out);
     NS_ABORT_MSG_IF(!m_out.is_open(), "Cannot open outputCsv: " << m_cfg.outputCsv);
 
-    // Stable schema: keep shared columns; band-specific logic should NOT live here.
+    // CSV schema is intentionally stable and band-agnostic.
+    // Add new columns only when necessary, and prefer appending to keep backward compatibility.
     m_out << "time_s,"
              "throughput_mbps,"
              "rtt_ms,"
@@ -93,8 +117,11 @@ public:
   // ----------------------------
   // Probe RTT API (optional)
   // ----------------------------
+  // Called by scenario-level probe code to provide RTT samples that will be
+  // summarized (p50/p95/p99) at the next Tick() and then cleared.
   inline void AddProbeRttSampleMs(double rttMs)
   {
+    // Ignore invalid samples and anything collected during warm-up.
     if (!std::isfinite(rttMs) || rttMs < 0.0)
     {
       return;
@@ -109,6 +136,8 @@ public:
   // ----------------------------
   // RSSI bound callbacks
   // ----------------------------
+  // These static wrappers match the ns-3.46 MonitorSnifferRx signature and
+  // forward only the received signal power (dBm) to the instance aggregator.
   static void SnifferRxStaBound(CsvLogger* lg,
                                Ptr<const Packet> /*packet*/,
                                uint16_t /*channelFreqMhz*/,
@@ -138,6 +167,7 @@ public:
   // ----------------------------
   // Periodic KPI snapshot
   // ----------------------------
+  // Called on a fixed schedule (see SchedulePeriodicLogging) to append one CSV row.
   inline void Tick()
   {
     const double now = Simulator::Now().GetSeconds();
@@ -149,6 +179,7 @@ public:
     const double nan = std::numeric_limits<double>::quiet_NaN();
 
     // ---- Probe RTT percentiles (interval-based) ----
+    // Samples are collected continuously by the scenario; we summarize and clear them at each Tick.
     const uint64_t probeSamples = static_cast<uint64_t>(m_probeRttMs.size());
     double probeP50 = nan, probeP95 = nan, probeP99 = nan;
 
@@ -163,6 +194,8 @@ public:
     }
 
     // ---- FlowMonitor aggregation ----
+    // We aggregate across all flows to keep scenario code simple and to match
+    // the "single-link" topology contract used in this project.
     m_flowMon->CheckForLostPackets();
     const auto stats = m_flowMon->GetFlowStats();
     const uint32_t flowCount = static_cast<uint32_t>(stats.size());
@@ -182,7 +215,7 @@ public:
       jitterSumSec += st.jitterSum.GetSeconds();
     }
 
-    // Interval throughput from rxBytes delta
+    // Interval throughput from rxBytes delta (computed only after we have a previous point).
     uint64_t rxBytesDelta = 0;
     double throughputMbpsInst = 0.0;
     if (m_hasPrev)
@@ -195,32 +228,35 @@ public:
       }
     }
 
-    // rtt_ms: mean one-way delay (legacy)
+    // rtt_ms: mean one-way delay (legacy name kept for backward compatibility).
     double rttMs = nan;
     if (rxPackets > 0)
     {
       rttMs = (delaySumSec / static_cast<double>(rxPackets)) * 1000.0;
     }
 
+    // jitter_ms: mean jitter from FlowMonitor (defined over rxPackets-1).
     double jitterMs = nan;
     if (rxPackets > 1)
     {
       jitterMs = (jitterSumSec / static_cast<double>(rxPackets - 1)) * 1000.0;
     }
 
+    // loss_pct: FlowMonitor lostPackets / txPackets.
     double lossPct = 0.0;
     if (txPackets > 0)
     {
       lossPct = 100.0 * static_cast<double>(lostPackets) / static_cast<double>(txPackets);
     }
 
+    // loss_counter_pct: simple (tx-rx)/tx, meaningful mainly for UDP; for TCP we output NaN.
     double lossCounterOut = nan;
     if (txPackets > 0 && m_cfg.scenario == "udp")
     {
       lossCounterOut = 100.0 * static_cast<double>(txPackets - rxPackets) / static_cast<double>(txPackets);
     }
 
-    // Avg throughput from first post-warmup tick
+    // Avg throughput from the first post-warmup Tick (running mean over time).
     double throughputMbpsAvg = 0.0;
     if (!m_hasStart)
     {
@@ -235,10 +271,11 @@ public:
       throughputMbpsAvg = (static_cast<double>(rxBytesFromStart) * 8.0) / (dur * 1e6);
     }
 
+    // Physical distance (explicit override wins).
     const double dMeters =
       (m_cfg.distanceMeters > 0.0) ? m_cfg.distanceMeters : DistanceFromClass(m_cfg.distanceClass);
 
-    // run_id must remain consistent with batch script naming
+    // run_id must remain consistent with batch script naming (used for downstream joins).
     std::ostringstream runId;
     runId << m_cfg.scenario
           << "_band" << m_cfg.band
@@ -249,7 +286,7 @@ public:
       runId << "_load" << m_cfg.offeredLoadMbps;
     }
 
-    // RSSI aggregates
+    // RSSI aggregates (last/avg/min/max over all samples collected since start).
     const double staLast = m_rssiSta.has ? m_rssiSta.last : nan;
     const double staAvg =
       (m_rssiSta.has && m_rssiSta.count > 0) ? (m_rssiSta.sum / static_cast<double>(m_rssiSta.count)) : nan;
@@ -262,6 +299,7 @@ public:
     const double apMin = m_rssiAp.has ? m_rssiAp.minv : nan;
     const double apMax = m_rssiAp.has ? m_rssiAp.maxv : nan;
 
+    // Append CSV row.
     m_out << std::fixed << std::setprecision(3)
           << now << ","
           << throughputMbpsInst << ","
@@ -290,6 +328,7 @@ public:
           << probeP99
           << "\n";
 
+    // Update state for next interval throughput computation.
     m_prevTime = now;
     m_prevRxBytes = rxBytes;
     m_hasPrev = true;
@@ -305,6 +344,7 @@ public:
   }
 
 private:
+  // Simple running aggregates for RSSI.
   struct RssiAgg
   {
     bool has = false;
@@ -315,6 +355,7 @@ private:
     double maxv = 0.0;
   };
 
+  // Adds a single RSSI sample (dBm) to the STA or AP aggregator.
   inline void AddRssiSample(bool isSta, double rssiDbm)
   {
     RssiAgg& a = isSta ? m_rssiSta : m_rssiAp;
@@ -337,6 +378,7 @@ private:
     if (rssiDbm > a.maxv) a.maxv = rssiDbm;
   }
 
+  // Percentile computation for an already-sorted vector (linear interpolation).
   static inline double PercentileSorted(const std::vector<double>& vSorted, double p)
   {
     if (vSorted.empty())
@@ -361,21 +403,21 @@ private:
   FlowMonitorHelper* m_flowHelper;
   std::ofstream m_out;
 
-  // Interval throughput
+  // Interval throughput state (rxBytes delta / dt).
   double m_prevTime = 0.0;
   uint64_t m_prevRxBytes = 0;
   bool m_hasPrev = false;
 
-  // Avg throughput from first post-warmup tick
+  // Running average throughput state (from first post-warmup tick).
   double m_startTime = 0.0;
   uint64_t m_startRxBytes = 0;
   bool m_hasStart = false;
 
-  // RSSI aggregators
+  // RSSI aggregators.
   RssiAgg m_rssiSta;
   RssiAgg m_rssiAp;
 
-  // Probe RTT samples since last Tick()
+  // Probe RTT samples collected since last Tick().
   std::vector<double> m_probeRttMs;
 };
 
@@ -387,6 +429,7 @@ SchedulePeriodicLogging(CsvLogger* logger, double startAt, double stopAt, double
   NS_ABORT_MSG_IF(stepSec <= 0.0, "SchedulePeriodicLogging: stepSec must be > 0");
   NS_ABORT_MSG_IF(stopAt < startAt, "SchedulePeriodicLogging: stopAt must be >= startAt");
 
+  // Schedules Tick() at fixed times; inclusive of stopAt (with epsilon).
   for (double t = startAt; t <= stopAt + 1e-9; t += stepSec)
   {
     Simulator::Schedule(Seconds(t), &CsvLogger::Tick, logger);

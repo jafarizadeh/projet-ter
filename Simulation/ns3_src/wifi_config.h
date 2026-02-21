@@ -1,6 +1,24 @@
 #ifndef TER_SIM_WIFI_CONFIG_H
 #define TER_SIM_WIFI_CONFIG_H
 
+// ============================================================================
+// wifi_config.h
+// Common (band-agnostic) configuration and CLI parsing shared by all scenarios.
+//
+// Role in the project:
+//  - Defines the factor-level configuration (scenario/band/distance/run control,
+//    traffic knobs, logging cadence, and generic radio/channel factors).
+//  - Provides a minimal "context contract" (SimContext) filled by the topology
+//    builder and reused by scenario mains.
+//  - Performs input validation that is intentionally band-agnostic.
+//  - Enforces reproducibility by mapping cfg.seed to ns-3 RNG run number.
+//
+// Design rules (important for maintainability):
+//  - No band-specific policy decisions live here (no WifiStandard selection, no
+//    channel-setting strings). Those belong to wifi_profile_*.h.
+//  - This file owns factor defaults and basic range/consistency checks only.
+// ============================================================================
+
 #include <cstdint>
 #include <string>
 
@@ -48,6 +66,7 @@ struct SimConfig
   // -------------------------
   // Run control
   // -------------------------
+  // seed is mapped to ns-3 "run" number (global seed fixed in ParseCommonArgs).
   uint32_t seed = 1;
   double simTime = 60.0;
   double warmup = 10.0;
@@ -55,6 +74,7 @@ struct SimConfig
   // -------------------------
   // Traffic config
   // -------------------------
+  // offeredLoadMbps applies only to UDP scenarios; ParseCommonArgs normalizes it.
   double offeredLoadMbps = 100.0; // UDP only (must be >0 for udp)
   uint32_t packetSizeBytes = 1200;
   uint16_t port = 5001;
@@ -80,9 +100,9 @@ struct SimConfig
   // -------------------------
   // Channel factors (interpretation is band-specific)
   // -------------------------
-  // channelNumber: e.g., 1/6/11 on 2.4, 36/40/... on 5, 5/37/... on 6 (interpretation in profile).
-  // channelWidthMHz: 20/40/80/160/320 (profile may restrict per band)
-  // centerFreqMHz: optional explicit center freq override (if >0)
+  // channelNumber: profile interprets the numbering for the chosen band.
+  // channelWidthMHz: baseline width factor; profile may restrict per band/standard.
+  // centerFreqMHz: optional explicit override; 0 means "profile default/derive".
   int channelNumber = 0;       // 0 = "profile default"
   int channelWidthMHz = 20;    // baseline default
   double centerFreqMHz = 0.0;  // 0 = "derive/ignore in profile"
@@ -91,10 +111,12 @@ struct SimConfig
 // Shared objects produced by topology builder (band-agnostic container contract)
 struct SimContext
 {
+  // Topology contract: exactly two nodes/devices/interfaces in fixed order.
   NodeContainer nodes;           // [0]=AP, [1]=STA
   NetDeviceContainer devices;    // [0]=AP dev, [1]=STA dev
   Ipv4InterfaceContainer ifaces; // [0]=AP if, [1]=STA if
 
+  // FlowMonitor is created/owned by the topology builder; scenarios read stats.
   Ptr<FlowMonitor> flowMon;
   FlowMonitorHelper flowHelper;
 
@@ -104,6 +126,8 @@ struct SimContext
 
 // ------------------ distance helpers ------------------
 
+// Maps the symbolic distance factor to a physical distance (meters).
+// This mapping is part of the experiment/simulation contract and should remain stable.
 inline double DistanceFromClass(const std::string& distanceClass)
 {
   if (distanceClass == "near") return 3.0;
@@ -112,6 +136,7 @@ inline double DistanceFromClass(const std::string& distanceClass)
   return 8.0;
 }
 
+// Returns the effective distance used by the topology: explicit override wins.
 inline double EffectiveDistanceMeters(const SimConfig& cfg)
 {
   return (cfg.distanceMeters > 0.0) ? cfg.distanceMeters : DistanceFromClass(cfg.distanceClass);
@@ -119,6 +144,8 @@ inline double EffectiveDistanceMeters(const SimConfig& cfg)
 
 // ------------------ validation helpers ------------------
 
+// Validation is kept intentionally small and band-agnostic.
+// Band-specific validity (e.g., allowed channel numbers) belongs to wifi_profile_*.
 inline bool IsValidScenario(const std::string& s)
 {
   return (s == "tcp_dl" || s == "tcp_ul" || s == "udp");
@@ -136,6 +163,8 @@ inline bool IsValidDistanceClass(const std::string& d)
 
 // ------------------ CLI parsing (common only) ------------------
 
+// Parses CLI flags common to all scenarios and performs factor-level validation.
+// Note: any profile-specific interpretation must happen outside this function.
 inline void ParseCommonArgs(int argc, char** argv, SimConfig& cfg)
 {
   CommandLine cmd(__FILE__);
@@ -179,10 +208,10 @@ inline void ParseCommonArgs(int argc, char** argv, SimConfig& cfg)
   NS_ABORT_MSG_IF(!IsValidBandLabel(cfg.band), "Invalid --band=" << cfg.band);
   NS_ABORT_MSG_IF(!IsValidDistanceClass(cfg.distanceClass), "Invalid --distance=" << cfg.distanceClass);
 
-    // ------------------------------------------------------------
-  // Normalize scenario-specific semantics
-  // offeredLoadMbps is meaningful only for UDP.
-  // For TCP scenarios, force it to 0 to avoid confusing CSV outputs.
+  // ------------------------------------------------------------
+  // Normalize scenario-specific semantics:
+  //  - offeredLoadMbps is meaningful only for UDP.
+  //  - For TCP scenarios, force it to 0 to keep downstream CSV semantics clear.
   // ------------------------------------------------------------
   if (cfg.scenario != "udp")
   {
@@ -190,13 +219,13 @@ inline void ParseCommonArgs(int argc, char** argv, SimConfig& cfg)
   }
   else
   {
-    // Optional: keep a sane default if user passed 0 accidentally
+    // Keep a safe default if user passed 0 accidentally.
     if (cfg.offeredLoadMbps <= 0.0)
     {
       cfg.offeredLoadMbps = 100.0;
     }
   }
-  
+
   // Run control
   NS_ABORT_MSG_IF(cfg.simTime <= 0.0, "--simTime must be > 0");
   NS_ABORT_MSG_IF(cfg.warmup < 0.0, "--warmup must be >= 0");
@@ -226,7 +255,9 @@ inline void ParseCommonArgs(int argc, char** argv, SimConfig& cfg)
   NS_ABORT_MSG_IF(cfg.distanceMeters > 0.0 && cfg.distanceMeters < 0.1, "--distanceMeters too small");
   NS_ABORT_MSG_IF(cfg.centerFreqMHz < 0.0, "--centerFreqMHz must be >= 0");
 
-  // Reproducibility control (global seed fixed; run varies)
+  // Reproducibility control:
+  //  - Use a fixed global seed (SetSeed) and map cfg.seed to the run number (SetRun).
+  //  - This provides repeatable results while allowing multiple independent runs.
   RngSeedManager::SetSeed(1);
   RngSeedManager::SetRun(cfg.seed);
 }

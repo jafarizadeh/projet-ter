@@ -1,3 +1,32 @@
+// ============================================================================
+// scenario_tcp_dl.cc
+// TCP downlink (AP -> STA) scenario for ter-sim (ns-3.46).
+//
+// Purpose:
+//  - Run a single AP/STA Wi-Fi topology with TCP downlink traffic.
+//  - Periodically log KPI snapshots to a CSV file (FlowMonitor-based).
+//  - Optionally run an in-band UDP echo RTT probe (STA <-> AP) to estimate RTT
+//    independently from TCP dynamics and record probe RTT samples in the CSV.
+//
+// Inputs (CLI via ParseCommonArgs):
+//  - band_ghz, distance class/meters, seed, simTime, warmup, logStepSec,
+//    appStartSec, and outputCsv (path).
+//
+// Optional inputs (environment variables):
+//  - TER_SIM_PROBE (default: 1)          Enable/disable RTT probe
+//  - TER_SIM_PROBE_PORT (default: 9000)  UDP echo port on AP
+//  - TER_SIM_PROBE_INTERVAL_MS (100)     Probe interval
+//  - TER_SIM_PROBE_SIZE_BYTES (32)       Probe payload size (min 16 bytes)
+//
+// Outputs:
+//  - CSV time series written by CsvLogger to cfg.outputCsv.
+//  - Console message with PacketSink total received bytes (sanity check).
+//
+// Notes:
+//  - Measurement window is [warmup, simTime]; the probe starts at
+//    max(warmup, appStartSec) to avoid logging transient startup artifacts.
+// ============================================================================
+
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
@@ -18,8 +47,10 @@ using namespace ns3;
 using namespace ter_sim;
 
 // ---------------------------
-// ENV helpers
+// Environment variable helpers
 // ---------------------------
+// These helpers provide lightweight runtime toggles without changing CLI schema.
+// They are intentionally conservative: invalid values fall back to defaults.
 static bool EnvBool(const char* name, bool defVal)
 {
   const char* v = std::getenv(name);
@@ -63,6 +94,12 @@ static uint16_t EnvU16(const char* name, uint16_t defVal)
 // ============================================================
 // RTT probe (UDP echo): STA -> AP -> STA, compute RTT at STA
 // ============================================================
+// This probe is designed to be:
+//  - lightweight (small payload, periodic sends),
+//  - topology-agnostic (uses sockets directly),
+//  - safe for logging (filters packets via magic value),
+//  - independent of TCP flow behavior.
+// RTT samples are added to CsvLogger via AddProbeRttSampleMs().
 class RttProbe
 {
 public:
@@ -93,28 +130,37 @@ public:
   {
     if (!m_enabled) return;
 
+    // Defensive checks: the probe must not silently run with missing plumbing.
     NS_ABORT_MSG_IF(m_apNode == nullptr || m_staNode == nullptr, "RttProbe: nodes are null");
     NS_ABORT_MSG_IF(m_logger == nullptr, "RttProbe: logger is null");
 
+    // AP socket: bind to port and echo any received packet back to sender.
     m_apSock = Socket::CreateSocket(m_apNode, UdpSocketFactory::GetTypeId());
     InetSocketAddress apLocal(Ipv4Address::GetAny(), m_port);
     NS_ABORT_MSG_IF(m_apSock->Bind(apLocal) != 0, "RttProbe(AP): Bind failed");
     m_apSock->SetRecvCallback(MakeCallback(&RttProbe::OnApRecv, this));
 
+    // STA socket: ephemeral local port, sends probes to AP and receives echoes.
     m_staSock = Socket::CreateSocket(m_staNode, UdpSocketFactory::GetTypeId());
     InetSocketAddress staLocal(Ipv4Address::GetAny(), 0);
     NS_ABORT_MSG_IF(m_staSock->Bind(staLocal) != 0, "RttProbe(STA): Bind failed");
     m_staSock->SetRecvCallback(MakeCallback(&RttProbe::OnStaRecv, this));
 
+    // First probe is scheduled at m_startTime; subsequent probes are periodic.
     Simulator::Schedule(m_startTime, &RttProbe::SendOnce, this);
   }
 
 private:
+  // Probe payload format (first 16 bytes):
+  //  [0..3]  magic (kMagic)
+  //  [4..7]  seq
+  //  [8..15] send timestamp in ns (Simulator time)
   static constexpr uint32_t kMagic = 0x52545430; // 'RTT0'
   static constexpr uint32_t kMinPayloadBytes = 16;
 
   void OnApRecv(Ptr<Socket> sock)
   {
+    // Echo server: send back exactly what was received (no parsing).
     Address from;
     while (true)
     {
@@ -126,6 +172,7 @@ private:
 
   void OnStaRecv(Ptr<Socket> /*sock*/)
   {
+    // STA receives echoed packets and computes RTT using embedded timestamp.
     Address from;
     while (true)
     {
@@ -145,6 +192,7 @@ private:
         std::memcpy(&seq,    buf + 4, 4);
         std::memcpy(&tSendNs,buf + 8, 8);
 
+        // Filter to avoid counting unrelated UDP traffic.
         if (magic == kMagic)
         {
           (void)seq;
@@ -161,6 +209,7 @@ private:
 
   void SendOnce()
   {
+    // Stop conditions: disabled or beyond configured stop time.
     if (!m_enabled) return;
     const Time now = Simulator::Now();
     if (now >= m_stopTime) return;
@@ -213,17 +262,18 @@ int main(int argc, char** argv)
 
   CsvLogger logger(cfg, ctx.flowMon, &ctx.flowHelper);
 
-  // RSSI traces
+  // RSSI traces: connect MonitorSnifferRx-based callbacks for both AP and STA.
   NetDeviceContainer apDev;  apDev.Add(ctx.devices.Get(0));
   NetDeviceContainer staDev; staDev.Add(ctx.devices.Get(1));
   ConnectRssiTraces(apDev, staDev, &logger);
 
-  // Probe: default ON (disable with TER_SIM_PROBE=0)
+  // RTT probe: enabled by default; can be disabled at runtime via TER_SIM_PROBE=0.
   const bool probe = EnvBool("TER_SIM_PROBE", true);
   const uint16_t probePort = EnvU16("TER_SIM_PROBE_PORT", 9000);
   const uint32_t probeIntervalMs = EnvU32("TER_SIM_PROBE_INTERVAL_MS", 100);
   const uint32_t probeSize = EnvU32("TER_SIM_PROBE_SIZE_BYTES", 32);
 
+  // Align probe window with the measurement region (avoid warmup + app startup).
   const double probeStart = std::max(cfg.warmup, cfg.appStartSec);
   const double probeStop  = std::max(probeStart + 1e-6, cfg.simTime);
 
@@ -240,12 +290,13 @@ int main(int argc, char** argv)
                      &logger);
   rttProbe.Start();
 
+  // Periodic KPI snapshots (FlowMonitor-derived) written to the CSV logger.
   SchedulePeriodicLogging(&logger, cfg.warmup, cfg.simTime, cfg.logStepSec);
 
   Simulator::Stop(Seconds(cfg.simTime + 0.1));
   Simulator::Run();
 
-  // sink check
+  // Sanity check: report total TCP sink bytes received at the STA (if present).
   Ptr<PacketSink> sink = nullptr;
   const uint32_t nApps = ctx.nodes.Get(1)->GetNApplications();
   for (uint32_t i = 0; i < nApps; ++i)

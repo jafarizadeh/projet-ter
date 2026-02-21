@@ -1,5 +1,30 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ==============================================================================
+# scripts/validate_raw.py
+# Deep validator for ter-sim per-run raw CSV outputs (results/raw/*.csv).
+#
+# Responsibilities:
+#  - Enforce the raw-data contract before aggregation/plotting:
+#      * required columns present (plus optional schema awareness)
+#      * factor domains are valid (scenario/band/distance)
+#      * numeric columns are parseable and within reasonable bounds
+#      * time_s is monotonic and starts at/after warmup
+#      * run_id matches filename and encodes factors consistently
+#      * scenario-specific rules (e.g., UDP offered_load must be >0 and match run_id)
+#      * optional strict expectation on row count vs (sim_time, warmup, log_step)
+#
+# Typical usage:
+#  - python3 scripts/validate_raw.py
+#  - python3 scripts/validate_raw.py --strict-rowcount
+#  - python3 scripts/validate_raw.py --raw-dir results/raw --sim-time 60 --warmup 10 --log-step 1
+#
+# Notes:
+#  - This validator is stricter than the batch runner's header check and is meant
+#    as a QA gate before running aggregation/plot scripts or sharing results.
+#  - "rtt_ms" is treated as the FlowMonitor mean one-way delay (legacy column name),
+#    consistent with the CsvLogger schema used in this project.
+# ==============================================================================
 
 from __future__ import annotations
 
@@ -54,6 +79,7 @@ SCENS = {"tcp_dl", "tcp_ul", "udp"}
 # Helpers
 # -----------------------------
 def is_finite(x) -> bool:
+    """True if x can be converted to a finite float."""
     try:
         return math.isfinite(float(x))
     except Exception:
@@ -61,6 +87,7 @@ def is_finite(x) -> bool:
 
 
 def as_float(x):
+    """Best-effort float conversion; returns NaN on failure."""
     try:
         return float(x)
     except Exception:
@@ -68,24 +95,27 @@ def as_float(x):
 
 
 def as_int(x):
+    """Best-effort int conversion; allows values like '123.0'. Returns None on failure."""
     try:
-        # allow "123.0"
         return int(float(x))
     except Exception:
         return None
 
 
+# run_id format contract (must match CsvLogger + batch naming)
 RUNID_RE_TCP = re.compile(r"^(tcp_dl|tcp_ul)_band(2\.4|5|6)_dist(near|mid|far)_seed(\d+)$")
 RUNID_RE_UDP = re.compile(r"^(udp)_band(2\.4|5|6)_dist(near|mid|far)_seed(\d+)_load([0-9]+(?:\.[0-9]+)?)$")
 
 
 @dataclass
 class CheckResult:
+    """Structured result of validating one CSV file."""
     ok: bool
     reasons: List[str]
 
 
 def parse_run_id(run_id: str) -> Dict[str, str]:
+    """Parse run_id into factor fields; returns {} if format is unexpected."""
     m = RUNID_RE_TCP.match(run_id)
     if m:
         scen, band, dist, seed = m.groups()
@@ -98,16 +128,19 @@ def parse_run_id(run_id: str) -> Dict[str, str]:
 
 
 def read_csv(path: Path) -> pd.DataFrame:
+    """Read a raw CSV produced by CsvLogger."""
     return pd.read_csv(path)
 
 
 def coerce_numeric(df: pd.DataFrame, cols: List[str]) -> None:
+    """In-place numeric coercion for a list of columns (non-numeric -> NaN)."""
     for c in cols:
         if c in df.columns:
             df[c] = pd.to_numeric(df[c], errors="coerce")
 
 
 def monotonic_non_decreasing(s: pd.Series) -> bool:
+    """True if series is monotonic non-decreasing (after numeric coercion and dropping NaNs)."""
     v = pd.to_numeric(s, errors="coerce").dropna().values
     if len(v) < 2:
         return True
@@ -116,8 +149,12 @@ def monotonic_non_decreasing(s: pd.Series) -> bool:
 
 def roughly_expected_rows(df: pd.DataFrame, sim_time: float, warmup: float, log_step: float) -> Tuple[int, int]:
     """
-    expected ticks: t = warmup .. sim_time inclusive step log_step
-    -> n = floor((sim_time - warmup)/log_step) + 1
+    Estimate acceptable rowcount range for periodic tick logging.
+
+    Expected ticks: t = warmup .. sim_time (inclusive), step = log_step
+      n = floor((sim_time - warmup) / log_step) + 1
+
+    Returns a loose [lo, hi] range to tolerate small off-by-one effects.
     """
     if log_step <= 0:
         return (0, 0)
@@ -131,11 +168,14 @@ def roughly_expected_rows(df: pd.DataFrame, sim_time: float, warmup: float, log_
 # Core checks
 # -----------------------------
 def check_file(path: Path, sim_time: float, warmup: float, log_step: float, strict_rowcount: bool) -> CheckResult:
+    """Validate one raw CSV against schema + sanity + run_id contracts."""
     reasons: List[str] = []
 
+    # Existence and non-empty file check (quick fail).
     if not path.exists() or path.stat().st_size == 0:
         return CheckResult(False, ["missing_or_empty_file"])
 
+    # Parse CSV into DataFrame.
     try:
         df = read_csv(path)
     except Exception as e:
@@ -144,20 +184,22 @@ def check_file(path: Path, sim_time: float, warmup: float, log_step: float, stri
     if df.empty:
         return CheckResult(False, ["empty_dataframe"])
 
-    # Column presence
+    # Column presence (required contract).
     cols = set(df.columns)
     missing = sorted(BASE_REQUIRED - cols)
     if missing:
         reasons.append(f"missing_required_columns={missing}")
 
-    # Basic domain checks for factor columns
+    # Factor domain checks.
     for c in ["scenario", "band_ghz", "distance"]:
         if c in df.columns:
-            bad = df[c].dropna().astype(str).map(lambda x: x not in (SCENS if c=="scenario" else BANDS if c=="band_ghz" else DISTS))
+            bad = df[c].dropna().astype(str).map(
+                lambda x: x not in (SCENS if c == "scenario" else BANDS if c == "band_ghz" else DISTS)
+            )
             if bad.any():
                 reasons.append(f"invalid_values_in_{c}")
 
-    # Numeric sanity
+    # Numeric coercion (allows consistent NaN handling for invalid cells).
     numeric_cols = [
         "time_s", "throughput_mbps", "rtt_ms", "jitter_ms", "loss_pct",
         "tx_packets", "rx_packets", "distance_m", "seed", "offered_load_mbps",
@@ -169,7 +211,7 @@ def check_file(path: Path, sim_time: float, warmup: float, log_step: float, stri
     ]
     coerce_numeric(df, numeric_cols)
 
-    # time_s monotonic + range
+    # time_s monotonicity + bounds relative to warmup/sim_time.
     if "time_s" in df.columns:
         if not monotonic_non_decreasing(df["time_s"]):
             reasons.append("time_s_not_monotonic")
@@ -183,14 +225,14 @@ def check_file(path: Path, sim_time: float, warmup: float, log_step: float, stri
             if tmax > sim_time + 1.0:
                 reasons.append(f"time_s_exceeds_sim_time(tmax={tmax})")
 
-    # Rowcount expectation (optional strict)
+    # Rowcount expectation gate (optional, for stricter QA).
     if strict_rowcount and "time_s" in df.columns:
         lo, hi = roughly_expected_rows(df, sim_time, warmup, log_step)
         n = len(df)
         if not (lo <= n <= hi):
             reasons.append(f"rowcount_out_of_expected_range(n={n}, expected~{lo}..{hi})")
 
-    # run_id consistency (with file name)
+    # run_id consistency: filename stem, regex format, and factor columns agreement.
     if "run_id" in df.columns:
         rid = str(df["run_id"].dropna().iloc[0]) if df["run_id"].dropna().shape[0] else ""
         if rid:
@@ -202,7 +244,7 @@ def check_file(path: Path, sim_time: float, warmup: float, log_step: float, stri
             if not parsed:
                 reasons.append("run_id_format_unexpected")
             else:
-                # compare factor columns if present
+                # Compare factor columns if present (first non-null value).
                 if "scenario" in df.columns and df["scenario"].dropna().shape[0]:
                     if str(df["scenario"].dropna().iloc[0]) != parsed["scenario"]:
                         reasons.append("scenario_mismatch_run_id")
@@ -217,9 +259,9 @@ def check_file(path: Path, sim_time: float, warmup: float, log_step: float, stri
                     if s0 is not None and str(s0) != parsed["seed"]:
                         reasons.append("seed_mismatch_run_id")
 
-                # offered_load rules
+                # Scenario-specific offered_load rules.
                 if parsed["scenario"] == "udp":
-                    # offered_load_mbps should be finite & match load (loosely)
+                    # UDP: offered_load_mbps must be finite, >0, and match run_id load.
                     if "offered_load_mbps" in df.columns and df["offered_load_mbps"].dropna().shape[0]:
                         ol = as_float(df["offered_load_mbps"].dropna().iloc[0])
                         if not is_finite(ol) or ol <= 0:
@@ -229,13 +271,13 @@ def check_file(path: Path, sim_time: float, warmup: float, log_step: float, stri
                             if is_finite(load) and abs(ol - load) > 1e-6:
                                 reasons.append(f"udp_offered_load_mismatch(run_id={load}, csv={ol})")
                 else:
-                    # tcp: offered_load_mbps should be empty/NaN or 0 (we allow any but report if weird)
+                    # TCP: offered_load_mbps should be empty/NaN or 0 (report non-zero as suspicious).
                     if "offered_load_mbps" in df.columns and df["offered_load_mbps"].dropna().shape[0]:
                         ol = as_float(df["offered_load_mbps"].dropna().iloc[0])
                         if is_finite(ol) and abs(ol) > 1e-9:
                             reasons.append(f"tcp_offered_load_nonzero({ol})")
 
-    # Throughput/loss bounds (soft)
+    # Soft bounds for common KPI columns.
     if "loss_pct" in df.columns and df["loss_pct"].dropna().shape[0]:
         lp_min = as_float(df["loss_pct"].min())
         lp_max = as_float(df["loss_pct"].max())
@@ -254,6 +296,7 @@ def check_file(path: Path, sim_time: float, warmup: float, log_step: float, stri
 
 
 def main() -> None:
+    # CLI wrapper to run checks over results/raw/*.csv (excluding manifest.csv).
     ap = argparse.ArgumentParser(description="Deep validation of ter-sim results/raw CSVs.")
     ap.add_argument("--raw-dir", default=None, help="Path to results/raw (default: <project>/results/raw)")
     ap.add_argument("--sim-time", type=float, default=60.0)
@@ -263,13 +306,16 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0, help="Only check first N files (0=all)")
     args = ap.parse_args()
 
-    # infer project root from scripts/
+    # Infer project root from scripts/ (scripts/..).
     project_root = Path(__file__).resolve().parents[1]
     raw_dir = Path(args.raw_dir).resolve() if args.raw_dir else (project_root / "results" / "raw")
 
     print("== ter-sim raw deep validation ==")
     print(f"Raw dir:   {raw_dir}")
-    print(f"Params:    sim_time={args.sim_time} warmup={args.warmup} log_step={args.log_step} strict_rowcount={args.strict_rowcount}")
+    print(
+        f"Params:    sim_time={args.sim_time} warmup={args.warmup} "
+        f"log_step={args.log_step} strict_rowcount={args.strict_rowcount}"
+    )
 
     if not raw_dir.exists():
         raise SystemExit(f"Raw dir not found: {raw_dir}")

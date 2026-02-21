@@ -2769,6 +2769,191 @@ Within the scope of this dissertation (single-AP topology, fixed operating point
 
 These findings are thesis-scoped empirical results for AUT\_B under the documented campaign conditions. They are not a universal prescription for all Cisco deployments, regulatory domains, client stacks, or RF environments. Their contribution is a traceable cross-metric characterization that supports defensible engineering decisions based on \emph{joint} capacity, latency-tail, and stability criteria, rather than isolated KPI optimization.
 
+
+
+% ============================================================
+% Simulation Chapter — ns-3
+% Style and structure aligned with Chapter 4 (Experimental)
+% ============================================================
+
+\chapter{Single-AP Simulation Study (ns-3)}
+\label{chap:simulation}
+
+\IdenticalProcedureNote
+
+
+%------------------------------------------------------
+% 1. Scope and Setup
+%------------------------------------------------------
+\section{Scope and Setup}
+\label{sec:sim-scope-setup}
+
+
+%------------------------------------------------------
+% 2. Simulation Configuration and Modeling Choices
+%------------------------------------------------------
+\section{Simulation Configuration and Modeling Choices}
+\label{sec:sim-configuration}
+
+\subsection{Simulation platform and versioning}
+\label{subsec:sim-platform-versioning}
+
+\subsection{Network topology and node roles}
+\label{subsec:sim-topology}
+
+\subsection{Band abstraction and PHY configuration}
+\label{subsec:sim-band-phy}
+
+\subsection{Propagation and channel model}
+\label{subsec:sim-propagation}
+
+\subsection{MAC behavior, rate control, and queueing model}
+\label{subsec:sim-mac}
+
+\subsection{Traffic generation and transport models}
+\label{subsec:sim-traffic}
+
+\subsection{Artifact capture and traceability}
+\label{subsec:sim-artifacts}
+
+
+%------------------------------------------------------
+% 3. Simulation Experiment Suite
+%------------------------------------------------------
+\section{Simulation Experiment Suite}
+\label{sec:sim-experiment-suite}
+
+\subsection{\TestID{1} Simulated Link Characterization}
+\label{subsec:sim-t1}
+
+\subsection{\TestID{2} TCP Throughput (Downlink and Uplink)}
+\label{subsec:sim-t2}
+
+\subsection{\TestID{3} UDP Throughput, Loss, and Jitter}
+\label{subsec:sim-t3}
+
+\subsection{\TestID{4} Latency and Tail Latency}
+\label{subsec:sim-t4}
+
+\subsection{\TestID{5} Queueing and Buffering Effects under Load}
+\label{subsec:sim-t5}
+
+\subsection{\TestID{6} Spatial Performance across Distance Classes}
+\label{subsec:sim-t6}
+
+\subsection{\TestID{7} Multi-client Fairness}
+\label{subsec:sim-t7}
+
+\subsection{\TestID{8} Stability and Long-run Behavior}
+\label{subsec:sim-t8}
+
+
+%------------------------------------------------------
+% 4. Overview of Simulation Results and Reading Guide
+%------------------------------------------------------
+\section{Overview of Simulation Results and Reading Guide}
+\label{sec:sim-overview}
+
+
+%------------------------------------------------------
+% 5. TCP Goodput across Bands and Distance Classes
+%------------------------------------------------------
+\section{TCP Goodput across Bands and Distance Classes (Simulation)}
+\label{sec:sim-tcp}
+
+\subsection{Downlink TCP goodput}
+\label{subsec:sim-tcp-dl}
+
+\subsection{Uplink TCP goodput}
+\label{subsec:sim-tcp-ul}
+
+\subsection{Key takeaways}
+\label{subsec:sim-tcp-takeaways}
+
+
+%------------------------------------------------------
+% 6. Distance-driven Performance and Coverage
+%------------------------------------------------------
+\section{Distance-driven Performance and Coverage (Simulation)}
+\label{sec:sim-coverage}
+
+\subsection{Coverage proxy and RSSI behavior}
+\label{subsec:sim-rssi}
+
+\subsection{Spatial throughput trends}
+\label{subsec:sim-spatial-throughput}
+
+\subsection{Spatial robustness and loss behavior}
+\label{subsec:sim-spatial-loss}
+
+
+%------------------------------------------------------
+% 7. Latency and Tail Behavior
+%------------------------------------------------------
+\section{Latency and Tail Behavior (Simulation)}
+\label{sec:sim-latency}
+
+\subsection{Near placement}
+\label{subsec:sim-latency-near}
+
+\subsection{Mid placement}
+\label{subsec:sim-latency-mid}
+
+\subsection{Far placement}
+\label{subsec:sim-latency-far}
+
+
+%------------------------------------------------------
+% 8. UDP Capacity and QoS Indicators
+%------------------------------------------------------
+\section{UDP Capacity and QoS Indicators (Simulation)}
+\label{sec:sim-udp}
+
+\subsection{Achieved throughput versus offered load}
+\label{subsec:sim-udp-throughput}
+
+\subsection{Loss behavior under offered load}
+\label{subsec:sim-udp-loss}
+
+\subsection{Delay variation (jitter) under load}
+\label{subsec:sim-udp-jitter}
+
+
+%------------------------------------------------------
+% 9. Stability over Time
+%------------------------------------------------------
+\section{Stability over Time (Simulation)}
+\label{sec:sim-stability}
+
+\subsection{Throughput stability time series}
+\label{subsec:sim-stability-throughput}
+
+\subsection{Tail-latency stability time series}
+\label{subsec:sim-stability-latency}
+
+
+%------------------------------------------------------
+% 10. Threats to Validity (Simulation)
+%------------------------------------------------------
+\section{Threats to Validity (Simulation)}
+\label{sec:sim-validity}
+
+
+%------------------------------------------------------
+% 11. Summary
+%------------------------------------------------------
+\section{Summary}
+\label{sec:sim-summary}
+
+
+
+%------------------------------------------------------
+% Simulation versus Experimental Results
+%------------------------------------------------------
+
+
+\chapter{Simulation versus Experimental Results}
+
 % ===================== PART II =====================
 \part{Multi-AP Evaluation (Interference, Load Distribution, Roaming)}\label{part:multi}
 
