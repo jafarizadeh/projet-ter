@@ -1,4 +1,4 @@
-```markdown
+
 # ter-sim (ns-3.46) — Wi-Fi Simulation Package for Thesis
 
 This repository contains the **ns-3.46 Wi-Fi simulation workflow** used in the thesis to generate reproducible results across:
@@ -15,7 +15,7 @@ The workflow produces:
 
 ## 1) Repository layout
 
-```
+
 
 ter-sim/
 ├─ ns3_src/                  # Sources synced into ns-3 scratch/
@@ -51,7 +51,7 @@ ter-sim/
 │
 └─ run.sh                    # End-to-end runner: sync → build → batch → validate
 
-````
+
 
 ---
 
@@ -321,15 +321,4 @@ Check:
 This project targets ns-3.46 callback signature for `MonitorSnifferRx`.
 If you upgrade ns-3, verify the trace signature and update bindings accordingly.
 
----
 
-## 13) Citation / attribution
-
-This simulation package is part of the thesis experimental methodology and is designed to:
-
-* reproduce trends observed in real testbed measurements
-* produce time-series and steady-state KPIs suitable for thesis figures and analysis
-
-(If needed, add here the thesis title, supervisor names, laboratory, and date.)
-
-```
