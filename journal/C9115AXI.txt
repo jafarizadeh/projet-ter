@@ -1,0 +1,580 @@
+## Configuration Journal — Dual-AP Cisco Catalyst C9115AXI-E (AUT-B) Testbed
+
+
+---
+
+# 0) Purpose and Scope
+
+This journal documents **every configuration step** required to reproduce the **exact same AP configuration** used in our AUT-B Dual-AP test campaign, so that any team member can rebuild the testbed from scratch after a reset.
+
+We configure:
+
+* **Two identical APs:** Cisco Catalyst **C9115AXI-E** (AP1 and AP2)
+* **Six fixed SSIDs** (WLANs): per band (2.4/5 GHz) × roaming profile (R0/R1/R2)
+* **Security baseline:** WPA2-PSK AES, **PMF optional**
+* **Roaming profiles:**
+
+  * **R0:** baseline (**no 11k / no 11v / no 11r**)
+  * **R1:** assisted roaming (**11k + 11v** enabled)
+  * **R2:** fast transition (**11r/FT** enabled)
+* **RF/Channel policy:** 20 MHz baseline; **non-DFS 5 GHz**; controlled channel lists; fixed channel selection per AP for repeatability.
+
+---
+
+# 1) Naming and Fixed Parameters
+
+### 1.1 AP identifiers
+
+Record both APs from:
+
+```bash
+terminal length 0
+show ap summary
+```
+
+Fill this table:
+
+| Logical Name | AP Name (as shown) | Ethernet MAC       | Radio MAC          | IP                 |
+| ------------ | ------------------ | ------------------ | ------------------ | ------------------ |
+| AP1          | __________________ | __________________ | __________________ | __________________ |
+| AP2          | __________________ | __________________ | __________________ | __________________ |
+
+> Example observed AP names: `APC4F7-D5E8-C0E4` (AP1), `APC4F7-D5E8-C210` (AP2)
+
+### 1.2 SSID plan (fixed)
+
+**Do not rename SSIDs during the campaign.**
+
+* 2.4 GHz:
+  `AUT_B_2p4G_R0`, `AUT_B_2p4G_R1`, `AUT_B_2p4G_R2`
+* 5 GHz:
+  `AUT_B_5G_R0`, `AUT_B_5G_R1`, `AUT_B_5G_R2`
+
+### 1.3 PSK (fixed)
+
+**WPA2-PSK Password:** `Mehdi-2149`
+(Do not change during the test campaign, to keep data consistent.)
+
+### 1.4 Regulatory
+
+France compliance must be maintained:
+
+* Country code **FR**
+* Use legal channels in FR
+* Prefer **non-DFS channels** for 5 GHz repeatability (we use **ch 36** as baseline)
+
+Verify:
+
+```bash
+show ap name <AP_NAME> config slot 0 | inc Country String
+show ap name <AP_NAME> config slot 1 | inc Country String
+```
+
+Expected: `Country String : FR`
+
+---
+
+# 2) Hard Reset / Clean Start (AP2 or any AP)
+
+We require **all previous configuration cleared** before applying this profile.
+
+## 2.1 Factory reset (recommended method)
+
+**Method A (CLI reset AP):**
+From controller CLI:
+
+```bash
+ap name <AP_NAME> reset
+```
+
+or (depending on platform):
+
+```bash
+ap name <AP_NAME> reset factory
+```
+
+If you get command differences, use:
+
+```bash
+ap name <AP_NAME> ?
+```
+
+and select the reset/factory option supported.
+
+**Method B (physical reset):**
+
+1. Power the AP.
+2. Press and hold the **RESET** button (typically 10–20 seconds) until LEDs indicate reset (Cisco LED pattern varies by image).
+3. Release and wait for AP to reboot and rejoin.
+
+## 2.2 After reset: confirm clean baseline
+
+```bash
+show wlan summary
+show running-config | sec ^wlan
+show wireless tag rf detailed default-rf-tag
+```
+
+If you still see old custom WLANs or RF profiles, repeat reset or remove them explicitly.
+
+---
+
+# 3) Create the 6 WLANs (SSIDs) for AUT-B
+
+> If WLANs already exist with correct settings, still verify with `show wlan name <SSID>`.
+
+## 3.1 Create WLANs with IDs
+
+We used the following WLAN IDs (keep consistent if possible):
+
+* 2.4 GHz: R0=11, R1=12, R2=13
+* 5 GHz: R0=14, R1=15, R2=16
+
+### 3.1.1 5 GHz WLANs
+
+```bash
+conf t
+wlan AUT_B_5G_R0 14 AUT_B_5G_R0
+ no assisted-roaming neighbor-list
+ no bss-transition
+ radio dot11a
+ no security ft adaptive
+ security wpa psk set-key ascii 0 Mehdi-2149
+ no security wpa akm dot1x
+ security wpa akm psk
+ security pmf optional
+ no shutdown
+exit
+
+wlan AUT_B_5G_R1 15 AUT_B_5G_R1
+ radio dot11a
+ no security ft adaptive
+ security wpa psk set-key ascii 0 Mehdi-2149
+ no security wpa akm dot1x
+ security wpa akm psk
+ security pmf optional
+ no shutdown
+exit
+
+wlan AUT_B_5G_R2 16 AUT_B_5G_R2
+ no assisted-roaming neighbor-list
+ no bss-transition
+ radio dot11a
+ security ft
+ security wpa psk set-key ascii 0 Mehdi-2149
+ no security wpa akm dot1x
+ security wpa akm psk
+ security pmf optional
+ no shutdown
+exit
+end
+write memory
+```
+
+### 3.1.2 2.4 GHz WLANs
+
+```bash
+conf t
+wlan AUT_B_2p4G_R0 11 AUT_B_2p4G_R0
+ no assisted-roaming neighbor-list
+ no bss-transition
+ radio dot11g
+ no security ft adaptive
+ security wpa psk set-key ascii 0 Mehdi-2149
+ no security wpa akm dot1x
+ security wpa akm psk
+ security pmf optional
+ no shutdown
+exit
+
+wlan AUT_B_2p4G_R1 12 AUT_B_2p4G_R1
+ radio dot11g
+ no security ft adaptive
+ security wpa psk set-key ascii 0 Mehdi-2149
+ no security wpa akm dot1x
+ security wpa akm psk
+ security pmf optional
+ no shutdown
+exit
+
+wlan AUT_B_2p4G_R2 13 AUT_B_2p4G_R2
+ no assisted-roaming neighbor-list
+ no bss-transition
+ radio dot11g
+ security ft
+ security wpa psk set-key ascii 0 Mehdi-2149
+ no security wpa akm dot1x
+ security wpa akm psk
+ security pmf optional
+ no shutdown
+exit
+end
+write memory
+```
+
+## 3.2 Enable 11k/11v only for R1 (both bands)
+
+We explicitly enabled:
+
+* **Assisted Roaming Neighbor List** (11k assistance)
+* **BSS Transition** (11v)
+
+```bash
+conf t
+wlan AUT_B_2p4G_R1
+ shutdown
+ assisted-roaming neighbor-list
+ bss-transition
+ no shutdown
+exit
+
+wlan AUT_B_5G_R1
+ shutdown
+ assisted-roaming neighbor-list
+ bss-transition
+ no shutdown
+exit
+end
+write memory
+```
+
+---
+
+# 4) Verify WLAN security and roaming features
+
+For each WLAN:
+
+```bash
+show wlan name AUT_B_2p4G_R0
+show wlan name AUT_B_2p4G_R1
+show wlan name AUT_B_2p4G_R2
+show wlan name AUT_B_5G_R0
+show wlan name AUT_B_5G_R1
+show wlan name AUT_B_5G_R2
+```
+
+Expected key points:
+
+* **WPA2 + PSK + AES**
+* **PMF Support: Optional**
+* R0: Assisted roaming disabled; BSS transition disabled; FT support disabled
+* R1: Assisted roaming enabled; BSS transition enabled; FT support disabled
+* R2: FT support enabled (FT/11r), but 11k/11v remain disabled unless intentionally added
+
+Also check summary:
+
+```bash
+show wlan summary
+```
+
+Expected: **6 WLANs UP** (plus possibly “Cisco” default WLAN depending on platform).
+
+---
+
+# 5) RF Profiles for Repeatability (20 MHz + fixed channel lists)
+
+We observed preconfigured RF profiles cannot be edited. Therefore we create **custom RF profiles**.
+
+## 5.1 Create 5 GHz RF profile (20 MHz + non-DFS list)
+
+Profile name:
+
+* `AUTB_RF_5G_20MHz`
+
+Commands:
+
+```bash
+conf t
+ap dot11 5ghz rf-profile AUTB_RF_5G_20MHz
+ channel chan-width 20
+ channel add 36
+ channel add 40
+ channel add 44
+ channel add 48
+ rate RATE_6M mandatory
+ rate RATE_12M mandatory
+ rate RATE_24M mandatory
+ no shutdown
+end
+write memory
+```
+
+Verify:
+
+```bash
+show running-config | section ap\ dot11\ 5ghz\ rf-profile\ AUTB_RF_5G_20MHz
+```
+
+## 5.2 Create 2.4 GHz RF profile (20 MHz + 1/6/11)
+
+Profile name:
+
+* `AUTB_RF_24G_20MHz`
+
+Commands:
+
+```bash
+conf t
+ap dot11 24ghz rf-profile AUTB_RF_24G_20MHz
+ channel add 1
+ channel add 6
+ channel add 11
+ rate RATE_6M supported
+ rate RATE_12M supported
+ rate RATE_24M supported
+ no shutdown
+end
+write memory
+```
+
+Verify:
+
+```bash
+show running-config | section ap\ dot11\ 24ghz\ rf-profile\ AUTB_RF_24G_20MHz
+```
+
+> Note: On our platform the `channel chan-width` command was accepted for 5 GHz, but not for 2.4 GHz in the same syntax (we still enforce 20 MHz at radio level / operationally; verify channel width on the AP slot).
+
+---
+
+# 6) Apply RF profiles via RF Tag (default-rf-tag)
+
+We attach our RF profiles to the RF tag used by the APs (default-rf-tag).
+
+```bash
+conf t
+wireless tag rf default-rf-tag
+ 5ghz-rf-policy AUTB_RF_5G_20MHz
+ 24ghz-rf-policy AUTB_RF_24G_20MHz
+end
+write memory
+```
+
+Verify:
+
+```bash
+show wireless tag rf detailed default-rf-tag
+```
+
+Expected:
+
+* 5ghz RF Policy: `AUTB_RF_5G_20MHz`
+* 2.4ghz RF Policy: `AUTB_RF_24G_20MHz`
+
+---
+
+# 7) Ensure both APs use correct tags (Policy/RF/Site)
+
+For each AP (AP1 and AP2), apply:
+
+* `policy-tag default-policy-tag`
+* `rf-tag default-rf-tag`
+* `site-tag default-site-tag`
+
+This triggers AP rejoin (expected).
+
+```bash
+conf t
+ap <ETHERNET_MAC_OF_AP>
+ rf-tag default-rf-tag
+ policy-tag default-policy-tag
+ site-tag default-site-tag
+end
+write memory
+```
+
+Verify:
+
+```bash
+show ap name <AP_NAME> tag detail
+```
+
+Expected (for both APs):
+
+* Policy Tag: default-policy-tag
+* RF Tag: default-rf-tag
+* Site Tag: default-site-tag
+* RF tag mapping shows our custom policies
+
+---
+
+# 8) Fix channels manually per AP (repeatability)
+
+Even with DCA, for strict reproducibility we lock channels per AP.
+
+**Baseline used:**
+
+* **2.4 GHz:** channel **1**, width **20**
+* **5 GHz:** channel **36**, width **20** (non-DFS, FR compliant)
+
+## 8.1 Set 5 GHz channel on slot 1
+
+```bash
+ap name <AP_NAME> dot11 5ghz slot 1 channel 36
+ap name <AP_NAME> dot11 5ghz slot 1 channel width 20
+```
+
+If you see: “New and Old channel width are same” → it’s already correct.
+
+## 8.2 Set 2.4 GHz channel on slot 0
+
+```bash
+ap name <AP_NAME> dot11 24ghz slot 0 channel 1
+```
+
+(2.4 GHz width is typically 20 by default; verify below.)
+
+Save:
+
+```bash
+write memory
+```
+
+---
+
+# 9) Verify RF state, channels, widths, and assignment mode
+
+For each AP:
+
+## 9.1 Quick channel overview
+
+```bash
+show ap name <AP_NAME> channel
+```
+
+Expected:
+
+* 802.11b/g Current Channel: **1** (Slot 0)
+* 802.11a Current Channel: **36** (Slot 1)
+
+## 9.2 Verify channel assignment is manual (“User”)
+
+```bash
+show ap name <AP_NAME> config slot 0 | inc Current Channel|Channel Width|Channel Assigned By
+show ap name <AP_NAME> config slot 1 | inc Current Channel|Channel Width|Channel Assigned By
+```
+
+Expected:
+
+* Slot 0: Channel 1, Width 20, Assigned By **User**
+* Slot 1: Channel 36, Width 20, Assigned By **User**
+
+## 9.3 Confirm country is FR
+
+```bash
+show ap name <AP_NAME> config slot 0 | inc Country String
+show ap name <AP_NAME> config slot 1 | inc Country String
+```
+
+Expected: `FR`
+
+## 9.4 Auto-RF (sanity — recommended best channel)
+
+```bash
+show ap name <AP_NAME> auto-rf dot11 5ghz | inc Recommended Best Channel|Current Channel Average Energy
+show ap name <AP_NAME> auto-rf dot11 24ghz | inc Recommended Best Channel|Current Channel Average Energy
+```
+
+We observed “Recommended Best Channel” matched our manual choice (36 / 1), which is ideal for repeatability.
+
+---
+
+# 10) Final validation checklist (must pass before testing)
+
+Run and record outputs:
+
+### 10.1 WLAN inventory
+
+```bash
+show wlan summary
+show running-config | sec ^wlan AUT_B_
+```
+
+Expected: all **six** AUT_B_* WLANs exist and are **UP**.
+
+### 10.2 RF profiles + RF tag
+
+```bash
+show running-config | section ap\ dot11\ 5ghz\ rf-profile\ AUTB_RF_5G_20MHz
+show running-config | section ap\ dot11\ 24ghz\ rf-profile\ AUTB_RF_24G_20MHz
+show wireless tag rf detailed default-rf-tag
+```
+
+### 10.3 Per-AP tags
+
+```bash
+show ap name <AP_NAME> tag detail
+```
+
+Expected: both APs bound to the same Policy/RF/Site tags.
+
+### 10.4 Channels and widths
+
+```bash
+show ap name <AP_NAME> channel
+show ap name <AP_NAME> config slot 0 | inc Current Channel|Channel Width|Channel Assigned By
+show ap name <AP_NAME> config slot 1 | inc Current Channel|Channel Width|Channel Assigned By
+```
+
+### 10.5 Power control note
+
+We observed:
+
+* `Tx Power Configuration : Automatic`
+* `Tx Power Assigned By : DTPC`
+
+Record for both slots:
+
+```bash
+show ap name <AP_NAME> config slot 0 | inc Tx Power Assigned By|Tx Power Configuration|Current Tx Power Level
+show ap name <AP_NAME> config slot 1 | inc Tx Power Assigned By|Tx Power Configuration|Current Tx Power Level
+```
+
+> Keep DTPC automatic unless the experiment explicitly requires fixed TX power. If you later freeze power, document it as a new “preset”.
+
+---
+
+# 11) Known benign messages / operational notes
+
+* When you change tags (policy/rf/site), the AP **will disjoin and rejoin**. This is expected.
+* You may see CAPWAP queue/throttling warnings temporarily; they usually clear after the AP finishes applying policies.
+* Preconfigured RF profiles cannot be edited; always create new profiles (as we did).
+
+---
+
+# 12) Snapshot to attach to the project archive
+
+After configuration is complete, capture and store:
+
+1. `show ap summary`
+2. `show wlan summary`
+3. `show running-config | sec ^wlan AUT_B_`
+4. `show wireless tag rf detailed default-rf-tag`
+5. For each AP:
+
+   * `show ap name <AP_NAME> tag detail`
+   * `show ap name <AP_NAME> channel`
+   * `show ap name <AP_NAME> config slot 0 | inc Current Channel|Channel Width|Channel Assigned By|Country String|Tx Power`
+   * `show ap name <AP_NAME> config slot 1 | inc Current Channel|Channel Width|Channel Assigned By|Country String|Tx Power`
+
+Store under:
+`evidence/AUT-B_dual-ap/<date>/configs/`
+
+---
+
+## End State (What “Correct” Looks Like)
+
+* Two C9115AXI-E APs, both **Registered**
+* **6 WLANs**: AUT_B_2p4G_R0/R1/R2 + AUT_B_5G_R0/R1/R2, WPA2-PSK AES, PMF optional
+* R1 has **Neighbor List enabled + BSS Transition enabled**
+* R2 has **FT enabled**
+* RF policies applied:
+
+  * 5 GHz: `AUTB_RF_5G_20MHz` (20 MHz; allowed 36/40/44/48)
+  * 2.4 GHz: `AUTB_RF_24G_20MHz` (allowed 1/6/11)
+* Manual per-AP channels:
+
+  * Slot 0 (2.4): **ch 1**, width 20, Assigned By **User**
+  * Slot 1 (5): **ch 36**, width 20, Assigned By **User**
+* Country string: **FR**
+
