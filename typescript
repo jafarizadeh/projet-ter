@@ -1,0 +1,163 @@
+Script started on 2026-02-26 00:18:08+01:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="80" LINES="24"]
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter]1;~/projet-ter]7;file://lord/home/lord/projet-ter\[0m[27m[24m[J[01;32m➜  [36mprojet-ter[00m [K[?1h=[?2004h[0m[27m[24m[J[01;32m➜  [36mprojet-ter[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K../.  ccd scripts[1m/[0m[0m [?1l>[?2004l
+]2;cd scripts]1;cd[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts]1;..t-ter/scripts]7;file://lord/home/lord/projet-ter/scripts\[0m[27m[24m[J[01;32m➜  [36mscripts[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h../rur n_ch      .  ccd dual_ap[1m/[0m[0m [?1l>[?2004l
+]2;cd dual_ap]1;cd[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;32m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h,,.r ,  ../run_checklist.sh[1m [0m[0m [?1l>[?2004l
+]2;./run_checklist.sh]1;./run_checklist.shERROR: --band is required and must be 2p4g|5g (e.g. 2p4G, 5G)
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;31m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h./run_checklist.sh --check[?1l>[?2004l
+]2;./run_checklist.sh --check]1;./run_checklist.shChecklist status
+Project root : /home/lord/projet-ter
+DB file      : /home/lord/projet-ter/data/meta/run_checklist.csv
+
+Total combos : 54
+Done         : 0
+Remaining    : 54
+
+Done matrix (✓ = recorded)
+Band   Position  Pre  Profiles
+----   --------  ---  --------
+2p4g   ap1_near  C0   R0. R1. R2.
+2p4g   ap1_near  C1   R0. R1. R2.
+2p4g   ap1_near  C2   R0. R1. R2.
+2p4g   overlap   C0   R0. R1. R2.
+2p4g   overlap   C1   R0. R1. R2.
+2p4g   overlap   C2   R0. R1. R2.
+2p4g   ap2_near  C0   R0. R1. R2.
+2p4g   ap2_near  C1   R0. R1. R2.
+2p4g   ap2_near  C2   R0. R1. R2.
+5g     ap1_near  C0   R0. R1. R2.
+5g     ap1_near  C1   R0. R1. R2.
+5g     ap1_near  C2   R0. R1. R2.
+5g     overlap   C0   R0. R1. R2.
+5g     overlap   C1   R0. R1. R2.
+5g     overlap   C2   R0. R1. R2.
+5g     ap2_near  C0   R0. R1. R2.
+5g     ap2_near  C1   R0. R1. R2.
+5g     ap2_near  C2   R0. R1. R2.
+
+Remaining list (band position preset profile):
+  2p4g  ap1_near  C0  R0
+  2p4g  ap1_near  C0  R1
+  2p4g  ap1_near  C0  R2
+  2p4g  ap1_near  C1  R0
+  2p4g  ap1_near  C1  R1
+  2p4g  ap1_near  C1  R2
+  2p4g  ap1_near  C2  R0
+  2p4g  ap1_near  C2  R1
+  2p4g  ap1_near  C2  R2
+  2p4g  overlap   C0  R0
+  2p4g  overlap   C0  R1
+  2p4g  overlap   C0  R2
+  2p4g  overlap   C1  R0
+  2p4g  overlap   C1  R1
+  2p4g  overlap   C1  R2
+  2p4g  overlap   C2  R0
+  2p4g  overlap   C2  R1
+  2p4g  overlap   C2  R2
+  2p4g  ap2_near  C0  R0
+  2p4g  ap2_near  C0  R1
+  2p4g  ap2_near  C0  R2
+  2p4g  ap2_near  C1  R0
+  2p4g  ap2_near  C1  R1
+  2p4g  ap2_near  C1  R2
+  2p4g  ap2_near  C2  R0
+  2p4g  ap2_near  C2  R1
+  2p4g  ap2_near  C2  R2
+  5g    ap1_near  C0  R0
+  5g    ap1_near  C0  R1
+  5g    ap1_near  C0  R2
+  5g    ap1_near  C1  R0
+  5g    ap1_near  C1  R1
+  5g    ap1_near  C1  R2
+  5g    ap1_near  C2  R0
+  5g    ap1_near  C2  R1
+  5g    ap1_near  C2  R2
+  5g    overlap   C0  R0
+  5g    overlap   C0  R1
+  5g    overlap   C0  R2
+  5g    overlap   C1  R0
+  5g    overlap   C1  R1
+  5g    overlap   C1  R2
+  5g    overlap   C2  R0
+  5g    overlap   C2  R1
+  5g    overlap   C2  R2
+  5g    ap2_near  C0  R0
+  5g    ap2_near  C0  R1
+  5g    ap2_near  C0  R2
+  5g    ap2_near  C1  R0
+  5g    ap2_near  C1  R1
+  5g    ap2_near  C1  R2
+  5g    ap2_near  C2  R0
+  5g    ap2_near  C2  R1
+  5g    ap2_near  C2  R2
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;32m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h[?1l>[?2004l
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;32m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h[?1l>[?2004l
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;32m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h[?1l>[?2004l
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;32m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h./run_checklist.sh --check[?1l>[?2004l
+]2;./run_checklist.sh --check]1;./run_checklist.sh2p4g   ap1_near  C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap1_near  C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap1_near  C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   overlap   C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   overlap   C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   overlap   C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap2_near  C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap2_near  C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap2_near  C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap1_near  C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap1_near  C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap1_near  C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     overlap   C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     overlap   C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     overlap   C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap2_near  C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap2_near  C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap2_near  C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;32m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h[7m./scripts/dual_ap/run_checklist.sh --preset C0 --profile[7m [7mR0 --position overlap --band 2p4G[27m[K[A[10D[27m.[27m/[27ms[27mc[27mr[27mi[27mp[27mt[27ms[27m/[27md[27mu[27ma[27ml[27m_[27ma[27mp[27m/[27mr[27mu[27mn[27m_[27mc[27mh[27me[27mc[27mk[27ml[27mi[27ms[27mt[27m.[27ms[27mh[27m [27m-[27m-[27mp[27mr[27me[27ms[27me[27mt[27m [27mC[27m0[27m [27m-[27m-[27mp[27mr[27mo[27mf[27mi[27ml[27me [27mR[27m0[27m [27m-[27m-[27mp[27mo[27ms[27mi[27mt[27mi[27mo[27mn[27m [27mo[27mv[27me[27mr[27ml[27ma[27mp[27m [27m-[27m-[27mb[27ma[27mn[27md[27m [27m2[27mp[27m4[27mG[12C[A[79C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1B[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[P[12C [13D[P[12C [13D[P[12C [13D[P[12C [13D[P[12C [13D[P[12C [13D[P[12C [13Dش --band 2p4G[12Dح --band 2p4G[12D[P[12C [13D[P[12C [13D[1C --band 2p4G[12Dش --band 2p4G[12Dح --band 2p4G[12D[P[12C [13D[P[12C [13D-[P[10C [13D[1C --band 2p4G[12Dش --band 2p4G[12D[P[12C [13D-[P[10C [13Da --band 2p4G[12D[P[12C [13D- --band 2p4G[12D- --band 2p4G[12Da --band 2p4G[12Dp --band 2p4G[12D[P[12C [13D[P[12C [13D[P[12C [13D[P[12C [13Da --band 2p4G[12Dp --band 2p4G[12D_ --band 2p4G[12Dn --band 2p4G[12De --band 2p4G[12D[P[12C [13D[P[12C [13D[P[12C [13D1 --band 2p4G[12D_ --band 2p4G[12Dn --band 2p4G[12De --band 2p4G[12Dr --band 2p4G[12D[P[12C [13Da --band 2p4G[12Dr --band 2p4G[12D[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C[1C         -band 5g[?1l>[?2004l
+]2;./scripts/dual_ap/run_checklist.sh --preset C0 --profile R0 --position  --ban]1;./scripts/dual_ap/run_checklist.shzsh: no such file or directory: ./scripts/dual_ap/run_checklist.sh
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;31m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h./scripts/dual_ap/run_checklist.sh --preset C0 --profile R0 --position ap1_near --band 5g[K[A[79C[P[38C R[P[31C [A[8C[P[39CR0[P[30C [A[8C[P[40C0 -[P[28C [A[8C[P[41C -[P[28C [A[8C[P[42C--[P[27C [A[8C[P[43C-p[P[26C [A[8C[P[44Cpo[P[25C [A[8C[P[45Cos[P[24C [A[8C[P[46Csi[P[23C [A[8C[P[47Cit[P[22C [A[8C[P[48Cti[P[21C [A[8C[P[49Cio[P[20C [A[8C[P[50Con[P[19C [A[8C[P[50Cn [P[18C [A[8C[P[52C a[P[17C [A[8C[P[53Cap[P[16C [A[8C[?1l>[?2004l[1B
+]2;./run_checklist.sh --preset C0 --profile R0 --position ap1_near --band 5g]1;./run_checklist.shRecorded: band=5g position=ap1_near preset=C0 profile=R0
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;32m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h./run_checklist.sh --preset C0 --profile R0 --position ap1_near --band 5g[K[A[9Cscripts/dual_ap/run_checklist.sh --preset C0 --profile R0 --position ap1_near --band 5g[A[16P[19Ccheck[K[1B[K[A[50C[?1l>[?2004l[1B]2;./run_checklist.sh --check]1;./run_checklist.sh2p4g   ap1_near  C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap1_near  C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap1_near  C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   overlap   C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   overlap   C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   overlap   C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap2_near  C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap2_near  C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap2_near  C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap1_near  C0   [32mR0✓[0m [31mR1.[0m [31mR2.[0m 
+5g     ap1_near  C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap1_near  C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     overlap   C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     overlap   C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     overlap   C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap2_near  C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap2_near  C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap2_near  C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;32m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h./run_checklist.sh --check[1C[?2004l
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;31m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h./run_checklist.sh --checkpreset C0 --profile R0 --position ap1_near --band 5g[K[A[79C[1C[P[13Cp1[P[15C [A[49C1 --position ap1_near --band 5g[A[50C[?1l>[?2004l[1B
+]2;./run_checklist.sh --preset C0 --profile R1 --position ap1_near --band 5g]1;./run_checklist.shRecorded: band=5g position=ap1_near preset=C0 profile=R1
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;32m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h./run_checklist.sh --preset C0 --profile R1 --position ap1_near --band 5g[K[A[28Ccheck[K[1B[K[A[50C[?1l>[?2004l[1B]2;./run_checklist.sh --check]1;./run_checklist.sh2p4g   ap1_near  C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap1_near  C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap1_near  C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   overlap   C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   overlap   C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   overlap   C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap2_near  C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap2_near  C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap2_near  C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap1_near  C0   [32mR0✓[0m [32mR1✓[0m [31mR2.[0m 
+5g     ap1_near  C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap1_near  C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     overlap   C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     overlap   C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     overlap   C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap2_near  C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap2_near  C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+5g     ap2_near  C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;32m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h./run_checklist.sh --checkpreset C0 --profile R1 --position ap1_near --band 5g[K[A[79C[P[13Cp1[P[15C [A[49C2 --position ap1_near --band 5g[A[50C[?1l>[?2004l[1B
+]2;./run_checklist.sh --preset C0 --profile R2 --position ap1_near --band 5g]1;./run_checklist.shRecorded: band=5g position=ap1_near preset=C0 profile=R2
+[1m[7m%[27m[1m[0m                                                                                ]2;lord@lord:~/projet-ter/scripts/dual_ap]1;..ripts/dual_ap]7;file://lord/home/lord/projet-ter/scripts/dual_ap\[0m[27m[24m[J[01;32m➜  [36mdual_ap[00m [01;34mgit:([31mmain[34m) [33m✗[00m [K[?1h=[?2004h./run_checklist.sh --preset C0 --profile R2 --position ap1_near --band 5g[K[A[28Ccheck[K[1B[K[A[50C[?1l>[?2004l[1B]2;./run_checklist.sh --check]1;./run_checklist.sh2p4g   ap1_near  C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap1_near  C1   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   ap1_near  C2   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   overlap   C0   [31mR0.[0m [31mR1.[0m [31mR2.[0m 
+2p4g   overlap   C1   [31mR0.[0m [31mR1.
