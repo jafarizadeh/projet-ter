@@ -3,10 +3,85 @@ set -euo pipefail
 
 # ============================================================
 # baseline_dual_ap.sh — Dual-AP Baseline (T1–T5-equivalent) — raw acquisition
-# AUT-B / Dual-AP (Cisco C9115AXI-E x2) — Chapter 9
+# AUT-B / Dual-AP testbed (2× Cisco C9115AXI-E) — Chapter 9
 #
-# Output:
-#   $PROJ_ROOT/data/raw/<scenario>/baseline/<campaign>/<band>/<position>/<run_id>/
+# Purpose (Thesis)
+#   Short-run baseline campaign for each (band × position × preset × profile) condition.
+#   The script performs a compact, repeatable measurement sequence to characterize:
+#     - TCP downlink/uplink throughput (iperf3)
+#     - Baseline RTT to the server (ping)
+#     - RTT under sustained load (ping under-load) while a load stream is active
+#     - Optional UDP capacity sweep across multiple offered rates (iperf3 -u)
+#     - Association identity and continuity (SSID/BSSID, AP1/AP2 mapping)
+#
+# Measurement sequence (per RUN)
+#   Preflight / identity:
+#     - Verify association on IFACE (SSID, optional BSSID lock)
+#     - Capture iw link + station dump before and after the run
+#     - Start a BSSID/PHY timeline sampler (CSV) during the run
+#   Core tests:
+#     [T4] ping baseline to SERVER_IP (RTT without throughput load)
+#     [T2] iperf3 TCP DL (reverse, server->client) then TCP UL (client->server)
+#     [T5] under-load phase:
+#          - Start a load stream to SERVER_IP (TCP or UDP, configurable)
+#          - Concurrently ping AP_IP (and optionally SERVER_IP) during the load window
+#     [UDP sweep] optional:
+#          - iperf3 UDP at multiple offered rates (default: 50M,100M,200M,300M,400M)
+#          - Direction selectable (UL default; DL via -R)
+#
+# Inputs / parameters (precedence)
+#   - Recommended: provide --env-file (or --env) for stable lab defaults.
+#   - Resolution / precedence: CLI flags > values in env-file > script defaults.
+#
+# Key CLI inputs
+#   Labels / test matrix:
+#     --scenario <id>   --campaign <id>   --band <2p4g|5g|6g>
+#     --position <ap1_near|overlap|ap2_near>   --preset <C0|C1|C2>   --profile <R0|R1|R2>
+#   Wi-Fi / endpoints:
+#     --ssid <SSID>   --bssid-lock <BSSID>   --iface <iface>
+#     --ap-ip <ip>    --server-ip <ip>       --iperf-port <port>
+#   Repetition:
+#     --runs <N>
+#   TCP tests:
+#     --dur-tcp <sec>  --parallel <N>
+#   Under-load phase:
+#     --load-mode <tcp|udp>   --load-udp-rate <rate>
+#     --ping-load-seconds <sec>   --ping-load-interval <sec>   --ping-load-to-server <0|1>
+#   Ping baseline:
+#     --ping-baseline-count <N>   --ping-baseline-interval <sec>   --ping-echo-timeout <sec>
+#   UDP sweep:
+#     --enable-udp-sweep <0|1>   --udp-rates-csv <csv>   --udp-sweep-seconds <sec>   --udp-dir <ul|dl>
+#   Controls:
+#     --err-mode <WARN|FAIL>   --dry-run <0|1>
+#   AP mapping:
+#     --ap1-bssids-csv <csv>   --ap2-bssids-csv <csv>
+#
+# Outputs (artifact layout)
+#   Base directory:
+#     $PROJ_ROOT/data/raw/<scenario>/baseline/<campaign>/<band>/<position>/<RUN_ID>/
+#   Each RUN directory includes, among others:
+#     00_console.log              (captured stdout/stderr of the run)
+#     00_meta.txt                 (resolved parameters)
+#     01_versions.txt             (tool versions)
+#     02_iw_reg_get.txt           (regulatory info)
+#     03_link_before.txt / 10_link_after.txt
+#     04_station_before.txt / 11_station_after.txt
+#     04b_bssid_timeline.csv      (association/timeline sampler)
+#     04c_ap_mapping.txt          (AP1/AP2 mapping based on BSSID lists)
+#     05_ping_baseline_to_server.txt
+#     06_iperf3_tcp_DL.json (+ err)
+#     07_iperf3_tcp_UL.json (+ err)
+#     08_iperf3_under_load.json (+ err)
+#     09_ping_under_load_to_AP.txt
+#     09b_ping_under_load_to_server.txt (optional)
+#     12_udp_<rate>.json (+ err)  (optional sweep artifacts)
+#     13_validity_flags.txt       (run validity + missing/empty checks)
+#     14_connected_ap_post.txt
+#
+# Notes
+#   - This script does NOT configure APs; SSIDs/presets/profiles must already be applied.
+#   - Ping intervals <0.2s may be clamped to 0.2s when not running as root (Linux ping).
+#
 # ============================================================
 
 die(){ echo "ERROR: $*" >&2; exit 2; }
