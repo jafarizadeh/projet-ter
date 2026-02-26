@@ -1,0 +1,1 @@
+run_id	band	position	preset	profile	run_valid_flag	status	fail_reasons	missing_files	iperf_dl_ok	iperf_ul_ok	iperf_under_ok	dl_mbps	ul_mbps	under_mbps	ping_base_loss_pct	ping_load_ap_loss_pct	ping_load_srv_loss_pct	timeline_rows	timeline_notconn_pct	timeline_bssid_changes	connected_ap_pre	connected_ap_post	expected_ap_from_position	ap_pos_match	udp_sweep_json_count
