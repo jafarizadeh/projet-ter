@@ -89,7 +89,7 @@ warn(){ echo "WARN:  $*" >&2; }
 need_cmd(){ command -v "$1" >/dev/null 2>&1 || die "Missing required command: $1"; }
 
 iso_utc(){ date -u --iso-8601=seconds 2>/dev/null || date -u +"%Y-%m-%dT%H:%M:%SZ"; }
-ts_utc(){ date -u +"%Y%m%dT%H%M%SZ"; }
+ts_utc(){ date +"%Y%m%dT%H%M%S"; }
 
 cli_info(){ echo "== $* =="; }
 cli_kv(){ printf "%-22s : %s\n" "$1" "$2"; }
@@ -677,6 +677,19 @@ for r in $(seq 1 "$RUNS"); do
   else
     LOAD_JSON="$RUN_DIR/08_iperf3_under_load.json"
     LOAD_ERR="$RUN_DIR/08_iperf3_under_load_err.txt"
+
+    # --- CLI: announce all concurrent traffic in under-load phase ---
+    if [[ "$LOAD_MODE" == "udp" ]]; then
+      echo "-- [T5] under-load: iperf3 UDP (UL) rate=$LOAD_UDP_RATE (t=${PING_LOAD_SECONDS}s)"
+    else
+      echo "-- [T5] under-load: iperf3 TCP (UL) P=$PARALLEL (t=${PING_LOAD_SECONDS}s)"
+    fi
+    echo "-- [T5] ping under-load: AP     (w=${PING_LOAD_SECONDS}s i=${PING_LOAD_INTERVAL_EFFECTIVE}s)"
+    if [[ "$PING_LOAD_TO_SERVER" == "1" ]]; then
+      echo "-- [T5] ping under-load: SERVER (w=${PING_LOAD_SECONDS}s i=${PING_LOAD_INTERVAL_EFFECTIVE}s)"
+    else
+      echo "-- [T5] ping under-load: SERVER disabled (PING_LOAD_TO_SERVER=0)"
+    fi
 
     (
       if [[ "$LOAD_MODE" == "udp" ]]; then
