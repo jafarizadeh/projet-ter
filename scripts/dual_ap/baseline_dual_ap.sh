@@ -517,7 +517,7 @@ mapfile -t AP1_BSSID_LIST < <(csv_to_array_lower "$AP1_BSSIDS_CSV" || true)
 mapfile -t AP2_BSSID_LIST < <(csv_to_array_lower "$AP2_BSSIDS_CSV" || true)
 
 # Output base
-OUT_BASE="$PROJ_ROOT/data/raw/$SCENARIO/baseline/$CAMPAIGN/$BAND/$POSITION"
+OUT_BASE="$PROJ_ROOT/data/raw/$SCENARIO/baseline/$CAMPAIGN/$BAND/$POSITION/$PRESET"
 mkdir -p "$OUT_BASE"
 
 cli_info "baseline_dual_ap starting"

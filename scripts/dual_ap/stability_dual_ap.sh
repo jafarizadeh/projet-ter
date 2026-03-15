@@ -128,6 +128,7 @@ DEFAULT_CHECK_SSID_EVERY_CHUNKS="1"
 
 DEFAULT_ERR_MODE="WARN"         # WARN|FAIL
 DEFAULT_DRY_RUN="0"
+DEFAULT_RUNS="1"
 
 # Env locations
 PROJ_ROOT="${PROJ_ROOT:-$PROJ_ROOT_DEFAULT}"
@@ -178,6 +179,8 @@ AP2_BSSIDS_CSV="${AP2_BSSIDS_CSV:-${AP2_BSSIDS_CSV_DEFAULT:-}}"
 
 ERR_MODE="${ERR_MODE:-$DEFAULT_ERR_MODE}"
 DRY_RUN="${DRY_RUN:-$DEFAULT_DRY_RUN}"
+RUNS="${RUNS:-$DEFAULT_RUNS}"
+
 
 usage(){
   cat <<EOF
@@ -208,6 +211,7 @@ Duration:
   --total-seconds <sec>      default: $DEFAULT_TOTAL_SECONDS
   --chunk-seconds <sec>      default: $DEFAULT_CHUNK_SECONDS
   --gap-seconds <sec>        default: $DEFAULT_GAP_SECONDS
+  --runs <N>                 default: $DEFAULT_RUNS
 
 Mode:
   --mode <tcp|udp>           default: $DEFAULT_MODE
@@ -436,14 +440,14 @@ print_run_banner(){
   echo "Env file     : $ENV_FILE"
   echo "Campaign     : $CAMPAIGN"
   echo "Labels       : band=$BAND position=$POSITION preset=$PRESET profile=$PROFILE"
-  echo "Wi-Fi        : iface=$IFACE ssid=$SSID bssid_lock=${BSSID_LOCK:-<none>}"
+  echo "Wi-Fi        : iface=$IFACE ssid=$SSID"
   echo "Endpoints    : AP_IP=$AP_IP  SERVER_IP=$SERVER_IP  IPERF_PORT=$IPERF_PORT"
   echo "Timing       : total=$(sec_to_hms "$TOTAL_SECONDS") chunk=${CHUNK_SECONDS}s gap=${GAP_SECONDS}s"
   echo "Mode         : $MODE  parallel=$PARALLEL  udp_rate=$UDP_RATE"
   echo "Pings        : bg_i=${PING_BG_INTERVAL_EFFECTIVE}s echo_to=${PING_ECHO_TIMEOUT}s load_i=${PING_LOAD_INTERVAL_EFFECTIVE}s to_ap=$PING_TO_AP_DURING_CHUNK to_srv=$PING_LOAD_TO_SERVER"
   echo "Checks       : snapshot_every=$SNAPSHOT_EVERY_CHUNKS  check_ssid_every=$CHECK_SSID_EVERY_CHUNKS"
   echo "Behavior     : err_mode=$ERR_MODE dry_run=$DRY_RUN"
-  echo "Connected    : bssid_pre=$CUR_BSSID ap_pre=$CUR_AP freq_mhz_pre=$CUR_FREQ"
+  echo "Connected    : bssid_pre=$CUR_BSSID freq_mhz_pre=$CUR_FREQ"
   echo
 }
 
@@ -453,10 +457,14 @@ chunk_start_line(){
 }
 
 chunk_result_line(){
-  local chunk="$1" valid="$2" reasons="$3" roam_note="$4" iperf_s="$5" ping_ap_s="$6" ping_srv_s="$7" bssid_after="$8" ap_after="$9"
+  local chunk="$1" valid="$2" reasons="$3" roam_note="$4" iperf_s="$5" ping_ap_s="$6" ping_srv_s="$7" bssid_after="$8"
   local status="OK"
   [[ "$valid" == "1" ]] || status="BAD"
-  echo "[$chunk] RESULT status=$status valid=$valid reasons=$reasons  $iperf_s  ap_ping=[$ping_ap_s] srv_ping=[$ping_srv_s]  bssid_after=${bssid_after:-none} ap_after=$ap_after $roam_note"
+
+  local roam_flag="NO"
+  [[ -n "${roam_note:-}" ]] && roam_flag="YES"
+
+  echo "[$chunk] RESULT status=$status valid=$valid reasons=$reasons  $iperf_s  ap_ping=[$ping_ap_s] srv_ping=[$ping_srv_s]  bssid_after=${bssid_after:-none}  roam=$roam_flag ${roam_note:-}"
 }
 
 # -----------------------------
@@ -502,6 +510,7 @@ CLI_AP2_BSSIDS_SET=0
 
 CLI_ERR_MODE_SET=0
 CLI_DRY_RUN_SET=0
+CLI_RUNS_SET=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -546,6 +555,7 @@ while [[ $# -gt 0 ]]; do
     --ap2-bssids-csv) AP2_BSSIDS_CSV="$2"; CLI_AP2_BSSIDS_SET=1; shift 2;;
 
     --err-mode) ERR_MODE="$2"; CLI_ERR_MODE_SET=1; shift 2;;
+    --runs) RUNS="$2"; CLI_RUNS_SET=1; shift 2;;
     --dry-run) DRY_RUN="$2"; CLI_DRY_RUN_SET=1; shift 2;;
 
     -h|--help) usage; exit 0;;
@@ -567,9 +577,19 @@ fi
 
 # Source env-file (exports)
 # shellcheck disable=SC1090
+
+# --- preserve CLI overrides before sourcing env-file (so CLI wins) ---
+CLI_SSID_VAL="${SSID:-}"
+CLI_BSSID_LOCK_VAL="${BSSID_LOCK:-}"
+CLI_IFACE_VAL="${IFACE:-}"
+CLI_AP_IP_VAL="${AP_IP:-}"
+CLI_SERVER_IP_VAL="${SERVER_IP:-}"
+CLI_IPERF_PORT_VAL="${IPERF_PORT:-}"
+CLI_RUNS_VAL="${RUNS:-}"
+
 set -a; source "$ENV_FILE"; set +a
 
-# Defaults if still empty
+# Defaults if still empty (env-file > defaults)
 : "${SCENARIO:=$DEFAULT_SCENARIO}"
 : "${CAMPAIGN:=$DEFAULT_CAMPAIGN}"
 : "${BAND:=$DEFAULT_BAND}"
@@ -604,6 +624,16 @@ set -a; source "$ENV_FILE"; set +a
 
 : "${ERR_MODE:=$DEFAULT_ERR_MODE}"
 : "${DRY_RUN:=$DEFAULT_DRY_RUN}"
+: "${RUNS:=$DEFAULT_RUNS}"
+
+# --- re-apply CLI overrides AFTER env + defaults (CLI > env-file > defaults) ---
+[[ "${CLI_SSID_SET:-0}" -eq 1 ]] && SSID="$CLI_SSID_VAL"
+[[ "${CLI_BSSID_LOCK_SET:-0}" -eq 1 ]] && BSSID_LOCK="$CLI_BSSID_LOCK_VAL"
+[[ "${CLI_IFACE_SET:-0}" -eq 1 ]] && IFACE="$CLI_IFACE_VAL"
+[[ "${CLI_AP_IP_SET:-0}" -eq 1 ]] && AP_IP="$CLI_AP_IP_VAL"
+[[ "${CLI_SERVER_IP_SET:-0}" -eq 1 ]] && SERVER_IP="$CLI_SERVER_IP_VAL"
+[[ "${CLI_IPERF_PORT_SET:-0}" -eq 1 ]] && IPERF_PORT="$CLI_IPERF_PORT_VAL"
+[[ "${CLI_RUNS_SET:-0}" -eq 1 ]] && RUNS="$CLI_RUNS_VAL"
 
 # Apply CLI overrides only when explicitly set
 [[ "$CLI_CAMPAIGN_SET" -eq 1 ]] && : "${CAMPAIGN:?}"
@@ -669,6 +699,8 @@ is_uint "$TOTAL_SECONDS" || die "--total-seconds must be an integer"
 is_uint "$CHUNK_SECONDS" || die "--chunk-seconds must be an integer"
 is_uint "$GAP_SECONDS" || die "--gap-seconds must be an integer"
 is_uint "$IPERF_PORT" || die "--iperf-port must be an integer"
+is_uint "$RUNS" || die "--runs must be an integer"
+[[ "$RUNS" -ge 1 ]] || die "--runs must be >= 1"
 
 if [[ "$MODE" == "tcp" ]]; then
   is_uint "$PARALLEL" || die "--parallel must be an integer"
@@ -686,11 +718,13 @@ PING_BG_INTERVAL_EFFECTIVE="$(clamp_ping_interval "$PING_BG_INTERVAL")"
 mapfile -t AP1_BSSID_LIST < <(csv_to_array_lower "$AP1_BSSIDS_CSV" || true)
 mapfile -t AP2_BSSID_LIST < <(csv_to_array_lower "$AP2_BSSIDS_CSV" || true)
 
+
+for RUN_NO in $(seq 1 "$RUNS"); do
 # -----------------------------
 # Output dirs (canonical)
 # -----------------------------
 BASE_OUT="$PROJ_ROOT/data/raw/dual-ap/stability/$CAMPAIGN/$BAND/$POSITION"
-RUN_ID="${CAMPAIGN}_${BAND}_${POSITION}_${PRESET}_${PROFILE}_${TAG}_$(ts_utc)"
+RUN_ID="${CAMPAIGN}_${BAND}_${POSITION}_${PRESET}_${PROFILE}_${TAG}_run${RUN_NO}_$(ts_utc)"
 RUN_DIR="$BASE_OUT/$RUN_ID"
 TS_DIR="$RUN_DIR/timeseries"
 CH_DIR="$TS_DIR/chunks"
@@ -718,9 +752,9 @@ cleanup(){
   if [[ -n "${EVENT_LOG:-}" && -f "$EVENT_LOG" && $rc -ne 0 ]]; then
     echo -e "$(iso_utc)\tabort\trc=$rc" >> "$EVENT_LOG" 2>/dev/null || true
   fi
-  exit $rc
+  return $rc
 }
-trap cleanup INT TERM
+trap 'cleanup' EXIT INT TERM
 
 # -----------------------------
 # Sanity check connection
@@ -874,7 +908,6 @@ qc_chunk(){
 # CLI banner
 # -----------------------------
 print_run_banner
-
 # -----------------------------
 # Chunk loop
 # -----------------------------
@@ -910,7 +943,6 @@ while true; do
     cur="$(iw dev "$IFACE" link 2>/dev/null || true)"
     ssid_now="$(extract_ssid_from_iwlink <<<"$cur" || true)"
     bssid_now="$(extract_bssid_from_iwlink <<<"$cur" || true)"
-    ap_now="$(map_bssid_to_ap "$bssid_now")"
 
     if [[ -z "${ssid_now:-}" ]]; then
       log_event "disconnect" "iw_link_empty"
@@ -935,21 +967,29 @@ while true; do
   iperf_pid=""
   ping_ap_pid=""
   ping_srv_pid=""
+
+  # Adjust last chunk duration if remaining < CHUNK_SECONDS
+  chunk_t="$CHUNK_SECONDS"
+  if [[ "$remaining" -lt "$CHUNK_SECONDS" ]]; then
+    chunk_t="$remaining"
+    [[ "$chunk_t" -lt 1 ]] && break
+  fi
+
   # ---- Baseline-like CLI: show what traffic runs in this chunk ----
   if [[ "$MODE" == "tcp" ]]; then
-    echo "-- [CHUNK] iperf3 TCP UL (t=${CHUNK_SECONDS}s P=$PARALLEL)"
+    echo "-- [CHUNK] iperf3 TCP UL (t=${chunk_t}s P=$PARALLEL)"
   else
-    echo "-- [CHUNK] iperf3 UDP UL (client->server) (t=${CHUNK_SECONDS}s rate=$UDP_RATE)"
+    echo "-- [CHUNK] iperf3 UDP UL (client->server) (t=${chunk_t}s rate=$UDP_RATE)"
   fi
 
   if [[ "$PING_TO_AP_DURING_CHUNK" == "1" ]]; then
-    echo "-- [CHUNK] ping(AP)  under-load (w=${CHUNK_SECONDS}s i=${PING_LOAD_INTERVAL_EFFECTIVE}s)"
+    echo "-- [CHUNK] ping(AP)  under-load (w=${chunk_t}s i=${PING_LOAD_INTERVAL_EFFECTIVE}s)"
   else
     echo "-- [CHUNK] ping under-load to AP     : disabled (PING_TO_AP_DURING_CHUNK=0)"
   fi
 
   if [[ "$PING_LOAD_TO_SERVER" == "1" ]]; then
-    echo "-- [CHUNK] ping(SRV) under-load (w=${CHUNK_SECONDS}s i=${PING_LOAD_INTERVAL_EFFECTIVE}s)"
+    echo "-- [CHUNK] ping(SRV) under-load (w=${chunk_t}s i=${PING_LOAD_INTERVAL_EFFECTIVE}s)"
   else
     echo "-- [CHUNK] ping under-load to SERVER : disabled (PING_LOAD_TO_SERVER=0)"
   fi
@@ -965,18 +1005,18 @@ while true; do
     (
       if command -v timeout >/dev/null 2>&1; then
         if [[ "$MODE" == "tcp" ]]; then
-          timeout $((CHUNK_SECONDS + 10)) iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$CHUNK_SECONDS" -P "$PARALLEL" --json \
+          timeout $((chunk_t + 10)) iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$chunk_t" -P "$PARALLEL" --json \
             > "$cdir/iperf.json" 2> "$cdir/iperf_err.txt" || true
         else
-          timeout $((CHUNK_SECONDS + 10)) iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$UDP_RATE" -t "$CHUNK_SECONDS" --json \
+          timeout $((chunk_t + 10)) iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$UDP_RATE" -t "$chunk_t" --json \
             > "$cdir/iperf.json" 2> "$cdir/iperf_err.txt" || true
         fi
       else
         if [[ "$MODE" == "tcp" ]]; then
-          iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$CHUNK_SECONDS" -P "$PARALLEL" --json \
+          iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -t "$chunk_t" -P "$PARALLEL" --json \
             > "$cdir/iperf.json" 2> "$cdir/iperf_err.txt" || true
         else
-          iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$UDP_RATE" -t "$CHUNK_SECONDS" --json \
+          iperf3 -c "$SERVER_IP" -p "$IPERF_PORT" -u -b "$UDP_RATE" -t "$chunk_t" --json \
             > "$cdir/iperf.json" 2> "$cdir/iperf_err.txt" || true
         fi
       fi
@@ -987,10 +1027,10 @@ while true; do
     if [[ "$PING_TO_AP_DURING_CHUNK" == "1" ]]; then
       (
         if command -v timeout >/dev/null 2>&1; then
-          timeout $((CHUNK_SECONDS + 10)) ping -D -i "$PING_LOAD_INTERVAL_EFFECTIVE" -W "$PING_ECHO_TIMEOUT" -w "$CHUNK_SECONDS" "$AP_IP" \
+          timeout $((chunk_t + 10)) ping -D -i "$PING_LOAD_INTERVAL_EFFECTIVE" -W "$PING_ECHO_TIMEOUT" -w "$chunk_t" "$AP_IP" \
             > "$cdir/ping_under_load_to_AP.txt" 2>&1 || true
         else
-          ping -D -i "$PING_LOAD_INTERVAL_EFFECTIVE" -W "$PING_ECHO_TIMEOUT" -w "$CHUNK_SECONDS" "$AP_IP" \
+          ping -D -i "$PING_LOAD_INTERVAL_EFFECTIVE" -W "$PING_ECHO_TIMEOUT" -w "$chunk_t" "$AP_IP" \
             > "$cdir/ping_under_load_to_AP.txt" 2>&1 || true
         fi
       ) &
@@ -1001,10 +1041,10 @@ while true; do
     if [[ "$PING_LOAD_TO_SERVER" == "1" ]]; then
       (
         if command -v timeout >/dev/null 2>&1; then
-          timeout $((CHUNK_SECONDS + 10)) ping -D -i "$PING_LOAD_INTERVAL_EFFECTIVE" -W "$PING_ECHO_TIMEOUT" -w "$CHUNK_SECONDS" "$SERVER_IP" \
+          timeout $((chunk_t + 10)) ping -D -i "$PING_LOAD_INTERVAL_EFFECTIVE" -W "$PING_ECHO_TIMEOUT" -w "$chunk_t" "$SERVER_IP" \
             > "$cdir/ping_under_load_to_server.txt" 2>&1 || true
         else
-          ping -D -i "$PING_LOAD_INTERVAL_EFFECTIVE" -W "$PING_ECHO_TIMEOUT" -w "$CHUNK_SECONDS" "$SERVER_IP" \
+          ping -D -i "$PING_LOAD_INTERVAL_EFFECTIVE" -W "$PING_ECHO_TIMEOUT" -w "$chunk_t" "$SERVER_IP" \
             > "$cdir/ping_under_load_to_server.txt" 2>&1 || true
         fi
       ) &
@@ -1025,11 +1065,9 @@ while true; do
   # Record AP mapping after chunk
   cur2="$(iw dev "$IFACE" link 2>/dev/null || true)"
   b2="$(extract_bssid_from_iwlink <<<"$cur2" || true)"
-  a2="$(map_bssid_to_ap "$b2")"
   {
     echo "chunk=$chunk_name"
     echo "bssid_after=$b2"
-    echo "ap_after=$a2"
   } > "$cdir/ap_mapping_after.txt" 2>&1
 
   # QC
@@ -1059,7 +1097,7 @@ while true; do
   roam_note=""
   if [[ -n "${b2:-}" && -n "${prev_bssid:-}" && "${b2,,}" != "${prev_bssid,,}" ]]; then
     roam_note="ROAM(prev=$prev_bssid -> now=$b2)"
-    log_event "roam" "prev=$prev_bssid now=$b2 ap=$a2"
+    log_event "roam" "prev=$prev_bssid now=$b2"
   fi
   prev_bssid="$b2"
 
@@ -1070,7 +1108,9 @@ while true; do
     log_event "chunk_invalid" "$chunk_name reasons=$reasons"
   fi
 
-  chunk_result_line "$chunk_name" "$chunk_valid" "$reasons" "$roam_note" "$ip_s" "$ap_ping_s" "$srv_ping_s" "$b2" "$a2"
+  chunk_result_line "$chunk_name" "$chunk_valid" "$reasons" "$roam_note" "$ip_s" "$ap_ping_s" "$srv_ping_s" "$b2"
+  echo "================================"
+  echo
 
   sleep "$GAP_SECONDS"
 done
@@ -1120,3 +1160,5 @@ echo "Ping TS      : $BG_PING_FILE"
 echo "Chunk index  : $CHUNK_INDEX"
 echo "Events       : $EVENT_LOG"
 echo "Summary      : $SUMMARY"
+
+done
